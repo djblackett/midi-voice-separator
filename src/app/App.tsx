@@ -1121,10 +1121,20 @@ export default function App() {
   }
 
   async function handleReassign() {
-    if (!project) {
+    if (!project || !displayedProject) {
       return;
     }
 
+    const liveNoteIds = new Set(displayedProject.notes.map((note) => note.id));
+    const liveManualLocks = Object.fromEntries(
+      Object.entries(voiceOverrides).filter(([noteId]) => liveNoteIds.has(noteId)),
+    );
+    const rerunLocks = {
+      ...liveManualLocks,
+      ...Object.fromEntries(
+        Object.values(noteEdits.createdById).map((note) => [note.id, note.voiceId]),
+      ),
+    };
     const maxVoiceCount = parseMaxVoiceCount(maxVoiceCountInput);
     const rerunRequest = {
       branchId: editorBranch.branchId,
@@ -1138,8 +1148,8 @@ export default function App() {
 
     try {
       const reassigned = await reassignVoices(
-        project,
-        voiceOverrides,
+        displayedProject,
+        rerunLocks,
         maxVoiceCount,
         separationStrategy,
         assignmentMode,
@@ -1210,6 +1220,12 @@ export default function App() {
         provenance: reassigned.provenance,
         voiceOrder: reconciled.voiceOrder,
         voiceLabels: reconciled.voiceLabels,
+        voiceOverrides: liveManualLocks,
+        rangeAssignedNoteIds: new Set(
+          Array.from(rangeAssignedNoteIds).filter((noteId) =>
+            Object.prototype.hasOwnProperty.call(liveManualLocks, noteId),
+          ),
+        ),
       });
       setActiveVoiceId((current) => (current ? (reconciled.oldToNew.get(current) ?? null) : null));
       setSoloVoiceId((current) => (current ? (reconciled.oldToNew.get(current) ?? null) : null));
@@ -1220,8 +1236,8 @@ export default function App() {
           createNamedSnapshot(
             {
               project: reassignedProject,
-              noteEdits,
-              voiceOverrides,
+              noteEdits: emptyNoteEdits(),
+              voiceOverrides: liveManualLocks,
               voiceOrder: reconciled.voiceOrder,
               voiceLabels: reconciled.voiceLabels,
               rangeAssignedNoteIds,

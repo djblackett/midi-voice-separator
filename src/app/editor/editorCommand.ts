@@ -1,6 +1,7 @@
 import { applyRangePatchPreservingHandCorrections } from "../../domain/midi/rangeRules";
 import { nextVoiceId } from "../../domain/midi/voiceManagement";
 import type { MidiProject } from "../../domain/midi/midiProject";
+import { emptyNoteEdits } from "../../domain/midi/noteEdits";
 import type { VoiceOverrides } from "../../domain/midi/voiceAssignments";
 import type { AssignmentProvenance, EditorDocument } from "./editorDocument";
 
@@ -21,6 +22,8 @@ export type EditorCommand =
       readonly provenance: AssignmentProvenance;
       readonly voiceOrder: readonly string[];
       readonly voiceLabels: Readonly<Record<string, string>>;
+      readonly voiceOverrides?: VoiceOverrides;
+      readonly rangeAssignedNoteIds?: ReadonlySet<string>;
     }
   | { readonly kind: "restoreDocument"; readonly document: EditorDocument };
 
@@ -170,9 +173,12 @@ export function applyEditorCommand(doc: EditorDocument, command: EditorCommand):
     case "replaceProject":
       return commitDocument(doc, {
         project: command.project,
+        noteEdits: emptyNoteEdits(),
         assignmentProvenance: command.provenance,
         voiceOrder: command.voiceOrder,
         voiceLabels: command.voiceLabels,
+        voiceOverrides: command.voiceOverrides,
+        rangeAssignedNoteIds: command.rangeAssignedNoteIds,
       });
 
     case "restoreDocument":
