@@ -1,10 +1,12 @@
-import type { AssignmentProvenance } from "../domain/midi/assignmentProvenance";
 import type { MidiProject, MidiVoice } from "../domain/midi/midiProject";
 import { matchVoices, toDiffSide, type VoiceMatching } from "../domain/midi/assignmentDiff";
-import type { VoiceOverrides } from "../domain/midi/voiceAssignments";
 import { materializeEditorProject } from "../domain/midi/editorMaterialization";
 import type { BranchId } from "./editor/editorBranch";
-import type { DocumentId } from "./editor/editorDocument";
+import {
+  snapshotEditorDocumentState,
+  type DocumentId,
+  type EditorDocumentState,
+} from "./editor/editorDocument";
 import type { EditorSnapshot } from "./editorHistory";
 import type { NamedSnapshot } from "./editorSnapshots";
 import type { ReferenceDocumentId } from "./referenceDocument";
@@ -45,9 +47,7 @@ export interface ExternalReferenceWorkspace {
 
 export type ComparisonWorkspace = EditableSnapshotWorkspace | ExternalReferenceWorkspace;
 
-export interface CurrentEditorCompareState extends EditorSnapshot {
-  assignmentProvenance: AssignmentProvenance;
-}
+export type CurrentEditorCompareState = EditorDocumentState;
 
 export interface ComparePreview {
   project: MidiProject | null;
@@ -164,18 +164,6 @@ export function describeVoiceMatch(
  * itself now owns one EditorDocument/branch; this helper only clones its
  * correction layer into the older snapshot shape.
  */
-export function editorSnapshotFromCurrent(current: {
-  project: MidiProject | null;
-  voiceOverrides: VoiceOverrides;
-  voiceOrder: readonly string[];
-  voiceLabels: Readonly<Record<string, string>>;
-  rangeAssignedNoteIds: ReadonlySet<string>;
-}): EditorSnapshot {
-  return {
-    project: current.project,
-    voiceOverrides: current.voiceOverrides,
-    voiceOrder: [...current.voiceOrder],
-    voiceLabels: { ...current.voiceLabels },
-    rangeAssignedNoteIds: new Set(current.rangeAssignedNoteIds),
-  };
+export function editorSnapshotFromCurrent(current: EditorDocumentState): EditorSnapshot {
+  return snapshotEditorDocumentState(current);
 }

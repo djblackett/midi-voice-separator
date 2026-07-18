@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { MidiNote, MidiProject } from "../domain/midi/midiProject";
+import { emptyNoteEdits } from "../domain/midi/noteEdits";
 import {
   formatMidiChannel,
   formatMidiWarningLocation,
@@ -325,7 +326,8 @@ export default function App() {
   } = useComparisonEditor();
   const rerunRequestSequence = useRef(0);
   const latestRerunRequestId = useRef(0);
-  const { project, voiceOverrides, voiceOrder, voiceLabels, rangeAssignedNoteIds } = editorDocument;
+  const { project, noteEdits, voiceOverrides, voiceOrder, voiceLabels, rangeAssignedNoteIds } =
+    editorDocument;
   const history = editorBranch.history;
   const currentExportTarget = {
     branchId: editorBranch.branchId,
@@ -1005,6 +1007,7 @@ export default function App() {
       documentId: "A",
       revision: 0,
       project: importedProject,
+      noteEdits: emptyNoteEdits(),
       voiceOverrides: {},
       voiceOrder: importVoiceOrder,
       voiceLabels: importVoiceLabels,
@@ -1029,10 +1032,12 @@ export default function App() {
       createNamedSnapshot(
         {
           project: importedProject,
+          noteEdits: emptyNoteEdits(),
           voiceOverrides: {},
           voiceOrder: importVoiceOrder,
           voiceLabels: importVoiceLabels,
           rangeAssignedNoteIds: new Set(),
+          assignmentProvenance,
         },
         {
           strategy: importedProject.strategySuggestion.strategy,
@@ -1166,10 +1171,12 @@ export default function App() {
           createNamedSnapshot(
             {
               project,
+              noteEdits,
               voiceOverrides,
               voiceOrder: [...voiceOrder],
               voiceLabels,
               rangeAssignedNoteIds,
+              assignmentProvenance: editorDocument.assignmentProvenance,
             },
             rerunSettings,
             "before-rerun",
@@ -1213,10 +1220,12 @@ export default function App() {
           createNamedSnapshot(
             {
               project: reassignedProject,
+              noteEdits,
               voiceOverrides,
               voiceOrder: reconciled.voiceOrder,
               voiceLabels: reconciled.voiceLabels,
               rangeAssignedNoteIds,
+              assignmentProvenance: reassigned.provenance,
             },
             rerunSettings,
             "after-rerun",
@@ -1272,10 +1281,12 @@ export default function App() {
         createNamedSnapshot(
           {
             project,
+            noteEdits,
             voiceOverrides,
             voiceOrder: [...voiceOrder],
             voiceLabels,
             rangeAssignedNoteIds,
+            assignmentProvenance: editorDocument.assignmentProvenance,
           },
           {
             strategy: separationStrategy,
@@ -1657,10 +1668,12 @@ export default function App() {
   function snapshotStateOfDocument(document: EditorDocument) {
     return {
       project: document.project,
+      noteEdits: document.noteEdits,
       voiceOverrides: document.voiceOverrides,
       voiceOrder: [...document.voiceOrder],
       voiceLabels: { ...document.voiceLabels },
       rangeAssignedNoteIds: new Set(document.rangeAssignedNoteIds),
+      assignmentProvenance: document.assignmentProvenance,
     };
   }
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { emptyNoteEdits } from "../domain/midi/noteEdits";
 import {
   createEditorHistory,
   pushHistory,
@@ -10,10 +11,12 @@ import {
 function snapshot(label: string): EditorSnapshot {
   return {
     project: null,
+    noteEdits: emptyNoteEdits(),
     voiceOverrides: { [label]: "voice-1" },
     voiceOrder: [label],
     voiceLabels: {},
     rangeAssignedNoteIds: new Set(),
+    assignmentProvenance: { kind: "imported", algorithmVersion: 1 },
   };
 }
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { emptyNoteEdits } from "../../domain/midi/noteEdits";
 import type { CrossImportAssignmentDiff } from "../../domain/midi/crossImportDiff";
 import type { MidiNote, MidiProject } from "../../domain/midi/midiProject";
 import type { ComparisonWorkspace } from "../editorCompare";
@@ -70,6 +71,7 @@ function document(id: string, assignments: Record<string, string>): EditorDocume
     documentId: id,
     revision: 0,
     project: project(notes),
+    noteEdits: emptyNoteEdits(),
     voiceOverrides: {},
     voiceOrder: [...new Set(notes.map((entry) => entry.voiceId))],
     voiceLabels: {},

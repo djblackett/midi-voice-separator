@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { emptyNoteEdits } from "../../domain/midi/noteEdits";
 import type { MidiNote, MidiProject } from "../../domain/midi/midiProject";
 import { applyEditorCommand, type EditorCommand } from "./editorCommand";
 import type { AssignmentProvenance, EditorDocument } from "./editorDocument";
@@ -46,6 +47,7 @@ function document(overrides: Record<string, string> = {}): EditorDocument {
     documentId: "document-a",
     revision: 4,
     project: project(),
+    noteEdits: emptyNoteEdits(),
     voiceOverrides: overrides,
     voiceOrder: ["voice-1", "voice-2"],
     voiceLabels: { "voice-1": "Lead" },
@@ -246,6 +248,7 @@ describe("applyEditorCommand", () => {
       documentId: "snapshot-document-id-must-not-take-over",
       revision: 99,
       project: null,
+      noteEdits: emptyNoteEdits(),
       voiceOverrides: { b: "voice-3" },
       voiceOrder: ["voice-3"],
       voiceLabels: { "voice-3": "Restored" },

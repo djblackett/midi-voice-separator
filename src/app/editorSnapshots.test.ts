@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { MidiNote, MidiProject, MidiVoice } from "../domain/midi/midiProject";
+import { emptyNoteEdits } from "../domain/midi/noteEdits";
 import type { EditorSnapshot } from "./editorHistory";
 import {
   appendSnapshot,
@@ -69,6 +70,11 @@ function editorState(overrides: Partial<EditorSnapshot> = {}): EditorSnapshot {
     voiceLabels: {},
     rangeAssignedNoteIds: new Set(),
     ...overrides,
+    noteEdits: overrides.noteEdits ?? emptyNoteEdits(),
+    assignmentProvenance: overrides.assignmentProvenance ?? {
+      kind: "imported",
+      algorithmVersion: 1,
+    },
   };
 }
 
@@ -95,6 +101,21 @@ describe("createNamedSnapshot", () => {
     });
   });
 
+  it("copies nested note-correction containers into the snapshot", () => {
+    const state = editorState({
+      noteEdits: {
+        updatedById: { a: { pitch: 61 } },
+        deletedNoteIds: new Set(),
+        createdById: {},
+      },
+    });
+
+    const snapshot = createNamedSnapshot(state, rerunSettings, "manual");
+
+    expect(snapshot.state.noteEdits).not.toBe(state.noteEdits);
+    expect(snapshot.state.noteEdits.updatedById).not.toBe(state.noteEdits.updatedById);
+    expect(snapshot.state.noteEdits.updatedById).toEqual({ a: { pitch: 61 } });
+  });
   it("generates a source-derived default name when none is given", () => {
     resetSnapshotIdSequence();
     const snapshot = createNamedSnapshot(editorState(), rerunSettings, "import", undefined, 0);

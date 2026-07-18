@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { emptyNoteEdits } from "../../domain/midi/noteEdits";
 import { createEditorBranch } from "./editorBranch";
 import type { EditorCommand } from "./editorCommand";
 import type { EditorDocument } from "./editorDocument";
@@ -20,6 +21,7 @@ function document(id: string, overrides: Record<string, string> = {}): EditorDoc
     documentId: id,
     revision: 0,
     project: null,
+    noteEdits: emptyNoteEdits(),
     voiceOverrides: overrides,
     voiceOrder: ["voice-1", "voice-2"],
     voiceLabels: {},

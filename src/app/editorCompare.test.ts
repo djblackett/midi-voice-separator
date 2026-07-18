@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { MidiNote, MidiProject, MidiVoice } from "../domain/midi/midiProject";
+import { emptyNoteEdits } from "../domain/midi/noteEdits";
 import type { EditorSnapshot } from "./editorHistory";
 import { createNamedSnapshot, type NamedSnapshot, type RerunSettings } from "./editorSnapshots";
 import {
@@ -70,6 +71,11 @@ function snapshot(
         voiceLabels: {},
         rangeAssignedNoteIds: new Set(),
         ...state,
+        noteEdits: state.noteEdits ?? emptyNoteEdits(),
+        assignmentProvenance: state.assignmentProvenance ?? {
+          kind: "imported",
+          algorithmVersion: 1,
+        },
       },
       rerunSettings,
       "manual",
@@ -149,6 +155,7 @@ describe("editor compare state", () => {
     });
     const current: CurrentEditorCompareState = {
       project: currentProject,
+      noteEdits: emptyNoteEdits(),
       voiceOverrides: {},
       voiceOrder: ["voice-1", "voice-2"],
       voiceLabels: {},
@@ -187,6 +194,7 @@ describe("editor compare state", () => {
     });
     const current: CurrentEditorCompareState = {
       project: currentProject,
+      noteEdits: emptyNoteEdits(),
       voiceOverrides: {},
       voiceOrder: ["voice-1", "voice-2"],
       voiceLabels: {},
@@ -225,10 +233,12 @@ describe("editor compare state", () => {
     const rangeAssignedNoteIds = new Set(["n1"]);
     const copied = editorSnapshotFromCurrent({
       project: null,
+      noteEdits: emptyNoteEdits(),
       voiceOverrides: { n1: "voice-2" },
       voiceOrder: ["voice-1"],
       voiceLabels: { "voice-1": "Lead" },
       rangeAssignedNoteIds,
+      assignmentProvenance: { kind: "imported", algorithmVersion: 1 },
     });
 
     rangeAssignedNoteIds.add("n2");

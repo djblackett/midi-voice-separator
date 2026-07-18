@@ -13,18 +13,13 @@ import {
 } from "./comparisonBranches";
 import { createEditorBranch, type BranchId, type EditorBranch } from "./editorBranch";
 import type { EditorCommand } from "./editorCommand";
-import type { EditorDocument } from "./editorDocument";
+import { emptyEditorDocumentState, type EditorDocument } from "./editorDocument";
 
 function emptyDocument(): EditorDocument {
   return {
     documentId: "A",
     revision: 0,
-    project: null,
-    voiceOverrides: {},
-    voiceOrder: [],
-    voiceLabels: {},
-    rangeAssignedNoteIds: new Set(),
-    assignmentProvenance: { kind: "imported", algorithmVersion: 1 },
+    ...emptyEditorDocumentState(),
   };
 }
 

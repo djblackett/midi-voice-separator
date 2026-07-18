@@ -2,6 +2,7 @@ import type { AssignmentMode } from "../lib/tauri/commands";
 import type { AssignmentProvenance } from "../domain/midi/assignmentProvenance";
 import { STRATEGY_LABELS, type SeparationStrategy } from "../domain/midi/midiProject";
 import { materializeAssignments } from "../domain/midi/voiceAssignments";
+import { snapshotEditorDocumentState } from "./editor/editorDocument";
 import type { EditorSnapshot } from "./editorHistory";
 
 // Re-exported for callers that already import it from here; the
@@ -111,8 +112,9 @@ export function createNamedSnapshot(
   source: SnapshotSource,
   name?: string,
   createdAt: number = Date.now(),
-  assignmentProvenance: AssignmentProvenance = { kind: "imported", algorithmVersion: 1 },
+  assignmentProvenance: AssignmentProvenance = state.assignmentProvenance,
 ): NamedSnapshot {
+  const canonicalState = snapshotEditorDocumentState({ ...state, assignmentProvenance });
   return {
     id: generateSnapshotId(),
     name: name ?? defaultSnapshotName(source, createdAt),
@@ -120,13 +122,13 @@ export function createNamedSnapshot(
     source,
     assignmentProvenance,
     rerunSettings,
-    state,
+    state: canonicalState,
   };
 }
 
 /** Returns the wrapped `EditorSnapshot` to apply via the same setters undo/redo uses. */
 export function restoreEditorState(snapshot: NamedSnapshot): EditorSnapshot {
-  return snapshot.state;
+  return snapshotEditorDocumentState(snapshot.state);
 }
 
 const AUTO_SNAPSHOT_SOURCE_CAP = 5;

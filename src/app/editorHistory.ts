@@ -1,13 +1,7 @@
-import type { MidiProject } from "../domain/midi/midiProject";
-import type { VoiceOverrides } from "../domain/midi/voiceAssignments";
+import type { EditorDocumentState } from "./editor/editorDocument";
 
-export interface EditorSnapshot {
-  project: MidiProject | null;
-  voiceOverrides: VoiceOverrides;
-  voiceOrder: string[];
-  voiceLabels: Record<string, string>;
-  rangeAssignedNoteIds: ReadonlySet<string>;
-}
+/** Compatibility name for the canonical snapshot payload. */
+export type EditorSnapshot = EditorDocumentState;
 
 export interface EditorHistoryState<TSnapshot = EditorSnapshot> {
   past: TSnapshot[];

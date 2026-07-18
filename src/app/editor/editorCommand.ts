@@ -26,6 +26,7 @@ export type EditorCommand =
 
 interface DocumentChanges {
   project?: MidiProject | null;
+  noteEdits?: EditorDocument["noteEdits"];
   voiceOverrides?: VoiceOverrides;
   voiceOrder?: readonly string[];
   voiceLabels?: Readonly<Record<string, string>>;
@@ -64,6 +65,7 @@ function commitDocument(doc: EditorDocument, changes: DocumentChanges = {}): Edi
     project: Object.prototype.hasOwnProperty.call(changes, "project")
       ? changes.project!
       : doc.project,
+    noteEdits: changes.noteEdits ?? doc.noteEdits,
     voiceOverrides,
     voiceOrder: [...(changes.voiceOrder ?? doc.voiceOrder)],
     voiceLabels: { ...(changes.voiceLabels ?? doc.voiceLabels) },
@@ -176,6 +178,7 @@ export function applyEditorCommand(doc: EditorDocument, command: EditorCommand):
     case "restoreDocument":
       return commitDocument(doc, {
         project: command.document.project,
+        noteEdits: command.document.noteEdits,
         voiceOverrides: command.document.voiceOverrides,
         voiceOrder: command.document.voiceOrder,
         voiceLabels: command.document.voiceLabels,
