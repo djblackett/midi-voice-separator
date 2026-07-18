@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { MidiProject } from "./midiProject";
+import { emptyNoteEdits } from "./noteEdits";
 import { materializeEditorProject } from "./editorMaterialization";
 
 const project: MidiProject = {
@@ -49,6 +50,7 @@ describe("materializeEditorProject", () => {
     expect(
       materializeEditorProject({
         project: null,
+        noteEdits: emptyNoteEdits(),
         voiceOverrides: {},
         voiceOrder: [],
         voiceLabels: {},
@@ -59,6 +61,7 @@ describe("materializeEditorProject", () => {
   it("applies overrides and includes correction-only voices", () => {
     const materialized = materializeEditorProject({
       project,
+      noteEdits: emptyNoteEdits(),
       voiceOverrides: { b: "voice-2" },
       voiceOrder: ["voice-1", "voice-2", "stale-empty"],
       voiceLabels: { "voice-1": "Bass", "voice-2": "Lead" },
@@ -77,6 +80,7 @@ describe("materializeEditorProject", () => {
     const labels = { "voice-1": "Bass" };
     const materialized = materializeEditorProject({
       project,
+      noteEdits: emptyNoteEdits(),
       voiceOverrides: overrides,
       voiceOrder: ["voice-1", "voice-2"],
       voiceLabels: labels,
@@ -86,5 +90,44 @@ describe("materializeEditorProject", () => {
     expect(project.notes[1].voiceId).toBe("voice-1");
     expect(overrides).toEqual({ b: "voice-2" });
     expect(labels).toEqual({ "voice-1": "Bass" });
+  });
+  it("projects patches, tombstones, additions, summaries, and duration through one result", () => {
+    const materialized = materializeEditorProject({
+      project,
+      noteEdits: {
+        updatedById: { a: { pitch: 61, endTick: 1200 } },
+        deletedNoteIds: new Set(["b"]),
+        createdById: {
+          "editor:document:created": {
+            id: "editor:document:created",
+            voiceId: "voice-2",
+            channel: 2,
+            pitch: 75,
+            velocity: 90,
+            startTick: 300,
+            endTick: 420,
+          },
+        },
+      },
+      voiceOverrides: { a: "voice-2" },
+      voiceOrder: ["voice-1", "voice-2"],
+      voiceLabels: { "voice-2": "Lead" },
+    });
+
+    expect(materialized?.notes.map((note) => [note.id, note.voiceId, note.durationTicks])).toEqual([
+      ["a", "voice-2", 1200],
+      ["editor:document:created", "voice-2", 120],
+    ]);
+    expect(materialized?.durationTicks).toBe(1200);
+    expect(materialized?.voices).toEqual([
+      { id: "voice-1", label: "Voice 1", noteCount: 0, lowestPitch: 0, highestPitch: 0 },
+      { id: "voice-2", label: "Lead", noteCount: 2, lowestPitch: 61, highestPitch: 75 },
+    ]);
+    expect(materialized?.separationSummary).toEqual({
+      meanConfidence: 1,
+      lowConfidenceNoteCount: 0,
+      voiceCount: 2,
+    });
+    expect(project.notes.map((note) => note.id)).toEqual(["a", "b"]);
   });
 });

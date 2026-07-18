@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { MidiNote, MidiVoice } from "./midiProject";
+import { emptyNoteEdits } from "./noteEdits";
 import {
   compareAssignments,
   diffAssignments,
@@ -381,7 +382,13 @@ describe("toDiffSide", () => {
   it("returns null when there is no project", () => {
     expect(
       toDiffSide(
-        { project: null, voiceOverrides: {}, voiceOrder: [], voiceLabels: {} },
+        {
+          project: null,
+          noteEdits: emptyNoteEdits(),
+          voiceOverrides: {},
+          voiceOrder: [],
+          voiceLabels: {},
+        },
         balancedGreedyProvenance,
       ),
     ).toBeNull();
@@ -406,6 +413,7 @@ describe("toDiffSide", () => {
     const result = toDiffSide(
       {
         project,
+        noteEdits: emptyNoteEdits(),
         voiceOverrides: { b: "voice-2" },
         voiceOrder: ["voice-1", "voice-2"],
         voiceLabels: { "voice-2": "New voice" },

@@ -342,7 +342,7 @@ export default function App() {
     setExportResult((current) => retainExportVerificationForTarget(current, currentExportTarget));
   }, [currentExportTarget.branchId, currentExportTarget.documentId, currentExportTarget.revision]);
   const displayedProject = useMemo(
-    () => materializeEditorProject({ project, voiceOverrides, voiceOrder, voiceLabels }),
+    () => materializeEditorProject({ project, noteEdits, voiceOverrides, voiceOrder, voiceLabels }),
     [project, voiceOverrides, voiceOrder, voiceLabels],
   );
   const crossImportTarget = useMemo(
@@ -542,14 +542,14 @@ export default function App() {
     }
     const targetSide = toDiffSide(diffReference.state, diffReference.assignmentProvenance);
     const currentSide = toDiffSide(
-      { project, voiceOverrides, voiceOrder, voiceLabels },
+      { project, noteEdits, voiceOverrides, voiceOrder, voiceLabels },
       editorDocument.assignmentProvenance,
     );
     if (!targetSide || !currentSide) {
       return null;
     }
     return diffAssignments(targetSide, currentSide);
-  }, [diffReference, project, voiceOverrides, voiceOrder, voiceLabels, editorDocument]);
+  }, [diffReference, project, noteEdits, voiceOverrides, voiceOrder, voiceLabels, editorDocument]);
   const exportReadinessSummary = useMemo(
     () =>
       buildExportReadinessSummary({

@@ -1,8 +1,8 @@
 import type { MidiNote, MidiProject, MidiVoice, SeparationStrategy } from "./midiProject";
+import type { NoteEdits } from "./noteEdits";
 import type { AssignmentProvenance } from "./assignmentProvenance";
 import { LOW_CONFIDENCE_THRESHOLD } from "./midiProject";
 import type { VoiceOverrides } from "./voiceAssignments";
-import { materializeAssignments } from "./voiceAssignments";
 import { PERCUSSION_VOICE_ID } from "./voiceManagement";
 import { materializeEditorProject } from "./editorMaterialization";
 import { correspondVoices } from "./voiceCorrespondence";
@@ -36,6 +36,7 @@ export interface DiffSide {
 
 export interface DiffEditorState {
   project: MidiProject | null;
+  noteEdits: NoteEdits;
   voiceOverrides: VoiceOverrides;
   voiceOrder: readonly string[];
   voiceLabels: Readonly<Record<string, string>>;
@@ -64,8 +65,13 @@ export function toDiffSide(
   return {
     notes: materialized.notes,
     voices: materialized.voices,
-    assignments: materializeAssignments(project, voiceOverrides),
-    lockedNoteIds: new Set(Object.keys(voiceOverrides)),
+    assignments: new Map(materialized.notes.map((note) => [note.id, note.voiceId])),
+    lockedNoteIds: new Set([
+      ...Object.keys(voiceOverrides).filter((noteId) =>
+        materialized.notes.some((note) => note.id === noteId),
+      ),
+      ...Object.keys(editorState.noteEdits.createdById),
+    ]),
     provenance,
   };
 }
