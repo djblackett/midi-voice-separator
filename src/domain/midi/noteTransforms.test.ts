@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { emptyNoteEdits, type EditorCreatedNote } from "./noteEdits";
 import type { MidiNote, MidiProject } from "./midiProject";
-import { deleteNotes, nudgeNotes, resizeNoteEnds, transposeNotes } from "./noteTransforms";
+import {
+  deleteNotes,
+  moveNotes,
+  nudgeNotes,
+  resizeNoteEnds,
+  transposeNotes,
+} from "./noteTransforms";
 
 const first: MidiNote = {
   id: "first",
@@ -54,6 +60,14 @@ describe("note transforms", () => {
     expect(after).toEqual(emptyNoteEdits());
   });
 
+  it("moves selected notes atomically while preserving group timing and pitch bounds", () => {
+    const after = moveNotes(project, emptyNoteEdits(), ["first", "second"], -50, 10);
+
+    expect(after.updatedById).toEqual({
+      first: { pitch: 123 },
+      second: { pitch: 127 },
+    });
+  });
   it("resizes imported and created notes without violating their duration rules", () => {
     const zeroLength = { ...project, notes: [{ ...first, endTick: 0, durationTicks: 0 }] };
     const imported = resizeNoteEnds(zeroLength, emptyNoteEdits(), ["first"], -1);

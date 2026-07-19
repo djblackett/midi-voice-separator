@@ -207,6 +207,18 @@ describe("applyEditorCommand", () => {
     expect(after.rangeAssignedNoteIds).toEqual(new Set(["b", "c"]));
   });
 
+  it("commits one atomic move containing both pitch and time changes", () => {
+    const before = document();
+    const after = applyEditorCommand(before, {
+      kind: "moveNotes",
+      noteIds: ["a"],
+      deltaTicks: 24,
+      deltaPitch: 2,
+    });
+
+    expectSingleRevisionStep(before, after);
+    expect(after.noteEdits.updatedById).toEqual({ a: { pitch: 62, startTick: 24, endTick: 144 } });
+  });
   it("commits semantic note repairs once and leaves no-op repairs untouched", () => {
     const before = document();
     const transposed = applyEditorCommand(before, {

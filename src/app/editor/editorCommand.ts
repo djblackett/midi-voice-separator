@@ -4,6 +4,7 @@ import type { MidiProject } from "../../domain/midi/midiProject";
 import { emptyNoteEdits } from "../../domain/midi/noteEdits";
 import {
   deleteNotes,
+  moveNotes,
   nudgeNotes,
   resizeNoteEnds,
   transposeNotes,
@@ -31,6 +32,12 @@ export type EditorCommand =
       readonly kind: "nudgeNotes";
       readonly noteIds: readonly string[];
       readonly deltaTicks: number;
+    }
+  | {
+      readonly kind: "moveNotes";
+      readonly noteIds: readonly string[];
+      readonly deltaTicks: number;
+      readonly deltaPitch: number;
     }
   | {
       readonly kind: "resizeNoteEnds";
@@ -191,6 +198,17 @@ export function applyEditorCommand(doc: EditorDocument, command: EditorCommand):
       return applyNoteRepair(
         doc,
         nudgeNotes(doc.project, doc.noteEdits, command.noteIds, command.deltaTicks),
+      );
+    case "moveNotes":
+      return applyNoteRepair(
+        doc,
+        moveNotes(
+          doc.project,
+          doc.noteEdits,
+          command.noteIds,
+          command.deltaTicks,
+          command.deltaPitch,
+        ),
       );
     case "resizeNoteEnds":
       return applyNoteRepair(

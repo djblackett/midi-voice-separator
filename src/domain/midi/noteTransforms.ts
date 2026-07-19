@@ -94,6 +94,37 @@ export function nudgeNotes(
   );
 }
 
+export function moveNotes(
+  project: MidiProject | null,
+  edits: NoteEdits,
+  ids: readonly string[],
+  deltaTicks: number,
+  deltaPitch: number,
+): NoteEdits {
+  if (!project || !Number.isSafeInteger(deltaTicks) || !Number.isInteger(deltaPitch)) return edits;
+  const notes = selectedNotes(project, edits, ids);
+  if (notes.length === 0) return edits;
+  const tickDelta = Math.max(0, -Math.min(...notes.map((note) => note.startTick)), deltaTicks);
+  const pitchDelta = Math.max(
+    -Math.min(...notes.map((note) => note.pitch)),
+    Math.min(deltaPitch, 127 - Math.max(...notes.map((note) => note.pitch))),
+  );
+  return replaceContent(
+    project,
+    edits,
+    new Map(
+      notes.map((note) => [
+        note.id,
+        {
+          ...note,
+          pitch: note.pitch + pitchDelta,
+          startTick: note.startTick + tickDelta,
+          endTick: note.endTick + tickDelta,
+        },
+      ]),
+    ),
+  );
+}
 export function resizeNoteEnds(
   project: MidiProject | null,
   edits: NoteEdits,
