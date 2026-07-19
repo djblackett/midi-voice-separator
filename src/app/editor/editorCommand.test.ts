@@ -152,7 +152,7 @@ describe("applyEditorCommand", () => {
     expect(after.voiceOrder).toEqual(["voice-2"]);
   });
 
-  it("handles an ineligible merge as a total no-op transaction", () => {
+  it("returns the original document for an ineligible merge", () => {
     const before = document();
 
     const after = applyEditorCommand(before, {
@@ -161,9 +161,7 @@ describe("applyEditorCommand", () => {
       to: "voice-1",
     });
 
-    expectSingleRevisionStep(before, after);
-    expect(after.voiceOverrides).toEqual(before.voiceOverrides);
-    expect(after.voiceOrder).toEqual(before.voiceOrder);
+    expect(after).toBe(before);
   });
 
   it("reorders a voice by one valid position and safely ignores an out-of-range request", () => {
@@ -182,8 +180,7 @@ describe("applyEditorCommand", () => {
 
     expectSingleRevisionStep(before, moved);
     expect(moved.voiceOrder).toEqual(["voice-2", "voice-1"]);
-    expectSingleRevisionStep(moved, ignored);
-    expect(ignored.voiceOrder).toEqual(["voice-2", "voice-1"]);
+    expect(ignored).toBe(moved);
   });
 
   it("applies range assignments without overwriting later hand corrections", () => {
@@ -210,6 +207,24 @@ describe("applyEditorCommand", () => {
     expect(after.rangeAssignedNoteIds).toEqual(new Set(["b", "c"]));
   });
 
+  it("commits semantic note repairs once and leaves no-op repairs untouched", () => {
+    const before = document();
+    const transposed = applyEditorCommand(before, {
+      kind: "transposeNotes",
+      noteIds: ["a"],
+      semitones: 2,
+    });
+
+    expectSingleRevisionStep(before, transposed);
+    expect(transposed.noteEdits.updatedById).toEqual({ a: { pitch: 62 } });
+    expect(
+      applyEditorCommand(transposed, {
+        kind: "transposeNotes",
+        noteIds: ["missing"],
+        semitones: 2,
+      }),
+    ).toBe(transposed);
+  });
   it("replaces only the base project, order, and actual provenance while retaining corrections", () => {
     const before = {
       ...document({ a: "voice-2" }),

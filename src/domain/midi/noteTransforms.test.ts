@@ -1,0 +1,84 @@
+import { describe, expect, it } from "vitest";
+import { emptyNoteEdits, type EditorCreatedNote } from "./noteEdits";
+import type { MidiNote, MidiProject } from "./midiProject";
+import { deleteNotes, nudgeNotes, resizeNoteEnds, transposeNotes } from "./noteTransforms";
+
+const first: MidiNote = {
+  id: "first",
+  voiceId: "voice-1",
+  sourceTrackIndex: 0,
+  channel: 0,
+  pitch: 120,
+  velocity: 100,
+  startTick: 0,
+  endTick: 120,
+  durationTicks: 120,
+  assignmentConfidence: 1,
+  assignmentReason: "IMPORTED",
+};
+const second: MidiNote = { ...first, id: "second", pitch: 124, startTick: 240, endTick: 360 };
+const created: EditorCreatedNote = {
+  id: "editor:document:created",
+  voiceId: "voice-1",
+  channel: 0,
+  pitch: 72,
+  velocity: 100,
+  startTick: 300,
+  endTick: 340,
+};
+const project: MidiProject = {
+  fileName: "fixture.mid",
+  format: "single-track",
+  ppq: 480,
+  durationTicks: 480,
+  trackCount: 1,
+  notes: [first, second],
+  voices: [{ id: "voice-1", label: "Voice 1", noteCount: 2, lowestPitch: 120, highestPitch: 124 }],
+  tempoChanges: [],
+  timeSignatures: [],
+  warnings: [],
+  separationSummary: { meanConfidence: 1, lowConfidenceNoteCount: 0, voiceCount: 1 },
+  strategySuggestion: { strategy: "BALANCED", reason: "fixture" },
+};
+
+describe("note transforms", () => {
+  it("transposes a selection as one clamped group", () => {
+    const after = transposeNotes(project, emptyNoteEdits(), ["first", "second"], 10);
+
+    expect(after.updatedById).toEqual({ first: { pitch: 123 }, second: { pitch: 127 } });
+  });
+
+  it("nudges a selection without moving any note before tick zero", () => {
+    const after = nudgeNotes(project, emptyNoteEdits(), ["first", "second"], -20);
+
+    expect(after).toEqual(emptyNoteEdits());
+  });
+
+  it("resizes imported and created notes without violating their duration rules", () => {
+    const zeroLength = { ...project, notes: [{ ...first, endTick: 0, durationTicks: 0 }] };
+    const imported = resizeNoteEnds(zeroLength, emptyNoteEdits(), ["first"], -1);
+    const withCreated = {
+      ...emptyNoteEdits(),
+      createdById: { [created.id]: { ...created, endTick: 301 } },
+    };
+    const createdAfter = resizeNoteEnds(project, withCreated, [created.id], -10);
+
+    expect(imported.updatedById).toEqual({});
+    expect(createdAfter.createdById[created.id]).toMatchObject({ startTick: 300, endTick: 301 });
+  });
+
+  it("tombstones imported notes and removes created notes", () => {
+    const edits = {
+      ...emptyNoteEdits(),
+      updatedById: { first: { pitch: 121 } },
+      createdById: { [created.id]: created },
+    };
+    const after = deleteNotes(project, edits, ["first", created.id, "missing"]);
+
+    expect(after).toEqual({
+      updatedById: {},
+      deletedNoteIds: new Set(["first"]),
+      createdById: {},
+    });
+  });
+});

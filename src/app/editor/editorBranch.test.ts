@@ -50,6 +50,13 @@ describe("EditorBranch", () => {
     expect(afterSecond.present.voiceLabels).toEqual({ "voice-1": "Lead" });
   });
 
+  it("does not create history for a no-op semantic repair", () => {
+    const initial = createEditorBranch("A", document());
+
+    expect(commit(initial, { kind: "transposeNotes", noteIds: ["missing"], semitones: 1 })).toBe(
+      initial,
+    );
+  });
   it("undoes and redoes full EditorDocuments without changing branch identity", () => {
     const initial = createEditorBranch("B", document(), "snapshot-1");
     const assigned = commit(initial, {

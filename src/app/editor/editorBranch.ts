@@ -27,11 +27,10 @@ export function createEditorBranch(
 
 /** Applies one editor command and records the preceding document for undo. */
 export function commit(branch: EditorBranch, command: EditorCommand): EditorBranch {
-  return {
-    ...branch,
-    present: applyEditorCommand(branch.present, command),
-    history: pushHistory(branch.history, branch.present),
-  };
+  const present = applyEditorCommand(branch.present, command);
+  return present === branch.present
+    ? branch
+    : { ...branch, present, history: pushHistory(branch.history, branch.present) };
 }
 
 export function undo(branch: EditorBranch): EditorBranch {

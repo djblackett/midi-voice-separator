@@ -1,0 +1,138 @@
+import type { MidiNote, MidiProject } from "./midiProject";
+import {
+  materializeNoteEdits,
+  normalizeNoteEdits,
+  type EditorCreatedNote,
+  type NoteEdits,
+} from "./noteEdits";
+
+function selectedNotes(
+  project: MidiProject | null,
+  edits: NoteEdits,
+  ids: readonly string[],
+): MidiNote[] {
+  const wanted = new Set(ids);
+  return materializeNoteEdits(project, edits).filter((note) => wanted.has(note.id));
+}
+
+function replaceContent(
+  project: MidiProject,
+  edits: NoteEdits,
+  replacements: ReadonlyMap<string, MidiNote>,
+): NoteEdits {
+  const normalized = normalizeNoteEdits(project, edits);
+  const baseById = new Map(project.notes.map((note) => [note.id, note]));
+  const updatedById = { ...normalized.updatedById };
+  const createdById = { ...normalized.createdById };
+  for (const [id, replacement] of replacements) {
+    const base = baseById.get(id);
+    if (base) {
+      updatedById[id] = {
+        ...(replacement.pitch === base.pitch ? {} : { pitch: replacement.pitch }),
+        ...(replacement.velocity === base.velocity ? {} : { velocity: replacement.velocity }),
+        ...(replacement.startTick === base.startTick ? {} : { startTick: replacement.startTick }),
+        ...(replacement.endTick === base.endTick ? {} : { endTick: replacement.endTick }),
+      };
+    } else if (createdById[id]) {
+      createdById[id] = {
+        id: replacement.id,
+        voiceId: replacement.voiceId,
+        channel: replacement.channel,
+        pitch: replacement.pitch,
+        velocity: replacement.velocity,
+        startTick: replacement.startTick,
+        endTick: replacement.endTick,
+      } satisfies EditorCreatedNote;
+    }
+  }
+  return normalizeNoteEdits(project, {
+    updatedById,
+    deletedNoteIds: normalized.deletedNoteIds,
+    createdById,
+  });
+}
+
+export function transposeNotes(
+  project: MidiProject | null,
+  edits: NoteEdits,
+  ids: readonly string[],
+  semitones: number,
+): NoteEdits {
+  if (!project || !Number.isInteger(semitones)) return edits;
+  const notes = selectedNotes(project, edits, ids);
+  if (notes.length === 0) return edits;
+  const delta = Math.max(
+    -Math.min(...notes.map((note) => note.pitch)),
+    Math.min(semitones, 127 - Math.max(...notes.map((note) => note.pitch))),
+  );
+  return replaceContent(
+    project,
+    edits,
+    new Map(notes.map((note) => [note.id, { ...note, pitch: note.pitch + delta }])),
+  );
+}
+
+export function nudgeNotes(
+  project: MidiProject | null,
+  edits: NoteEdits,
+  ids: readonly string[],
+  deltaTicks: number,
+): NoteEdits {
+  if (!project || !Number.isSafeInteger(deltaTicks)) return edits;
+  const notes = selectedNotes(project, edits, ids);
+  if (notes.length === 0) return edits;
+  const delta = Math.max(-Math.min(...notes.map((note) => note.startTick)), deltaTicks);
+  return replaceContent(
+    project,
+    edits,
+    new Map(
+      notes.map((note) => [
+        note.id,
+        { ...note, startTick: note.startTick + delta, endTick: note.endTick + delta },
+      ]),
+    ),
+  );
+}
+
+export function resizeNoteEnds(
+  project: MidiProject | null,
+  edits: NoteEdits,
+  ids: readonly string[],
+  deltaTicks: number,
+): NoteEdits {
+  if (!project || !Number.isSafeInteger(deltaTicks)) return edits;
+  const notes = selectedNotes(project, edits, ids);
+  if (notes.length === 0) return edits;
+  const delta = Math.max(
+    ...notes.map((note) => {
+      const minimumDuration = edits.createdById[note.id] ? 1 : 0;
+      return note.startTick + minimumDuration - note.endTick;
+    }),
+    deltaTicks,
+  );
+  return replaceContent(
+    project,
+    edits,
+    new Map(notes.map((note) => [note.id, { ...note, endTick: note.endTick + delta }])),
+  );
+}
+
+export function deleteNotes(
+  project: MidiProject | null,
+  edits: NoteEdits,
+  ids: readonly string[],
+): NoteEdits {
+  if (!project) return edits;
+  const normalized = normalizeNoteEdits(project, edits);
+  const baseIds = new Set(project.notes.map((note) => note.id));
+  const deletedNoteIds = new Set(normalized.deletedNoteIds);
+  const updatedById = { ...normalized.updatedById };
+  const createdById = { ...normalized.createdById };
+  for (const id of ids) {
+    if (baseIds.has(id)) {
+      deletedNoteIds.add(id);
+      delete updatedById[id];
+    } else delete createdById[id];
+  }
+  return normalizeNoteEdits(project, { updatedById, deletedNoteIds, createdById });
+}

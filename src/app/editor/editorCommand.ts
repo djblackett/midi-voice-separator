@@ -2,6 +2,12 @@ import { applyRangePatchPreservingHandCorrections } from "../../domain/midi/rang
 import { nextVoiceId } from "../../domain/midi/voiceManagement";
 import type { MidiProject } from "../../domain/midi/midiProject";
 import { emptyNoteEdits } from "../../domain/midi/noteEdits";
+import {
+  deleteNotes,
+  nudgeNotes,
+  resizeNoteEnds,
+  transposeNotes,
+} from "../../domain/midi/noteTransforms";
 import type { VoiceOverrides } from "../../domain/midi/voiceAssignments";
 import type { AssignmentProvenance, EditorDocument } from "./editorDocument";
 
@@ -16,6 +22,22 @@ export type EditorCommand =
       readonly assignments: ReadonlyMap<string, string>;
     }
   | { readonly kind: "paintNotes"; readonly noteIds: readonly string[]; readonly voiceId: string }
+  | {
+      readonly kind: "transposeNotes";
+      readonly noteIds: readonly string[];
+      readonly semitones: number;
+    }
+  | {
+      readonly kind: "nudgeNotes";
+      readonly noteIds: readonly string[];
+      readonly deltaTicks: number;
+    }
+  | {
+      readonly kind: "resizeNoteEnds";
+      readonly noteIds: readonly string[];
+      readonly deltaTicks: number;
+    }
+  | { readonly kind: "deleteNotes"; readonly noteIds: readonly string[] }
   | {
       readonly kind: "replaceProject";
       readonly project: MidiProject;
@@ -48,21 +70,13 @@ function normalizeRangeAssignedNoteIds(
   );
 }
 
-/**
- * Commits one pure editor transaction. Every command gets a fresh document
- * with a bumped revision, even when its requested edit is a safe no-op. That
- * keeps the reducer total and lets the future branch layer choose which
- * commands are worth placing in history without creating another mutation
- * path.
- */
 function commitDocument(doc: EditorDocument, changes: DocumentChanges = {}): EditorDocument {
   const voiceOverrides = { ...(changes.voiceOverrides ?? doc.voiceOverrides) };
   const rangeAssignedNoteIds = normalizeRangeAssignedNoteIds(
     changes.rangeAssignedNoteIds ?? doc.rangeAssignedNoteIds,
     voiceOverrides,
   );
-
-  return {
+  const next = {
     documentId: doc.documentId,
     revision: doc.revision + 1,
     project: Object.prototype.hasOwnProperty.call(changes, "project")
@@ -75,8 +89,53 @@ function commitDocument(doc: EditorDocument, changes: DocumentChanges = {}): Edi
     rangeAssignedNoteIds,
     assignmentProvenance: changes.assignmentProvenance ?? doc.assignmentProvenance,
   };
+  return sameDocument(doc, next) ? doc : next;
 }
 
+function sameRecord<T>(
+  left: Readonly<Record<string, T>>,
+  right: Readonly<Record<string, T>>,
+): boolean {
+  const leftEntries = Object.entries(left);
+  return (
+    leftEntries.length === Object.keys(right).length &&
+    leftEntries.every(([key, value]) => right[key] === value)
+  );
+}
+
+function sameSet(left: ReadonlySet<string>, right: ReadonlySet<string>): boolean {
+  return left.size === right.size && [...left].every((value) => right.has(value));
+}
+
+function sameArray(left: readonly string[], right: readonly string[]): boolean {
+  return left.length === right.length && left.every((value, index) => value === right[index]);
+}
+function sameNoteEdits(
+  left: EditorDocument["noteEdits"],
+  right: EditorDocument["noteEdits"],
+): boolean {
+  return (
+    JSON.stringify(left.updatedById) === JSON.stringify(right.updatedById) &&
+    JSON.stringify(left.createdById) === JSON.stringify(right.createdById) &&
+    [...left.deletedNoteIds].sort().join("\u0000") ===
+      [...right.deletedNoteIds].sort().join("\u0000")
+  );
+}
+
+function sameDocument(left: EditorDocument, right: EditorDocument): boolean {
+  return (
+    left.project === right.project &&
+    sameNoteEdits(left.noteEdits, right.noteEdits) &&
+    sameRecord(left.voiceOverrides, right.voiceOverrides) &&
+    sameArray(left.voiceOrder, right.voiceOrder) &&
+    sameRecord(left.voiceLabels, right.voiceLabels) &&
+    sameSet(left.rangeAssignedNoteIds, right.rangeAssignedNoteIds) &&
+    left.assignmentProvenance === right.assignmentProvenance
+  );
+}
+function applyNoteRepair(doc: EditorDocument, next: EditorDocument["noteEdits"]): EditorDocument {
+  return sameNoteEdits(doc.noteEdits, next) ? doc : commitDocument(doc, { noteEdits: next });
+}
 function assignNotes(
   doc: EditorDocument,
   noteIds: readonly string[],
@@ -122,6 +181,24 @@ export function applyEditorCommand(doc: EditorDocument, command: EditorCommand):
     case "assignNotes":
     case "paintNotes":
       return assignNotes(doc, command.noteIds, command.voiceId);
+
+    case "transposeNotes":
+      return applyNoteRepair(
+        doc,
+        transposeNotes(doc.project, doc.noteEdits, command.noteIds, command.semitones),
+      );
+    case "nudgeNotes":
+      return applyNoteRepair(
+        doc,
+        nudgeNotes(doc.project, doc.noteEdits, command.noteIds, command.deltaTicks),
+      );
+    case "resizeNoteEnds":
+      return applyNoteRepair(
+        doc,
+        resizeNoteEnds(doc.project, doc.noteEdits, command.noteIds, command.deltaTicks),
+      );
+    case "deleteNotes":
+      return applyNoteRepair(doc, deleteNotes(doc.project, doc.noteEdits, command.noteIds));
 
     case "createVoice": {
       const voiceId = nextVoiceId(doc.voiceOrder);
