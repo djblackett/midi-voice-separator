@@ -38,6 +38,11 @@ import {
 import { resolveViewCapabilities } from "../features/piano-roll/viewGeometry";
 import { getVoiceFillColor } from "../features/piano-roll/drawPianoRoll";
 import {
+  DEFAULT_NOTE_REPAIR_GRID,
+  noteRepairGridStepTicks,
+  type NoteRepairGrid,
+} from "../features/piano-roll/noteRepairGrid";
+import {
   clampWandReach,
   DEFAULT_WAND_REACH,
   MAX_WAND_REACH,
@@ -267,6 +272,7 @@ export default function App() {
   const [wandReach, setWandReach] = useState(DEFAULT_WAND_REACH);
   const [isAuditionEnabled, setIsAuditionEnabled] = useState(true);
   const [isConfidenceHeatOn, setIsConfidenceHeatOn] = useState(false);
+  const [noteRepairGrid, setNoteRepairGrid] = useState<NoteRepairGrid>(DEFAULT_NOTE_REPAIR_GRID);
   const [pianoRollViewMode, setPianoRollViewMode] = useState<PianoRollViewMode>("piano");
   const currentViewCapabilities = resolveViewCapabilities(pianoRollViewMode);
   const [pitchMarkers, setPitchMarkers] = useState<PitchMarker[]>([]);
@@ -425,6 +431,9 @@ export default function App() {
     setActiveVoiceId((current) => pruneLiveVoiceId(current, liveVoiceIds));
     setSoloVoiceId((current) => pruneLiveVoiceId(current, liveVoiceIds));
   }, [displayedProject]);
+  const noteRepairStepTicks = displayedProject
+    ? noteRepairGridStepTicks(displayedProject.ppq, noteRepairGrid)
+    : 1;
   const selectedNotes = useMemo(
     () => displayedProject?.notes.filter((note) => selectedNoteIds.has(note.id)) ?? [],
     [displayedProject, selectedNoteIds],
@@ -902,6 +911,34 @@ export default function App() {
           event.preventDefault();
           setIsConfidenceHeatOn((current) => !current);
           return;
+        case "repairTransposeUp":
+          event.preventDefault();
+          handleNoteRepairAction("transposeUp");
+          return;
+        case "repairTransposeDown":
+          event.preventDefault();
+          handleNoteRepairAction("transposeDown");
+          return;
+        case "repairNudgeEarlier":
+          event.preventDefault();
+          handleNoteRepairAction("nudgeEarlier");
+          return;
+        case "repairNudgeLater":
+          event.preventDefault();
+          handleNoteRepairAction("nudgeLater");
+          return;
+        case "repairResizeEarlier":
+          event.preventDefault();
+          handleNoteRepairAction("resizeEarlier");
+          return;
+        case "repairResizeLater":
+          event.preventDefault();
+          handleNoteRepairAction("resizeLater");
+          return;
+        case "repairDelete":
+          event.preventDefault();
+          handleNoteRepairAction("delete");
+          return;
         case "activateSideA":
         case "activateSideB": {
           event.preventDefault();
@@ -959,6 +996,8 @@ export default function App() {
         activeSideEditable: !isCompareReadOnly,
         busy: isReassigning,
         comparisonOpen: compareState !== null,
+        repairMode: interactionMode === "repair" && pianoRollViewMode === "piano",
+        hasRepairSelection: selectedNoteIds.size > 0,
       });
       if (command) {
         runKeyboardCommand(command, event);
@@ -2034,6 +2073,62 @@ export default function App() {
     setPaintTool(tool);
   }
 
+  function handleToggleRepairMode() {
+    if (pianoRollViewMode !== "piano") {
+      return;
+    }
+    setInteractionMode((current) => (current === "repair" ? "select" : "repair"));
+  }
+
+  function handleNoteRepairAction(
+    action:
+      | "transposeUp"
+      | "transposeDown"
+      | "nudgeEarlier"
+      | "nudgeLater"
+      | "resizeEarlier"
+      | "resizeLater"
+      | "delete",
+  ) {
+    if (
+      isCompareReadOnly ||
+      interactionMode !== "repair" ||
+      pianoRollViewMode !== "piano" ||
+      selectedNoteIds.size === 0
+    ) {
+      return;
+    }
+    const noteIds = Array.from(selectedNoteIds);
+    switch (action) {
+      case "transposeUp":
+        dispatchEditorCommand({ kind: "transposeNotes", noteIds, semitones: 1 });
+        break;
+      case "transposeDown":
+        dispatchEditorCommand({ kind: "transposeNotes", noteIds, semitones: -1 });
+        break;
+      case "nudgeEarlier":
+        dispatchEditorCommand({ kind: "nudgeNotes", noteIds, deltaTicks: -noteRepairStepTicks });
+        break;
+      case "nudgeLater":
+        dispatchEditorCommand({ kind: "nudgeNotes", noteIds, deltaTicks: noteRepairStepTicks });
+        break;
+      case "resizeEarlier":
+        dispatchEditorCommand({
+          kind: "resizeNoteEnds",
+          noteIds,
+          deltaTicks: -noteRepairStepTicks,
+        });
+        break;
+      case "resizeLater":
+        dispatchEditorCommand({ kind: "resizeNoteEnds", noteIds, deltaTicks: noteRepairStepTicks });
+        break;
+      case "delete":
+        dispatchEditorCommand({ kind: "deleteNotes", noteIds });
+        setSelectedNoteIds(new Set());
+        break;
+    }
+    setExportResult(null);
+  }
   function handleToggleRangeMode() {
     if (interactionMode === "range") {
       setInteractionMode("select");
@@ -2047,7 +2142,10 @@ export default function App() {
 
   function handleSetPianoRollViewMode(nextViewMode: PianoRollViewMode) {
     const targetCapabilities = resolveViewCapabilities(nextViewMode);
-    if (interactionMode === "range" && !targetCapabilities.pitchRangeMarkers) {
+    if (
+      (interactionMode === "range" && !targetCapabilities.pitchRangeMarkers) ||
+      (interactionMode === "repair" && nextViewMode !== "piano")
+    ) {
       return;
     }
     if (interactionMode === "paint" && !supportsPaintTool(targetCapabilities, paintTool)) {
@@ -3161,6 +3259,66 @@ export default function App() {
           ) : (
             <p>{formatSelectedNote(null)}</p>
           )}
+          {interactionMode === "repair" ? (
+            <div className="review-current-actions" aria-label="Selected-note repair actions">
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => handleNoteRepairAction("transposeDown")}
+                disabled={selectedNoteIds.size === 0}
+              >
+                Lower
+              </button>
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => handleNoteRepairAction("transposeUp")}
+                disabled={selectedNoteIds.size === 0}
+              >
+                Raise
+              </button>
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => handleNoteRepairAction("nudgeEarlier")}
+                disabled={selectedNoteIds.size === 0}
+              >
+                Earlier
+              </button>
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => handleNoteRepairAction("nudgeLater")}
+                disabled={selectedNoteIds.size === 0}
+              >
+                Later
+              </button>
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => handleNoteRepairAction("resizeEarlier")}
+                disabled={selectedNoteIds.size === 0}
+              >
+                Shorten
+              </button>
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => handleNoteRepairAction("resizeLater")}
+                disabled={selectedNoteIds.size === 0}
+              >
+                Extend
+              </button>
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => handleNoteRepairAction("delete")}
+                disabled={selectedNoteIds.size === 0}
+              >
+                Delete
+              </button>
+            </div>
+          ) : null}{" "}
           <p className="keyboard-hint">
             Click a note, shift-click to add or remove one, or drag a marquee over many. Press{" "}
             <kbd>1</kbd>-<kbd>9</kbd> to assign the selection to an existing voice. Press{" "}
@@ -3495,8 +3653,14 @@ export default function App() {
               }
               onClick={() => handleSetPianoRollViewMode("voice-lanes")}
               aria-pressed={pianoRollViewMode === "voice-lanes" ? "true" : "false"}
-              disabled={interactionMode === "range"}
-              title={interactionMode === "range" ? RANGE_BLOCKS_VOICE_LANES_MESSAGE : undefined}
+              disabled={interactionMode === "range" || interactionMode === "repair"}
+              title={
+                interactionMode === "range"
+                  ? RANGE_BLOCKS_VOICE_LANES_MESSAGE
+                  : interactionMode === "repair"
+                    ? "Exit Repair mode before switching to Voice lanes."
+                    : undefined
+              }
               aria-describedby={
                 interactionMode === "range" ? RANGE_BLOCKS_VOICE_LANES_HINT_ID : undefined
               }
@@ -3598,6 +3762,118 @@ export default function App() {
                 {playback.blockedReason}
               </span>
             ) : null}
+            <button
+              type="button"
+              className={
+                interactionMode === "repair" ? "secondary-button active" : "secondary-button"
+              }
+              onClick={handleToggleRepairMode}
+              aria-pressed={interactionMode === "repair" ? "true" : "false"}
+              disabled={
+                isCompareReadOnly || (interactionMode !== "repair" && pianoRollViewMode !== "piano")
+              }
+              title={
+                pianoRollViewMode === "voice-lanes"
+                  ? "Repair mode is available in the Piano roll only."
+                  : "Repair selected notes with buttons or keyboard shortcuts"
+              }
+            >
+              {interactionMode === "repair" ? "Repair mode: on" : "Repair mode: off"}
+            </button>
+            {interactionMode === "repair" ? (
+              <div className="paint-toolbar" aria-label="Note repair actions">
+                <label className="paint-size-control">
+                  <input
+                    type="checkbox"
+                    checked={noteRepairGrid.enabled}
+                    onChange={(event) =>
+                      setNoteRepairGrid((current) => ({
+                        ...current,
+                        enabled: event.target.checked,
+                      }))
+                    }
+                  />
+                  Snap
+                </label>
+                <label className="paint-size-control">
+                  Grid
+                  <select
+                    value={noteRepairGrid.denominator}
+                    onChange={(event) =>
+                      setNoteRepairGrid((current) => ({
+                        ...current,
+                        denominator: Number(event.target.value) as NoteRepairGrid["denominator"],
+                      }))
+                    }
+                    aria-label="Repair snap grid"
+                  >
+                    <option value={4}>Quarter</option>
+                    <option value={8}>Eighth</option>
+                    <option value={16}>Sixteenth</option>
+                    <option value={32}>Thirty-second</option>
+                  </select>
+                </label>
+                <span className="paint-voice-chip">
+                  {selectedNoteIds.size} selected · {noteRepairStepTicks} tick step
+                </span>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => handleNoteRepairAction("transposeDown")}
+                  disabled={selectedNoteIds.size === 0}
+                >
+                  − semitone
+                </button>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => handleNoteRepairAction("transposeUp")}
+                  disabled={selectedNoteIds.size === 0}
+                >
+                  + semitone
+                </button>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => handleNoteRepairAction("nudgeEarlier")}
+                  disabled={selectedNoteIds.size === 0}
+                >
+                  Earlier
+                </button>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => handleNoteRepairAction("nudgeLater")}
+                  disabled={selectedNoteIds.size === 0}
+                >
+                  Later
+                </button>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => handleNoteRepairAction("resizeEarlier")}
+                  disabled={selectedNoteIds.size === 0}
+                >
+                  Shorten
+                </button>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => handleNoteRepairAction("resizeLater")}
+                  disabled={selectedNoteIds.size === 0}
+                >
+                  Extend
+                </button>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => handleNoteRepairAction("delete")}
+                  disabled={selectedNoteIds.size === 0}
+                >
+                  Delete selected
+                </button>
+              </div>
+            ) : null}{" "}
             <button
               type="button"
               className={

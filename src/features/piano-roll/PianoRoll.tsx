@@ -85,7 +85,7 @@ const MARQUEE_THRESHOLD_PX = 4;
 const ZOOM_FACTOR_PER_WHEEL_NOTCH = 1.2;
 const MARKER_HIT_RADIUS_PX = 14;
 
-export type InteractionMode = "select" | "paint" | "range";
+export type InteractionMode = "select" | "paint" | "range" | "repair";
 export type PianoRollViewMode = "piano" | "voice-lanes";
 
 export interface LinkedLaneRevealRequest {

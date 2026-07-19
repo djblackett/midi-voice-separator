@@ -30,7 +30,14 @@ export type KeyboardCommandId =
   | "assignVoice8"
   | "assignVoice9"
   | "activateSideA"
-  | "activateSideB";
+  | "activateSideB"
+  | "repairTransposeUp"
+  | "repairTransposeDown"
+  | "repairNudgeEarlier"
+  | "repairNudgeLater"
+  | "repairResizeEarlier"
+  | "repairResizeLater"
+  | "repairDelete";
 
 /** A modifier of `undefined` means "don't care"; `true`/`false` must match. */
 export interface KeyChord {
@@ -58,6 +65,10 @@ export interface KeyboardContext {
   readonly busy: boolean;
   /** A comparison workspace is open (side switching only applies then). */
   readonly comparisonOpen: boolean;
+  /** Repair bindings are active only in piano-only Repair mode. */
+  readonly repairMode?: boolean;
+  /** Repair bindings require an authorized selected note. */
+  readonly hasRepairSelection?: boolean;
 }
 
 interface CommandSpec {
@@ -73,8 +84,84 @@ interface CommandSpec {
   readonly mutating: boolean;
   /** Allowed to fire on auto-repeat when the key is held. */
   readonly repeatable?: boolean;
+  readonly requiresRepairMode?: boolean;
+  readonly requiresRepairSelection?: boolean;
 }
 
+const repairSpecs: readonly CommandSpec[] = [
+  {
+    id: "repairTransposeUp",
+    chord: { key: "ArrowUp", shift: false },
+    requiresProject: true,
+    requiresEditable: true,
+    mutating: true,
+    requiresRepairMode: true,
+    requiresRepairSelection: true,
+  },
+  {
+    id: "repairTransposeDown",
+    chord: { key: "ArrowDown", shift: false },
+    requiresProject: true,
+    requiresEditable: true,
+    mutating: true,
+    requiresRepairMode: true,
+    requiresRepairSelection: true,
+  },
+  {
+    id: "repairNudgeEarlier",
+    chord: { key: "ArrowLeft", shift: false },
+    requiresProject: true,
+    requiresEditable: true,
+    mutating: true,
+    requiresRepairMode: true,
+    requiresRepairSelection: true,
+  },
+  {
+    id: "repairNudgeLater",
+    chord: { key: "ArrowRight", shift: false },
+    requiresProject: true,
+    requiresEditable: true,
+    mutating: true,
+    requiresRepairMode: true,
+    requiresRepairSelection: true,
+  },
+  {
+    id: "repairResizeEarlier",
+    chord: { key: "ArrowLeft", shift: true },
+    requiresProject: true,
+    requiresEditable: true,
+    mutating: true,
+    requiresRepairMode: true,
+    requiresRepairSelection: true,
+  },
+  {
+    id: "repairResizeLater",
+    chord: { key: "ArrowRight", shift: true },
+    requiresProject: true,
+    requiresEditable: true,
+    mutating: true,
+    requiresRepairMode: true,
+    requiresRepairSelection: true,
+  },
+  {
+    id: "repairDelete",
+    chord: { key: "Delete" },
+    requiresProject: true,
+    requiresEditable: true,
+    mutating: true,
+    requiresRepairMode: true,
+    requiresRepairSelection: true,
+  },
+  {
+    id: "repairDelete",
+    chord: { key: "Backspace" },
+    requiresProject: true,
+    requiresEditable: true,
+    mutating: true,
+    requiresRepairMode: true,
+    requiresRepairSelection: true,
+  },
+];
 const assignVoiceSpecs: CommandSpec[] = Array.from({ length: 9 }, (_, index) => ({
   id: `assignVoice${index + 1}` as KeyboardCommandId,
   chord: { key: String(index + 1) },
@@ -198,6 +285,7 @@ const COMMAND_SPECS: readonly CommandSpec[] = [
     mutating: false,
   },
   ...assignVoiceSpecs,
+  ...repairSpecs,
 ];
 
 function matchesModifier(required: boolean | undefined, actual: boolean): boolean {
@@ -238,6 +326,15 @@ export function resolveKeyboardCommand(
   // opt in (undo/redo, brush size, voice assign, flagged stepping) should fire
   // repeatedly. Toggles and tool switches fire once per press.
   if (event.repeat && !spec.repeatable) {
+    return null;
+  }
+  if (spec.mutating && context.busy) {
+    return null;
+  }
+  if (spec.requiresRepairMode && !context.repairMode) {
+    return null;
+  }
+  if (spec.requiresRepairSelection && !context.hasRepairSelection) {
     return null;
   }
   if (spec.requiresProject && !context.hasProject) {
