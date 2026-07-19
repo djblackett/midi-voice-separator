@@ -43,7 +43,7 @@ Primary stack:
   click/Shift/marquee selection, context and smart actions, Pencil/Brush/Lasso/Wand painting,
   audition, ruler gestures, pointer cancellation, and canvas lifecycle. View differences come from
   bound geometry/capabilities rather than forked handlers. Exports
-  `InteractionMode = "select" | "paint" | "range"`.
+  `InteractionMode = "select" | "paint" | "range" | "repair"`.
 - `src/features/piano-roll/viewGeometry.ts`: canonical M15 geometry/capability seam. It binds the
   active gutter, note rectangles, point/rectangle/brush/lasso queries, reveal targets, and optional
   lane rows while requiring callers to pass the authorized `MidiNote[]` query set explicitly.
@@ -77,6 +77,12 @@ Primary stack:
   gesture, the right-click context menu, and the wand paint tool.
 - `src/features/piano-roll/hitTest.ts`: piano-roll point and rectangle hit
   testing.
+- `src/domain/midi/noteEdits.ts`, `noteTransforms.ts`, and `noteContentDiff.ts`: sparse content
+  correction state, semantic transformations, and same-lineage content diffs. Do not mutate base
+  `MidiProject.notes` or introduce a second materialization path.
+- `src/features/piano-roll/noteRepairGrid.ts`, `noteRepairGeometry.ts`, and
+  `noteRepairGesture.ts`: local snap preferences plus pure, currently mostly-unwired repair hit
+  geometry and ordered pointer-intent resolution for C2/C3.
 - `src/features/piano-roll/selection.ts`: pure selection-state resolution for
   click/shift-click/marquee gestures (kept separate from PianoRoll so it's
   unit-testable without a DOM/canvas).
@@ -207,6 +213,15 @@ manual-reimport reminder for that exact revision without disabling export for an
 report. Feature 9 D1 browser coverage now covers every verdict and stale-state removal. The native
 WebView bridge additionally proves real export verification plus comparable/unrelated external
 comparison IPC; Feature 8/9 D2 manual evidence remains.
+
+The post-master-plan lightweight Note Repair extension (`NOTE_REPAIR_PLAN.md`) is underway.
+A1-A4 and B1-B3 are complete: immutable base notes use a sparse `noteEdits` layer in
+`EditorDocument`; all display/playback/rerun/export projections materialize that layer; and the
+piano-only Repair mode exposes snap-aware, undoable keyboard/button transpose, nudge, resize, and
+delete actions. C1's pure repair geometry and pointer-intent resolver are complete; C2-C3 direct
+manipulation remain pending. Keep note edits on the one materializer/command path, and preserve
+Repair's explicit exit before Voice lanes. Note creation and velocity remain evidence-gated so this
+does not expand into a general-purpose DAW.
 
 ## Progress Log
 
