@@ -146,6 +146,8 @@ import {
   formatPercussionDelta,
   toDiffSide,
 } from "../domain/midi/assignmentDiff";
+import { diffNoteContent } from "../domain/midi/noteContentDiff";
+import { pruneLiveNoteIds, pruneLiveVoiceId } from "../domain/midi/liveReferences";
 import { resolveCrossImportPaneOverlay } from "./editor/crossImportPaneOverlay";
 import { buildTempoMap, tickToSeconds } from "../domain/midi/tempoMap";
 import {
@@ -343,7 +345,7 @@ export default function App() {
   }, [currentExportTarget.branchId, currentExportTarget.documentId, currentExportTarget.revision]);
   const displayedProject = useMemo(
     () => materializeEditorProject({ project, noteEdits, voiceOverrides, voiceOrder, voiceLabels }),
-    [project, voiceOverrides, voiceOrder, voiceLabels],
+    [project, noteEdits, voiceOverrides, voiceOrder, voiceLabels],
   );
   const crossImportTarget = useMemo(
     () =>
@@ -415,6 +417,14 @@ export default function App() {
       );
     }
   }, [compareState, crossImportState.status]);
+  useEffect(() => {
+    const liveNoteIds = new Set(displayedProject?.notes.map((note) => note.id) ?? []);
+    const liveVoiceIds = new Set(displayedProject?.voices.map((voice) => voice.id) ?? []);
+    setSelectedNoteIds((current) => pruneLiveNoteIds(current, liveNoteIds));
+    setSkippedReviewNoteIds((current) => pruneLiveNoteIds(current, liveNoteIds));
+    setActiveVoiceId((current) => pruneLiveVoiceId(current, liveVoiceIds));
+    setSoloVoiceId((current) => pruneLiveVoiceId(current, liveVoiceIds));
+  }, [displayedProject]);
   const selectedNotes = useMemo(
     () => displayedProject?.notes.filter((note) => selectedNoteIds.has(note.id)) ?? [],
     [displayedProject, selectedNoteIds],
@@ -549,6 +559,17 @@ export default function App() {
       return null;
     }
     return diffAssignments(targetSide, currentSide);
+  }, [diffReference, project, noteEdits, voiceOverrides, voiceOrder, voiceLabels, editorDocument]);
+  const noteContentDiffResult = useMemo(() => {
+    if (!diffReference) {
+      return null;
+    }
+    const targetSide = toDiffSide(diffReference.state, diffReference.assignmentProvenance);
+    const currentSide = toDiffSide(
+      { project, noteEdits, voiceOverrides, voiceOrder, voiceLabels },
+      editorDocument.assignmentProvenance,
+    );
+    return targetSide && currentSide ? diffNoteContent(targetSide.notes, currentSide.notes) : null;
   }, [diffReference, project, noteEdits, voiceOverrides, voiceOrder, voiceLabels, editorDocument]);
   const exportReadinessSummary = useMemo(
     () =>
@@ -3026,6 +3047,22 @@ export default function App() {
                   <dd>{formatConfidenceDelta(assignmentDiffResult)}</dd>
                 </div>
               </dl>
+              {noteContentDiffResult ? (
+                <dl className="diff-summary-stats" aria-label="Note content changes">
+                  <div>
+                    <dt>Notes content-edited</dt>
+                    <dd>{noteContentDiffResult.changed.length}</dd>
+                  </div>
+                  <div>
+                    <dt>Notes added</dt>
+                    <dd>{noteContentDiffResult.addedNoteIds.length}</dd>
+                  </div>
+                  <div>
+                    <dt>Notes deleted</dt>
+                    <dd>{noteContentDiffResult.deletedNoteIds.length}</dd>
+                  </div>
+                </dl>
+              ) : null}{" "}
               {assignmentDiffResult.percussionDelta ? (
                 <p className="diff-summary-note">
                   {formatPercussionDelta(assignmentDiffResult.percussionDelta)}
