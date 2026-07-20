@@ -1689,6 +1689,7 @@ export default function App() {
           activeVoiceId={isReferencePane ? null : activeVoiceId}
           onPaintNotes={editable ? handlePaintNotes : () => {}}
           onMoveNotes={editable ? handleRepairMove : () => {}}
+          onResizeNoteEnds={editable ? handleRepairResize : () => {}}
           repairGrid={noteRepairGrid}
           paintTool={paintTool}
           brushRadius={brushRadius}
@@ -2092,6 +2093,11 @@ export default function App() {
       return;
     }
     dispatchEditorCommand({ kind: "moveNotes", noteIds, deltaTicks, deltaPitch });
+    setExportResult(null);
+  }
+  function handleRepairResize(noteIds: string[], deltaTicks: number) {
+    if (isCompareReadOnly || interactionMode !== "repair" || pianoRollViewMode !== "piano") return;
+    dispatchEditorCommand({ kind: "resizeNoteEnds", noteIds, deltaTicks });
     setExportResult(null);
   }
   function handleNoteRepairAction(
@@ -4187,6 +4193,9 @@ export default function App() {
               activeVoiceId={singleComparisonPane.kind === "reference" ? null : activeVoiceId}
               onPaintNotes={singleComparisonPane.kind === "reference" ? () => {} : handlePaintNotes}
               onMoveNotes={singleComparisonPane.kind === "reference" ? () => {} : handleRepairMove}
+              onResizeNoteEnds={
+                singleComparisonPane.kind === "reference" ? () => {} : handleRepairResize
+              }
               repairGrid={noteRepairGrid}
               paintTool={paintTool}
               brushRadius={brushRadius}

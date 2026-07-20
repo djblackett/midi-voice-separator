@@ -64,6 +64,30 @@ test.describe("keyboard and drag note repair", () => {
     await expect(page.locator(".selection-details dl")).toContainText("0-240");
   });
 
+  test("a right-edge drag resizes the selected note and undo restores its end", async ({
+    page,
+  }) => {
+    await installFakeTauri(page, { importedProject: project });
+    await page.goto("/");
+    await importFixture(page);
+
+    await page.getByLabel("Select notes in Voice 1").click();
+    await page.getByRole("button", { name: "Repair mode: off" }).click();
+    const canvas = page.getByLabel("Piano roll note visualization");
+    await canvas.scrollIntoViewIfNeeded();
+    const box = await canvas.boundingBox();
+    if (!box) throw new Error("Piano roll canvas has no box");
+    const gutter = 56;
+    const noteEndX = gutter + (240 / 960) * (box.width - gutter);
+    await page.mouse.move(box.x + noteEndX - 2, box.y + box.height * 0.5);
+    await page.mouse.down();
+    await page.mouse.move(box.x + noteEndX - 90, box.y + box.height * 0.5);
+    await page.mouse.up();
+
+    await expect(page.locator(".selection-details dl")).not.toContainText("0-240");
+    await page.getByRole("button", { name: "Undo" }).click();
+    await expect(page.locator(".selection-details dl")).toContainText("0-240");
+  });
   test("Repair mode is unavailable from Voice lanes", async ({ page }) => {
     await installFakeTauri(page, { importedProject: project });
     await page.goto("/");
