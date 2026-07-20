@@ -218,8 +218,8 @@ The post-master-plan lightweight Note Repair extension (`NOTE_REPAIR_PLAN.md`) i
 A1-A4 and B1-B3 are complete: immutable base notes use a sparse `noteEdits` layer in
 `EditorDocument`; all display/playback/rerun/export projections materialize that layer; and the
 piano-only Repair mode exposes snap-aware, undoable keyboard/button transpose, nudge, resize, and
-delete actions. C1's pure repair geometry and pointer-intent resolver are complete; C2-C3 direct
-manipulation remain pending. Keep note edits on the one materializer/command path, and preserve
+delete actions. C1-C3 are complete: selected piano notes can move or resize through transient,
+snapped previews that commit once on release and cancel on editor-state transitions. Keep note edits on the one materializer/command path, and preserve
 Repair's explicit exit before Voice lanes. Note creation and velocity remain evidence-gated so this
 does not expand into a general-purpose DAW.
 

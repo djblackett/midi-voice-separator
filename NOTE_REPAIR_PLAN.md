@@ -4,7 +4,7 @@ Depends on: `NEXT_FEATURES_MASTER_PLAN.md` (M1-M3, M7, M11-M18),
 `VOICE_LANE_PARITY_PLAN.md`, `CONTENT_BASED_NOTE_MATCHING_PLAN.md`, and
 `EXPORT_ROUNDTRIP_VERIFICATION_PLAN.md`.
 
-Status: implementation underway — A1-A4, B1-B3, and C1 are complete. C2 pointer-drag wiring is next.
+Status: implementation paused for the mandatory real-file C3 trial — A1-A4, B1-B3, and C1-C3 are complete.
 
 This is a post-master-plan product extension. It deliberately adds a small note-correction
 workflow to the separator; it does not turn the application into a general-purpose DAW.
@@ -504,7 +504,7 @@ touched.
 At B3 the application already provides a useful small-repair workflow without pointer-edit
 complexity.
 
-### Phase C - Direct manipulation — C1 complete (`e39235e`); C2-C3 pending
+### Phase C - Direct manipulation — complete (`e39235e`, `544d813`, `6f3ba3a`, `879b108`); mandatory manual trial pending
 
 - **C1. Pointer intent and repair geometry (mostly unwired).** Add resize-handle hit zones,
   pitch/time delta conversion, rational snap, group clamp previews, and a single pointer-intent
