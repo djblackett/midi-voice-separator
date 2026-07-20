@@ -11,7 +11,21 @@ async function importFixture(page: Page) {
   await page.waitForSelector(".voice-legend");
 }
 
-test.describe("keyboard note repair", () => {
+async function dragSelectedNoteRight(page: Page) {
+  const canvas = page.getByLabel("Piano roll note visualization");
+  await canvas.scrollIntoViewIfNeeded();
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error("Piano roll canvas has no box");
+  // The fixture's only note spans its source duration. Starting at one quarter
+  // width guarantees a body hit; the drag is intentionally large enough to cross
+  // the active snap threshold without depending on fixture timing defaults.
+  await page.mouse.move(box.x + box.width * 0.25, box.y + box.height * 0.5);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.75, box.y + box.height * 0.5);
+  await page.mouse.up();
+}
+
+test.describe("keyboard and drag note repair", () => {
   test("transpose materializes in the inspector and is undoable and redoable", async ({ page }) => {
     await installFakeTauri(page, { importedProject: project });
     await page.goto("/");
@@ -32,6 +46,22 @@ test.describe("keyboard note repair", () => {
 
     await page.getByRole("button", { name: "Redo" }).click();
     await expect(page.locator(".selection-details dl")).toContainText("61");
+  });
+
+  test("a selected-note body drag commits one snapped move and undo restores it", async ({
+    page,
+  }) => {
+    await installFakeTauri(page, { importedProject: project });
+    await page.goto("/");
+    await importFixture(page);
+
+    await page.getByLabel("Select notes in Voice 1").click();
+    await page.getByRole("button", { name: "Repair mode: off" }).click();
+    await dragSelectedNoteRight(page);
+
+    await expect(page.locator(".selection-details dl")).not.toContainText("0-240");
+    await page.getByRole("button", { name: "Undo" }).click();
+    await expect(page.locator(".selection-details dl")).toContainText("0-240");
   });
 
   test("Repair mode is unavailable from Voice lanes", async ({ page }) => {

@@ -35,6 +35,12 @@ import {
 } from "./laneViewport";
 import { resolvePencilPaintAnchor, resolveWandPaintTarget, shouldPaintNote } from "./paint";
 import {
+  clampMovePreviewDelta,
+  repairHitKindAtPoint,
+  snapRepairDeltaTicks,
+} from "./noteRepairGeometry";
+import { DEFAULT_NOTE_REPAIR_GRID, type NoteRepairGrid } from "./noteRepairGrid";
+import {
   DEFAULT_BRUSH_RADIUS,
   stepBrushRadius,
   supportsPaintTool,
@@ -101,6 +107,9 @@ interface PianoRollProps {
   interactionMode?: InteractionMode;
   activeVoiceId?: string | null;
   onPaintNotes?: (noteIds: string[]) => void;
+  /** One completed piano-only repair move; preview remains local to this component. */
+  onMoveNotes?: (noteIds: string[], deltaTicks: number, deltaPitch: number) => void;
+  repairGrid?: NoteRepairGrid;
   /** Which paint sub-tool a paint-mode stroke uses. */
   paintTool?: PaintTool;
   /** Radius in px of the round brush tool's cursor/hit area. */
@@ -164,6 +173,8 @@ export function PianoRoll({
   interactionMode = "select",
   activeVoiceId = null,
   onPaintNotes = () => {},
+  onMoveNotes = () => {},
+  repairGrid = DEFAULT_NOTE_REPAIR_GRID,
   paintTool = "brush",
   brushRadius = DEFAULT_BRUSH_RADIUS,
   onBrushRadiusChange = () => {},
@@ -209,6 +220,11 @@ export function PianoRoll({
   const [isLegendCollapsed, setIsLegendCollapsed] = useState(false);
   const [marqueeRect, setMarqueeRect] = useState<MarqueeRect | null>(null);
   const [timeRangeDraft, setTimeRangeDraft] = useState<TickWindow | null>(null);
+  const [repairMovePreview, setRepairMovePreview] = useState<{
+    readonly noteIds: readonly string[];
+    readonly tickDelta: number;
+    readonly pitchDelta: number;
+  } | null>(null);
   const [hoveredNote, setHoveredNote] = useState<{ note: MidiNote; point: PianoRollPoint } | null>(
     null,
   );
@@ -264,6 +280,14 @@ export function PianoRoll({
     point: { x: number; y: number };
     additive: boolean;
     movedPastThreshold: boolean;
+  } | null>(null);
+  const repairMoveRef = useRef<{
+    readonly pointerId: number;
+    readonly noteIds: readonly string[];
+    readonly anchorTick: number;
+    readonly anchorPitch: number;
+    deltaTicks: number;
+    deltaPitch: number;
   } | null>(null);
   const isPaintingRef = useRef(false);
   const paintedNoteIdsRef = useRef<Map<string, string>>(new Map());
@@ -421,16 +445,50 @@ export function PianoRoll({
     );
   }, [linkedLaneReveal, viewMode, laneViewportContext, commitLaneViewport]);
 
-  const interactionProject = useMemo(() => {
-    if (!project || !onlyChangedNotes) {
+  const previewProject = useMemo(() => {
+    if (!project || !repairMovePreview) {
       return project;
     }
+    const movedIds = new Set(repairMovePreview.noteIds);
     return {
       ...project,
-      notes: project.notes.filter((note) => changedNoteIds.has(note.id)),
+      notes: project.notes.map((note) =>
+        !movedIds.has(note.id)
+          ? note
+          : {
+              ...note,
+              pitch: note.pitch + repairMovePreview.pitchDelta,
+              startTick: note.startTick + repairMovePreview.tickDelta,
+              endTick: note.endTick + repairMovePreview.tickDelta,
+              durationTicks: note.durationTicks,
+            },
+      ),
     };
-  }, [project, onlyChangedNotes, changedNoteIds]);
+  }, [project, repairMovePreview]);
+  const interactionProject = useMemo(() => {
+    if (!previewProject || !onlyChangedNotes) {
+      return previewProject;
+    }
+    return {
+      ...previewProject,
+      notes: previewProject.notes.filter((note) => changedNoteIds.has(note.id)),
+    };
+  }, [previewProject, onlyChangedNotes, changedNoteIds]);
 
+  useEffect(() => {
+    const drag = repairMoveRef.current;
+    if (
+      drag &&
+      (interactionMode !== "repair" ||
+        viewMode !== "piano" ||
+        readOnly ||
+        !project ||
+        drag.noteIds.some((noteId) => !selectedNoteIds.has(noteId)))
+    ) {
+      repairMoveRef.current = null;
+      setRepairMovePreview(null);
+    }
+  }, [interactionMode, viewMode, readOnly, project, selectedNoteIds]);
   const tickRange = useMemo(() => {
     if (!project) {
       return undefined;
@@ -564,7 +622,7 @@ export function PianoRoll({
     if (viewMode === "voice-lanes") {
       drawVoiceLanes(
         context,
-        project,
+        previewProject,
         viewport,
         viewGeometry,
         effectiveSelection,
@@ -584,7 +642,7 @@ export function PianoRoll({
 
     drawPianoRoll(
       context,
-      project,
+      previewProject,
       viewport,
       effectiveSelection,
       marqueeRect,
@@ -990,6 +1048,35 @@ export function PianoRoll({
     );
   }
 
+  function repairTickAtPoint(point: PianoRollPoint): number {
+    const rollViewport = {
+      ...viewport,
+      width: Math.max(1, viewport.width - viewGeometry.gutterWidth),
+    };
+    return xToTick(point.x - viewGeometry.gutterWidth, rollViewport);
+  }
+
+  function updateRepairMove(point: PianoRollPoint, bypassSnap: boolean) {
+    const drag = repairMoveRef.current;
+    if (!drag || !project) {
+      return;
+    }
+    const selected = project.notes.filter((note) => drag.noteIds.includes(note.id));
+    const desired = {
+      tickDelta: snapRepairDeltaTicks(
+        drag.anchorTick,
+        repairTickAtPoint(point) - drag.anchorTick,
+        project.ppq,
+        repairGrid,
+        bypassSnap,
+      ),
+      pitchDelta: yToPitch(point.y, viewport) - drag.anchorPitch,
+    };
+    const delta = clampMovePreviewDelta(selected, desired);
+    drag.deltaTicks = delta.tickDelta;
+    drag.deltaPitch = delta.pitchDelta;
+    setRepairMovePreview({ noteIds: drag.noteIds, ...delta });
+  }
   function handlePointerDown(event: ReactPointerEvent<HTMLCanvasElement>) {
     // Only the primary button starts a gesture — a right-click opens the
     // context menu (its own event) and must not paint or start a marquee.
@@ -1001,6 +1088,29 @@ export function PianoRoll({
     setHoveredNote(null);
     setContextMenu(null);
 
+    if (interactionMode === "repair" && !readOnly && viewMode === "piano" && project) {
+      const point = pointFromEvent(event);
+      const note = hitTestActiveNote(point);
+      const rect = note ? viewGeometry.noteRect(note) : null;
+      if (
+        note &&
+        rect &&
+        selectedNoteIds.has(note.id) &&
+        repairHitKindAtPoint(point, rect) === "body"
+      ) {
+        const noteIds = authorizedSelectedNoteIds;
+        repairMoveRef.current = {
+          pointerId: event.pointerId,
+          noteIds,
+          anchorTick: repairTickAtPoint(point),
+          anchorPitch: yToPitch(point.y, viewport),
+          deltaTicks: 0,
+          deltaPitch: 0,
+        };
+        setRepairMovePreview({ noteIds, tickDelta: 0, pitchDelta: 0 });
+        return;
+      }
+    }
     if (isPitchRangeGestureActive) {
       const point = pointFromEvent(event);
       const markerId =
@@ -1088,6 +1198,11 @@ export function PianoRoll({
       return;
     }
 
+    const repairMove = repairMoveRef.current;
+    if (repairMove?.pointerId === event.pointerId) {
+      updateRepairMove(pointFromEvent(event), event.altKey);
+      return;
+    }
     const dragStart = dragStartRef.current;
     if (!dragStart) {
       const point = pointFromEvent(event);
@@ -1139,6 +1254,13 @@ export function PianoRoll({
       return;
     }
 
+    const repairMove = repairMoveRef.current;
+    if (repairMove?.pointerId === event.pointerId) {
+      repairMoveRef.current = null;
+      setRepairMovePreview(null);
+      onMoveNotes([...repairMove.noteIds], repairMove.deltaTicks, repairMove.deltaPitch);
+      return;
+    }
     const dragStart = dragStartRef.current;
     if (!dragStart) {
       return;
@@ -1185,6 +1307,8 @@ export function PianoRoll({
   }
 
   function handleCanvasPointerCancel() {
+    repairMoveRef.current = null;
+    setRepairMovePreview(null);
     draggedMarkerIdRef.current = null;
     dragStartRef.current = null;
     setMarqueeRect(null);

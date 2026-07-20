@@ -1688,6 +1688,8 @@ export default function App() {
           interactionMode={isReferencePane ? "select" : interactionMode}
           activeVoiceId={isReferencePane ? null : activeVoiceId}
           onPaintNotes={editable ? handlePaintNotes : () => {}}
+          onMoveNotes={editable ? handleRepairMove : () => {}}
+          repairGrid={noteRepairGrid}
           paintTool={paintTool}
           brushRadius={brushRadius}
           onBrushRadiusChange={setBrushRadius}
@@ -2080,6 +2082,18 @@ export default function App() {
     setInteractionMode((current) => (current === "repair" ? "select" : "repair"));
   }
 
+  function handleRepairMove(noteIds: string[], deltaTicks: number, deltaPitch: number) {
+    if (
+      isCompareReadOnly ||
+      interactionMode !== "repair" ||
+      pianoRollViewMode !== "piano" ||
+      noteIds.length === 0
+    ) {
+      return;
+    }
+    dispatchEditorCommand({ kind: "moveNotes", noteIds, deltaTicks, deltaPitch });
+    setExportResult(null);
+  }
   function handleNoteRepairAction(
     action:
       | "transposeUp"
@@ -4172,6 +4186,8 @@ export default function App() {
               }
               activeVoiceId={singleComparisonPane.kind === "reference" ? null : activeVoiceId}
               onPaintNotes={singleComparisonPane.kind === "reference" ? () => {} : handlePaintNotes}
+              onMoveNotes={singleComparisonPane.kind === "reference" ? () => {} : handleRepairMove}
+              repairGrid={noteRepairGrid}
               paintTool={paintTool}
               brushRadius={brushRadius}
               onBrushRadiusChange={setBrushRadius}
