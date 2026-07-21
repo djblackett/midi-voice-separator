@@ -17,6 +17,35 @@ function voiceRow(page: Page, label: string) {
     .filter({ has: page.getByLabel(`Select notes in ${label}`, { exact: true }) });
 }
 
+test("a note deletion during rerun is preserved and cannot be resurrected", async ({ page }) => {
+  let resolveRerun: ((project: typeof twoVoiceProject) => void) | null = null;
+
+  await installFakeTauri(page, {
+    importedProject: twoVoiceProject,
+    reassign: () =>
+      new Promise((resolve) => {
+        resolveRerun = resolve;
+      }),
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Import MIDI" }).click();
+  await page.waitForSelector(".voice-legend");
+
+  await page.getByRole("button", { name: "Re-run separation" }).click();
+  await expect.poll(() => resolveRerun !== null).toBe(true);
+
+  await page.getByLabel("Select notes in Voice 1").click();
+  await page.getByRole("button", { name: "Repair mode: off" }).click();
+  await page.keyboard.press("Delete");
+  await expect(voiceRow(page, "Voice 1")).toContainText("0 notes");
+
+  resolveRerun!(twoVoiceProject);
+
+  await expect(page.getByRole("alert")).toContainText(
+    "Your edit during rerun was kept; rerun result dropped — rerun again.",
+  );
+  await expect(voiceRow(page, "Voice 1")).toContainText("0 notes");
+});
 test("an edit during rerun is preserved and drops the stale rerun result", async ({ page }) => {
   let resolveRerun: ((project: typeof twoVoiceProject) => void) | null = null;
 

@@ -328,9 +328,6 @@ export function resolveKeyboardCommand(
   if (event.repeat && !spec.repeatable) {
     return null;
   }
-  if (spec.mutating && context.busy) {
-    return null;
-  }
   if (spec.requiresRepairMode && !context.repairMode) {
     return null;
   }
