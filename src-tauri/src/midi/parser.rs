@@ -282,7 +282,7 @@ fn apply_track_name_labels(
     track_names: &[Option<String>],
     has_exported_voice_tracks: bool,
 ) {
-    let note_bearing_tracks: HashSet<usize> =
+    let note_bearing_tracks: HashSet<i64> =
         notes.iter().map(|note| note.source_track_index).collect();
     if note_bearing_tracks.len() < 2 && !has_exported_voice_tracks {
         return;
@@ -290,7 +290,7 @@ fn apply_track_name_labels(
 
     let mut times_used: HashMap<String, usize> = HashMap::new();
     for voice in voices.iter_mut() {
-        let mut counts: HashMap<usize, usize> = HashMap::new();
+        let mut counts: HashMap<i64, usize> = HashMap::new();
         for note in notes.iter().filter(|note| note.voice_id == voice.id) {
             *counts.entry(note.source_track_index).or_default() += 1;
         }
@@ -301,6 +301,7 @@ fn apply_track_name_labels(
             .max_by(|left, right| left.1.cmp(&right.1).then(right.0.cmp(&left.0)))
             .map(|(track_index, _)| track_index);
         let Some(name) = majority_track
+            .and_then(|track_index| usize::try_from(track_index).ok())
             .and_then(|track_index| track_names.get(track_index))
             .and_then(|name| name.as_deref())
         else {
@@ -543,7 +544,7 @@ fn push_note(
             pitch = context.pitch
         ),
         voice_id: context.voice_id.unwrap_or_default().to_string(),
-        source_track_index: context.track_index,
+        source_track_index: context.track_index as i64,
         channel: context.channel,
         pitch: context.pitch,
         velocity: active_note.velocity,

@@ -65,7 +65,10 @@ pub struct StrategySuggestionDto {
 pub struct MidiNoteDto {
     pub id: String,
     pub voice_id: String,
-    pub source_track_index: usize,
+    /// The imported track this note came from, or a negative sentinel for a
+    /// note the editor created. It is provenance only: it never takes part in
+    /// content matching, export partitioning, or the round-trip promise.
+    pub source_track_index: i64,
     pub channel: u8,
     pub pitch: u8,
     pub velocity: u8,

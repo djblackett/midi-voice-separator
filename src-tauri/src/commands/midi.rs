@@ -561,6 +561,30 @@ mod tests {
     }
 
     #[test]
+    fn export_midi_verifies_a_project_containing_editor_created_notes() {
+        let path = unique_export_path("editor-created-note");
+        let mut input = project();
+        // An editor-drawn note carries the negative source-track sentinel: it
+        // came from no imported track, and that provenance must not block
+        // encoding, reimport, or strict verification.
+        let mut created = note("editor:A:1", "voice-1", 67, 480, 720);
+        created.source_track_index = -1;
+        created.assignment_reason = AssignmentReason::UserLocked;
+        input.notes.push(created);
+        input.voices[0].note_count = 2;
+
+        let result = export_midi(path.display().to_string(), input)
+            .expect("a drawn note should export like any other");
+
+        assert_eq!(result.note_count, 2);
+        assert_eq!(
+            result.verification.status,
+            RoundTripVerificationStatusDto::Verified
+        );
+        std::fs::remove_file(path).expect("export should be removable");
+    }
+
+    #[test]
     fn export_midi_reports_crossing_duplicate_end_pairing_after_reading_the_written_file() {
         let path = unique_export_path("crossing-duplicates");
         let mut input = project();

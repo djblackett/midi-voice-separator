@@ -54,8 +54,10 @@ describe("native Tauri IPC bridge", () => {
       os.tmpdir(),
       "chiptune-voice-separator-native-e2e-unrelated.mid",
     );
+    const drawnNotePath = path.join(os.tmpdir(), "chiptune-voice-separator-native-e2e-drawn.mid");
     rmSync(outputPath, { force: true });
     rmSync(unrelatedPath, { force: true });
+    rmSync(drawnNotePath, { force: true });
 
     try {
       const exportResult = await browser.execute(
@@ -120,9 +122,41 @@ describe("native Tauri IPC bridge", () => {
       );
       assert.equal(unrelatedComparison.correspondence.comparable, false);
       assert.equal(unrelatedComparison.correspondence.incomparableReason, "INSUFFICIENT_COVERAGE");
+
+      // A note drawn in Repair mode carries the negative editor-created
+      // source-track sentinel. This is the only check that it survives the
+      // real serde boundary rather than being rejected before export.
+      const withDrawnNote = {
+        ...project,
+        durationTicks: Math.max(project.durationTicks, 1440),
+        notes: [
+          ...project.notes,
+          {
+            ...project.notes[0],
+            id: "editor:native:drawn",
+            sourceTrackIndex: -1,
+            pitch: 67,
+            startTick: 960,
+            endTick: 1440,
+            durationTicks: 480,
+            assignmentConfidence: 1,
+            assignmentReason: "USER_LOCKED",
+          },
+        ],
+      };
+      const drawnExport = await browser.execute(
+        async (exportPath, exportProject) =>
+          window.__TAURI__.core.invoke("export_midi", { path: exportPath, project: exportProject }),
+        drawnNotePath,
+        withDrawnNote,
+      );
+      assert.equal(drawnExport.noteCount, 3);
+      assert.equal(drawnExport.verification.status, "VERIFIED");
+      assert.equal(drawnExport.verification.noteSummary.contentPreserved, true);
     } finally {
       rmSync(outputPath, { force: true });
       rmSync(unrelatedPath, { force: true });
+      rmSync(drawnNotePath, { force: true });
     }
   });
 
