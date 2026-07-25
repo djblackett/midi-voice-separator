@@ -1,8 +1,9 @@
 import { applyRangePatchPreservingHandCorrections } from "../../domain/midi/rangeRules";
 import { nextVoiceId } from "../../domain/midi/voiceManagement";
 import type { MidiProject } from "../../domain/midi/midiProject";
-import { emptyNoteEdits } from "../../domain/midi/noteEdits";
+import { emptyNoteEdits, type EditorCreatedNote } from "../../domain/midi/noteEdits";
 import {
+  createNote,
   deleteNotes,
   moveNotes,
   nudgeNotes,
@@ -45,6 +46,7 @@ export type EditorCommand =
       readonly deltaTicks: number;
     }
   | { readonly kind: "deleteNotes"; readonly noteIds: readonly string[] }
+  | { readonly kind: "createNote"; readonly note: EditorCreatedNote }
   | {
       readonly kind: "replaceProject";
       readonly project: MidiProject;
@@ -217,6 +219,19 @@ export function applyEditorCommand(doc: EditorDocument, command: EditorCommand):
       );
     case "deleteNotes":
       return applyNoteRepair(doc, deleteNotes(doc.project, doc.noteEdits, command.noteIds));
+
+    case "createNote": {
+      // A created note is content *and* an assignment: it is immediately locked
+      // to its voice so a re-run cannot reassign a note the user just drew.
+      const noteEdits = createNote(doc.project, doc.noteEdits, command.note);
+      if (sameNoteEdits(doc.noteEdits, noteEdits)) {
+        return doc;
+      }
+      return commitDocument(doc, {
+        noteEdits,
+        voiceOverrides: { ...doc.voiceOverrides, [command.note.id]: command.note.voiceId },
+      });
+    }
 
     case "createVoice": {
       const voiceId = nextVoiceId(doc.voiceOrder);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emptyNoteEdits } from "../../domain/midi/noteEdits";
+import { emptyNoteEdits, type EditorCreatedNote } from "../../domain/midi/noteEdits";
 import type { MidiNote, MidiProject } from "../../domain/midi/midiProject";
 import { applyEditorCommand, type EditorCommand } from "./editorCommand";
 import type { AssignmentProvenance, EditorDocument } from "./editorDocument";
@@ -41,6 +41,16 @@ function project(notes: MidiNote[] = [note("a", "voice-1"), note("b", "voice-2")
 }
 
 const imported: AssignmentProvenance = { kind: "imported", algorithmVersion: 1 };
+
+const createdNote: EditorCreatedNote = {
+  id: "editor:document-a:1",
+  voiceId: "voice-1",
+  channel: 0,
+  pitch: 64,
+  velocity: 90,
+  startTick: 480,
+  endTick: 600,
+};
 
 function document(overrides: Record<string, string> = {}): EditorDocument {
   return {
@@ -237,6 +247,41 @@ describe("applyEditorCommand", () => {
       }),
     ).toBe(transposed);
   });
+  it("creates a note that is immediately locked to its voice", () => {
+    const before = document();
+    const after = applyEditorCommand(before, { kind: "createNote", note: createdNote });
+
+    expectSingleRevisionStep(before, after);
+    expect(after.noteEdits.createdById[createdNote.id]).toEqual(createdNote);
+    expect(after.voiceOverrides[createdNote.id]).toBe("voice-1");
+    // A locked, hand-drawn note is not a range-assigned note.
+    expect(after.rangeAssignedNoteIds.has(createdNote.id)).toBe(false);
+  });
+
+  it("rejects a colliding or invalid created note without adding a history step", () => {
+    const before = document();
+    const created = applyEditorCommand(before, { kind: "createNote", note: createdNote });
+
+    expect(applyEditorCommand(created, { kind: "createNote", note: createdNote })).toBe(created);
+    expect(
+      applyEditorCommand(before, { kind: "createNote", note: { ...createdNote, id: "a" } }),
+    ).toBe(before);
+    expect(
+      applyEditorCommand(before, { kind: "createNote", note: { ...createdNote, endTick: 480 } }),
+    ).toBe(before);
+  });
+
+  it("deletes a created note by dropping it rather than tombstoning it", () => {
+    const created = applyEditorCommand(document(), { kind: "createNote", note: createdNote });
+    const after = applyEditorCommand(created, {
+      kind: "deleteNotes",
+      noteIds: [createdNote.id],
+    });
+
+    expect(after.noteEdits.createdById).toEqual({});
+    expect(after.noteEdits.deletedNoteIds.has(createdNote.id)).toBe(false);
+  });
+
   it("replaces only the base project, order, and actual provenance while retaining corrections", () => {
     const before = {
       ...document({ a: "voice-2" }),

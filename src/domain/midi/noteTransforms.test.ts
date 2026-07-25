@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { emptyNoteEdits, type EditorCreatedNote } from "./noteEdits";
 import type { MidiNote, MidiProject } from "./midiProject";
 import {
+  createNote,
   deleteNotes,
   moveNotes,
   nudgeNotes,
@@ -79,6 +80,34 @@ describe("note transforms", () => {
 
     expect(imported.updatedById).toEqual({});
     expect(createdAfter.createdById[created.id]).toMatchObject({ startTick: 300, endTick: 301 });
+  });
+
+  it("adds a created note with externally allocated identity", () => {
+    const after = createNote(project, emptyNoteEdits(), created);
+
+    expect(after.createdById).toEqual({ [created.id]: created });
+    expect(after.updatedById).toEqual({});
+  });
+
+  it("treats an ID that already exists as a no-op", () => {
+    const withCreated = createNote(project, emptyNoteEdits(), created);
+    const collidesWithCreated = createNote(project, withCreated, { ...created, pitch: 80 });
+    const collidesWithImported = createNote(project, emptyNoteEdits(), {
+      ...created,
+      id: "first",
+    });
+
+    expect(collidesWithCreated).toBe(withCreated);
+    expect(collidesWithCreated.createdById[created.id]?.pitch).toBe(created.pitch);
+    expect(collidesWithImported).toEqual(emptyNoteEdits());
+  });
+
+  it("rejects an invalid created note instead of storing it", () => {
+    const zeroLength = createNote(project, emptyNoteEdits(), { ...created, endTick: 300 });
+    const outOfRange = createNote(project, emptyNoteEdits(), { ...created, pitch: 200 });
+
+    expect(zeroLength).toEqual(emptyNoteEdits());
+    expect(outOfRange).toEqual(emptyNoteEdits());
   });
 
   it("tombstones imported notes and removes created notes", () => {

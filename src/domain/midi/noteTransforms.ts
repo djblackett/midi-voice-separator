@@ -148,6 +148,30 @@ export function resizeNoteEnds(
   );
 }
 
+/**
+ * Adds one editor-created note. The caller allocates the ID, so the reducer
+ * stays free of randomness; an ID that already exists is a no-op rather than a
+ * silent overwrite of imported or previously created content.
+ */
+export function createNote(
+  project: MidiProject | null,
+  edits: NoteEdits,
+  note: EditorCreatedNote,
+): NoteEdits {
+  if (!project) return edits;
+  const normalized = normalizeNoteEdits(project, edits);
+  if (normalized.createdById[note.id] || project.notes.some((base) => base.id === note.id)) {
+    return edits;
+  }
+  const next = normalizeNoteEdits(project, {
+    ...normalized,
+    createdById: { ...normalized.createdById, [note.id]: note },
+  });
+  // An invalid note is dropped by normalization; report that as "no change"
+  // so the command cannot add an empty history step.
+  return next.createdById[note.id] ? next : edits;
+}
+
 export function deleteNotes(
   project: MidiProject | null,
   edits: NoteEdits,
