@@ -4,6 +4,7 @@ import {
   clampMovePreviewDelta,
   clampResizePreviewDelta,
   repairHitKindAtPoint,
+  resolveDrawNoteSpan,
   snapRepairDeltaTicks,
 } from "./noteRepairGeometry";
 
@@ -41,6 +42,35 @@ describe("note repair geometry", () => {
     expect(snapRepairDeltaTicks(100, 29, 100, sixteenth)).toBe(25);
     expect(snapRepairDeltaTicks(100, 29, 100, sixteenth, true)).toBe(29);
     expect(snapRepairDeltaTicks(100, 29, 100, { ...sixteenth, enabled: false })).toBe(29);
+  });
+
+  it("expands a draw gesture to the grid and gives a click one grid unit", () => {
+    const sixteenth = { denominator: 16 as const, enabled: true };
+
+    // ppq 480 -> a sixteenth is 120 ticks.
+    expect(resolveDrawNoteSpan(130, 350, 480, sixteenth)).toEqual({ startTick: 120, endTick: 360 });
+    expect(resolveDrawNoteSpan(130, 130, 480, sixteenth)).toEqual({ startTick: 120, endTick: 240 });
+    expect(resolveDrawNoteSpan(240, 240, 480, sixteenth)).toEqual({ startTick: 240, endTick: 360 });
+  });
+
+  it("draws the same span whichever direction the pointer travelled", () => {
+    const sixteenth = { denominator: 16 as const, enabled: true };
+
+    expect(resolveDrawNoteSpan(350, 130, 480, sixteenth)).toEqual(
+      resolveDrawNoteSpan(130, 350, 480, sixteenth),
+    );
+  });
+
+  it("keeps a drawn note on ticks, above zero, and at least one tick long without snapping", () => {
+    const off = { denominator: 16 as const, enabled: false };
+
+    expect(resolveDrawNoteSpan(-50, -10, 480, off)).toEqual({ startTick: 0, endTick: 1 });
+    expect(resolveDrawNoteSpan(10.4, 99.6, 480, off)).toEqual({ startTick: 10, endTick: 100 });
+    // Alt bypasses snapping for one gesture without changing the preference.
+    expect(resolveDrawNoteSpan(130, 350, 480, { denominator: 16, enabled: true }, true)).toEqual({
+      startTick: 130,
+      endTick: 350,
+    });
   });
 
   it("clamps group move and resize previews to valid materialized note bounds", () => {

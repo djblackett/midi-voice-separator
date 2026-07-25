@@ -11,6 +11,26 @@ async function importFixture(page: Page) {
   await page.waitForSelector(".voice-legend");
 }
 
+async function pianoRollBox(page: Page) {
+  const canvas = page.getByLabel("Piano roll note visualization");
+  await canvas.scrollIntoViewIfNeeded();
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error("Piano roll canvas has no box");
+  return box;
+}
+
+/**
+ * Sweeps well right of the fixture's only note and above its pitch row, so the
+ * gesture is unambiguously over empty space.
+ */
+async function dragOnEmptySpace(page: Page) {
+  const box = await pianoRollBox(page);
+  await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.25);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.25);
+  await page.mouse.up();
+}
+
 async function dragSelectedNoteRight(page: Page) {
   const canvas = page.getByLabel("Piano roll note visualization");
   await canvas.scrollIntoViewIfNeeded();
@@ -88,6 +108,66 @@ test.describe("keyboard and drag note repair", () => {
     await page.getByRole("button", { name: "Undo" }).click();
     await expect(page.locator(".selection-details dl")).toContainText("0-240");
   });
+  test("drawing on empty space creates one note and undo removes it", async ({ page }) => {
+    await installFakeTauri(page, { importedProject: project });
+    await page.goto("/");
+    await importFixture(page);
+
+    await page.getByLabel("Select notes in Voice 1").click();
+    await page.getByRole("button", { name: "Repair mode: off" }).click();
+    await page.getByRole("button", { name: "Draw", exact: true }).click();
+    await dragOnEmptySpace(page);
+
+    // The drawn note joins the active voice and becomes the selection.
+    await expect(page.locator(".voice-legend")).toContainText("2 notes");
+    await expect(page.locator(".selection-details dl")).not.toContainText("0-240");
+
+    await page.getByRole("button", { name: "Undo" }).click();
+    await expect(page.locator(".voice-legend")).toContainText("1 notes");
+  });
+
+  test("a click with the Draw tool creates exactly one grid unit", async ({ page }) => {
+    await installFakeTauri(page, { importedProject: project });
+    await page.goto("/");
+    await importFixture(page);
+
+    await page.getByLabel("Select notes in Voice 1").click();
+    await page.getByRole("button", { name: "Repair mode: off" }).click();
+    await page.getByRole("button", { name: "Draw", exact: true }).click();
+    const box = await pianoRollBox(page);
+    await page.mouse.click(box.x + box.width * 0.7, box.y + box.height * 0.25);
+
+    await expect(page.locator(".voice-legend")).toContainText("2 notes");
+    // ppq 480 with the default sixteenth grid: one grid unit is 120 ticks.
+    const details = await page.locator(".selection-details dl").innerText();
+    const span = /Ticks\s*(\d+)-(\d+)/.exec(details);
+    expect(span).not.toBeNull();
+    expect(Number(span![2]) - Number(span![1])).toBe(120);
+  });
+
+  test("the Edit tool still marquee-selects on empty space instead of drawing", async ({
+    page,
+  }) => {
+    await installFakeTauri(page, { importedProject: project });
+    await page.goto("/");
+    await importFixture(page);
+
+    await page.getByLabel("Select notes in Voice 1").click();
+    await page.getByRole("button", { name: "Repair mode: off" }).click();
+    await dragOnEmptySpace(page);
+
+    await expect(page.locator(".voice-legend")).toContainText("1 notes");
+  });
+
+  test("Draw is unavailable until a voice is active", async ({ page }) => {
+    await installFakeTauri(page, { importedProject: project });
+    await page.goto("/");
+    await importFixture(page);
+
+    await page.getByRole("button", { name: "Repair mode: off" }).click();
+    await expect(page.getByRole("button", { name: "Draw", exact: true })).toBeDisabled();
+  });
+
   test("Repair mode is unavailable from Voice lanes", async ({ page }) => {
     await installFakeTauri(page, { importedProject: project });
     await page.goto("/");

@@ -18,9 +18,11 @@ import { MidiExportButton } from "../features/midi-export/MidiExportButton";
 import { selectAndExportMidi } from "../features/midi-export/exportMidi";
 import {
   PianoRoll,
+  type DrawnNoteDraft,
   type InteractionMode,
   type LinkedLaneRevealRequest,
   type PianoRollViewMode,
+  type RepairTool,
 } from "../features/piano-roll/PianoRoll";
 import {
   defaultLaneViewportWindow,
@@ -42,6 +44,12 @@ import {
   noteRepairGridStepTicks,
   type NoteRepairGrid,
 } from "../features/piano-roll/noteRepairGrid";
+import {
+  allocateCreatedNoteId,
+  planCreatedNote,
+  resolveCreatedNoteDefaults,
+} from "../domain/midi/noteCreation";
+import { EDITOR_CREATED_SOURCE_TRACK_INDEX } from "../domain/midi/noteEdits";
 import {
   clampWandReach,
   DEFAULT_WAND_REACH,
@@ -273,6 +281,7 @@ export default function App() {
   const [isAuditionEnabled, setIsAuditionEnabled] = useState(true);
   const [isConfidenceHeatOn, setIsConfidenceHeatOn] = useState(false);
   const [noteRepairGrid, setNoteRepairGrid] = useState<NoteRepairGrid>(DEFAULT_NOTE_REPAIR_GRID);
+  const [repairTool, setRepairTool] = useState<RepairTool>("edit");
   const [pianoRollViewMode, setPianoRollViewMode] = useState<PianoRollViewMode>("piano");
   const currentViewCapabilities = resolveViewCapabilities(pianoRollViewMode);
   const [pitchMarkers, setPitchMarkers] = useState<PitchMarker[]>([]);
@@ -1690,6 +1699,8 @@ export default function App() {
           onPaintNotes={editable ? handlePaintNotes : () => {}}
           onMoveNotes={editable ? handleRepairMove : () => {}}
           onResizeNoteEnds={editable ? handleRepairResize : () => {}}
+          onCreateNote={editable ? handleCreateNote : () => {}}
+          repairTool={repairTool}
           repairGrid={noteRepairGrid}
           paintTool={paintTool}
           brushRadius={brushRadius}
@@ -2098,6 +2109,48 @@ export default function App() {
   function handleRepairResize(noteIds: string[], deltaTicks: number) {
     if (isCompareReadOnly || interactionMode !== "repair" || pianoRollViewMode !== "piano") return;
     dispatchEditorCommand({ kind: "resizeNoteEnds", noteIds, deltaTicks });
+    setExportResult(null);
+  }
+  function handleCreateNote(draft: DrawnNoteDraft) {
+    if (
+      isCompareReadOnly ||
+      interactionMode !== "repair" ||
+      pianoRollViewMode !== "piano" ||
+      repairTool !== "draw" ||
+      !activeVoiceId ||
+      !displayedProject
+    ) {
+      return;
+    }
+    const note = planCreatedNote({
+      id: allocateCreatedNoteId(editorDocument.documentId),
+      voiceId: activeVoiceId,
+      pitch: draft.pitch,
+      startTick: draft.startTick,
+      endTick: draft.endTick,
+      defaults: resolveCreatedNoteDefaults({
+        notes: displayedProject.notes,
+        anchorNoteId: selectedNote?.id ?? null,
+        activeVoiceId,
+        startTick: draft.startTick,
+      }),
+    });
+    if (!note) {
+      return;
+    }
+    dispatchEditorCommand({ kind: "createNote", note });
+    setSelectedNoteIds(new Set([note.id]));
+    // Audition after the commit, never during the drag — a preview must not
+    // make sound the document does not yet contain.
+    handleAuditionNotes([
+      {
+        ...note,
+        sourceTrackIndex: EDITOR_CREATED_SOURCE_TRACK_INDEX,
+        durationTicks: note.endTick - note.startTick,
+        assignmentConfidence: 1,
+        assignmentReason: "USER_LOCKED",
+      },
+    ]);
     setExportResult(null);
   }
   function handleNoteRepairAction(
@@ -3802,6 +3855,53 @@ export default function App() {
             </button>
             {interactionMode === "repair" ? (
               <div className="paint-toolbar" aria-label="Note repair actions">
+                <div className="paint-tool-segment" role="group" aria-label="Repair tool">
+                  <button
+                    type="button"
+                    className={
+                      repairTool === "edit" ? "paint-tool-button active" : "paint-tool-button"
+                    }
+                    onClick={() => setRepairTool("edit")}
+                    aria-pressed={repairTool === "edit" ? "true" : "false"}
+                    title="Move and resize the selected notes"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    className={
+                      repairTool === "draw" ? "paint-tool-button active" : "paint-tool-button"
+                    }
+                    onClick={() => setRepairTool("draw")}
+                    aria-pressed={repairTool === "draw" ? "true" : "false"}
+                    disabled={!activeVoiceId}
+                    title={
+                      activeVoiceId
+                        ? "Draw a missing note into the active voice"
+                        : "Choose an active voice (press 1-9) before drawing notes."
+                    }
+                  >
+                    Draw
+                  </button>
+                </div>
+                {repairTool === "draw" ? (
+                  activeVoiceId ? (
+                    <span className="paint-voice-chip" title="The voice a drawn note is locked to">
+                      <span
+                        className="paint-voice-chip-swatch"
+                        style={{
+                          backgroundColor: getVoiceFillColor(
+                            displayedPresentationKeyByVoiceId.get(activeVoiceId) ?? activeVoiceId,
+                          ),
+                        }}
+                      />
+                      {displayedProject?.voices.find((voice) => voice.id === activeVoiceId)
+                        ?.label ?? activeVoiceId}
+                    </span>
+                  ) : (
+                    <span className="paint-voice-chip empty">No voice — press 1-9</span>
+                  )
+                ) : null}
                 <label className="paint-size-control">
                   <input
                     type="checkbox"
@@ -4196,6 +4296,8 @@ export default function App() {
               onResizeNoteEnds={
                 singleComparisonPane.kind === "reference" ? () => {} : handleRepairResize
               }
+              onCreateNote={singleComparisonPane.kind === "reference" ? () => {} : handleCreateNote}
+              repairTool={repairTool}
               repairGrid={noteRepairGrid}
               paintTool={paintTool}
               brushRadius={brushRadius}

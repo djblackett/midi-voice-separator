@@ -47,4 +47,44 @@ describe("repair pointer intent", () => {
   it("rejects repair behavior for an unauthorized hit", () => {
     expect(resolvePointerIntent({ ...base, repairActive: true, repairHit: "body" })).toBe("select");
   });
+
+  describe("draw sub-tool", () => {
+    const drawing = {
+      ...base,
+      repairActive: true,
+      repairAuthorized: true,
+      repairDrawActive: true,
+      repairDrawTargetVoice: true,
+      repairSpaceEmpty: true,
+    } as const;
+
+    it("draws on empty space instead of starting a marquee", () => {
+      expect(resolvePointerIntent(drawing)).toBe("repair-draw");
+    });
+
+    it("never displaces an editable note under the pointer", () => {
+      expect(resolvePointerIntent({ ...drawing, repairHit: "body", repairSpaceEmpty: false })).toBe(
+        "repair-move",
+      );
+      expect(
+        resolvePointerIntent({ ...drawing, repairHit: "resize", repairSpaceEmpty: false }),
+      ).toBe("repair-resize");
+    });
+
+    it("does not draw over an unselected note's space", () => {
+      expect(resolvePointerIntent({ ...drawing, repairSpaceEmpty: false })).toBe("select");
+    });
+
+    it("requires the draw sub-tool, a target voice, and edit authorization", () => {
+      expect(resolvePointerIntent({ ...drawing, repairDrawActive: false })).toBe("select");
+      expect(resolvePointerIntent({ ...drawing, repairDrawTargetVoice: false })).toBe("select");
+      expect(resolvePointerIntent({ ...drawing, repairAuthorized: false })).toBe("select");
+      expect(resolvePointerIntent({ ...drawing, repairActive: false })).toBe("select");
+    });
+
+    it("still yields to range and ruler gestures", () => {
+      expect(resolvePointerIntent({ ...drawing, rangeActive: true })).toBe("range");
+      expect(resolvePointerIntent({ ...drawing, inRuler: true })).toBe("ruler");
+    });
+  });
 });

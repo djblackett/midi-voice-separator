@@ -1,5 +1,5 @@
 import type { MidiNote } from "../../domain/midi/midiProject";
-import type { NoteRepairGrid } from "./noteRepairGrid";
+import { noteRepairGridStepTicks, type NoteRepairGrid } from "./noteRepairGrid";
 import type { ScreenPoint, ScreenRect } from "./viewGeometry";
 
 export const REPAIR_RESIZE_HANDLE_WIDTH_PX = 8;
@@ -57,6 +57,36 @@ export function clampMovePreviewDelta(
       Math.min(desired.pitchDelta, 127 - Math.max(...notes.map((note) => note.pitch))),
     ),
   };
+}
+
+export interface DrawNoteSpan {
+  readonly startTick: number;
+  readonly endTick: number;
+}
+
+/**
+ * Resolves the tick span of a draw gesture. The span covers whatever the
+ * pointer crossed, expanded outward to the grid so a drawn note lands where the
+ * grid lines say it will, and a click (no movement) becomes exactly one grid
+ * unit. With snapping off, one grid unit is one tick.
+ */
+export function resolveDrawNoteSpan(
+  anchorTick: number,
+  pointerTick: number,
+  ppq: number,
+  grid: NoteRepairGrid,
+  bypassSnap = false,
+): DrawNoteSpan {
+  const low = Math.max(0, Math.min(anchorTick, pointerTick));
+  const high = Math.max(0, Math.max(anchorTick, pointerTick));
+  if (!grid.enabled || bypassSnap) {
+    const startTick = Math.round(low);
+    return { startTick, endTick: Math.max(startTick + 1, Math.round(high)) };
+  }
+  const step = noteRepairGridStepTicks(ppq, grid);
+  const startTick = Math.floor(low / step) * step;
+  const endTick = Math.max(startTick + step, Math.ceil(high / step) * step);
+  return { startTick, endTick };
 }
 
 export function clampResizePreviewDelta(
