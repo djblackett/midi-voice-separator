@@ -130,6 +130,51 @@ them with a real MIDI file loaded. Each line is a "do this, expect that."
   transport playback, confirm gesture audition is suppressed and the playhead remains horizontally
   aligned after zooming and panning.
 
+## Note repair (Phase E2 acceptance)
+
+Run this on both a sparse file and a dense one, and at least once on a file with an unusual
+PPQ (e.g. 96 or 192), so the snap grid is exercised away from the 480 default.
+
+- Click **Repair mode: off** → it reads "Repair mode: on" and a repair toolbar appears with
+  Edit/Draw sub-tools, a **Snap** checkbox, a **Repair snap grid** menu, and the action
+  buttons. In **Voice lanes**, the button is disabled with "Repair mode is available in the
+  Piano roll only," and while Repair is on, **Voice lanes** is disabled with "Exit Repair mode
+  before switching to Voice lanes." Neither control silently changes tool or view.
+- Select a note and use `↑`/`↓`, `←`/`→`, `Shift`+`←`/`→`, and `Delete` → pitch, start, and
+  end change by one semitone / one grid step, and the selected-note inspector agrees with the
+  canvas. Each key press is exactly one undo step; holding a key does not fill history.
+- Change the grid (quarter → thirty-second) and turn **Snap** off → the "N tick step" readout
+  matches the file's PPQ, and with snap off a nudge moves one tick.
+- Drag a selected note's body → it previews at the prospective pitch/time and commits once on
+  release. Drag its right edge (including on a very short note) → only the end moves, never
+  past its start. `Alt` during either drag bypasses snapping for that gesture without changing
+  the toolbar setting. Press `Esc` mid-drag, and separately drag off the window and release →
+  the preview disappears and nothing is committed or added to history.
+- Select several notes and drag one → the group keeps its internal intervals and relative
+  onsets; nothing is moved before tick 0 or past pitch 0/127.
+- Pick an active voice, choose **Draw**, and drag empty piano space → a new note appears in
+  that voice's color, snapped to the grid, and it auditions once **after** release, never during
+  the drag. Click without dragging → exactly one grid unit. With no active voice, **Draw** is
+  disabled and explains why.
+- Draw over an existing note's row and body → the existing note is moved/resized (or nothing
+  happens for an unselected note); Draw never stacks a new note on top of one already there.
+- Type an exact number into the inspector's **Velocity** field and press Enter, with one note
+  and then with several selected → every selected note takes that velocity; a mixed selection
+  shows "mixed" until you commit one. Values outside 1-127 clamp; no note disappears.
+- Undo/redo the whole sequence → moves, resizes, deletes, draws, and velocity changes each
+  revert as one step, and redo reapplies them.
+- Enter fullscreen while repairing, and open a split A/B comparison → repair works in the
+  active pane only; the inactive pane and the Diff view refuse pointer edits and shortcuts.
+  Edit B, then Undo → only B changes.
+- Play the file after repairs → what you hear matches what you see (moved, resized, drawn, and
+  deleted notes), and Solo/scoped playback still behave.
+- Click **Re-run separation** after repairs → corrections are baked into the new base result
+  rather than applied twice; deleted notes do not come back. Edit a note while a re-run is in
+  flight → the stale result is dropped and your edit survives.
+- Export after repairs, then reimport the exported file through **Compare with external MIDI**
+  → the export verification reports **Verified** for the supported model, and the reimported
+  file matches note-for-note. Confirm this specifically for a file containing a drawn note.
+
 ## Paint mode
 
 - Click **Paint mode: off** to turn it on → button shows "Paint mode: on";

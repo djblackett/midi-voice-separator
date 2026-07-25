@@ -93,6 +93,18 @@ tracks.
   the piano view. Dense projects have a pointer- and keyboard-accessible vertical lane viewport;
   split panes can navigate independently or link matched voices. Pitch-range markers remain an
   explicit piano-only capability.
+- Note repair mode (piano view only): correct a note's content, not just its voice. The
+  toolbar exposes a snap grid (off, or quarter through thirty-second) and two sub-tools.
+  **Edit** transposes, nudges, resizes, and deletes the selected notes from buttons or the
+  keyboard (`↑`/`↓` semitone, `←`/`→` one grid step, `Shift`+`←`/`→` the right edge,
+  `Delete`/`Backspace`), and drags a selected note's body to move it or its right edge to
+  resize it. **Draw** creates a missing note in the active voice by dragging empty piano
+  space, or clicking for one grid unit; the new note inherits channel and velocity from the
+  selected note (else the nearest note in that voice) and is immediately locked to the voice.
+  The selected-note inspector edits velocity as an exact number. `Alt` bypasses snapping for
+  one drag, `Esc` abandons a drag with nothing committed, and every gesture or key press is
+  one undoable step. Corrections are a sparse layer over the immutable import: they travel
+  through snapshots, A/B branches, playback, export, and re-run rebasing as one value.
 - Smart fix suggestions: conservative, advisory correction suggestions — nearby
   low-confidence clusters, suspicious tiny voices worth merging, and melodic phrases split
   across two voices — each with a plain-language reason and a one-click action that goes
@@ -132,15 +144,18 @@ general soundfont support (the piano sound is a single bundled sample set, not a
 user-selectable soundfont). The current voice assignment is a heuristic, not a
 finished musical separation algorithm.
 
+Note repair is a small correction workflow, not a DAW. It edits pitch, timing, duration,
+velocity, and note existence only: there is no velocity lane, no controller/pitch-bend editing,
+no per-note articulation, and no editing at all in the voice-lane view. Repair mode must be
+exited explicitly before switching views; nothing silently changes tool or view for you.
+
 A/B comparison currently covers two editable branches from the same imported lineage. The
 inactive split pane and Diff projection are intentionally read-only, but either A or B can be made
-the active editing branch. An unrelated external MIDI file cannot yet be used as a comparison
-reference. Diffing and snapshots are in-session only: note ids are not stable across an
-export/reimport round trip, so there is no cross-import diff and no automated export→reimport
-verification. Feature 7 now provides a pure, versioned Rust note-correspondence foundation (strict
-semantic matching, conservative cross-import candidates, ambiguity, and coverage), but it has no
-Tauri command or UI consumer yet. Feature 8 will consume only unambiguous pairs for cross-import
-comparison; Feature 9 will consume strict multiset semantics for verification. The diff panel's
+the active editing branch. Snapshots and the local-id assignment diff remain in-session only,
+because note ids are not stable across an export/reimport round trip. Cross-import comparison and
+export verification instead go through the versioned Rust note-correspondence service, which
+matches by semantic content: an unrelated external MIDI file is refused as `incomparable` rather
+than diffed, and only unambiguous pairs become evidence. The diff panel's
 confidence-delta metric also remains unavailable
 across different separation strategies or search modes because confidence measures local
 decisiveness under one scoring setup; the separate assignment-model cost evaluator is the honest

@@ -4,7 +4,10 @@ Depends on: `NEXT_FEATURES_MASTER_PLAN.md` (M1-M3, M7, M11-M18),
 `VOICE_LANE_PARITY_PLAN.md`, `CONTENT_BASED_NOTE_MATCHING_PLAN.md`, and
 `EXPORT_ROUNDTRIP_VERIFICATION_PLAN.md`.
 
-Status: implementation paused for the mandatory real-file C3 trial — A1-A4, B1-B3, and C1-C3 are complete.
+Status: implemented through E2 — A1-A4, B1-B3, C1-C3, D1-D3, and E1-E2 are complete. The
+mandatory real-file trial was never recorded; the user authorized the remaining features
+directly, so Phase D shipped without it. The only outstanding work is the manual acceptance
+pass in `MANUAL_TEST_CASES.md`'s **Note repair** section.
 
 This is a post-master-plan product extension. It deliberately adds a small note-correction
 workflow to the separator; it does not turn the application into a general-purpose DAW.
@@ -516,9 +519,10 @@ complexity.
   handle priority, multi-selection behavior, minimum duration, and one-gesture/one-undo tests.
 
 Pause after C3 for the mandatory real-file interaction and listening trial. If keyboard plus direct
-manipulation removes the common DAW round trips, stop here.
+manipulation removes the common DAW round trips, stop here. (Not what happened: the user asked for
+the remaining planned features, so Phase D proceeded on that authorization instead.)
 
-### Phase D - Evidence-gated extensions
+### Phase D - Evidence-gated extensions — complete (`f3e27a6`, `18b8ff4`, `004e76c`)
 
 - **D1. Add-note domain contract and defaults.** Add collision-free externally allocated IDs and a
   pure default resolver: inherit channel/velocity from the selected anchor, otherwise the nearest
@@ -530,7 +534,7 @@ manipulation removes the common DAW round trips, stop here.
 - **D3. Compact velocity editing.** Add an exact numeric inspector and bounded command. Do not add
   a velocity lane unless a separate product decision authorizes it.
 
-### Phase E - Closure
+### Phase E - Closure — E1 complete (`93dcb9c`); E2 docs complete, manual pass outstanding
 
 - **E1. Cross-cutting automated regression.** Cover snapshots, A/B, stale rerun, playback source
   invalidation, conflicts, export readiness, native export/reimport, and strict exact-content

@@ -214,14 +214,19 @@ report. Feature 9 D1 browser coverage now covers every verdict and stale-state r
 WebView bridge additionally proves real export verification plus comparable/unrelated external
 comparison IPC; Feature 8/9 D2 manual evidence remains.
 
-The post-master-plan lightweight Note Repair extension (`NOTE_REPAIR_PLAN.md`) is underway.
-A1-A4 and B1-B3 are complete: immutable base notes use a sparse `noteEdits` layer in
-`EditorDocument`; all display/playback/rerun/export projections materialize that layer; and the
-piano-only Repair mode exposes snap-aware, undoable keyboard/button transpose, nudge, resize, and
-delete actions. C1-C3 are complete: selected piano notes can move or resize through transient,
-snapped previews that commit once on release and cancel on editor-state transitions. Keep note edits on the one materializer/command path, and preserve
-Repair's explicit exit before Voice lanes. Note creation and velocity remain evidence-gated so this
-does not expand into a general-purpose DAW.
+The post-master-plan lightweight Note Repair extension (`NOTE_REPAIR_PLAN.md`) is **implemented
+through E2**; only its manual acceptance pass remains. A1-A4 and B1-B3: immutable base notes use a
+sparse `noteEdits` layer in `EditorDocument`; all display/playback/rerun/export projections
+materialize that layer; and the piano-only Repair mode exposes snap-aware, undoable
+keyboard/button transpose, nudge, resize, and delete actions. C1-C3: selected piano notes move or
+resize through transient, snapped previews that commit once on release and cancel on editor-state
+transitions. D1-D3: an Edit/Draw sub-tool split, drawn notes with externally allocated IDs and
+inherited channel/velocity defaults, and an exact velocity inspector. E1 adds the cross-consumer
+regression (`noteRepairDownstream.test.ts`) plus the native drawn-note export proof.
+
+Keep note edits on the one materializer/command path, and preserve Repair's explicit exit before
+Voice lanes. Repair stays a correction workflow, not a DAW: no velocity lane, no controller
+editing, and no editing in the lane view.
 
 ## Progress Log
 
@@ -2193,6 +2198,48 @@ last-lane reachability, fullscreen, split A/B, audition by ear, and playhead ali
 is implemented but not fully accepted until that manual result is recorded. The user has authorized
 Feature 8/9 implementation to continue, but neither feature may claim manual acceptance until its
 recorded checks are completed.
+
+### Note repair Phases D and E — implemented; manual acceptance pending
+
+`NOTE_REPAIR_PLAN.md` Phase D (evidence-gated extensions) and E1 were implemented after the user
+asked for the remaining planned features. Phase D's gate — the real-file C3 trial — has still not
+been recorded; the work was authorized by that request, not by a recorded trial result.
+
+- **D1 `f3e27a6`** — `noteCreation.ts`: `resolveCreatedNoteDefaults` (selection anchor → nearest
+  note in the active voice → channel 0/velocity 100), `allocateCreatedNoteId`
+  (`editor:<documentId>:<uuid>`, allocated outside the reducer), and `planCreatedNote` (clamps,
+  never zero length). `createNote` joins `noteTransforms.ts` and the command union; the reducer
+  rejects ID collisions and invalid notes as no-ops, and locks a created note to its voice by
+  writing `voiceOverrides` in the same transaction.
+- **D2 `18b8ff4`** — a `repairTool` Edit/Draw sub-tool. `resolvePointerIntent` finally owns
+  `PianoRoll`'s pointer arbitration (it was written in C1 but unwired) and gained `repair-draw`,
+  which is ordered last among the repair intents and requires empty space, so drawing can never
+  displace a move or resize. `resolveDrawNoteSpan` expands a gesture outward to the grid; a click
+  is one grid unit. The preview is a transient render-only note with a reserved ID; `Esc`,
+  `pointercancel`, and mode/side transitions drop it without history. `App` allocates identity,
+  resolves defaults, and auditions **after** the commit.
+- **D3 `004e76c`** — `setNoteVelocity` (bounded 1-127; velocity 0 is excluded because in a note-on
+  it means note-off) plus a Velocity row in the selected-note inspector and an exact numeric field
+  in the repair actions that applies to the whole selection and shows "mixed" when they differ.
+- **E1 `93dcb9c`** — `noteRepairDownstream.test.ts` walks one document holding a moved, resized,
+  deleted, and drawn note through materialization, duration extension, named snapshots, A/B branch
+  isolation, playback scheduling, conflict detection, and export readiness. It also fixed a real
+  export bug: `MidiNoteDto.source_track_index` was `usize`, so the negative editor-created sentinel
+  would have failed serde deserialization on `export_midi`/`compare_external_midi`. It is now `i64`
+  and documented as provenance only. `native-e2e/import-export.e2e.mjs` proves a drawn note
+  exports and verifies through the real IPC bridge.
+
+Evidence: `pnpm test` 680/680; `cargo test` 166/166; `cargo fmt --check`, `cargo clippy -D
+warnings`, `pnpm lint`, `pnpm build`, targeted Prettier all clean; `pnpm test:native:e2e` 5/5;
+`pnpm test:e2e -- --workers=1` 128 passed, 1 failed. That one failure —
+`e2e/smart-select.e2e.ts:223` "voice lanes double-click a chord…" — **reproduces at `93dcb9c`'s
+parent with the changes stashed**, so it is the pre-existing Feature 6 lane-interaction flakiness,
+not a repair regression. It still needs its own fix before Feature 6 can be accepted.
+
+Remaining for note repair: the `MANUAL_TEST_CASES.md` **Note repair** pass (sparse/dense files, an
+unusual PPQ, fullscreen, split A/B, audition, and a real Tauri export/reimport of a file with a
+drawn note). `D2` in the plan's Phase D and the plan's `D3` velocity slice are both done; nothing
+in Phase D expanded the app toward a general-purpose DAW.
 
 ## Architecture Invariants
 

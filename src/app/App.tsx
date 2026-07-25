@@ -3461,6 +3461,16 @@ export default function App() {
               </button>
             </div>
           ) : null}{" "}
+          {interactionMode === "repair" ? (
+            <p className="keyboard-hint">
+              Repair: <kbd>↑</kbd>/<kbd>↓</kbd> transpose a semitone, <kbd>←</kbd>/<kbd>→</kbd>{" "}
+              nudge one grid step, <kbd>Shift</kbd>+<kbd>←</kbd>/<kbd>→</kbd> move the right edge,
+              and <kbd>Delete</kbd> removes the selection. Drag a selected note to move it or its
+              right edge to resize; hold <kbd>Alt</kbd> to ignore snapping for one drag and press{" "}
+              <kbd>Esc</kbd> to abandon it. With the Draw tool, drag empty space to create a note in
+              the active voice, or click for one grid unit.
+            </p>
+          ) : null}
           <p className="keyboard-hint">
             Click a note, shift-click to add or remove one, or drag a marquee over many. Press{" "}
             <kbd>1</kbd>-<kbd>9</kbd> to assign the selection to an existing voice. Press{" "}
