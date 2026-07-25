@@ -50,6 +50,7 @@ import {
   resolveCreatedNoteDefaults,
 } from "../domain/midi/noteCreation";
 import { EDITOR_CREATED_SOURCE_TRACK_INDEX } from "../domain/midi/noteEdits";
+import { MAX_EDITABLE_VELOCITY, MIN_EDITABLE_VELOCITY } from "../domain/midi/noteTransforms";
 import {
   clampWandReach,
   DEFAULT_WAND_REACH,
@@ -282,6 +283,8 @@ export default function App() {
   const [isConfidenceHeatOn, setIsConfidenceHeatOn] = useState(false);
   const [noteRepairGrid, setNoteRepairGrid] = useState<NoteRepairGrid>(DEFAULT_NOTE_REPAIR_GRID);
   const [repairTool, setRepairTool] = useState<RepairTool>("edit");
+  /** In-progress inspector text; `null` means "show the selection's value". */
+  const [velocityDraft, setVelocityDraft] = useState<string | null>(null);
   const [pianoRollViewMode, setPianoRollViewMode] = useState<PianoRollViewMode>("piano");
   const currentViewCapabilities = resolveViewCapabilities(pianoRollViewMode);
   const [pitchMarkers, setPitchMarkers] = useState<PitchMarker[]>([]);
@@ -440,6 +443,10 @@ export default function App() {
     setActiveVoiceId((current) => pruneLiveVoiceId(current, liveVoiceIds));
     setSoloVoiceId((current) => pruneLiveVoiceId(current, liveVoiceIds));
   }, [displayedProject]);
+  // A half-typed velocity belongs to the selection it was typed for.
+  useEffect(() => {
+    setVelocityDraft(null);
+  }, [selectedNoteIds, interactionMode]);
   const noteRepairStepTicks = displayedProject
     ? noteRepairGridStepTicks(displayedProject.ppq, noteRepairGrid)
     : 1;
@@ -448,6 +455,15 @@ export default function App() {
     [displayedProject, selectedNoteIds],
   );
   const selectedNote = selectedNotes.length === 1 ? selectedNotes[0] : null;
+  // One exact velocity for the whole selection, or null when they differ —
+  // an inspector that showed one note's value would mislead on a bulk edit.
+  const selectionVelocity =
+    selectedNotes.length > 0 &&
+    selectedNotes.every((note) => note.velocity === selectedNotes[0].velocity)
+      ? selectedNotes[0].velocity
+      : null;
+  const velocityFieldValue =
+    velocityDraft ?? (selectionVelocity === null ? "" : String(selectionVelocity));
   const flaggedNotes = useMemo(
     () => buildFlaggedNoteQueue(displayedProject?.notes ?? []),
     [displayedProject],
@@ -2153,6 +2169,35 @@ export default function App() {
     ]);
     setExportResult(null);
   }
+  function handleCommitVelocity() {
+    const draft = velocityDraft;
+    setVelocityDraft(null);
+    if (draft === null || draft.trim() === "") {
+      return;
+    }
+    const parsed = Number(draft);
+    if (!Number.isFinite(parsed)) {
+      return;
+    }
+    const velocity = Math.max(
+      MIN_EDITABLE_VELOCITY,
+      Math.min(MAX_EDITABLE_VELOCITY, Math.round(parsed)),
+    );
+    if (
+      isCompareReadOnly ||
+      interactionMode !== "repair" ||
+      pianoRollViewMode !== "piano" ||
+      selectedNoteIds.size === 0
+    ) {
+      return;
+    }
+    dispatchEditorCommand({
+      kind: "setNoteVelocity",
+      noteIds: Array.from(selectedNoteIds),
+      velocity,
+    });
+    setExportResult(null);
+  }
   function handleNoteRepairAction(
     action:
       | "transposeUp"
@@ -3321,6 +3366,10 @@ export default function App() {
                 <dd>{formatMidiChannel(selectedNote.channel)}</dd>
               </div>
               <div>
+                <dt>Velocity</dt>
+                <dd>{selectedNote.velocity}</dd>
+              </div>
+              <div>
                 <dt>Ticks</dt>
                 <dd>
                   {selectedNote.startTick}-{selectedNote.endTick}
@@ -3334,6 +3383,26 @@ export default function App() {
           )}
           {interactionMode === "repair" ? (
             <div className="review-current-actions" aria-label="Selected-note repair actions">
+              <label className="repair-velocity-field">
+                Velocity
+                <input
+                  type="number"
+                  min={MIN_EDITABLE_VELOCITY}
+                  max={MAX_EDITABLE_VELOCITY}
+                  step={1}
+                  value={velocityFieldValue}
+                  placeholder={selectedNoteIds.size > 0 ? "mixed" : ""}
+                  onChange={(event) => setVelocityDraft(event.target.value)}
+                  onBlur={handleCommitVelocity}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      handleCommitVelocity();
+                    }
+                  }}
+                  aria-label="Velocity of the selected notes"
+                  disabled={selectedNoteIds.size === 0 || pianoRollViewMode !== "piano"}
+                />
+              </label>
               <button
                 type="button"
                 className="secondary-button"

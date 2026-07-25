@@ -8,6 +8,7 @@ import {
   moveNotes,
   nudgeNotes,
   resizeNoteEnds,
+  setNoteVelocity,
   transposeNotes,
 } from "../../domain/midi/noteTransforms";
 import type { VoiceOverrides } from "../../domain/midi/voiceAssignments";
@@ -46,6 +47,11 @@ export type EditorCommand =
       readonly deltaTicks: number;
     }
   | { readonly kind: "deleteNotes"; readonly noteIds: readonly string[] }
+  | {
+      readonly kind: "setNoteVelocity";
+      readonly noteIds: readonly string[];
+      readonly velocity: number;
+    }
   | { readonly kind: "createNote"; readonly note: EditorCreatedNote }
   | {
       readonly kind: "replaceProject";
@@ -217,6 +223,12 @@ export function applyEditorCommand(doc: EditorDocument, command: EditorCommand):
         doc,
         resizeNoteEnds(doc.project, doc.noteEdits, command.noteIds, command.deltaTicks),
       );
+    case "setNoteVelocity":
+      return applyNoteRepair(
+        doc,
+        setNoteVelocity(doc.project, doc.noteEdits, command.noteIds, command.velocity),
+      );
+
     case "deleteNotes":
       return applyNoteRepair(doc, deleteNotes(doc.project, doc.noteEdits, command.noteIds));
 

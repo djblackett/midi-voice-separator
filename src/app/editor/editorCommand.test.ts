@@ -247,6 +247,24 @@ describe("applyEditorCommand", () => {
       }),
     ).toBe(transposed);
   });
+  it("commits an exact velocity once and treats an out-of-range value as a no-op", () => {
+    const before = document();
+    const after = applyEditorCommand(before, {
+      kind: "setNoteVelocity",
+      noteIds: ["a", "b"],
+      velocity: 42,
+    });
+
+    expectSingleRevisionStep(before, after);
+    expect(after.noteEdits.updatedById).toEqual({ a: { velocity: 42 }, b: { velocity: 42 } });
+    expect(
+      applyEditorCommand(after, { kind: "setNoteVelocity", noteIds: ["a"], velocity: 0 }),
+    ).toBe(after);
+    expect(
+      applyEditorCommand(after, { kind: "setNoteVelocity", noteIds: ["a"], velocity: 42 }),
+    ).toBe(after);
+  });
+
   it("creates a note that is immediately locked to its voice", () => {
     const before = document();
     const after = applyEditorCommand(before, { kind: "createNote", note: createdNote });

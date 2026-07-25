@@ -148,6 +148,31 @@ export function resizeNoteEnds(
   );
 }
 
+export const MIN_EDITABLE_VELOCITY = 1;
+export const MAX_EDITABLE_VELOCITY = 127;
+
+/**
+ * Sets one exact velocity on every selected note. Velocity 0 is excluded: in a
+ * note-on it means note-off, so it would silently delete the note rather than
+ * make it quiet.
+ */
+export function setNoteVelocity(
+  project: MidiProject | null,
+  edits: NoteEdits,
+  ids: readonly string[],
+  velocity: number,
+): NoteEdits {
+  if (!project || !Number.isInteger(velocity)) return edits;
+  if (velocity < MIN_EDITABLE_VELOCITY || velocity > MAX_EDITABLE_VELOCITY) return edits;
+  const notes = selectedNotes(project, edits, ids);
+  if (notes.length === 0) return edits;
+  return replaceContent(
+    project,
+    edits,
+    new Map(notes.map((note) => [note.id, { ...note, velocity }])),
+  );
+}
+
 /**
  * Adds one editor-created note. The caller allocates the ID, so the reducer
  * stays free of randomness; an ID that already exists is a no-op rather than a

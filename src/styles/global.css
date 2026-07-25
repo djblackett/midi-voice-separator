@@ -1282,6 +1282,16 @@ button {
   font-size: 13px;
   padding: 4px 6px;
 }
+.repair-velocity-field input {
+  width: 68px;
+  border: 1px solid #475569;
+  border-radius: 4px;
+  background: #1f2937;
+  color: #e5e7eb;
+  font: inherit;
+  font-size: 13px;
+  padding: 4px 6px;
+}
 .compare-readonly-banner {
   margin: 12px 24px 0;
   border: 1px solid #facc15;

@@ -168,6 +168,42 @@ test.describe("keyboard and drag note repair", () => {
     await expect(page.getByRole("button", { name: "Draw", exact: true })).toBeDisabled();
   });
 
+  test("the velocity inspector commits an exact value that undo restores", async ({ page }) => {
+    await installFakeTauri(page, { importedProject: project });
+    await page.goto("/");
+    await importFixture(page);
+
+    await page.getByLabel("Select notes in Voice 1").click();
+    await page.getByRole("button", { name: "Repair mode: off" }).click();
+    await expect(page.locator(".selection-details dl")).toContainText("100");
+
+    const velocity = page.getByLabel("Velocity of the selected notes");
+    await velocity.fill("42");
+    await velocity.press("Enter");
+
+    await expect(page.locator(".selection-details dl")).toContainText("42");
+    await page.getByRole("button", { name: "Undo" }).click();
+    await expect(page.locator(".selection-details dl")).toContainText("100");
+  });
+
+  test("the velocity inspector clamps out-of-range input instead of deleting the note", async ({
+    page,
+  }) => {
+    await installFakeTauri(page, { importedProject: project });
+    await page.goto("/");
+    await importFixture(page);
+
+    await page.getByLabel("Select notes in Voice 1").click();
+    await page.getByRole("button", { name: "Repair mode: off" }).click();
+    const velocity = page.getByLabel("Velocity of the selected notes");
+    await velocity.fill("0");
+    await velocity.press("Enter");
+
+    await expect(page.locator(".selection-details dl")).toContainText("Velocity");
+    await expect(page.locator(".voice-legend")).toContainText("1 notes");
+    await expect(velocity).toHaveValue("1");
+  });
+
   test("Repair mode is unavailable from Voice lanes", async ({ page }) => {
     await installFakeTauri(page, { importedProject: project });
     await page.goto("/");

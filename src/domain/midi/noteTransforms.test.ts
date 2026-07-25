@@ -7,6 +7,7 @@ import {
   moveNotes,
   nudgeNotes,
   resizeNoteEnds,
+  setNoteVelocity,
   transposeNotes,
 } from "./noteTransforms";
 
@@ -80,6 +81,31 @@ describe("note transforms", () => {
 
     expect(imported.updatedById).toEqual({});
     expect(createdAfter.createdById[created.id]).toMatchObject({ startTick: 300, endTick: 301 });
+  });
+
+  it("sets one exact velocity across a mixed selection", () => {
+    const edits = {
+      ...emptyNoteEdits(),
+      createdById: { [created.id]: created },
+    };
+    const after = setNoteVelocity(project, edits, ["first", created.id], 42);
+
+    expect(after.updatedById).toEqual({ first: { velocity: 42 } });
+    expect(after.createdById[created.id]?.velocity).toBe(42);
+  });
+
+  it("refuses velocities outside the editable range, including note-off zero", () => {
+    const edits = emptyNoteEdits();
+
+    expect(setNoteVelocity(project, edits, ["first"], 0)).toBe(edits);
+    expect(setNoteVelocity(project, edits, ["first"], 128)).toBe(edits);
+    expect(setNoteVelocity(project, edits, ["first"], 64.5)).toBe(edits);
+  });
+
+  it("reports an unchanged velocity as no change", () => {
+    const after = setNoteVelocity(project, emptyNoteEdits(), ["first"], first.velocity);
+
+    expect(after).toEqual(emptyNoteEdits());
   });
 
   it("adds a created note with externally allocated identity", () => {
