@@ -2045,3 +2045,195 @@ kbd {
   font-size: 10px;
   font-weight: 500;
 }
+
+/* --- Shortcut cheatsheet and command palette --- */
+
+.overlay-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 10vh 24px 24px;
+  background: rgba(2, 6, 23, 0.72);
+}
+
+.overlay-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.overlay-header h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.overlay-hint {
+  margin: 6px 0 0;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.overlay-backdrop kbd {
+  display: inline-block;
+  padding: 2px 6px;
+  font-family: ui-monospace, SFMono-Regular, "Cascadia Mono", Menlo, monospace;
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+  color: #e2e8f0;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-bottom-width: 2px;
+  border-radius: 4px;
+}
+
+.shortcut-cheatsheet {
+  display: flex;
+  flex-direction: column;
+  width: min(920px, 100%);
+  max-height: 80vh;
+  padding: 18px 22px 22px;
+  background: #111827;
+  border: 1px solid #1f2937;
+  border-radius: 10px;
+  box-shadow: 0 24px 60px rgba(2, 6, 23, 0.6);
+  overflow: hidden;
+}
+
+.cheatsheet-groups {
+  margin-top: 14px;
+  overflow-y: auto;
+  columns: 2;
+  column-gap: 28px;
+}
+
+.cheatsheet-group {
+  break-inside: avoid;
+  margin-bottom: 18px;
+}
+
+.cheatsheet-group h3 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748b;
+}
+
+.cheatsheet-group dl {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cheatsheet-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.cheatsheet-row dt {
+  flex-shrink: 0;
+  min-width: 104px;
+}
+
+.cheatsheet-row dd {
+  margin: 0;
+  font-size: 13px;
+  color: #cbd5e1;
+}
+
+/* Unavailable is a hint, not a wall: the row stays legible so the cheatsheet
+   still teaches what exists. */
+.cheatsheet-row.unavailable dd {
+  color: #64748b;
+}
+
+.cheatsheet-row.unavailable kbd {
+  opacity: 0.5;
+}
+
+.command-palette {
+  display: flex;
+  flex-direction: column;
+  width: min(620px, 100%);
+  max-height: 70vh;
+  background: #111827;
+  border: 1px solid #1f2937;
+  border-radius: 10px;
+  box-shadow: 0 24px 60px rgba(2, 6, 23, 0.6);
+  overflow: hidden;
+}
+
+.command-palette-input {
+  padding: 14px 18px;
+  font: inherit;
+  font-size: 15px;
+  color: #e5e7eb;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #1f2937;
+  outline: none;
+}
+
+.command-palette-input::placeholder {
+  color: #64748b;
+}
+
+.command-palette-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+}
+
+.command-palette-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.command-palette-row.active {
+  background: #1e293b;
+}
+
+.command-palette-row.unavailable {
+  cursor: default;
+  color: #64748b;
+}
+
+.command-palette-label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.command-palette-group {
+  flex-shrink: 0;
+  font-size: 11px;
+  color: #64748b;
+}
+
+.command-palette-reason {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-style: italic;
+  color: #64748b;
+}
+
+.command-palette-empty {
+  padding: 12px;
+  font-size: 13px;
+  color: #64748b;
+}

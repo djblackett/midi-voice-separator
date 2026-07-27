@@ -22,6 +22,12 @@ tracks.
   you don't have to scroll up to the "Voices" panel to remember which color is which.
 - Multi-note selection: click, shift-click to add/remove, or drag a marquee over many.
 - Bulk voice reassignment with `1`-`9` keyboard shortcuts.
+- Shortcut discovery: `?` opens a cheatsheet of every keyboard command, grouped, with the
+  ones that can't run right now dimmed and captioned with the reason ("Only in note repair
+  mode", "Only while comparing A/B"). `Ctrl+K` opens a command palette that searches the same
+  list by name, group, or chord and runs the match. Both are generated from the keyboard
+  command registry (`src/app/keyboard/keyboardCommands.ts`) and share the resolver's
+  permission gates, so neither can offer a shortcut the keyboard would refuse.
 - Voice management: create, inline-rename, merge, solo (dim other voices), and reorder voices.
 - Flagged-note review mode: `Tab`/`Shift+Tab` step through low-confidence notes, or use the
   "Review flagged notes" button.

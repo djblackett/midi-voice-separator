@@ -8,6 +8,8 @@
  * are layered on in a later slice.
  */
 export type KeyboardCommandId =
+  | "toggleShortcutHelp"
+  | "openCommandPalette"
   | "undo"
   | "redo"
   | "clearSelectionOrExitPaint"
@@ -72,9 +74,30 @@ export interface KeyboardContext {
   readonly hasRepairSelection?: boolean;
 }
 
+/**
+ * Cheatsheet/palette sections, in the order they are presented. Declared here
+ * so the two surfaces cannot disagree about grouping or ordering.
+ */
+export const KEYBOARD_COMMAND_GROUPS = [
+  "Help",
+  "Session",
+  "Editing",
+  "Selection & review",
+  "Paint tools",
+  "Voices",
+  "Note repair",
+  "View",
+  "Comparison",
+] as const;
+
+export type KeyboardCommandGroup = (typeof KEYBOARD_COMMAND_GROUPS)[number];
+
 interface CommandSpec {
   readonly id: KeyboardCommandId;
   readonly chord: KeyChord;
+  /** Human-readable name, shown in the cheatsheet and the command palette. */
+  readonly label: string;
+  readonly group: KeyboardCommandGroup;
   /** Requires a loaded project. */
   readonly requiresProject: boolean;
   /** Blocked when the active side is read-only (the diff view). */
@@ -87,12 +110,22 @@ interface CommandSpec {
   readonly repeatable?: boolean;
   readonly requiresRepairMode?: boolean;
   readonly requiresRepairSelection?: boolean;
+  /**
+   * Cheatsheet-only overrides. A family of near-identical bindings (the nine
+   * voice-assign keys) collapses to one row there, while every member stays
+   * individually runnable from the palette.
+   */
+  readonly cheatsheetLabel?: string;
+  readonly cheatsheetChord?: string;
+  readonly hiddenInCheatsheet?: boolean;
 }
 
 const repairSpecs: readonly CommandSpec[] = [
   {
     id: "repairTransposeUp",
     chord: { key: "ArrowUp", shift: false },
+    label: "Transpose note up a semitone",
+    group: "Note repair",
     requiresProject: true,
     requiresEditable: true,
     mutating: true,
@@ -102,6 +135,8 @@ const repairSpecs: readonly CommandSpec[] = [
   {
     id: "repairTransposeDown",
     chord: { key: "ArrowDown", shift: false },
+    label: "Transpose note down a semitone",
+    group: "Note repair",
     requiresProject: true,
     requiresEditable: true,
     mutating: true,
@@ -111,6 +146,8 @@ const repairSpecs: readonly CommandSpec[] = [
   {
     id: "repairNudgeEarlier",
     chord: { key: "ArrowLeft", shift: false },
+    label: "Nudge note earlier",
+    group: "Note repair",
     requiresProject: true,
     requiresEditable: true,
     mutating: true,
@@ -120,6 +157,8 @@ const repairSpecs: readonly CommandSpec[] = [
   {
     id: "repairNudgeLater",
     chord: { key: "ArrowRight", shift: false },
+    label: "Nudge note later",
+    group: "Note repair",
     requiresProject: true,
     requiresEditable: true,
     mutating: true,
@@ -129,6 +168,8 @@ const repairSpecs: readonly CommandSpec[] = [
   {
     id: "repairResizeEarlier",
     chord: { key: "ArrowLeft", shift: true },
+    label: "Shorten note",
+    group: "Note repair",
     requiresProject: true,
     requiresEditable: true,
     mutating: true,
@@ -138,6 +179,8 @@ const repairSpecs: readonly CommandSpec[] = [
   {
     id: "repairResizeLater",
     chord: { key: "ArrowRight", shift: true },
+    label: "Lengthen note",
+    group: "Note repair",
     requiresProject: true,
     requiresEditable: true,
     mutating: true,
@@ -147,6 +190,8 @@ const repairSpecs: readonly CommandSpec[] = [
   {
     id: "repairDelete",
     chord: { key: "Delete" },
+    label: "Delete note",
+    group: "Note repair",
     requiresProject: true,
     requiresEditable: true,
     mutating: true,
@@ -156,6 +201,8 @@ const repairSpecs: readonly CommandSpec[] = [
   {
     id: "repairDelete",
     chord: { key: "Backspace" },
+    label: "Delete note",
+    group: "Note repair",
     requiresProject: true,
     requiresEditable: true,
     mutating: true,
@@ -166,20 +213,50 @@ const repairSpecs: readonly CommandSpec[] = [
 const assignVoiceSpecs: CommandSpec[] = Array.from({ length: 9 }, (_, index) => ({
   id: `assignVoice${index + 1}` as KeyboardCommandId,
   chord: { key: String(index + 1) },
+  label: `Assign selection to voice ${index + 1}`,
+  group: "Voices",
   requiresProject: true,
   requiresEditable: true,
   mutating: true,
   repeatable: true,
+  // One collapsed cheatsheet row stands in for all nine.
+  cheatsheetLabel:
+    index === 0 ? "Assign selection to a voice (or pick the paint voice)" : undefined,
+  cheatsheetChord: index === 0 ? "1 ... 9" : undefined,
+  hiddenInCheatsheet: index > 0,
 }));
 
 // Declared in priority order; the first matching, permitted spec wins.
 const COMMAND_SPECS: readonly CommandSpec[] = [
+  {
+    // The two discovery surfaces are themselves commands, so they appear in the
+    // cheatsheet they open and gate on nothing -- they must work on first run,
+    // before any project exists.
+    id: "toggleShortcutHelp",
+    chord: { key: "?" },
+    label: "Keyboard shortcuts",
+    group: "Help",
+    requiresProject: false,
+    requiresEditable: false,
+    mutating: false,
+  },
+  {
+    id: "openCommandPalette",
+    chord: { key: "k", ctrlOrMeta: true },
+    label: "Command palette",
+    group: "Help",
+    requiresProject: false,
+    requiresEditable: false,
+    mutating: false,
+  },
   {
     // Undo/redo are authorized at the resolver (M14): they mutate, so they are
     // blocked when the active side is read-only (the diff view), the same way
     // the editing shortcuts are.
     id: "redo",
     chord: { key: "z", ctrlOrMeta: true, shift: true },
+    label: "Redo",
+    group: "Editing",
     requiresProject: false,
     requiresEditable: true,
     mutating: true,
@@ -188,6 +265,8 @@ const COMMAND_SPECS: readonly CommandSpec[] = [
   {
     id: "undo",
     chord: { key: "z", ctrlOrMeta: true, shift: false },
+    label: "Undo",
+    group: "Editing",
     requiresProject: false,
     requiresEditable: true,
     mutating: true,
@@ -196,6 +275,8 @@ const COMMAND_SPECS: readonly CommandSpec[] = [
   {
     id: "clearSelectionOrExitPaint",
     chord: { key: "Escape" },
+    label: "Clear selection, or leave paint mode",
+    group: "Selection & review",
     requiresProject: false,
     requiresEditable: false,
     mutating: false,
@@ -206,6 +287,8 @@ const COMMAND_SPECS: readonly CommandSpec[] = [
     // (consistent) document rather than the pending result.
     id: "saveSession",
     chord: { key: "s", ctrlOrMeta: true, shift: false },
+    label: "Save session",
+    group: "Session",
     requiresProject: true,
     requiresEditable: false,
     mutating: false,
@@ -215,6 +298,8 @@ const COMMAND_SPECS: readonly CommandSpec[] = [
     // allowed even in the read-only diff view, and clear of bare `B` (Brush).
     id: "activateSideA",
     chord: { key: "a", alt: true },
+    label: "Edit side A",
+    group: "Comparison",
     requiresProject: true,
     requiresEditable: false,
     requiresComparison: true,
@@ -223,6 +308,8 @@ const COMMAND_SPECS: readonly CommandSpec[] = [
   {
     id: "activateSideB",
     chord: { key: "b", alt: true },
+    label: "Edit side B",
+    group: "Comparison",
     requiresProject: true,
     requiresEditable: false,
     requiresComparison: true,
@@ -231,6 +318,8 @@ const COMMAND_SPECS: readonly CommandSpec[] = [
   {
     id: "stepFlaggedBackward",
     chord: { key: "Tab", shift: true },
+    label: "Previous flagged note",
+    group: "Selection & review",
     requiresProject: false,
     requiresEditable: true,
     mutating: false,
@@ -239,6 +328,8 @@ const COMMAND_SPECS: readonly CommandSpec[] = [
   {
     id: "stepFlaggedForward",
     chord: { key: "Tab", shift: false },
+    label: "Next flagged note",
+    group: "Selection & review",
     requiresProject: false,
     requiresEditable: true,
     mutating: false,
@@ -247,6 +338,8 @@ const COMMAND_SPECS: readonly CommandSpec[] = [
   {
     id: "toolPencil",
     chord: { key: "p", ctrlOrMeta: false, alt: false },
+    label: "Pencil tool",
+    group: "Paint tools",
     requiresProject: true,
     requiresEditable: true,
     mutating: false,
@@ -254,6 +347,8 @@ const COMMAND_SPECS: readonly CommandSpec[] = [
   {
     id: "toolBrush",
     chord: { key: "b", ctrlOrMeta: false, alt: false },
+    label: "Brush tool",
+    group: "Paint tools",
     requiresProject: true,
     requiresEditable: true,
     mutating: false,
@@ -261,6 +356,8 @@ const COMMAND_SPECS: readonly CommandSpec[] = [
   {
     id: "toolLasso",
     chord: { key: "l", ctrlOrMeta: false, alt: false },
+    label: "Lasso tool",
+    group: "Paint tools",
     requiresProject: true,
     requiresEditable: true,
     mutating: false,
@@ -268,6 +365,8 @@ const COMMAND_SPECS: readonly CommandSpec[] = [
   {
     id: "toolWand",
     chord: { key: "w", ctrlOrMeta: false, alt: false },
+    label: "Magic wand tool",
+    group: "Paint tools",
     requiresProject: true,
     requiresEditable: true,
     mutating: false,
@@ -275,6 +374,8 @@ const COMMAND_SPECS: readonly CommandSpec[] = [
   {
     id: "brushSmaller",
     chord: { key: "[" },
+    label: "Smaller brush",
+    group: "Paint tools",
     requiresProject: true,
     requiresEditable: true,
     mutating: false,
@@ -283,6 +384,8 @@ const COMMAND_SPECS: readonly CommandSpec[] = [
   {
     id: "brushLarger",
     chord: { key: "]" },
+    label: "Larger brush",
+    group: "Paint tools",
     requiresProject: true,
     requiresEditable: true,
     mutating: false,
@@ -291,6 +394,8 @@ const COMMAND_SPECS: readonly CommandSpec[] = [
   {
     id: "toggleConfidenceHeat",
     chord: { key: "h", ctrlOrMeta: false, alt: false },
+    label: "Toggle the confidence heatmap",
+    group: "View",
     requiresProject: true,
     requiresEditable: true,
     mutating: false,
@@ -339,20 +444,139 @@ export function resolveKeyboardCommand(
   if (event.repeat && !spec.repeatable) {
     return null;
   }
-  if (spec.requiresRepairMode && !context.repairMode) {
-    return null;
-  }
-  if (spec.requiresRepairSelection && !context.hasRepairSelection) {
-    return null;
-  }
-  if (spec.requiresProject && !context.hasProject) {
-    return null;
-  }
-  if (spec.requiresComparison && !context.comparisonOpen) {
-    return null;
-  }
-  if (spec.requiresEditable && !context.activeSideEditable) {
+  if (permissionFailure(spec, context) !== null) {
     return null;
   }
   return spec.id;
+}
+
+/**
+ * The permission gates, minus the focus guard -- the focus guard is about the
+ * keyboard *route* into a command (never fire while typing), not about whether
+ * the command applies, so the palette (whose own filter box holds focus) must
+ * not be judged by it.
+ */
+export type CommandAvailabilityContext = Omit<KeyboardContext, "focusInEditableField">;
+
+/** Why a command cannot run right now, or `null` when it can. */
+function permissionFailure(spec: CommandSpec, context: CommandAvailabilityContext): string | null {
+  if (spec.requiresRepairMode && !context.repairMode) {
+    return "Only in note repair mode";
+  }
+  if (spec.requiresRepairSelection && !context.hasRepairSelection) {
+    return "Select a note first";
+  }
+  if (spec.requiresProject && !context.hasProject) {
+    return "Load a project first";
+  }
+  if (spec.requiresComparison && !context.comparisonOpen) {
+    return "Only while comparing A/B";
+  }
+  if (spec.requiresEditable && !context.activeSideEditable) {
+    return "The active side is read-only";
+  }
+  return null;
+}
+
+/**
+ * A command as the cheatsheet and palette see it: one row per command id, with
+ * every chord that runs it (`repairDelete` answers to both Delete and
+ * Backspace). Built from the same specs the resolver uses, so the two surfaces
+ * cannot drift from what the keyboard actually does.
+ */
+export interface KeyboardCommandDescriptor {
+  readonly id: KeyboardCommandId;
+  readonly label: string;
+  readonly group: KeyboardCommandGroup;
+  readonly chords: readonly KeyChord[];
+  readonly cheatsheetLabel?: string;
+  readonly cheatsheetChord?: string;
+  readonly hiddenInCheatsheet: boolean;
+}
+
+function buildDescriptors(): readonly KeyboardCommandDescriptor[] {
+  const byId = new Map<KeyboardCommandId, KeyboardCommandDescriptor>();
+  for (const spec of COMMAND_SPECS) {
+    const existing = byId.get(spec.id);
+    if (existing) {
+      byId.set(spec.id, { ...existing, chords: [...existing.chords, spec.chord] });
+      continue;
+    }
+    byId.set(spec.id, {
+      id: spec.id,
+      label: spec.label,
+      group: spec.group,
+      chords: [spec.chord],
+      cheatsheetLabel: spec.cheatsheetLabel,
+      cheatsheetChord: spec.cheatsheetChord,
+      hiddenInCheatsheet: spec.hiddenInCheatsheet ?? false,
+    });
+  }
+  return Array.from(byId.values());
+}
+
+export const KEYBOARD_COMMANDS: readonly KeyboardCommandDescriptor[] = buildDescriptors();
+
+/** Whether the command may run in this context, and why not when it may not. */
+export function describeCommandAvailability(
+  id: KeyboardCommandId,
+  context: CommandAvailabilityContext,
+): { readonly available: true } | { readonly available: false; readonly reason: string } {
+  // Every spec for an id carries the same gates; the first is representative.
+  const spec = COMMAND_SPECS.find((candidate) => candidate.id === id);
+  if (!spec) {
+    return { available: false, reason: "Unknown command" };
+  }
+  const reason = permissionFailure(spec, context);
+  return reason === null ? { available: true } : { available: false, reason };
+}
+
+const KEY_LABELS: Record<string, string> = {
+  arrowup: "Up",
+  arrowdown: "Down",
+  arrowleft: "Left",
+  arrowright: "Right",
+  escape: "Esc",
+  delete: "Del",
+  " ": "Space",
+};
+
+function formatKey(key: string): string {
+  const named = KEY_LABELS[key.toLowerCase()];
+  if (named) {
+    return named;
+  }
+  return key.length === 1 ? key.toUpperCase() : key;
+}
+
+/**
+ * Renders a chord for display. `mac` swaps in the platform's modifier names --
+ * `ctrlOrMeta` genuinely means Cmd on macOS, so showing "Ctrl" there would be a
+ * lie about what the app accepts.
+ */
+export function formatKeyChord(chord: KeyChord, mac = false): string {
+  const parts: string[] = [];
+  if (chord.ctrlOrMeta) {
+    parts.push(mac ? "Cmd" : "Ctrl");
+  }
+  if (chord.alt) {
+    parts.push(mac ? "Option" : "Alt");
+  }
+  if (chord.shift) {
+    parts.push("Shift");
+  }
+  parts.push(formatKey(chord.key));
+  return parts.join("+");
+}
+
+/** The chord text for a command row: the cheatsheet override, or every chord. */
+export function formatCommandChords(
+  descriptor: KeyboardCommandDescriptor,
+  mac = false,
+  useCheatsheetOverride = false,
+): string {
+  if (useCheatsheetOverride && descriptor.cheatsheetChord) {
+    return descriptor.cheatsheetChord;
+  }
+  return descriptor.chords.map((chord) => formatKeyChord(chord, mac)).join(" or ");
 }

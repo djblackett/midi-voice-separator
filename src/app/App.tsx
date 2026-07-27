@@ -153,7 +153,14 @@ import {
   type ComparisonPaneProjection,
 } from "./editor/comparisonProjection";
 import { resolveLinkedLaneTarget } from "./editor/laneViewportLink";
-import { resolveKeyboardCommand, type KeyboardCommandId } from "./keyboard/keyboardCommands";
+import {
+  resolveKeyboardCommand,
+  type CommandAvailabilityContext,
+  type KeyboardCommandId,
+} from "./keyboard/keyboardCommands";
+import { CommandPalette } from "../features/shortcuts/CommandPalette";
+import { ShortcutCheatsheet } from "../features/shortcuts/ShortcutCheatsheet";
+import { IS_MAC_PLATFORM } from "../features/shortcuts/platform";
 import { useComparisonEditor } from "./editor/useComparisonEditor";
 import { defaultViewportWindow, type ViewportWindow } from "../features/piano-roll/viewportWindow";
 import {
@@ -326,6 +333,8 @@ export default function App() {
   const [separationStrategy, setSeparationStrategy] = useState<SeparationStrategy>("BALANCED");
   const [assignmentMode, setAssignmentMode] = useState<AssignmentMode>("GREEDY");
   const [isDragOver, setIsDragOver] = useState(false);
+  const [isShortcutHelpOpen, setIsShortcutHelpOpen] = useState(false);
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [instrument, setInstrument] = useState<Instrument>("chiptune");
   const [playbackScopeMode, setPlaybackScopeMode] = useState<PlaybackScopeMode>("all");
   const [namedSnapshots, setNamedSnapshots] = useState<NamedSnapshot[]>([]);
@@ -904,6 +913,35 @@ export default function App() {
       .catch((commandError: unknown) => setStatus(getErrorMessage(commandError)));
   }, []);
 
+  // The permission gates the keyboard resolver applies, shared with the
+  // cheatsheet and the palette so all three agree on what can run right now.
+  const commandAvailabilityContext = useMemo<CommandAvailabilityContext>(
+    () => ({
+      hasProject: displayedProject !== null,
+      activeSideEditable: !isCompareReadOnly,
+      busy: isReassigning,
+      comparisonOpen: compareState !== null,
+      repairMode: interactionMode === "repair" && pianoRollViewMode === "piano",
+      hasRepairSelection: selectedNoteIds.size > 0,
+    }),
+    [
+      displayedProject,
+      isCompareReadOnly,
+      isReassigning,
+      compareState,
+      interactionMode,
+      pianoRollViewMode,
+      selectedNoteIds,
+    ],
+  );
+
+  /**
+   * Lets the palette run a command without a key event. It is refreshed by the
+   * same effect that registers the keydown listener, so a palette invocation
+   * closes over exactly the state a keypress would have -- no more, no less.
+   */
+  const runKeyboardCommandRef = useRef<(command: KeyboardCommandId) => void>(() => {});
+
   useEffect(() => {
     // Command implementations. The registry (`resolveKeyboardCommand`) has
     // already applied the focus guard and the project/editable permission
@@ -911,8 +949,21 @@ export default function App() {
     // (a flagged note exists, paint mode is active, a selection is present),
     // no-oping and skipping preventDefault when unmet -- as the handlers did
     // before the registry.
-    function runKeyboardCommand(command: KeyboardCommandId, event: KeyboardEvent) {
+    function runKeyboardCommand(
+      command: KeyboardCommandId,
+      // A palette click has no key event to suppress, so only the ability to
+      // cancel the default is required here.
+      event: { preventDefault: () => void },
+    ) {
       switch (command) {
+        case "toggleShortcutHelp":
+          event.preventDefault();
+          setIsShortcutHelpOpen((open) => !open);
+          return;
+        case "openCommandPalette":
+          event.preventDefault();
+          setIsCommandPaletteOpen(true);
+          return;
         case "saveSession":
           event.preventDefault();
           void handleSaveSession();
@@ -1064,6 +1115,12 @@ export default function App() {
       if (referenceKeyboardLockRef.current) {
         return;
       }
+      // The cheatsheet and palette own the keyboard while open; each closes
+      // itself on Escape. Letting shortcuts through would fire edits at a
+      // document the user cannot currently see.
+      if (isShortcutHelpOpen || isCommandPaletteOpen) {
+        return;
+      }
       const target = event.target;
       const focusInEditableField =
         target instanceof HTMLInputElement ||
@@ -1072,21 +1129,19 @@ export default function App() {
         (target instanceof HTMLElement && target.isContentEditable);
       const command = resolveKeyboardCommand(event, {
         focusInEditableField,
-        hasProject: displayedProject !== null,
-        activeSideEditable: !isCompareReadOnly,
-        busy: isReassigning,
-        comparisonOpen: compareState !== null,
-        repairMode: interactionMode === "repair" && pianoRollViewMode === "piano",
-        hasRepairSelection: selectedNoteIds.size > 0,
+        ...commandAvailabilityContext,
       });
       if (command) {
         runKeyboardCommand(command, event);
       }
     }
 
+    runKeyboardCommandRef.current = (command) =>
+      runKeyboardCommand(command, { preventDefault: () => {} });
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [
+    commandAvailabilityContext,
     displayedProject,
     selectedNoteIds,
     selectedNote,
@@ -1101,6 +1156,8 @@ export default function App() {
     isReassigning,
     compareState,
     isSplitLayout,
+    isShortcutHelpOpen,
+    isCommandPaletteOpen,
     dispatchEditorCommand,
     currentViewCapabilities,
   ]);
@@ -2862,6 +2919,15 @@ export default function App() {
             }
             onExport={() => void handleExport()}
           />
+          <span className="header-action-divider" aria-hidden="true" />
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={() => setIsShortcutHelpOpen(true)}
+            title={`Keyboard shortcuts (?) and command palette (${IS_MAC_PLATFORM ? "Cmd" : "Ctrl"}+K)`}
+          >
+            Shortcuts
+          </button>
           <span className="header-action-divider" aria-hidden="true" />
           <button
             type="button"
@@ -4945,6 +5011,22 @@ export default function App() {
       </section>
 
       <footer className="metrics-bar">{formatProjectSummary(displayedProject)}</footer>
+
+      {isShortcutHelpOpen ? (
+        <ShortcutCheatsheet
+          context={commandAvailabilityContext}
+          mac={IS_MAC_PLATFORM}
+          onClose={() => setIsShortcutHelpOpen(false)}
+        />
+      ) : null}
+      {isCommandPaletteOpen ? (
+        <CommandPalette
+          context={commandAvailabilityContext}
+          mac={IS_MAC_PLATFORM}
+          onRun={(command) => runKeyboardCommandRef.current(command)}
+          onClose={() => setIsCommandPaletteOpen(false)}
+        />
+      ) : null}
     </main>
   );
 }

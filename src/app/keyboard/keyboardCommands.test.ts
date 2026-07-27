@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  KEYBOARD_COMMANDS,
+  KEYBOARD_COMMAND_GROUPS,
+  describeCommandAvailability,
+  formatCommandChords,
+  formatKeyChord,
   resolveKeyboardCommand,
   type KeyboardContext,
   type KeyboardEventLike,
@@ -130,5 +135,120 @@ describe("resolveKeyboardCommand", () => {
     // Escape and undo do not require a project.
     expect(resolveKeyboardCommand(key({ key: "Escape" }), empty)).toBe("clearSelectionOrExitPaint");
     expect(resolveKeyboardCommand(key({ key: "z", ctrlKey: true }), empty)).toBe("undo");
+  });
+});
+
+describe("the command registry as a catalogue", () => {
+  it("resolves the two discovery shortcuts with no project loaded", () => {
+    const empty = context({ hasProject: false, activeSideEditable: false });
+    expect(resolveKeyboardCommand(key({ key: "?" }), empty)).toBe("toggleShortcutHelp");
+    expect(resolveKeyboardCommand(key({ key: "k", ctrlKey: true }), empty)).toBe(
+      "openCommandPalette",
+    );
+    expect(resolveKeyboardCommand(key({ key: "k", metaKey: true }), empty)).toBe(
+      "openCommandPalette",
+    );
+  });
+
+  it("leaves bare K alone so it stays free for a future binding", () => {
+    expect(resolveKeyboardCommand(key({ key: "k" }), context())).toBeNull();
+  });
+
+  it("describes every command exactly once, with a label and a group", () => {
+    const ids = KEYBOARD_COMMANDS.map((descriptor) => descriptor.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const descriptor of KEYBOARD_COMMANDS) {
+      expect(descriptor.label).not.toBe("");
+      expect(KEYBOARD_COMMAND_GROUPS).toContain(descriptor.group);
+      expect(descriptor.chords.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("merges the alternate chords for a command into one descriptor", () => {
+    const remove = KEYBOARD_COMMANDS.find((descriptor) => descriptor.id === "repairDelete");
+    expect(formatCommandChords(remove!)).toBe("Del or Backspace");
+  });
+
+  it("collapses the nine voice-assign keys into a single cheatsheet row", () => {
+    const assigns = KEYBOARD_COMMANDS.filter((descriptor) => descriptor.group === "Voices");
+    expect(assigns).toHaveLength(9);
+    expect(assigns.filter((descriptor) => !descriptor.hiddenInCheatsheet)).toHaveLength(1);
+    expect(formatCommandChords(assigns[0], false, true)).toBe("1 ... 9");
+    // The palette (no cheatsheet override) still shows the real chord.
+    expect(formatCommandChords(assigns[0])).toBe("1");
+  });
+
+  it("names the platform modifier the way the platform does", () => {
+    const save = KEYBOARD_COMMANDS.find((descriptor) => descriptor.id === "saveSession");
+    expect(formatCommandChords(save!, false)).toBe("Ctrl+S");
+    expect(formatCommandChords(save!, true)).toBe("Cmd+S");
+    const sideB = KEYBOARD_COMMANDS.find((descriptor) => descriptor.id === "activateSideB");
+    expect(formatCommandChords(sideB!, false)).toBe("Alt+B");
+    expect(formatCommandChords(sideB!, true)).toBe("Option+B");
+  });
+
+  it("spells out the non-printing keys", () => {
+    expect(formatKeyChord({ key: "ArrowUp" })).toBe("Up");
+    expect(formatKeyChord({ key: "Escape" })).toBe("Esc");
+    expect(formatKeyChord({ key: "ArrowRight", shift: true })).toBe("Shift+Right");
+    expect(formatKeyChord({ key: "z", ctrlOrMeta: true, shift: true })).toBe("Ctrl+Shift+Z");
+    // `shift: false` is a matching rule, not a chord the user has to press.
+    expect(formatKeyChord({ key: "s", ctrlOrMeta: true, shift: false })).toBe("Ctrl+S");
+  });
+
+  it("reports availability with the same gates the resolver applies", () => {
+    const empty = context({ hasProject: false });
+    expect(describeCommandAvailability("assignVoice1", empty)).toEqual({
+      available: false,
+      reason: "Load a project first",
+    });
+    expect(describeCommandAvailability("undo", context({ activeSideEditable: false }))).toEqual({
+      available: false,
+      reason: "The active side is read-only",
+    });
+    expect(describeCommandAvailability("activateSideA", context())).toEqual({
+      available: false,
+      reason: "Only while comparing A/B",
+    });
+    expect(describeCommandAvailability("repairDelete", context())).toEqual({
+      available: false,
+      reason: "Only in note repair mode",
+    });
+    expect(describeCommandAvailability("repairDelete", context({ repairMode: true }))).toEqual({
+      available: false,
+      reason: "Select a note first",
+    });
+    expect(
+      describeCommandAvailability(
+        "repairDelete",
+        context({ repairMode: true, hasRepairSelection: true }),
+      ),
+    ).toEqual({ available: true });
+  });
+
+  it("agrees with the resolver for every command in a given context", () => {
+    // The catalogue exists to describe the keyboard, so a command it calls
+    // available must be one the resolver actually returns for its own chord.
+    const contexts: KeyboardContext[] = [
+      context({ hasProject: false, activeSideEditable: false }),
+      context(),
+      context({ comparisonOpen: true, repairMode: true, hasRepairSelection: true }),
+    ];
+    for (const scenario of contexts) {
+      for (const descriptor of KEYBOARD_COMMANDS) {
+        const available = describeCommandAvailability(descriptor.id, scenario).available;
+        const chord = descriptor.chords[0];
+        const resolved = resolveKeyboardCommand(
+          key({
+            key: chord.key,
+            ctrlKey: chord.ctrlOrMeta ?? false,
+            shiftKey: chord.shift ?? false,
+            altKey: chord.alt ?? false,
+          }),
+          scenario,
+        );
+        expect(resolved).toBe(available ? descriptor.id : null);
+      }
+    }
   });
 });

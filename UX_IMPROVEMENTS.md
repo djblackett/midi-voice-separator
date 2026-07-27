@@ -13,14 +13,13 @@ remaining wins are new capabilities.
 | #   | Item                                   | Status                   |
 | --- | -------------------------------------- | ------------------------ |
 | 1   | Session persistence                    | **Done** (2026-07-26/27) |
-| 2   | Shortcut cheatsheet + command palette  | Not started              |
+| 2   | Shortcut cheatsheet + command palette  | **Done** (2026-07-27)    |
 | 3   | Loop region + per-voice mute and level | Not started              |
 | 4   | Information architecture               | Not started              |
 | 5   | Persistent mode indicator + `Esc`      | Not started              |
 | 6   | A real empty state                     | Partly done — see notes  |
 
-**If only one gets done next: #2.** It has the best effort-to-payoff ratio, because the
-keyboard registry is already shaped for it.
+**If only one gets done next: #3.** It is the one that hurts most in the actual working loop.
 
 ---
 
@@ -42,7 +41,7 @@ and `src/features/session/`.
 
 ---
 
-## 2. A shortcut cheatsheet (`?`) and command palette (`Ctrl+K`)
+## 2. A shortcut cheatsheet (`?`) and command palette (`Ctrl+K`) ✅ Done
 
 **The problem.** The app is deeply keyboard-driven — `Tab` review stepping, `1`–`9` assignment,
 `[`/`]` brush size, `H` heatmap, arrow-key repair, `Alt` snap bypass, `Alt+A`/`Alt+B` side
@@ -57,9 +56,24 @@ to each entry and you get both the `?` overlay and the palette essentially for f
 palette's enabled/disabled state comes from the guards that already exist, so it cannot drift
 from what the keyboard actually does.
 
-**Sketch.** Extend `CommandSpec` with `label` and `group`. Render the cheatsheet by grouping the
-registry. The palette filters the same list through `resolveKeyboardCommand`'s context to decide
-what's runnable right now.
+**Delivered.** `CommandSpec` now carries `label` and `group`, and the registry exports a merged
+descriptor list (`KEYBOARD_COMMANDS`) plus `describeCommandAvailability`, which runs the
+resolver's own permission gates and returns the reason a command is blocked. Two new registry
+entries — `toggleShortcutHelp` (`?`) and `openCommandPalette` (`Ctrl+K`) — open the surfaces,
+so they appear in the cheatsheet they open.
+
+`src/features/shortcuts/` holds the rest: `commandCatalog.ts` (grouping, ranked filtering),
+`ShortcutCheatsheet.tsx`, and `CommandPalette.tsx`. Both surfaces list blocked commands rather
+than hiding them, with the reason attached — hiding "Edit side B" until a comparison exists
+would defeat the discovery this item exists to fix. A "Shortcuts" button in the header gives a
+mouse-only route in. The palette runs commands through the same `runKeyboardCommand` switch the
+keyboard uses, reached via a ref the keydown effect refreshes, so a palette invocation closes
+over exactly the state a keypress would.
+
+The two chords added here are the only new bindings; nothing existing moved. Coverage:
+`keyboardCommands.test.ts` (catalogue completeness, chord formatting, and a cross-check that
+availability agrees with the resolver for every command), `commandCatalog.test.ts` (grouping
+and ranking), and `e2e/shortcuts.e2e.ts` (10 specs).
 
 ---
 

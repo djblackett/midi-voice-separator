@@ -223,6 +223,32 @@ PPQ (e.g. 96 or 192), so the snap grid is exercised away from the 480 default.
 - Audition is silent while transport playback is running.
 - Toggle **Audition: off** → gestures are silent again.
 
+## Shortcut cheatsheet and command palette
+
+- Press `?` on a fresh launch, before importing anything → the **Keyboard
+  shortcuts** overlay opens. Every group is listed; the commands that need a
+  project (Save session, the paint tools, `1`-`9`) are dimmed, and hovering one
+  shows why ("Load a project first").
+- Press `Esc` (or `?` again, or **Close**, or click the backdrop) → it closes.
+  The **Shortcuts** header button opens the same overlay.
+- While the cheatsheet is open, press `B` and `Ctrl+Z` → nothing happens to the
+  document underneath; the overlay owns the keyboard.
+- Import a file, enter Repair mode and select a note → reopen the cheatsheet:
+  the Note repair rows are no longer dimmed.
+- Press `Ctrl+K` → the command palette opens with the filter box focused.
+  Type `heat`, press `Enter` → the confidence heatmap toggles and the palette
+  closes. The heat button's label agrees.
+- Reopen it and use `Up`/`Down` → the highlight wraps around the runnable
+  entries and never lands on a dimmed one. `Enter` on the highlighted row runs it.
+- Type a chord instead of a name (`ctrl+s`, `alt+b`) → the matching command is
+  listed. Type nonsense (`xyzzy`) → "No matching command".
+- With no project loaded, search `save` → **Save session** appears below the
+  runnable commands, captioned "Load a project first", and clicking it does
+  nothing.
+- Open a comparison, then the palette → **Edit side A/B** become runnable, and
+  running one moves the active side exactly as `Alt+A`/`Alt+B` does.
+- On macOS, both surfaces should read "Cmd" and "Option", not "Ctrl"/"Alt".
+
 ## Confidence heatmap
 
 - Click **Confidence heat: off** (or press `H`) → notes recolor by
