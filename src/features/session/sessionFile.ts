@@ -1,0 +1,683 @@
+import {
+  createEditorBranch,
+  type BranchId,
+  type EditorBranch,
+} from "../../app/editor/editorBranch";
+import type { EditorDocumentState } from "../../app/editor/editorDocument";
+import type { NamedSnapshot, RerunSettings, SnapshotSource } from "../../app/editorSnapshots";
+import type { AssignmentProvenance } from "../../domain/midi/assignmentProvenance";
+import type { MidiProject, SeparationStrategy } from "../../domain/midi/midiProject";
+import {
+  emptyNoteEdits,
+  normalizeNoteEdits,
+  type EditorCreatedNote,
+  type NoteContentPatch,
+  type NoteEdits,
+} from "../../domain/midi/noteEdits";
+import type { PitchMarker } from "../../domain/midi/rangeRules";
+import type { AssignmentMode } from "../../lib/tauri/commands";
+import type { Instrument } from "../playback/playbackEngine";
+import {
+  applyProjectDelta,
+  deriveProject,
+  type DerivedProjectEntry,
+  type SerializedProjectEntry,
+} from "./projectDelta";
+
+/**
+ * On-disk session persistence (`.cvsproj`).
+ *
+ * The editor's whole correction layer is already one atomic serializable value
+ * per branch (`EditorDocumentState`), so a saved session is that value for each
+ * branch plus the named snapshots and the setup-shaped preferences. The file is
+ * deliberately *self-contained*: it embeds the imported `MidiProject` rather
+ * than a path to the source `.mid`, so moving, renaming, or losing the original
+ * file never orphans a session, and loading never has to re-parse or re-run the
+ * heuristic (which could produce different ids than the corrections reference).
+ *
+ * Undo/redo history is intentionally **not** persisted. Named snapshots are the
+ * durable restore mechanism; undo stacks hold up to 50 full documents per
+ * branch, and persisting them would multiply file size by two orders of
+ * magnitude to preserve something every comparable editor drops on close.
+ *
+ * Projects are stored once in a `projects` table and referenced by key. Every
+ * snapshot normally shares the one imported project by object identity, so the
+ * table collapses a dozen snapshots down to a single embedded note list; only
+ * a "Re-run separation" (which replaces `project` wholesale) adds an entry, and
+ * those extra entries are delta-encoded against the first (see `projectDelta`).
+ */
+export const SESSION_FILE_KIND = "chiptune-voice-separator/session";
+
+/**
+ * Incremented only for a change a previous version could not read correctly.
+ * Additive fields are handled by per-field coercion on load instead, so an
+ * older file stays loadable without a version bump.
+ *
+ * - 1: initial format; `projects` entries were bare `MidiProject` values.
+ * - 2: `projects` entries are tagged `full` or `derived`, so a re-run's project
+ *   is stored as a delta against the base rather than another full note list.
+ *   Version 1 files remain readable; see `readProjects`.
+ */
+export const SESSION_FORMAT_VERSION = 2;
+
+export const SESSION_FILE_EXTENSION = "cvsproj";
+
+/** Preferences that represent real setup work, not incidental view state. */
+export interface SessionPreferences {
+  readonly separationStrategy: SeparationStrategy;
+  readonly assignmentMode: AssignmentMode;
+  readonly maxVoiceCountInput: string;
+  readonly instrument: Instrument;
+  readonly pitchMarkers: readonly PitchMarker[];
+  readonly diffTargetId: string;
+}
+
+export function defaultSessionPreferences(): SessionPreferences {
+  return {
+    separationStrategy: "BALANCED",
+    assignmentMode: "GREEDY",
+    maxVoiceCountInput: "",
+    instrument: "chiptune",
+    pitchMarkers: [],
+    diffTargetId: "",
+  };
+}
+
+/** Everything the app hands the serializer; mirrors what a load restores. */
+export interface SessionState {
+  readonly branchA: EditorBranch;
+  readonly branchB: EditorBranch | null;
+  readonly activeSide: BranchId;
+  readonly snapshots: readonly NamedSnapshot[];
+  readonly preferences: SessionPreferences;
+}
+
+interface SerializedNoteEdits {
+  readonly updatedById: Record<string, NoteContentPatch>;
+  readonly deletedNoteIds: readonly string[];
+  readonly createdById: Record<string, EditorCreatedNote>;
+}
+
+interface SerializedDocumentState {
+  readonly projectRef: string | null;
+  readonly noteEdits: SerializedNoteEdits;
+  readonly voiceOverrides: Record<string, string>;
+  readonly voiceOrder: readonly string[];
+  readonly voiceLabels: Record<string, string>;
+  readonly rangeAssignedNoteIds: readonly string[];
+  readonly assignmentProvenance: AssignmentProvenance;
+}
+
+interface SerializedBranch {
+  readonly branchId: BranchId;
+  readonly documentId: string;
+  readonly revision: number;
+  readonly forkedFrom: string | null;
+  readonly state: SerializedDocumentState;
+}
+
+interface SerializedSnapshot {
+  readonly id: string;
+  readonly name: string;
+  readonly createdAt: number;
+  readonly source: SnapshotSource;
+  readonly assignmentProvenance: AssignmentProvenance;
+  readonly rerunSettings: RerunSettings;
+  readonly state: SerializedDocumentState;
+}
+
+/** Human-facing summary written into the file for listings and recovery prompts. */
+export interface SessionSummary {
+  readonly fileName: string;
+  readonly noteCount: number;
+  readonly voiceCount: number;
+  readonly snapshotCount: number;
+  readonly hasComparison: boolean;
+}
+
+export interface SessionFile {
+  readonly kind: typeof SESSION_FILE_KIND;
+  readonly formatVersion: number;
+  readonly savedAt: number;
+  readonly summary: SessionSummary;
+  readonly projects: Record<string, SerializedProjectEntry>;
+  readonly branchA: SerializedBranch;
+  readonly branchB: SerializedBranch | null;
+  readonly activeSide: BranchId;
+  readonly snapshots: readonly SerializedSnapshot[];
+  readonly preferences: SessionPreferences;
+}
+
+/**
+ * Interns projects by object identity, so a project shared by many snapshots is
+ * embedded once, and delta-encodes the rest against the first one interned.
+ *
+ * Only the first entry is ever a delta *base*. Every project in a session comes
+ * from the same import lineage, so a single base captures the real case (each
+ * re-run's project reassigning the same notes) without needing to search for a
+ * best base or admit chains of deltas that would have to be resolved in order.
+ */
+class ProjectTable {
+  private readonly refs = new Map<MidiProject, string>();
+  private base: { ref: string; project: MidiProject } | null = null;
+  readonly entries: Record<string, SerializedProjectEntry> = {};
+
+  intern(project: MidiProject | null): string | null {
+    if (!project) {
+      return null;
+    }
+    const existing = this.refs.get(project);
+    if (existing !== undefined) {
+      return existing;
+    }
+
+    const ref = `project-${this.refs.size}`;
+    this.refs.set(project, ref);
+
+    const delta = this.base ? deriveProject(this.base.project, project, this.base.ref) : null;
+    this.entries[ref] = delta ?? { kind: "full", project };
+    this.base ??= { ref, project };
+    return ref;
+  }
+}
+
+function serializeDocumentState(
+  state: EditorDocumentState,
+  projects: ProjectTable,
+): SerializedDocumentState {
+  return {
+    projectRef: projects.intern(state.project),
+    noteEdits: {
+      updatedById: Object.fromEntries(
+        Object.entries(state.noteEdits.updatedById).map(([id, patch]) => [id, { ...patch }]),
+      ),
+      deletedNoteIds: [...state.noteEdits.deletedNoteIds],
+      createdById: Object.fromEntries(
+        Object.entries(state.noteEdits.createdById).map(([id, note]) => [id, { ...note }]),
+      ),
+    },
+    voiceOverrides: { ...state.voiceOverrides },
+    voiceOrder: [...state.voiceOrder],
+    voiceLabels: { ...state.voiceLabels },
+    rangeAssignedNoteIds: [...state.rangeAssignedNoteIds],
+    assignmentProvenance: state.assignmentProvenance,
+  };
+}
+
+function serializeBranch(branch: EditorBranch, projects: ProjectTable): SerializedBranch {
+  return {
+    branchId: branch.branchId,
+    documentId: branch.present.documentId,
+    revision: branch.present.revision,
+    forkedFrom: branch.forkedFrom,
+    state: serializeDocumentState(branch.present, projects),
+  };
+}
+
+export function summarizeSession(state: SessionState): SessionSummary {
+  const project = state.branchA.present.project;
+  return {
+    fileName: project?.fileName ?? "Untitled",
+    noteCount: project?.notes.length ?? 0,
+    voiceCount: state.branchA.present.voiceOrder.length,
+    snapshotCount: state.snapshots.length,
+    hasComparison: state.branchB !== null,
+  };
+}
+
+export function serializeSession(state: SessionState, savedAt: number = Date.now()): SessionFile {
+  const projects = new ProjectTable();
+  const branchA = serializeBranch(state.branchA, projects);
+  const branchB = state.branchB ? serializeBranch(state.branchB, projects) : null;
+  const snapshots = state.snapshots.map((snapshot) => ({
+    id: snapshot.id,
+    name: snapshot.name,
+    createdAt: snapshot.createdAt,
+    source: snapshot.source,
+    assignmentProvenance: snapshot.assignmentProvenance,
+    rerunSettings: { ...snapshot.rerunSettings },
+    state: serializeDocumentState(snapshot.state, projects),
+  }));
+
+  return {
+    kind: SESSION_FILE_KIND,
+    formatVersion: SESSION_FORMAT_VERSION,
+    savedAt,
+    summary: summarizeSession(state),
+    projects: projects.entries,
+    branchA,
+    branchB,
+    activeSide: state.activeSide,
+    snapshots,
+    preferences: state.preferences,
+  };
+}
+
+/**
+ * Deliberately not pretty-printed: indentation costs ~40% of the payload, and
+ * the string is re-escaped again crossing the Tauri IPC boundary as a command
+ * argument. The file is machine-written and machine-read; anyone inspecting one
+ * by hand can format it in any editor.
+ *
+ * Measured payloads, before and after the format 2 delta encoding (see
+ * `projectDelta`). Cost is dominated by how many *distinct* projects the
+ * snapshot list holds, since a re-run replaces `project` wholesale and so
+ * defeats the identity interning in `ProjectTable`:
+ *
+ * - 1.5k notes, 2 re-runs (typical):                 1.0 MB ->  0.40 MB
+ * - 8k notes, 10 auto-snapshots (the pruning cap):  19.6 MB ->  3.34 MB
+ * - 8k notes, plus 5 manual snapshots:              28.5 MB ->  4.12 MB
+ *
+ * Encoding the 8k/10 case went from 116 ms to 51 ms. What remains is mostly the
+ * one full note list every delta is measured against -- roughly 1.8 MB at 8k
+ * notes, and irreducible, since it is the actual data. Each additional re-run
+ * now costs ~150 KB instead of ~1.8 MB.
+ *
+ * Encoding runs on the renderer's main thread, including on the autosave tick,
+ * so it shows up as an editing hitch rather than a slow save (the native write
+ * is already off-thread; see `commands/session.rs`).
+ */
+export function encodeSessionFile(state: SessionState, savedAt?: number): string {
+  return JSON.stringify(serializeSession(state, savedAt));
+}
+
+export type SessionLoadErrorCode =
+  | "NOT_A_SESSION_FILE"
+  | "UNSUPPORTED_FORMAT_VERSION"
+  | "MALFORMED_SESSION"
+  | "EMPTY_SESSION";
+
+export interface SessionLoadError {
+  readonly code: SessionLoadErrorCode;
+  readonly message: string;
+}
+
+export interface LoadedSession extends SessionState {
+  readonly savedAt: number;
+  readonly summary: SessionSummary;
+}
+
+export type SessionLoadResult =
+  | { readonly ok: true; readonly session: LoadedSession }
+  | { readonly ok: false; readonly error: SessionLoadError };
+
+function failure(code: SessionLoadErrorCode, message: string): SessionLoadResult {
+  return { ok: false, error: { code, message } };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function asStringRecord(value: unknown): Record<string, string> {
+  if (!isRecord(value)) {
+    return {};
+  }
+  const result: Record<string, string> = {};
+  for (const [key, entry] of Object.entries(value)) {
+    if (typeof entry === "string") {
+      result[key] = entry;
+    }
+  }
+  return result;
+}
+
+function asStringArray(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.filter((entry): entry is string => typeof entry === "string")
+    : [];
+}
+
+function asFiniteNumber(value: unknown, fallback: number): number {
+  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
+}
+
+/**
+ * Note edits carry the only entries that can *introduce* notes, so they get the
+ * project-aware normalizer that already exists for untrusted correction layers
+ * rather than a bespoke shape check here.
+ */
+function readNoteEdits(value: unknown, project: MidiProject | null): NoteEdits {
+  if (!isRecord(value)) {
+    return emptyNoteEdits();
+  }
+
+  const updatedById: Record<string, NoteContentPatch> = {};
+  if (isRecord(value.updatedById)) {
+    for (const [noteId, patch] of Object.entries(value.updatedById)) {
+      if (isRecord(patch)) {
+        updatedById[noteId] = patch as NoteContentPatch;
+      }
+    }
+  }
+
+  const createdById: Record<string, EditorCreatedNote> = {};
+  if (isRecord(value.createdById)) {
+    for (const [noteId, note] of Object.entries(value.createdById)) {
+      if (isRecord(note)) {
+        createdById[noteId] = note as unknown as EditorCreatedNote;
+      }
+    }
+  }
+
+  return normalizeNoteEdits(project, {
+    updatedById,
+    deletedNoteIds: new Set(asStringArray(value.deletedNoteIds)),
+    createdById,
+  });
+}
+
+const SNAPSHOT_SOURCES: readonly SnapshotSource[] = [
+  "import",
+  "manual",
+  "before-rerun",
+  "after-rerun",
+  "restore",
+];
+
+const SEPARATION_STRATEGIES: readonly SeparationStrategy[] = [
+  "BALANCED",
+  "CHANNEL_PRIORITY",
+  "REGISTER_PRIORITY",
+  "STRICT_CHANNEL",
+];
+
+const ASSIGNMENT_MODES: readonly AssignmentMode[] = ["GREEDY", "GLOBAL", "CONTIG"];
+
+function readEnum<T extends string>(value: unknown, allowed: readonly T[], fallback: T): T {
+  return typeof value === "string" && (allowed as readonly string[]).includes(value)
+    ? (value as T)
+    : fallback;
+}
+
+function readProvenance(value: unknown): AssignmentProvenance {
+  if (isRecord(value)) {
+    if (value.kind === "appExportedVoiceTracks") {
+      return { kind: "appExportedVoiceTracks" };
+    }
+    if (value.kind === "reassigned") {
+      return {
+        kind: "reassigned",
+        strategy: readEnum(value.strategy, SEPARATION_STRATEGIES, "BALANCED"),
+        mode: readEnum(value.mode, ASSIGNMENT_MODES, "GREEDY"),
+        maxVoiceCount:
+          typeof value.maxVoiceCount === "number" && Number.isFinite(value.maxVoiceCount)
+            ? value.maxVoiceCount
+            : null,
+        algorithmVersion: asFiniteNumber(value.algorithmVersion, 1),
+      };
+    }
+    if (value.kind === "imported") {
+      return { kind: "imported", algorithmVersion: asFiniteNumber(value.algorithmVersion, 1) };
+    }
+  }
+  return { kind: "imported", algorithmVersion: 1 };
+}
+
+/**
+ * `voiceOrder` is the authoritative voice list and legitimately contains voices
+ * the user created that hold no notes, so unknown ids are *kept*, not pruned --
+ * dropping them would silently delete empty user voices. Only duplicates are
+ * removed, and any project voice missing from the list is appended so a
+ * hand-edited file can't hide a voice that actually has notes.
+ */
+function reconcileVoiceOrder(voiceOrder: readonly string[], project: MidiProject | null): string[] {
+  const result: string[] = [];
+  for (const voiceId of voiceOrder) {
+    if (!result.includes(voiceId)) {
+      result.push(voiceId);
+    }
+  }
+  for (const voice of project?.voices ?? []) {
+    if (!result.includes(voice.id)) {
+      result.push(voice.id);
+    }
+  }
+  return result;
+}
+
+function readDocumentState(
+  value: unknown,
+  projects: Record<string, MidiProject>,
+): EditorDocumentState {
+  const record = isRecord(value) ? value : {};
+  const projectRef = typeof record.projectRef === "string" ? record.projectRef : null;
+  const project = projectRef !== null ? (projects[projectRef] ?? null) : null;
+  const voiceOverrides = asStringRecord(record.voiceOverrides);
+
+  return {
+    project,
+    noteEdits: readNoteEdits(record.noteEdits, project),
+    voiceOverrides,
+    voiceOrder: reconcileVoiceOrder(asStringArray(record.voiceOrder), project),
+    voiceLabels: asStringRecord(record.voiceLabels),
+    // Kept a subset of the override keys, matching the invariant
+    // `applyEditorCommand` maintains for live documents.
+    rangeAssignedNoteIds: new Set(
+      asStringArray(record.rangeAssignedNoteIds).filter((noteId) => noteId in voiceOverrides),
+    ),
+    assignmentProvenance: readProvenance(record.assignmentProvenance),
+  };
+}
+
+function readBranch(
+  value: unknown,
+  branchId: BranchId,
+  projects: Record<string, MidiProject>,
+): EditorBranch {
+  const record = isRecord(value) ? value : {};
+  const state = readDocumentState(record.state, projects);
+  return createEditorBranch(
+    branchId,
+    {
+      documentId: typeof record.documentId === "string" ? record.documentId : branchId,
+      revision: asFiniteNumber(record.revision, 0),
+      ...state,
+    },
+    typeof record.forkedFrom === "string" ? record.forkedFrom : null,
+  );
+}
+
+function readSnapshot(
+  value: unknown,
+  index: number,
+  projects: Record<string, MidiProject>,
+): NamedSnapshot {
+  const record = isRecord(value) ? value : {};
+  const createdAt = asFiniteNumber(record.createdAt, 0);
+  const rerun = isRecord(record.rerunSettings) ? record.rerunSettings : {};
+  return {
+    id: typeof record.id === "string" ? record.id : `snapshot-restored-${index}`,
+    name: typeof record.name === "string" ? record.name : `Snapshot ${index + 1}`,
+    createdAt,
+    source: readEnum(record.source, SNAPSHOT_SOURCES, "manual"),
+    assignmentProvenance: readProvenance(record.assignmentProvenance),
+    rerunSettings: {
+      strategy: readEnum(rerun.strategy, SEPARATION_STRATEGIES, "BALANCED"),
+      assignmentMode: readEnum(rerun.assignmentMode, ASSIGNMENT_MODES, "GREEDY"),
+      maxVoiceCount:
+        typeof rerun.maxVoiceCount === "number" && Number.isFinite(rerun.maxVoiceCount)
+          ? rerun.maxVoiceCount
+          : null,
+    },
+    state: readDocumentState(record.state, projects),
+  };
+}
+
+function readPitchMarkers(value: unknown): PitchMarker[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  return value.flatMap((entry) => {
+    if (
+      !isRecord(entry) ||
+      typeof entry.id !== "string" ||
+      typeof entry.label !== "string" ||
+      typeof entry.pitch !== "number" ||
+      !Number.isFinite(entry.pitch)
+    ) {
+      return [];
+    }
+    return [{ id: entry.id, label: entry.label, pitch: entry.pitch }];
+  });
+}
+
+function readPreferences(value: unknown): SessionPreferences {
+  const defaults = defaultSessionPreferences();
+  if (!isRecord(value)) {
+    return defaults;
+  }
+  return {
+    separationStrategy: readEnum(
+      value.separationStrategy,
+      SEPARATION_STRATEGIES,
+      defaults.separationStrategy,
+    ),
+    assignmentMode: readEnum(value.assignmentMode, ASSIGNMENT_MODES, defaults.assignmentMode),
+    maxVoiceCountInput:
+      typeof value.maxVoiceCountInput === "string"
+        ? value.maxVoiceCountInput
+        : defaults.maxVoiceCountInput,
+    instrument: readEnum(value.instrument, ["chiptune", "piano"] as const, defaults.instrument),
+    pitchMarkers: readPitchMarkers(value.pitchMarkers),
+    diffTargetId:
+      typeof value.diffTargetId === "string" ? value.diffTargetId : defaults.diffTargetId,
+  };
+}
+
+/**
+ * Only the fields the editor genuinely depends on are checked; a project that
+ * fails this is unusable rather than merely lossy.
+ */
+function readFullProject(value: unknown): MidiProject | null {
+  return isRecord(value) && Array.isArray(value.notes) && Array.isArray(value.voices)
+    ? (value as unknown as MidiProject)
+    : null;
+}
+
+/**
+ * Resolves the project table, applying deltas against their base.
+ *
+ * Format 1 wrote each entry as a bare `MidiProject`; format 2 tags every entry
+ * as `full` or `derived`. Entries are distinguished by shape rather than by the
+ * file's version, since a `MidiProject` has no `kind` field -- that keeps a v1
+ * file readable without threading the version down here.
+ *
+ * Resolution is memoized and guards against a `from` cycle, so a hand-edited
+ * file cannot send the reader into infinite recursion; an unresolvable entry
+ * simply yields no project, which callers already handle.
+ */
+function readProjects(value: unknown): Record<string, MidiProject> {
+  if (!isRecord(value)) {
+    return {};
+  }
+
+  const resolved: Record<string, MidiProject> = {};
+  const resolving = new Set<string>();
+
+  const resolve = (ref: string): MidiProject | null => {
+    if (ref in resolved) {
+      return resolved[ref];
+    }
+    const entry = value[ref];
+    if (!isRecord(entry) || resolving.has(ref)) {
+      return null;
+    }
+
+    resolving.add(ref);
+    try {
+      if (entry.kind === "derived") {
+        const delta = entry as unknown as DerivedProjectEntry;
+        const base = typeof delta.from === "string" ? resolve(delta.from) : null;
+        const project = base ? applyProjectDelta(base, delta) : null;
+        if (project) {
+          resolved[ref] = project;
+        }
+        return project;
+      }
+
+      // `{ kind: "full", project }` in format 2, or a bare project in format 1.
+      const project = readFullProject(entry.kind === "full" ? entry.project : entry);
+      if (project) {
+        resolved[ref] = project;
+      }
+      return project;
+    } finally {
+      resolving.delete(ref);
+    }
+  };
+
+  for (const ref of Object.keys(value)) {
+    resolve(ref);
+  }
+  return resolved;
+}
+
+/** Parses and validates a `.cvsproj` payload without ever throwing. */
+export function decodeSessionFile(contents: string): SessionLoadResult {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(contents);
+  } catch {
+    return failure("MALFORMED_SESSION", "This file is not valid JSON and cannot be opened.");
+  }
+
+  if (!isRecord(parsed) || parsed.kind !== SESSION_FILE_KIND) {
+    return failure(
+      "NOT_A_SESSION_FILE",
+      "This file is not a Chiptune Voice Separator session. Use Import MIDI to open a .mid file.",
+    );
+  }
+
+  const formatVersion = asFiniteNumber(parsed.formatVersion, 0);
+  if (formatVersion > SESSION_FORMAT_VERSION) {
+    return failure(
+      "UNSUPPORTED_FORMAT_VERSION",
+      `This session was saved by a newer version of the app (format ${formatVersion}; this build reads up to ${SESSION_FORMAT_VERSION}).`,
+    );
+  }
+  // A file carrying the right `kind` but no usable version is truncated or
+  // hand-mangled, not merely old -- there has never been a version below 1.
+  if (formatVersion < 1) {
+    return failure(
+      "MALFORMED_SESSION",
+      "This session file is missing its format version and cannot be read.",
+    );
+  }
+
+  const projects = readProjects(parsed.projects);
+  const branchA = readBranch(parsed.branchA, "A", projects);
+  if (!branchA.present.project) {
+    return failure("EMPTY_SESSION", "This session has no imported MIDI project to restore.");
+  }
+
+  // A side B whose document failed to resolve a project is dropped rather than
+  // restored half-formed: the comparison workspace requires two real branches.
+  const branchBSource = parsed.branchB;
+  const branchB =
+    branchBSource === null || branchBSource === undefined
+      ? null
+      : readBranch(branchBSource, "B", projects);
+  const restoredB = branchB?.present.project ? branchB : null;
+
+  const snapshots = Array.isArray(parsed.snapshots)
+    ? parsed.snapshots.map((snapshot, index) => readSnapshot(snapshot, index, projects))
+    : [];
+
+  const state: SessionState = {
+    branchA,
+    branchB: restoredB,
+    activeSide: restoredB ? readEnum(parsed.activeSide, ["A", "B"] as const, "A") : "A",
+    snapshots,
+    preferences: readPreferences(parsed.preferences),
+  };
+
+  return {
+    ok: true,
+    session: {
+      ...state,
+      savedAt: asFiniteNumber(parsed.savedAt, 0),
+      summary: summarizeSession(state),
+    },
+  };
+}

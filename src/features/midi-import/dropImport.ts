@@ -6,11 +6,33 @@ export interface FileDropHandlers {
   onDragActive: (isActive: boolean) => void;
   /** Called with the first dropped path that has a `.mid`/`.midi` extension. */
   onDrop: (path: string) => void;
+  /** Called with the first dropped `.cvsproj` path, when no MIDI file was dropped. */
+  onDropSession?: (path: string) => void;
 }
 
 function isMidiPath(path: string): boolean {
   const lowerCasePath = path.toLowerCase();
   return lowerCasePath.endsWith(".mid") || lowerCasePath.endsWith(".midi");
+}
+
+function isSessionPath(path: string): boolean {
+  return path.toLowerCase().endsWith(".cvsproj");
+}
+
+/**
+ * Resolves one drop payload to a single action. A MIDI file wins over a session
+ * file when both are present, matching the toolbar order (import is the primary
+ * action) rather than silently doing both.
+ */
+export function resolveDroppedPath(
+  paths: readonly string[],
+): { readonly kind: "midi" | "session"; readonly path: string } | null {
+  const midiPath = paths.find(isMidiPath);
+  if (midiPath) {
+    return { kind: "midi", path: midiPath };
+  }
+  const sessionPath = paths.find(isSessionPath);
+  return sessionPath ? { kind: "session", path: sessionPath } : null;
 }
 
 /**
@@ -35,9 +57,11 @@ export function listenForMidiFileDrop(handlers: FileDropHandlers): Promise<Unlis
         break;
       case "drop": {
         handlers.onDragActive(false);
-        const midiPath = event.payload.paths.find(isMidiPath);
-        if (midiPath) {
-          handlers.onDrop(midiPath);
+        const dropped = resolveDroppedPath(event.payload.paths);
+        if (dropped?.kind === "midi") {
+          handlers.onDrop(dropped.path);
+        } else if (dropped?.kind === "session") {
+          handlers.onDropSession?.(dropped.path);
         }
         break;
       }

@@ -51,6 +51,24 @@ export function resetSnapshotIdSequence(): void {
   nextSnapshotSequence = 1;
 }
 
+/**
+ * Advances the id sequence past every id in `snapshots`, so ids minted after
+ * restoring a saved session cannot collide with the ones it brought back.
+ *
+ * Without this, opening a `.cvsproj` containing `snapshot-1..5` and then saving
+ * a new snapshot re-issues an id already in the list, which silently breaks
+ * every lookup keyed by snapshot id -- the diff target, restore, and delete all
+ * resolve to whichever duplicate is found first.
+ */
+export function reserveSnapshotIds(snapshots: readonly NamedSnapshot[]): void {
+  for (const snapshot of snapshots) {
+    const match = /^snapshot-(\d+)$/.exec(snapshot.id);
+    if (match) {
+      nextSnapshotSequence = Math.max(nextSnapshotSequence, Number(match[1]) + 1);
+    }
+  }
+}
+
 const SOURCE_DEFAULT_NAMES: Record<SnapshotSource, string> = {
   import: "Import",
   manual: "Manual snapshot",

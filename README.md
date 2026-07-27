@@ -132,6 +132,36 @@ tracks.
   stepper that mirrors flagged-note review, wrapping around the file.
 - Time ruler: drag across the ruler above the piano roll to select every note sounding in
   that time range regardless of pitch; click it to seek/pan.
+- Session persistence: save the whole editing session to a `.cvsproj` file and reopen it
+  later. The file carries both branches' correction layers (voice overrides, note repairs,
+  locks, labels, order), every named snapshot, and the setup-shaped preferences (separation
+  strategy, search mode, voice cap, pitch markers, diff target, instrument). It is
+  self-contained — the imported `MidiProject` is embedded rather than referenced by path, so
+  moving or losing the original `.mid` never orphans a session, and reopening never re-parses
+  or re-runs the heuristic (which could mint different note ids than the corrections point
+  at). Projects are interned, so a dozen snapshots sharing one import embed one note list, and
+  the projects that genuinely differ — each "Re-run separation" replaces the project wholesale —
+  are delta-encoded against the first. A re-run only ever changes a note's voice, confidence,
+  and reason code, so those three columns are all a delta carries, dictionary-coded; the delta
+  is used only when the two projects are verified equal on every field it does not carry, and
+  anything else falls back to a full copy. That takes an 8k-note session at the ten-snapshot
+  pruning cap from 19.6 MB to 3.34 MB, and each further re-run from ~1.8 MB to ~150 KB.
+  The header shows the session name with a `•` when there are unsaved changes; `Ctrl+S` saves,
+  "Save as..." writes a copy, and dropping a `.cvsproj` on the window opens it. Saves are
+  written through a temp file and renamed into place, so an interrupted write cannot truncate
+  a session you already had on disk, and the previous contents are kept as a `.cvsproj.bak`
+  sibling — saving is the one action that can destroy good work and is not undoable.
+- Unsaved-work guards: importing another MIDI file, opening another session, or closing the
+  window all ask first when the current session has unsaved changes. Each of those actions
+  otherwise replaces the whole editor _and_ clears the crash-recovery file, so without the
+  prompt a single misclick would be unrecoverable.
+- Crash-recovery autosave: unsaved work is written to an application-data recovery file once
+  editing settles (and at least every 25 seconds during continuous editing), and offered for
+  restore on the next launch. Restored work is deliberately still marked unsaved, since it was
+  never written to its own `.cvsproj`. Closing the window with unsaved changes asks first.
+- Recent sessions: the empty state lists recently saved/opened sessions with their source
+  file, note and voice counts, and timestamp. Entries whose file no longer exists are dropped
+  rather than offered as dead links.
 - Frontend (Vitest) and Rust (`cargo test`) test suites, plus a permanent Playwright
   end-to-end suite (`pnpm test:e2e`) driving the real dev-server bundle against a faked Tauri
   IPC boundary.
@@ -149,10 +179,20 @@ velocity, and note existence only: there is no velocity lane, no controller/pitc
 no per-note articulation, and no editing at all in the voice-lane view. Repair mode must be
 exited explicitly before switching views; nothing silently changes tool or view for you.
 
+Session persistence does not save undo/redo history. Named snapshots are the durable restore
+mechanism; a reopened session starts with an empty undo stack, as in every comparable editor.
+The `.cvsproj` format is versioned (currently 2): a file written by a newer build is refused with
+an explanation rather than partially read, version 1 files remain readable, and unknown enum
+values and stale note-edit entries in an older or hand-edited file degrade to defaults instead of
+failing the whole load. A malformed _delta_ is the one exception that never degrades — it yields
+no project at all rather than plausible-looking but wrong note data. There is
+no session merge, no multi-window or concurrent-edit handling, and no cloud sync.
+
 A/B comparison currently covers two editable branches from the same imported lineage. The
 inactive split pane and Diff projection are intentionally read-only, but either A or B can be made
-the active editing branch. Snapshots and the local-id assignment diff remain in-session only,
-because note ids are not stable across an export/reimport round trip. Cross-import comparison and
+the active editing branch. Snapshots and the local-id assignment diff are in-session or
+`.cvsproj`-scoped, never portable across an export/reimport round trip, because note ids are not
+stable across one. Cross-import comparison and
 export verification instead go through the versioned Rust note-correspondence service, which
 matches by semantic content: an unrelated external MIDI file is refused as `incomparable` rather
 than diffed, and only unambiguous pairs become evidence. The diff panel's
@@ -220,6 +260,18 @@ sufficient at chiptune-file scale.
 `midly` parses SMF data into structures that borrow from the input byte buffer. The Rust
 parser converts those borrowed structures into owned application DTOs before returning them
 through Tauri.
+
+Session persistence inverts the usual ownership at that boundary. The MIDI commands pass typed
+DTOs both ways, but `save_session`/`load_session` carry the `.cvsproj` payload as an opaque
+string: the schema lives entirely in `features/session/sessionFile.ts`, and Rust performs only
+the native file access, reading nothing but the envelope's `summary` block to populate the
+recent-sessions list. That keeps the editor state shape free to evolve without a parallel set
+of Rust DTOs to maintain in lockstep, while native file access stays on the Rust side as
+everywhere else. Dirtiness is tracked by comparing the saved document's _object identity_
+against the live one rather than its revision counter — documents are immutable and every
+command mints a new one, so identity is exact, and it correctly reports "clean" when an edit is
+undone back to the saved state (which a revision comparison gets wrong, since revisions are not
+monotonic across undo).
 
 Voice assignment is a deterministic cost-based heuristic: notes are processed in time order,
 and each note is scored against every non-overlapping ("compatible") existing voice on pitch

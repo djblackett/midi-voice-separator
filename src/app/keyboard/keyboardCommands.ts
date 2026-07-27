@@ -37,7 +37,8 @@ export type KeyboardCommandId =
   | "repairNudgeLater"
   | "repairResizeEarlier"
   | "repairResizeLater"
-  | "repairDelete";
+  | "repairDelete"
+  | "saveSession";
 
 /** A modifier of `undefined` means "don't care"; `true`/`false` must match. */
 export interface KeyChord {
@@ -196,6 +197,16 @@ const COMMAND_SPECS: readonly CommandSpec[] = [
     id: "clearSelectionOrExitPaint",
     chord: { key: "Escape" },
     requiresProject: false,
+    requiresEditable: false,
+    mutating: false,
+  },
+  {
+    // Saving is not an edit: it stays available in the read-only diff view and
+    // while a re-run is in flight, where it simply captures the current
+    // (consistent) document rather than the pending result.
+    id: "saveSession",
+    chord: { key: "s", ctrlOrMeta: true, shift: false },
+    requiresProject: true,
     requiresEditable: false,
     mutating: false,
   },

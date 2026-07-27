@@ -10,6 +10,7 @@ import {
   formatSnapshotSummary,
   formatSnapshotTimestamp,
   resetSnapshotIdSequence,
+  reserveSnapshotIds,
   restoreEditorState,
   type NamedSnapshot,
   type RerunSettings,
@@ -255,5 +256,50 @@ describe("formatSnapshotSummary", () => {
 
     expect(formatSnapshotSummary(snapshot)).toContain("Imported assignment · algorithm v1");
     expect(formatSnapshotSummary(snapshot)).not.toContain("Strict channel");
+  });
+});
+
+describe("reserveSnapshotIds", () => {
+  it("prevents a restored session's ids from being re-issued to new snapshots", () => {
+    resetSnapshotIdSequence();
+    // Stands in for snapshots that arrived from a saved `.cvsproj` rather than
+    // from this process's own counter.
+    const restored: NamedSnapshot[] = [
+      { ...createNamedSnapshot(editorState(), rerunSettings, "import"), id: "snapshot-1" },
+      { ...createNamedSnapshot(editorState(), rerunSettings, "manual"), id: "snapshot-7" },
+    ];
+    resetSnapshotIdSequence();
+
+    reserveSnapshotIds(restored);
+    const next = createNamedSnapshot(editorState(), rerunSettings, "manual");
+
+    expect(next.id).toBe("snapshot-8");
+    expect(restored.map((snapshot) => snapshot.id)).not.toContain(next.id);
+  });
+
+  it("never moves the sequence backwards", () => {
+    resetSnapshotIdSequence();
+    createNamedSnapshot(editorState(), rerunSettings, "import");
+    createNamedSnapshot(editorState(), rerunSettings, "manual");
+
+    reserveSnapshotIds([
+      { ...createNamedSnapshot(editorState(), rerunSettings, "manual"), id: "snapshot-1" },
+    ]);
+
+    expect(createNamedSnapshot(editorState(), rerunSettings, "manual").id).toBe("snapshot-4");
+  });
+
+  it("ignores ids that do not use the generated pattern", () => {
+    const oddlyNamed: NamedSnapshot[] = [
+      { ...createNamedSnapshot(editorState(), rerunSettings, "manual"), id: "snapshot-restored-9" },
+      { ...createNamedSnapshot(editorState(), rerunSettings, "manual"), id: "imported-id" },
+    ];
+
+    // Reset only after the fixtures are built, so their construction does not
+    // advance the counter under test.
+    resetSnapshotIdSequence();
+    reserveSnapshotIds(oddlyNamed);
+
+    expect(createNamedSnapshot(editorState(), rerunSettings, "manual").id).toBe("snapshot-1");
   });
 });

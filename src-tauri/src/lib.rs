@@ -18,7 +18,15 @@ pub fn run() {
             commands::midi::compare_external_midi,
             commands::midi::export_midi,
             commands::midi::reassign_voices,
-            commands::midi::evaluate_assignment
+            commands::midi::evaluate_assignment,
+            commands::session::save_session,
+            commands::session::load_session,
+            commands::session::write_session_recovery,
+            commands::session::read_session_recovery,
+            commands::session::clear_session_recovery,
+            commands::session::list_recent_sessions,
+            commands::session::record_recent_session,
+            commands::session::forget_recent_session
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

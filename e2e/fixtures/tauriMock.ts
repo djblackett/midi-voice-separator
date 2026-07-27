@@ -60,11 +60,41 @@ export interface TauriMockOptions {
   /** When set, `reassign_voices` rejects with this instead of calling `reassign`. */
   reassignError?: CommandError;
   compareExternalError?: CommandError;
+  /** Destination returned by the `.cvsproj` save dialog. */
+  sessionSavePath?: string;
+  /** Path returned by the `.cvsproj` open dialog; defaults to `sessionSavePath`. */
+  sessionOpenPath?: string;
+  /** Session files present before the test starts, keyed by path. */
+  sessionFiles?: Record<string, string>;
+  /** Recovery payload `read_session_recovery` finds on startup. */
+  recovery?: { sessionPath: string | null; savedAt: number; contents: string } | null;
+  recentSessions?: readonly {
+    path: string;
+    fileName: string;
+    savedAt: number;
+    summary: {
+      fileName: string;
+      noteCount: number;
+      voiceCount: number;
+      snapshotCount: number;
+      hasComparison: boolean;
+    };
+  }[];
+  /** When set, `save_session` rejects with this. */
+  sessionSaveError?: CommandError;
+  /**
+   * Answer given to every native confirm dialog (the unsaved-changes guard).
+   * Defaults to `true` (proceed), so specs that do not care about the guard
+   * behave as they did before it existed.
+   */
+  confirmResponse?: boolean;
 }
 
 export async function installFakeTauri(page: Page, options: TauriMockOptions): Promise<void> {
   const importPath = options.importPath ?? "C:/fake/fixture.mid";
   const exportPath = options.exportPath ?? "C:/fake/out.mid";
+  const sessionSavePath = options.sessionSavePath ?? "C:/fake/session.cvsproj";
+  const sessionOpenPath = options.sessionOpenPath ?? sessionSavePath;
 
   await page.exposeFunction("__fakeReassign", (args: ReassignArgs) =>
     options.reassign ? options.reassign(args) : args.project,
@@ -91,7 +121,90 @@ export async function installFakeTauri(page: Page, options: TauriMockOptions): P
       exportError,
       reassignError,
       compareExternalError,
+      sessionSavePath,
+      sessionOpenPath,
+      sessionFiles,
+      recovery,
+      recentSessions,
+      sessionSaveError,
+      confirmResponse,
     }) => {
+      // A real in-memory session filesystem, so a save followed by an open in
+      // the same test round-trips the actual payload the app wrote rather than
+      // a canned fixture. Backed by sessionStorage so it survives a
+      // `page.reload()` the way a real filesystem would -- the init script
+      // itself re-runs on every navigation.
+      const STORE_KEY = "__fakeSessionFs";
+      interface FakeSessionFs {
+        files: Record<string, string>;
+        recovery: typeof recovery;
+        recent: typeof recentSessions;
+      }
+      const readFs = (): FakeSessionFs => {
+        try {
+          const stored = window.sessionStorage.getItem(STORE_KEY);
+          if (stored) {
+            return JSON.parse(stored) as FakeSessionFs;
+          }
+        } catch {
+          // Fall through to the seeded state.
+        }
+        return {
+          files: { ...sessionFiles },
+          recovery: recovery ?? null,
+          recent: [...(recentSessions ?? [])],
+        };
+      };
+      const writeFs = (next: FakeSessionFs) => {
+        try {
+          window.sessionStorage.setItem(STORE_KEY, JSON.stringify(next));
+        } catch {
+          // Storage is unavailable; the in-memory copy still serves this page.
+        }
+        fs = next;
+      };
+      let fs = readFs();
+      writeFs(fs);
+
+      const summarizeSession = (path: string) => {
+        try {
+          const parsed = JSON.parse(fs.files[path] ?? "") as {
+            savedAt?: number;
+            summary?: Record<string, unknown>;
+          };
+          return {
+            savedAt: parsed.savedAt ?? 0,
+            summary: parsed.summary ?? {
+              fileName: "",
+              noteCount: 0,
+              voiceCount: 0,
+              snapshotCount: 0,
+              hasComparison: false,
+            },
+          };
+        } catch {
+          return {
+            savedAt: 0,
+            summary: {
+              fileName: "",
+              noteCount: 0,
+              voiceCount: 0,
+              snapshotCount: 0,
+              hasComparison: false,
+            },
+          };
+        }
+      };
+
+      // Exposed so specs can assert a guard actually asked, and what it asked.
+      const confirmPrompts: string[] = [];
+      (window as unknown as { __confirmPrompts: string[] }).__confirmPrompts = confirmPrompts;
+
+      const isSessionDialog = (args: unknown) =>
+        (args as { options?: { filters?: { extensions?: string[] }[] } })?.options?.filters?.some(
+          (filter) => filter.extensions?.includes("cvsproj"),
+        ) ?? false;
+
       (
         window as unknown as { __TAURI_EVENT_PLUGIN_INTERNALS__: unknown }
       ).__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener: () => {} };
@@ -123,10 +236,71 @@ export async function installFakeTauri(page: Page, options: TauriMockOptions): P
             };
           }
           if (cmd === "plugin:dialog|open") {
-            return importPath;
+            return isSessionDialog(args) ? sessionOpenPath : importPath;
           }
           if (cmd === "plugin:dialog|save") {
-            return exportPath;
+            return isSessionDialog(args) ? sessionSavePath : exportPath;
+          }
+          if (cmd === "plugin:dialog|message") {
+            // `confirm()` resolves true when the reply equals the OK label.
+            confirmPrompts.push(String((args as { message?: string }).message ?? ""));
+            return confirmResponse === false ? "Cancel" : "Ok";
+          }
+          if (cmd === "save_session") {
+            if (sessionSaveError) {
+              throw sessionSaveError;
+            }
+            const { path, contents } = args as { path: string; contents: string };
+            writeFs({ ...fs, files: { ...fs.files, [path]: contents } });
+            return { path, byteLength: contents.length };
+          }
+          if (cmd === "load_session") {
+            const { path } = args as { path: string };
+            const contents = fs.files[path];
+            if (contents === undefined) {
+              throw { code: "FILE_NOT_FOUND", message: "The session file could not be found." };
+            }
+            return contents;
+          }
+          if (cmd === "write_session_recovery") {
+            const { sessionPath, contents } = args as {
+              sessionPath: string | null;
+              contents: string;
+            };
+            writeFs({ ...fs, recovery: { sessionPath, savedAt: Date.now(), contents } });
+            return null;
+          }
+          if (cmd === "read_session_recovery") {
+            return fs.recovery;
+          }
+          if (cmd === "clear_session_recovery") {
+            writeFs({ ...fs, recovery: null });
+            return null;
+          }
+          if (cmd === "list_recent_sessions") {
+            return fs.recent;
+          }
+          if (cmd === "record_recent_session") {
+            const { path } = args as { path: string };
+            const { savedAt, summary } = summarizeSession(path);
+            writeFs({
+              ...fs,
+              recent: [
+                {
+                  path,
+                  fileName: path.split(/[\\/]/).pop() ?? path,
+                  savedAt,
+                  summary: summary as never,
+                },
+                ...(fs.recent ?? []).filter((entry) => entry.path !== path),
+              ],
+            });
+            return fs.recent;
+          }
+          if (cmd === "forget_recent_session") {
+            const { path } = args as { path: string };
+            writeFs({ ...fs, recent: (fs.recent ?? []).filter((entry) => entry.path !== path) });
+            return fs.recent;
           }
           if (cmd === "plugin:event|listen" || cmd === "plugin:event|unlisten") {
             return 0;
@@ -217,6 +391,13 @@ export async function installFakeTauri(page: Page, options: TauriMockOptions): P
       exportError: options.exportError,
       reassignError: options.reassignError,
       compareExternalError: options.compareExternalError,
+      sessionSavePath,
+      sessionOpenPath,
+      sessionFiles: options.sessionFiles ?? {},
+      recovery: options.recovery ?? null,
+      recentSessions: options.recentSessions ?? [],
+      sessionSaveError: options.sessionSaveError,
+      confirmResponse: options.confirmResponse ?? true,
     },
   );
 }

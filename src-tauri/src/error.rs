@@ -16,6 +16,8 @@ pub enum AppErrorCode {
     InvalidExportProject,
     InvalidAssignmentEvaluation,
     InvalidCrossImportComparison,
+    InvalidSessionFile,
+    SessionStorageUnavailable,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -120,6 +122,71 @@ impl AppError {
         Self {
             code: AppErrorCode::InvalidCrossImportComparison,
             message: message.into(),
+        }
+    }
+
+    pub fn empty_session_path() -> Self {
+        Self {
+            code: AppErrorCode::EmptyPath,
+            message: "Choose a destination path before saving the session.".to_string(),
+        }
+    }
+
+    pub fn unsupported_session_extension() -> Self {
+        Self {
+            code: AppErrorCode::UnsupportedFileExtension,
+            message: "Session files must use the .cvsproj extension.".to_string(),
+        }
+    }
+
+    pub fn invalid_session_file() -> Self {
+        Self {
+            code: AppErrorCode::InvalidSessionFile,
+            message: "This file is not a readable Chiptune Voice Separator session.".to_string(),
+        }
+    }
+
+    pub fn session_storage_unavailable() -> Self {
+        Self {
+            code: AppErrorCode::SessionStorageUnavailable,
+            message:
+                "The application data folder used for autosave and recent sessions is unavailable."
+                    .to_string(),
+        }
+    }
+
+    /// Mirrors `from_write_io` with session-appropriate wording, so a failed
+    /// session save never reports itself as a failed MIDI export.
+    pub fn from_session_write_io(error: &io::Error) -> Self {
+        match error.kind() {
+            io::ErrorKind::PermissionDenied => Self {
+                code: AppErrorCode::PermissionDenied,
+                message: "The session could not be written because permission was denied."
+                    .to_string(),
+            },
+            _ => Self {
+                code: AppErrorCode::WriteFailed,
+                message: "The session could not be written.".to_string(),
+            },
+        }
+    }
+
+    /// Mirrors `from_io` with session-appropriate wording.
+    pub fn from_session_read_io(error: &io::Error) -> Self {
+        match error.kind() {
+            io::ErrorKind::NotFound => Self {
+                code: AppErrorCode::FileNotFound,
+                message: "The session file could not be found.".to_string(),
+            },
+            io::ErrorKind::PermissionDenied => Self {
+                code: AppErrorCode::PermissionDenied,
+                message: "The session file could not be read because permission was denied."
+                    .to_string(),
+            },
+            _ => Self {
+                code: AppErrorCode::UnreadableFile,
+                message: "The session file could not be read.".to_string(),
+            },
         }
     }
 }

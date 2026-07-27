@@ -94,6 +94,117 @@ button {
 .header-actions {
   display: flex;
   gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+/* Separates the per-file MIDI actions from the whole-session actions. */
+.header-action-divider {
+  align-self: stretch;
+  width: 1px;
+  background: #1f2937;
+  margin: 2px 2px;
+}
+
+/* --- Session persistence --- */
+
+.session-identity {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+.session-name {
+  color: #cbd5e1;
+  font-weight: 600;
+}
+
+/* The bullet appended by `formatSessionLabel` carries the meaning; the colour
+   change is a redundant cue, not the only one. */
+.session-name.unsaved {
+  color: #fbbf24;
+}
+
+.session-status {
+  color: #64748b;
+}
+
+.session-recovery {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 12px 24px;
+  background: #422006;
+  border-bottom: 1px solid #a16207;
+  color: #fde68a;
+}
+
+.session-recovery p {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+.session-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.recent-sessions {
+  padding: 12px 24px 16px;
+  border-bottom: 1px solid #1f2937;
+}
+
+.recent-sessions h2 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: #cbd5e1;
+}
+
+.recent-sessions ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.recent-session-button {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 12px;
+  border: 1px solid #1f2937;
+  border-radius: 6px;
+  background: #0f172a;
+  color: #e5e7eb;
+  cursor: pointer;
+  font: inherit;
+}
+
+.recent-session-button:hover:not(:disabled) {
+  border-color: #38bdf8;
+}
+
+.recent-session-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.recent-session-name {
+  font-weight: 600;
+}
+
+.recent-session-meta {
+  font-size: 12px;
+  color: #64748b;
 }
 
 .primary-button {

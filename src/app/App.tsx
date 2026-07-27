@@ -58,13 +58,46 @@ import {
   MIN_WAND_REACH,
 } from "../features/piano-roll/smartSelect";
 import {
+  clearSessionRecovery,
+  forgetRecentSession,
   getBackendStatus,
   importMidi,
+  listRecentSessions,
+  readSessionRecovery,
   reassignVoices,
+  writeSessionRecovery,
   type AppCommandError,
   type AssignmentMode,
+  type RecentSession,
+  type RecoveredSession,
   type SeparationStrategy,
 } from "../lib/tauri/commands";
+import {
+  decodeSessionFile,
+  encodeSessionFile,
+  type LoadedSession,
+  type SessionPreferences,
+  type SessionState,
+} from "../features/session/sessionFile";
+import {
+  openSessionAt,
+  saveSessionTo,
+  selectAndOpenSession,
+  selectAndSaveSession,
+  toSessionCommandError,
+} from "../features/session/sessionStorage";
+import {
+  formatSessionLabel,
+  isSessionDirty,
+  sessionMarker,
+  type SessionMarker,
+} from "../features/session/sessionDirty";
+import {
+  AUTOSAVE_TICK_MS,
+  formatAutosaveStatus,
+  formatRecoveryPrompt,
+  shouldWriteRecovery,
+} from "../features/session/sessionAutosave";
 import { voiceIdForNumber } from "../domain/midi/voiceAssignments";
 import { materializeEditorProject } from "../domain/midi/editorMaterialization";
 import { seedVoiceLabelsFromImport } from "../domain/midi/voiceManagement";
@@ -130,6 +163,7 @@ import {
 import {
   appendSnapshot,
   createNamedSnapshot,
+  reserveSnapshotIds,
   formatSnapshotSummary,
   formatSnapshotTimestamp,
   restoreEditorState,
@@ -320,6 +354,22 @@ export default function App() {
   const linkedLaneRequestSequence = useRef(0);
   const referenceKeyboardLockRef = useRef(false);
   const [isEditorFullscreen, setIsEditorFullscreen] = useState(false);
+  // --- Session persistence ---
+  const [sessionPath, setSessionPath] = useState<string | null>(null);
+  const [savedMarker, setSavedMarker] = useState<SessionMarker | null>(null);
+  const [sessionError, setSessionError] = useState<AppCommandError | null>(null);
+  const [sessionStatus, setSessionStatus] = useState<string | null>(null);
+  const [isSavingSession, setIsSavingSession] = useState(false);
+  const [isOpeningSession, setIsOpeningSession] = useState(false);
+  const [recentSessions, setRecentSessions] = useState<readonly RecentSession[]>([]);
+  const [pendingRecovery, setPendingRecovery] = useState<RecoveredSession | null>(null);
+  const [lastAutosaveAt, setLastAutosaveAt] = useState<number | null>(null);
+  // The autosave window: both are reset when a recovery write completes, so the
+  // policy sees only changes made since the last write. See sessionAutosave.ts.
+  const autosaveWindow = useRef<{ firstChangeAt: number | null; lastChangeAt: number | null }>({
+    firstChangeAt: null,
+    lastChangeAt: null,
+  });
 
   useEffect(() => {
     if (pianoRollViewMode !== "voice-lanes") {
@@ -339,6 +389,7 @@ export default function App() {
     undo: undoEditorBranch,
     redo: redoEditorBranch,
     reset: resetEditorBranch,
+    restore: restoreEditorBranches,
     forkB: forkEditorSideB,
     discardB: discardEditorSideB,
     setActiveSide: setEditorActiveSide,
@@ -862,6 +913,10 @@ export default function App() {
     // before the registry.
     function runKeyboardCommand(command: KeyboardCommandId, event: KeyboardEvent) {
       switch (command) {
+        case "saveSession":
+          event.preventDefault();
+          void handleSaveSession();
+          return;
         case "undo":
           event.preventDefault();
           handleUndo();
@@ -1067,6 +1122,12 @@ export default function App() {
         }
         void handleDroppedPath(path);
       },
+      onDropSession: (path) => {
+        if (isImporting || isExporting || isReassigning) {
+          return;
+        }
+        void handleOpenSessionPath(path);
+      },
     }).then((unlistenFn) => {
       if (cancelled) {
         unlistenFn();
@@ -1080,6 +1141,253 @@ export default function App() {
       unlisten?.();
     };
   }, [isImporting, isExporting, isReassigning]);
+
+  // --- Session persistence -------------------------------------------------
+
+  const sessionPreferences = useMemo<SessionPreferences>(
+    () => ({
+      separationStrategy,
+      assignmentMode,
+      maxVoiceCountInput,
+      instrument,
+      pitchMarkers,
+      diffTargetId,
+    }),
+    [
+      separationStrategy,
+      assignmentMode,
+      maxVoiceCountInput,
+      instrument,
+      pitchMarkers,
+      diffTargetId,
+    ],
+  );
+
+  const currentSessionState = useMemo<SessionState>(
+    () => ({
+      branchA: editorBranchA,
+      branchB: editorBranchB,
+      activeSide: editorActiveSide,
+      snapshots: namedSnapshots,
+      preferences: sessionPreferences,
+    }),
+    [editorBranchA, editorBranchB, editorActiveSide, namedSnapshots, sessionPreferences],
+  );
+
+  const currentMarker = useMemo(() => sessionMarker(currentSessionState), [currentSessionState]);
+  const hasUnsavedChanges = isSessionDirty(savedMarker, currentMarker);
+  const sessionLabel = formatSessionLabel(sessionPath, hasUnsavedChanges);
+  const autosaveStatus = formatAutosaveStatus(lastAutosaveAt);
+
+  // Read by the autosave interval, which must not re-subscribe on every edit.
+  const sessionStateRef = useRef(currentSessionState);
+  sessionStateRef.current = currentSessionState;
+  const sessionPathRef = useRef(sessionPath);
+  sessionPathRef.current = sessionPath;
+  // The close guard subscribes once, so it reads dirtiness through a ref.
+  const hasUnsavedChangesRef = useRef(hasUnsavedChanges);
+  hasUnsavedChangesRef.current = hasUnsavedChanges;
+
+  /**
+   * Asks before an action that replaces the whole editor. Import and Open both
+   * discard the current correction layer *and* clear the recovery file, so
+   * without this the one action the session feature exists to protect against
+   * -- losing an hour of hand-correction -- is a single misclick with no
+   * recovery path left behind. Mirrors the window close guard.
+   */
+  async function confirmDiscardUnsavedWork(action: string): Promise<boolean> {
+    if (!hasUnsavedChangesRef.current) {
+      return true;
+    }
+    try {
+      const { confirm } = await import("@tauri-apps/plugin-dialog");
+      return await confirm(`This session has unsaved changes. ${action} without saving?`, {
+        title: "Unsaved changes",
+        kind: "warning",
+      });
+    } catch {
+      // Outside a Tauri window there is no dialog to show; never silently
+      // discard work just because the prompt is unavailable.
+      return false;
+    }
+  }
+
+  /** Clears the recovery file and its bookkeeping after work is durably saved. */
+  function discardRecoveryState() {
+    autosaveWindow.current = { firstChangeAt: null, lastChangeAt: null };
+    setLastAutosaveAt(null);
+    void clearSessionRecovery().catch(() => {
+      // Best effort: a stale recovery file only costs one dismissible prompt.
+    });
+  }
+
+  function markSessionSaved(state: SessionState, path: string, savedAt: number) {
+    setSavedMarker(sessionMarker(state));
+    setSessionPath(path);
+    setSessionStatus(
+      `Saved ${fileNameFromPath(path)} at ${new Date(savedAt).toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      })}`,
+    );
+    discardRecoveryState();
+    void listRecentSessions()
+      .then(setRecentSessions)
+      .catch(() => {
+        // Listing is cosmetic; a failure here must not shadow a good save.
+      });
+  }
+
+  /**
+   * Restores a decoded session. Mirrors `applyImportedProject`, but replaces
+   * both branches instead of resetting side A, so an open comparison survives
+   * a save/reopen cycle.
+   */
+  function applyLoadedSession(session: LoadedSession, path: string | null, isRecovered: boolean) {
+    restoreEditorBranches(session.branchA, session.branchB, session.activeSide);
+    // Must precede any later snapshot creation, or a new snapshot re-issues an
+    // id this session already restored.
+    reserveSnapshotIds(session.snapshots);
+    setNamedSnapshots([...session.snapshots]);
+    setSeparationStrategy(session.preferences.separationStrategy);
+    setAssignmentMode(session.preferences.assignmentMode);
+    setMaxVoiceCountInput(session.preferences.maxVoiceCountInput);
+    setInstrument(session.preferences.instrument);
+    setPitchMarkers([...session.preferences.pitchMarkers]);
+    setDiffTargetId(session.preferences.diffTargetId);
+
+    setSelectedNoteIds(new Set());
+    setSkippedReviewNoteIds(new Set());
+    setActiveVoiceId(null);
+    setSoloVoiceId(null);
+    setMonitorOverride(null);
+    setInteractionMode("select");
+    setShowChangedNotes(false);
+    setOnlyChangedNotes(false);
+    setCompareState(null);
+    setExportResult(null);
+    setExportError(null);
+    setError(null);
+    setReassignError(null);
+    setSessionError(null);
+    crossImportComparison.reset();
+    resetSplitNavigation();
+
+    setSessionPath(path);
+    // Recovered work was, by definition, never written to its `.cvsproj`, so it
+    // stays dirty until the user saves it -- restoring must not imply saved.
+    setSavedMarker(isRecovered ? null : sessionMarker(session));
+    if (isRecovered) {
+      autosaveWindow.current = { firstChangeAt: Date.now(), lastChangeAt: Date.now() };
+    } else {
+      discardRecoveryState();
+    }
+  }
+
+  function reportSessionOutcome(outcome: Awaited<ReturnType<typeof openSessionAt>>) {
+    if (outcome.kind === "cancelled") {
+      return;
+    }
+    if (outcome.kind === "rejected") {
+      setSessionError(outcome.error);
+      return;
+    }
+    applyLoadedSession(outcome.session, outcome.path, false);
+    setSessionStatus(`Opened ${fileNameFromPath(outcome.path)}`);
+    void listRecentSessions()
+      .then(setRecentSessions)
+      .catch(() => {});
+  }
+
+  async function handleSaveSession(forcePrompt = false) {
+    if (!project) {
+      return;
+    }
+
+    const targetPath = forcePrompt ? null : sessionPath;
+
+    setIsSavingSession(true);
+    setSessionError(null);
+
+    try {
+      // Snapshotted at the moment of writing, not before the dialog, so the
+      // marker records exactly what landed on disk. Anything edited after this
+      // point correctly leaves the session dirty again.
+      let written = sessionStateRef.current;
+      const saved =
+        targetPath === null
+          ? await selectAndSaveSession(() => (written = sessionStateRef.current), project.fileName)
+          : await saveSessionTo(targetPath, written);
+      if (saved) {
+        markSessionSaved(written, saved.path, saved.savedAt);
+      }
+    } catch (commandError) {
+      setSessionError(toSessionCommandError(commandError));
+    } finally {
+      setIsSavingSession(false);
+    }
+  }
+
+  async function handleOpenSession() {
+    if (!(await confirmDiscardUnsavedWork("Open a different session"))) {
+      return;
+    }
+
+    setIsOpeningSession(true);
+    setSessionError(null);
+
+    try {
+      reportSessionOutcome(await selectAndOpenSession());
+    } catch (commandError) {
+      setSessionError(toSessionCommandError(commandError));
+    } finally {
+      setIsOpeningSession(false);
+    }
+  }
+
+  async function handleOpenSessionPath(path: string) {
+    if (!(await confirmDiscardUnsavedWork("Open this session"))) {
+      return;
+    }
+
+    setIsOpeningSession(true);
+    setSessionError(null);
+
+    try {
+      reportSessionOutcome(await openSessionAt(path));
+    } catch (commandError) {
+      setSessionError(toSessionCommandError(commandError));
+      // A recent entry that cannot be opened is dropped so the list stays
+      // trustworthy rather than offering the same dead link again.
+      void forgetRecentSession(path)
+        .then(setRecentSessions)
+        .catch(() => {});
+    } finally {
+      setIsOpeningSession(false);
+    }
+  }
+
+  function handleRestoreRecovery() {
+    if (!pendingRecovery) {
+      return;
+    }
+    const decoded = decodeSessionFile(pendingRecovery.contents);
+    if (!decoded.ok) {
+      setSessionError(decoded.error);
+      setPendingRecovery(null);
+      void clearSessionRecovery().catch(() => {});
+      return;
+    }
+
+    applyLoadedSession(decoded.session, pendingRecovery.sessionPath, true);
+    setSessionStatus("Restored autosaved work — save it to keep it.");
+    setPendingRecovery(null);
+  }
+
+  function handleDismissRecovery() {
+    setPendingRecovery(null);
+    void clearSessionRecovery().catch(() => {});
+  }
 
   function applyImportedProject(
     importedProject: MidiProject,
@@ -1141,9 +1449,135 @@ export default function App() {
     setCompareState(null);
     crossImportComparison.reset();
     resetSplitNavigation();
+    // A fresh import starts a new session: it is unsaved work with no file of
+    // its own, and must not overwrite whatever `.cvsproj` was open before.
+    setSessionPath(null);
+    setSavedMarker(null);
+    setSessionError(null);
+    setSessionStatus(null);
+    discardRecoveryState();
   }
 
+  // Records *when* the session changed, so the autosave policy can wait for a
+  // lull. Deliberately keyed on the marker's fields rather than the marker
+  // object, which is rebuilt on every render.
+  useEffect(() => {
+    if (!hasUnsavedChanges) {
+      autosaveWindow.current = { firstChangeAt: null, lastChangeAt: null };
+      return;
+    }
+    const now = Date.now();
+    autosaveWindow.current = {
+      firstChangeAt: autosaveWindow.current.firstChangeAt ?? now,
+      lastChangeAt: now,
+    };
+  }, [
+    hasUnsavedChanges,
+    currentMarker.documentA,
+    currentMarker.documentB,
+    currentMarker.snapshotsKey,
+    currentMarker.activeSide,
+    currentMarker.preferencesKey,
+  ]);
+
+  useEffect(() => {
+    if (!hasUnsavedChanges) {
+      return;
+    }
+
+    let isWriting = false;
+    const timer = setInterval(() => {
+      const { firstChangeAt, lastChangeAt } = autosaveWindow.current;
+      if (
+        isWriting ||
+        !shouldWriteRecovery({
+          now: Date.now(),
+          lastChangeAt,
+          dirtySince: firstChangeAt,
+          isDirty: true,
+        })
+      ) {
+        return;
+      }
+
+      isWriting = true;
+      const contents = encodeSessionFile(sessionStateRef.current);
+      writeSessionRecovery(sessionPathRef.current, contents)
+        .then(() => {
+          // Cleared only on success, so a failed write is retried on the next
+          // tick instead of silently dropping the window.
+          autosaveWindow.current = { firstChangeAt: null, lastChangeAt: null };
+          setLastAutosaveAt(Date.now());
+        })
+        .catch(() => {
+          // Autosave is best effort and never interrupts editing.
+        })
+        .finally(() => {
+          isWriting = false;
+        });
+    }, AUTOSAVE_TICK_MS);
+
+    return () => clearInterval(timer);
+  }, [hasUnsavedChanges]);
+
+  useEffect(() => {
+    void listRecentSessions()
+      .then(setRecentSessions)
+      .catch(() => {
+        // No recent list is a fine empty state.
+      });
+    void readSessionRecovery()
+      .then(setPendingRecovery)
+      .catch(() => {
+        // No recoverable work; nothing to offer.
+      });
+  }, []);
+
+  // Native close guard. The window is the only way to lose unsaved work
+  // silently, so a dirty session asks before the app goes away.
+  useEffect(() => {
+    let cancelled = false;
+    let unlisten: (() => void) | undefined;
+
+    void import("@tauri-apps/api/window")
+      .then(({ getCurrentWindow }) =>
+        getCurrentWindow().onCloseRequested(async (event) => {
+          if (!hasUnsavedChangesRef.current) {
+            return;
+          }
+          const { confirm } = await import("@tauri-apps/plugin-dialog");
+          const shouldClose = await confirm(
+            "This session has unsaved changes. Close without saving?",
+            { title: "Unsaved changes", kind: "warning" },
+          );
+          if (!shouldClose) {
+            event.preventDefault();
+          }
+        }),
+      )
+      .then((unlistenFn) => {
+        if (cancelled) {
+          unlistenFn();
+        } else {
+          unlisten = unlistenFn;
+        }
+      })
+      .catch(() => {
+        // Outside a Tauri window (tests, plain browser preview) there is no
+        // close event to guard; editing works normally without it.
+      });
+
+    return () => {
+      cancelled = true;
+      unlisten?.();
+    };
+  }, []);
+
   async function handleImport() {
+    if (!(await confirmDiscardUnsavedWork("Import a different MIDI file"))) {
+      return;
+    }
+
     setIsImporting(true);
     setError(null);
 
@@ -1160,6 +1594,10 @@ export default function App() {
   }
 
   async function handleDroppedPath(path: string) {
+    if (!(await confirmDiscardUnsavedWork("Import the dropped MIDI file"))) {
+      return;
+    }
+
     setIsImporting(true);
     setError(null);
 
@@ -2380,13 +2818,22 @@ export default function App() {
     >
       {isDragOver ? (
         <div className="drop-overlay" role="status" aria-live="polite">
-          <p>Drop to import MIDI file</p>
+          <p>Drop a .mid to import, or a .cvsproj to open a saved session</p>
         </div>
       ) : null}
       <header className="app-header">
         <div>
           <h1>Chiptune Voice Separator</h1>
           <p>{status}</p>
+          <p className="session-identity">
+            <span className={hasUnsavedChanges ? "session-name unsaved" : "session-name"}>
+              {sessionLabel}
+            </span>
+            {sessionStatus ? <span className="session-status">{sessionStatus}</span> : null}
+            {hasUnsavedChanges && autosaveStatus ? (
+              <span className="session-status">{autosaveStatus}</span>
+            ) : null}
+          </p>
         </div>
         <div className="header-actions">
           <button
@@ -2415,8 +2862,58 @@ export default function App() {
             }
             onExport={() => void handleExport()}
           />
+          <span className="header-action-divider" aria-hidden="true" />
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={() => void handleSaveSession()}
+            disabled={!project || isSavingSession || isOpeningSession}
+            title="Save this session, including corrections, snapshots and comparison branches (Ctrl+S)"
+          >
+            {isSavingSession ? "Saving..." : "Save session"}
+          </button>
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={() => void handleSaveSession(true)}
+            disabled={!project || isSavingSession || isOpeningSession}
+          >
+            Save as...
+          </button>
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={() => void handleOpenSession()}
+            disabled={isSavingSession || isOpeningSession || isImporting}
+          >
+            {isOpeningSession ? "Opening..." : "Open session"}
+          </button>
         </div>
       </header>
+
+      {pendingRecovery ? (
+        <section className="session-recovery" role="alert">
+          <div>
+            <strong>Unsaved work was recovered</strong>
+            <p>{formatRecoveryPrompt(pendingRecovery.savedAt, pendingRecovery.sessionPath)}</p>
+          </div>
+          <div className="session-actions">
+            <button type="button" className="primary-button" onClick={handleRestoreRecovery}>
+              Restore
+            </button>
+            <button type="button" className="secondary-button" onClick={handleDismissRecovery}>
+              Discard
+            </button>
+          </div>
+        </section>
+      ) : null}
+
+      {sessionError ? (
+        <section className="inline-error" role="alert">
+          <strong>{sessionError.code}</strong>
+          <span>{sessionError.message}</span>
+        </section>
+      ) : null}
 
       <section className="summary-bar" aria-live="polite">
         {isImporting ? (
@@ -2429,6 +2926,34 @@ export default function App() {
           <span>Select a Standard MIDI File to inspect its notes.</span>
         )}
       </section>
+
+      {!project && recentSessions.length > 0 ? (
+        <section className="recent-sessions">
+          <h2>Recent sessions</h2>
+          <ul>
+            {recentSessions.map((entry) => (
+              <li key={entry.path}>
+                <button
+                  type="button"
+                  className="recent-session-button"
+                  onClick={() => void handleOpenSessionPath(entry.path)}
+                  disabled={isOpeningSession || isImporting}
+                  title={entry.path}
+                >
+                  <span className="recent-session-name">{entry.fileName}</span>
+                  <span className="recent-session-meta">
+                    {entry.summary.fileName || "unknown source"} ·{" "}
+                    {entry.summary.noteCount.toLocaleString()} notes · {entry.summary.voiceCount}{" "}
+                    voices
+                    {entry.summary.hasComparison ? " · A/B" : ""}
+                    {entry.savedAt > 0 ? ` · ${new Date(entry.savedAt).toLocaleString()}` : ""}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {error ? (
         <section className="inline-error" role="alert">

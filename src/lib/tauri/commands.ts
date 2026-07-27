@@ -18,6 +18,14 @@ const COMMANDS = {
   exportMidi: "export_midi",
   reassignVoices: "reassign_voices",
   evaluateAssignment: "evaluate_assignment",
+  saveSession: "save_session",
+  loadSession: "load_session",
+  writeSessionRecovery: "write_session_recovery",
+  readSessionRecovery: "read_session_recovery",
+  clearSessionRecovery: "clear_session_recovery",
+  listRecentSessions: "list_recent_sessions",
+  recordRecentSession: "record_recent_session",
+  forgetRecentSession: "forget_recent_session",
 } as const;
 
 export interface BackendStatus {
@@ -254,6 +262,106 @@ export async function evaluateAssignment(
 ): Promise<AssignmentMetricReport> {
   try {
     return await invoke<AssignmentMetricReport>(COMMANDS.evaluateAssignment, { request });
+  } catch (error) {
+    throw toCommandError(error);
+  }
+}
+
+// --- Session persistence -------------------------------------------------
+//
+// Unlike the MIDI commands, these carry the session payload as an opaque
+// string: the `.cvsproj` schema is owned by `features/session/sessionFile.ts`,
+// and Rust only performs the native file access. See `commands/session.rs`.
+
+export interface SaveSessionResult {
+  readonly path: string;
+  readonly byteLength: number;
+}
+
+/** Listing metadata Rust reads out of a saved session's envelope. */
+export interface RecentSessionSummary {
+  readonly fileName: string;
+  readonly noteCount: number;
+  readonly voiceCount: number;
+  readonly snapshotCount: number;
+  readonly hasComparison: boolean;
+}
+
+export interface RecentSession {
+  readonly path: string;
+  readonly fileName: string;
+  readonly savedAt: number;
+  readonly summary: RecentSessionSummary;
+}
+
+export interface RecoveredSession {
+  readonly sessionPath: string | null;
+  readonly savedAt: number;
+  readonly contents: string;
+}
+
+export async function saveSession(path: string, contents: string): Promise<SaveSessionResult> {
+  try {
+    return await invoke<SaveSessionResult>(COMMANDS.saveSession, { path, contents });
+  } catch (error) {
+    throw toCommandError(error);
+  }
+}
+
+export async function loadSession(path: string): Promise<string> {
+  try {
+    return await invoke<string>(COMMANDS.loadSession, { path });
+  } catch (error) {
+    throw toCommandError(error);
+  }
+}
+
+export async function writeSessionRecovery(
+  sessionPath: string | null,
+  contents: string,
+): Promise<void> {
+  try {
+    await invoke<void>(COMMANDS.writeSessionRecovery, { sessionPath, contents });
+  } catch (error) {
+    throw toCommandError(error);
+  }
+}
+
+export async function readSessionRecovery(): Promise<RecoveredSession | null> {
+  try {
+    return await invoke<RecoveredSession | null>(COMMANDS.readSessionRecovery);
+  } catch (error) {
+    throw toCommandError(error);
+  }
+}
+
+export async function clearSessionRecovery(): Promise<void> {
+  try {
+    await invoke<void>(COMMANDS.clearSessionRecovery);
+  } catch (error) {
+    throw toCommandError(error);
+  }
+}
+
+export async function listRecentSessions(): Promise<RecentSession[]> {
+  try {
+    return await invoke<RecentSession[]>(COMMANDS.listRecentSessions);
+  } catch (error) {
+    throw toCommandError(error);
+  }
+}
+
+export async function recordRecentSession(path: string): Promise<RecentSession[]> {
+  try {
+    return await invoke<RecentSession[]>(COMMANDS.recordRecentSession, { path });
+  } catch (error) {
+    throw toCommandError(error);
+  }
+}
+
+export async function forgetRecentSession(path: string): Promise<RecentSession[]> {
+  try {
+    return await invoke<RecentSession[]>(COMMANDS.forgetRecentSession, { path });
   } catch (error) {
     throw toCommandError(error);
   }

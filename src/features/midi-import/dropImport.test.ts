@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
-import { listenForMidiFileDrop } from "./dropImport";
+import { listenForMidiFileDrop, resolveDroppedPath } from "./dropImport";
 
 vi.mock("@tauri-apps/api/webview", () => ({
   getCurrentWebview: vi.fn(),
@@ -70,6 +70,29 @@ describe("listenForMidiFileDrop", () => {
     expect(onDrop).toHaveBeenCalledWith("C:\\music\\SONG.MIDI");
   });
 
+  it("opens a dropped session file instead of importing it", async () => {
+    const webview = setUpWebviewMock();
+    const onDrop = vi.fn();
+    const onDropSession = vi.fn();
+    await listenForMidiFileDrop({ onDragActive: vi.fn(), onDrop, onDropSession });
+
+    webview.fire({ type: "drop", paths: ["C:\\work\\boss.cvsproj"], position: {} });
+
+    expect(onDrop).not.toHaveBeenCalled();
+    expect(onDropSession).toHaveBeenCalledWith("C:\\work\\boss.cvsproj");
+  });
+
+  it("ignores a dropped session file when no session handler is provided", async () => {
+    const webview = setUpWebviewMock();
+    const onDrop = vi.fn();
+    await listenForMidiFileDrop({ onDragActive: vi.fn(), onDrop });
+
+    expect(() =>
+      webview.fire({ type: "drop", paths: ["C:\\work\\boss.cvsproj"], position: {} }),
+    ).not.toThrow();
+    expect(onDrop).not.toHaveBeenCalled();
+  });
+
   it("reports drag-active false on leave", async () => {
     const webview = setUpWebviewMock();
     const onDragActive = vi.fn();
@@ -78,5 +101,30 @@ describe("listenForMidiFileDrop", () => {
     webview.fire({ type: "leave" });
 
     expect(onDragActive).toHaveBeenCalledWith(false);
+  });
+});
+
+describe("resolveDroppedPath", () => {
+  it("returns nothing for a drop the app cannot act on", () => {
+    expect(resolveDroppedPath(["C:\\images\\cover.png"])).toBeNull();
+    expect(resolveDroppedPath([])).toBeNull();
+  });
+
+  it("recognizes both file kinds case-insensitively", () => {
+    expect(resolveDroppedPath(["C:\\a\\SONG.MIDI"])).toEqual({
+      kind: "midi",
+      path: "C:\\a\\SONG.MIDI",
+    });
+    expect(resolveDroppedPath(["C:\\a\\Work.CVSProj"])).toEqual({
+      kind: "session",
+      path: "C:\\a\\Work.CVSProj",
+    });
+  });
+
+  it("prefers a MIDI file when a drop carries both kinds", () => {
+    expect(resolveDroppedPath(["C:\\a\\work.cvsproj", "C:\\a\\song.mid"])).toEqual({
+      kind: "midi",
+      path: "C:\\a\\song.mid",
+    });
   });
 });

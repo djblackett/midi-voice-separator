@@ -40,6 +40,28 @@ export function branchForSide(branches: ComparisonBranches, side: BranchId): Edi
 }
 
 /**
+ * Matches A's voices to B's by note overlap. Voice ids are side-local, so this
+ * is the only safe cross-side lookup (see `mapVoiceIdAcrossSides` in App).
+ */
+function correspondenceBetween(a: EditorDocument, b: EditorDocument): VoiceCorrespondence | null {
+  const aProject = materializeEditorProject(a);
+  const bProject = materializeEditorProject(b);
+  if (!aProject || !bProject) {
+    return null;
+  }
+  return correspondVoices(
+    {
+      voiceIds: aProject.voices.map((voice) => voice.id),
+      assignments: new Map(aProject.notes.map((note) => [note.id, note.voiceId])),
+    },
+    {
+      voiceIds: bProject.voices.map((voice) => voice.id),
+      assignments: new Map(bProject.notes.map((note) => [note.id, note.voiceId])),
+    },
+  );
+}
+
+/**
  * Forks side B from a document (a named snapshot's materialized state). The
  * source document is never retained or mutated -- B gets its own branch with a
  * fresh, independent history, so editing B can never touch the snapshot or A.
@@ -49,25 +71,29 @@ export function forkSideB(
   document: EditorDocument,
   forkedFrom: string | null,
 ): ComparisonBranches {
-  const aProject = materializeEditorProject(branches.A.present);
-  const bProject = materializeEditorProject(document);
-  const correspondence =
-    aProject && bProject
-      ? correspondVoices(
-          {
-            voiceIds: aProject.voices.map((voice) => voice.id),
-            assignments: new Map(aProject.notes.map((note) => [note.id, note.voiceId])),
-          },
-          {
-            voiceIds: bProject.voices.map((voice) => voice.id),
-            assignments: new Map(bProject.notes.map((note) => [note.id, note.voiceId])),
-          },
-        )
-      : null;
   return {
     ...branches,
     B: createEditorBranch("B", document, forkedFrom),
-    correspondence,
+    correspondence: correspondenceBetween(branches.A.present, document),
+  };
+}
+
+/**
+ * Replaces both branches wholesale, as when a saved session is opened. Unlike
+ * `resetSideA` this can restore an open comparison, so correspondence is
+ * recomputed from the two restored documents rather than carried in the file:
+ * it is derived evidence about the current pair, not user state.
+ */
+export function restoreComparisonBranches(
+  a: EditorBranch,
+  b: EditorBranch | null,
+  activeSide: BranchId,
+): ComparisonBranches {
+  return {
+    activeSide: b ? activeSide : "A",
+    A: a,
+    B: b,
+    correspondence: b ? correspondenceBetween(a.present, b.present) : null,
   };
 }
 

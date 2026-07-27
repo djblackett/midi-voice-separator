@@ -7,6 +7,7 @@ import {
   forkSideB,
   redoActive,
   resetSideA,
+  restoreComparisonBranches,
   setActiveSide as selectSetActiveSide,
   undoActive,
   type ComparisonBranches,
@@ -40,6 +41,7 @@ export function useComparisonEditor(): {
   undo: () => boolean;
   redo: () => boolean;
   reset: (document: EditorDocument) => void;
+  restore: (a: EditorBranch, b: EditorBranch | null, activeSide: BranchId) => void;
   forkB: (document: EditorDocument, forkedFrom: string | null) => void;
   discardB: () => void;
   setActiveSide: (side: BranchId) => void;
@@ -77,6 +79,13 @@ export function useComparisonEditor(): {
   const reset = useCallback(
     (document: EditorDocument) => {
       applyTransition((current) => resetSideA(current, document));
+    },
+    [applyTransition],
+  );
+
+  const restore = useCallback(
+    (a: EditorBranch, b: EditorBranch | null, activeSide: BranchId) => {
+      applyTransition(() => restoreComparisonBranches(a, b, activeSide));
     },
     [applyTransition],
   );
@@ -119,6 +128,7 @@ export function useComparisonEditor(): {
     undo,
     redo,
     reset,
+    restore,
     forkB,
     discardB,
     setActiveSide,

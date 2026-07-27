@@ -1,0 +1,600 @@
+import { describe, expect, it } from "vitest";
+import { createEditorBranch, type EditorBranch } from "../../app/editor/editorBranch";
+import { commit } from "../../app/editor/editorBranch";
+import type { EditorDocument, EditorDocumentState } from "../../app/editor/editorDocument";
+import { createNamedSnapshot, type NamedSnapshot } from "../../app/editorSnapshots";
+import type { MidiNote, MidiProject, MidiVoice } from "../../domain/midi/midiProject";
+import { emptyNoteEdits } from "../../domain/midi/noteEdits";
+import {
+  decodeSessionFile,
+  defaultSessionPreferences,
+  encodeSessionFile,
+  serializeSession,
+  SESSION_FILE_KIND,
+  SESSION_FORMAT_VERSION,
+  type SessionState,
+} from "./sessionFile";
+
+function note(id: string, voiceId: string, overrides: Partial<MidiNote> = {}): MidiNote {
+  return {
+    id,
+    voiceId,
+    sourceTrackIndex: 0,
+    channel: 0,
+    pitch: 60,
+    velocity: 100,
+    startTick: 0,
+    endTick: 120,
+    durationTicks: 120,
+    assignmentConfidence: 1,
+    assignmentReason: "CLOSEST_PITCH",
+    ...overrides,
+  };
+}
+
+function voice(id: string, label: string): MidiVoice {
+  return { id, label, noteCount: 1, lowestPitch: 60, highestPitch: 60 };
+}
+
+function project(
+  notes: MidiNote[] = [note("a", "voice-1"), note("b", "voice-1", { startTick: 240 })],
+  voices: MidiVoice[] = [voice("voice-1", "Voice 1")],
+  fileName = "fixture.mid",
+): MidiProject {
+  return {
+    fileName,
+    format: "parallel",
+    ppq: 480,
+    durationTicks: 960,
+    trackCount: 1,
+    voices,
+    notes,
+    tempoChanges: [],
+    timeSignatures: [],
+    warnings: [],
+    separationSummary: { meanConfidence: 1, lowConfidenceNoteCount: 0, voiceCount: voices.length },
+    strategySuggestion: { strategy: "REGISTER_PRIORITY", reason: "fixture" },
+  };
+}
+
+function documentState(overrides: Partial<EditorDocumentState> = {}): EditorDocumentState {
+  return {
+    project: project(),
+    noteEdits: emptyNoteEdits(),
+    voiceOverrides: {},
+    voiceOrder: ["voice-1"],
+    voiceLabels: {},
+    rangeAssignedNoteIds: new Set(),
+    assignmentProvenance: { kind: "imported", algorithmVersion: 1 },
+    ...overrides,
+  };
+}
+
+function document(overrides: Partial<EditorDocument> = {}): EditorDocument {
+  return { documentId: "A", revision: 0, ...documentState(), ...overrides };
+}
+
+function sessionState(overrides: Partial<SessionState> = {}): SessionState {
+  return {
+    branchA: createEditorBranch("A", document()),
+    branchB: null,
+    activeSide: "A",
+    snapshots: [],
+    preferences: defaultSessionPreferences(),
+    ...overrides,
+  };
+}
+
+function roundTrip(state: SessionState) {
+  const result = decodeSessionFile(encodeSessionFile(state));
+  if (!result.ok) {
+    throw new Error(`expected a decodable session, got ${result.error.code}`);
+  }
+  return result.session;
+}
+
+describe("session file envelope", () => {
+  it("stamps the kind and format version so a foreign file can be recognized", () => {
+    const file = serializeSession(sessionState(), 1700);
+    expect(file.kind).toBe(SESSION_FILE_KIND);
+    expect(file.formatVersion).toBe(SESSION_FORMAT_VERSION);
+    expect(file.savedAt).toBe(1700);
+  });
+
+  it("summarizes the session for listings without needing a full decode", () => {
+    const file = serializeSession(
+      sessionState({ branchB: createEditorBranch("B", document({ documentId: "B" })) }),
+    );
+    expect(file.summary).toEqual({
+      fileName: "fixture.mid",
+      noteCount: 2,
+      voiceCount: 1,
+      snapshotCount: 0,
+      hasComparison: true,
+    });
+  });
+});
+
+describe("serializeSession", () => {
+  it("embeds a shared project once and references it from every consumer", () => {
+    const shared = project();
+    const branchA = createEditorBranch("A", document({ project: shared }));
+    const snapshots: NamedSnapshot[] = [
+      createNamedSnapshot(
+        documentState({ project: shared }),
+        { strategy: "BALANCED", assignmentMode: "GREEDY", maxVoiceCount: null },
+        "import",
+      ),
+      createNamedSnapshot(
+        documentState({ project: shared }),
+        { strategy: "BALANCED", assignmentMode: "GREEDY", maxVoiceCount: null },
+        "manual",
+      ),
+    ];
+
+    const file = serializeSession(sessionState({ branchA, snapshots }));
+
+    expect(Object.keys(file.projects)).toEqual(["project-0"]);
+    expect(file.branchA.state.projectRef).toBe("project-0");
+    expect(file.snapshots.map((snapshot) => snapshot.state.projectRef)).toEqual([
+      "project-0",
+      "project-0",
+    ]);
+  });
+
+  it("stores a re-run's replacement project as a separate entry", () => {
+    const imported = project();
+    const reassigned = project([note("a", "voice-2")], [voice("voice-2", "Voice 2")]);
+    const branchA = createEditorBranch("A", document({ project: reassigned }));
+    const snapshots = [
+      createNamedSnapshot(
+        documentState({ project: imported }),
+        { strategy: "BALANCED", assignmentMode: "GREEDY", maxVoiceCount: null },
+        "before-rerun",
+      ),
+    ];
+
+    const file = serializeSession(sessionState({ branchA, snapshots }));
+
+    expect(Object.keys(file.projects)).toHaveLength(2);
+    expect(file.branchA.state.projectRef).not.toBe(file.snapshots[0].state.projectRef);
+  });
+
+  it("delta-encodes a re-run's project against the first one interned", () => {
+    // Same notes, reassigned -- exactly what "Re-run separation" produces.
+    const imported = project();
+    const rerun: MidiProject = {
+      ...imported,
+      notes: imported.notes.map((entry) => ({ ...entry, voiceId: "voice-9" })),
+      voices: [voice("voice-9", "Merged")],
+    };
+    const branchA = createEditorBranch("A", document({ project: imported }));
+    const snapshots = [
+      createNamedSnapshot(
+        documentState({ project: rerun }),
+        { strategy: "BALANCED", assignmentMode: "GREEDY", maxVoiceCount: null },
+        "after-rerun",
+      ),
+    ];
+
+    const file = serializeSession(sessionState({ branchA, snapshots }));
+
+    expect(file.projects["project-0"].kind).toBe("full");
+    expect(file.projects["project-1"]).toMatchObject({ kind: "derived", from: "project-0" });
+  });
+
+  it("falls back to a full copy when a project cannot be expressed as a delta", () => {
+    // A different note set is not a re-run of the same import.
+    const branchA = createEditorBranch("A", document({ project: project() }));
+    const unrelated = project([note("z", "voice-1")], [voice("voice-1", "Voice 1")], "other.mid");
+    const snapshots = [
+      createNamedSnapshot(
+        documentState({ project: unrelated }),
+        { strategy: "BALANCED", assignmentMode: "GREEDY", maxVoiceCount: null },
+        "manual",
+      ),
+    ];
+
+    const file = serializeSession(sessionState({ branchA, snapshots }));
+
+    expect(file.projects["project-1"].kind).toBe("full");
+  });
+
+  it("restores a delta-encoded re-run project identically to the original", () => {
+    const imported = project();
+    const rerun: MidiProject = {
+      ...imported,
+      notes: imported.notes.map((entry, index) => ({
+        ...entry,
+        voiceId: `voice-${index + 4}`,
+        assignmentConfidence: 0.31 + index / 10,
+        assignmentReason: "NEW_VOICE_NO_FIT",
+      })),
+      voices: [voice("voice-4", "A"), voice("voice-5", "B")],
+      separationSummary: { meanConfidence: 0.36, lowConfidenceNoteCount: 2, voiceCount: 2 },
+    };
+    const snapshots = [
+      createNamedSnapshot(
+        documentState({ project: rerun }),
+        { strategy: "BALANCED", assignmentMode: "GREEDY", maxVoiceCount: null },
+        "after-rerun",
+      ),
+    ];
+
+    const restored = roundTrip(
+      sessionState({
+        branchA: createEditorBranch("A", document({ project: imported })),
+        snapshots,
+      }),
+    );
+
+    expect(restored.snapshots[0].state.project).toEqual(rerun);
+    expect(restored.branchA.present.project).toEqual(imported);
+  });
+
+  it("writes sets as arrays so the payload is plain JSON", () => {
+    const state = sessionState({
+      branchA: createEditorBranch(
+        "A",
+        document({
+          voiceOverrides: { a: "voice-9" },
+          rangeAssignedNoteIds: new Set(["a"]),
+        }),
+      ),
+    });
+
+    const encoded = JSON.parse(encodeSessionFile(state));
+    expect(encoded.branchA.state.rangeAssignedNoteIds).toEqual(["a"]);
+    expect(encoded.branchA.state.noteEdits.deletedNoteIds).toEqual([]);
+  });
+
+  it("emits a compact payload, since indentation costs ~40% on a large project", () => {
+    expect(encodeSessionFile(sessionState())).not.toContain("\n");
+  });
+});
+
+describe("decodeSessionFile round trip", () => {
+  it("restores the full correction layer for side A", () => {
+    const state = sessionState({
+      branchA: createEditorBranch(
+        "A",
+        document({
+          revision: 7,
+          voiceOverrides: { a: "voice-2", b: "voice-3" },
+          voiceOrder: ["voice-1", "voice-2", "voice-3"],
+          voiceLabels: { "voice-2": "Bass" },
+          rangeAssignedNoteIds: new Set(["b"]),
+        }),
+      ),
+    });
+
+    const restored = roundTrip(state);
+
+    expect(restored.branchA.present.revision).toBe(7);
+    expect(restored.branchA.present.voiceOverrides).toEqual({ a: "voice-2", b: "voice-3" });
+    expect(restored.branchA.present.voiceOrder).toEqual(["voice-1", "voice-2", "voice-3"]);
+    expect(restored.branchA.present.voiceLabels).toEqual({ "voice-2": "Bass" });
+    expect([...restored.branchA.present.rangeAssignedNoteIds]).toEqual(["b"]);
+    expect(restored.branchA.present.project?.notes).toHaveLength(2);
+  });
+
+  it("restores note repair edits", () => {
+    const state = sessionState({
+      branchA: createEditorBranch(
+        "A",
+        document({
+          voiceOverrides: { "created-1": "voice-1" },
+          noteEdits: {
+            updatedById: { a: { pitch: 64 } },
+            deletedNoteIds: new Set(["b"]),
+            createdById: {
+              "created-1": {
+                id: "created-1",
+                voiceId: "voice-1",
+                channel: 0,
+                pitch: 72,
+                velocity: 90,
+                startTick: 480,
+                endTick: 600,
+              },
+            },
+          },
+        }),
+      ),
+    });
+
+    const edits = roundTrip(state).branchA.present.noteEdits;
+
+    expect(edits.updatedById).toEqual({ a: { pitch: 64 } });
+    expect([...edits.deletedNoteIds]).toEqual(["b"]);
+    expect(edits.createdById["created-1"].pitch).toBe(72);
+  });
+
+  it("restores both comparison branches and the active side", () => {
+    const state = sessionState({
+      branchA: createEditorBranch("A", document()),
+      branchB: createEditorBranch(
+        "B",
+        document({ documentId: "B", voiceOverrides: { a: "voice-5" } }),
+        "snapshot-3",
+      ),
+      activeSide: "B",
+    });
+
+    const restored = roundTrip(state);
+
+    expect(restored.activeSide).toBe("B");
+    expect(restored.branchB?.present.voiceOverrides).toEqual({ a: "voice-5" });
+    expect(restored.branchB?.forkedFrom).toBe("snapshot-3");
+    expect(restored.branchA.present.voiceOverrides).toEqual({});
+  });
+
+  it("restores named snapshots with their rerun settings and provenance", () => {
+    const snapshot = createNamedSnapshot(
+      documentState({ voiceOverrides: { a: "voice-4" } }),
+      { strategy: "REGISTER_PRIORITY", assignmentMode: "GLOBAL", maxVoiceCount: 4 },
+      "after-rerun",
+      "My checkpoint",
+      1234,
+      {
+        kind: "reassigned",
+        strategy: "REGISTER_PRIORITY",
+        mode: "GLOBAL",
+        maxVoiceCount: 4,
+        algorithmVersion: 2,
+      },
+    );
+
+    const restored = roundTrip(sessionState({ snapshots: [snapshot] }));
+
+    expect(restored.snapshots).toHaveLength(1);
+    expect(restored.snapshots[0]).toMatchObject({
+      name: "My checkpoint",
+      createdAt: 1234,
+      source: "after-rerun",
+      rerunSettings: { strategy: "REGISTER_PRIORITY", assignmentMode: "GLOBAL", maxVoiceCount: 4 },
+      assignmentProvenance: { kind: "reassigned", mode: "GLOBAL", algorithmVersion: 2 },
+    });
+    expect(restored.snapshots[0].state.voiceOverrides).toEqual({ a: "voice-4" });
+  });
+
+  it("restores preferences that represent setup work", () => {
+    const restored = roundTrip(
+      sessionState({
+        preferences: {
+          separationStrategy: "STRICT_CHANNEL",
+          assignmentMode: "CONTIG",
+          maxVoiceCountInput: "6",
+          instrument: "piano",
+          pitchMarkers: [{ id: "marker-1", label: "Split", pitch: 60 }],
+          diffTargetId: "snapshot-2",
+        },
+      }),
+    );
+
+    expect(restored.preferences).toEqual({
+      separationStrategy: "STRICT_CHANNEL",
+      assignmentMode: "CONTIG",
+      maxVoiceCountInput: "6",
+      instrument: "piano",
+      pitchMarkers: [{ id: "marker-1", label: "Split", pitch: 60 }],
+      diffTargetId: "snapshot-2",
+    });
+  });
+
+  it("does not persist undo history, so a restored branch starts with a clean stack", () => {
+    let branch: EditorBranch = createEditorBranch("A", document());
+    branch = commit(branch, { kind: "assignNotes", noteIds: ["a"], voiceId: "voice-2" });
+    branch = commit(branch, { kind: "assignNotes", noteIds: ["b"], voiceId: "voice-3" });
+    expect(branch.history.past).toHaveLength(2);
+
+    const restored = roundTrip(sessionState({ branchA: branch }));
+
+    expect(restored.branchA.history.past).toEqual([]);
+    expect(restored.branchA.history.future).toEqual([]);
+    expect(restored.branchA.present.voiceOverrides).toEqual({ a: "voice-2", b: "voice-3" });
+  });
+});
+
+describe("decodeSessionFile rejection", () => {
+  it("rejects text that is not JSON", () => {
+    const result = decodeSessionFile("not json");
+    expect(result).toMatchObject({ ok: false, error: { code: "MALFORMED_SESSION" } });
+  });
+
+  it("rejects JSON that is not a session file", () => {
+    const result = decodeSessionFile(JSON.stringify({ hello: "world" }));
+    expect(result).toMatchObject({ ok: false, error: { code: "NOT_A_SESSION_FILE" } });
+  });
+
+  it("rejects a file written by a newer format version", () => {
+    const file = JSON.parse(encodeSessionFile(sessionState()));
+    file.formatVersion = SESSION_FORMAT_VERSION + 1;
+
+    const result = decodeSessionFile(JSON.stringify(file));
+
+    expect(result).toMatchObject({ ok: false, error: { code: "UNSUPPORTED_FORMAT_VERSION" } });
+    if (!result.ok) {
+      expect(result.error.message).toContain("newer version");
+    }
+  });
+
+  it("rejects a file with the right kind but no usable format version", () => {
+    const file = JSON.parse(encodeSessionFile(sessionState()));
+    delete file.formatVersion;
+
+    expect(decodeSessionFile(JSON.stringify(file))).toMatchObject({
+      ok: false,
+      error: { code: "MALFORMED_SESSION" },
+    });
+  });
+
+  it("rejects a session with no restorable project", () => {
+    const file = JSON.parse(encodeSessionFile(sessionState()));
+    file.projects = {};
+
+    expect(decodeSessionFile(JSON.stringify(file))).toMatchObject({
+      ok: false,
+      error: { code: "EMPTY_SESSION" },
+    });
+  });
+});
+
+describe("format 1 compatibility", () => {
+  /** Rewrites a current-format file the way format 1 wrote it. */
+  function asFormatOne(state: SessionState): string {
+    const file = JSON.parse(encodeSessionFile(state));
+    file.formatVersion = 1;
+    file.projects = Object.fromEntries(
+      Object.entries(file.projects).map(([ref, entry]) => [
+        ref,
+        (entry as { kind: string; project: unknown }).project,
+      ]),
+    );
+    return JSON.stringify(file);
+  }
+
+  it("reads a version 1 file whose projects are bare, untagged values", () => {
+    const state = sessionState({
+      branchA: createEditorBranch("A", document({ voiceOverrides: { a: "voice-2" } })),
+    });
+
+    const result = decodeSessionFile(asFormatOne(state));
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.session.branchA.present.project?.notes).toHaveLength(2);
+      expect(result.session.branchA.present.voiceOverrides).toEqual({ a: "voice-2" });
+    }
+  });
+});
+
+describe("decodeSessionFile tolerance", () => {
+  it("yields no project for a delta whose base is missing", () => {
+    const imported = project();
+    const rerun: MidiProject = {
+      ...imported,
+      notes: imported.notes.map((entry) => ({ ...entry, voiceId: "voice-9" })),
+    };
+    const file = JSON.parse(
+      encodeSessionFile(
+        sessionState({
+          branchA: createEditorBranch("A", document({ project: rerun })),
+        }),
+      ),
+    );
+    // Branch A's own project is the base here, so break its only reference.
+    file.projects["project-0"] = { kind: "derived", from: "project-missing" };
+
+    expect(decodeSessionFile(JSON.stringify(file))).toMatchObject({
+      ok: false,
+      error: { code: "EMPTY_SESSION" },
+    });
+  });
+
+  it("does not recurse forever on a delta that references itself", () => {
+    const file = JSON.parse(encodeSessionFile(sessionState()));
+    file.projects["project-0"] = { kind: "derived", from: "project-0" };
+
+    expect(decodeSessionFile(JSON.stringify(file))).toMatchObject({
+      ok: false,
+      error: { code: "EMPTY_SESSION" },
+    });
+  });
+
+  it("keeps user-created voices that hold no notes", () => {
+    const state = sessionState({
+      branchA: createEditorBranch("A", document({ voiceOrder: ["voice-1", "voice-empty"] })),
+    });
+
+    // `voice-empty` exists only in voiceOrder, never in project.voices --
+    // pruning it would silently delete a voice the user created.
+    expect(roundTrip(state).branchA.present.voiceOrder).toEqual(["voice-1", "voice-empty"]);
+  });
+
+  it("appends a project voice that the saved order is missing", () => {
+    const file = JSON.parse(encodeSessionFile(sessionState()));
+    file.branchA.state.voiceOrder = [];
+
+    const result = decodeSessionFile(JSON.stringify(file));
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.session.branchA.present.voiceOrder).toEqual(["voice-1"]);
+    }
+  });
+
+  it("drops note edits that reference notes the project does not contain", () => {
+    const file = JSON.parse(encodeSessionFile(sessionState()));
+    file.branchA.state.noteEdits.updatedById = { ghost: { pitch: 70 }, a: { pitch: 70 } };
+    file.branchA.state.noteEdits.deletedNoteIds = ["ghost"];
+
+    const result = decodeSessionFile(JSON.stringify(file));
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      const edits = result.session.branchA.present.noteEdits;
+      expect(Object.keys(edits.updatedById)).toEqual(["a"]);
+      expect([...edits.deletedNoteIds]).toEqual([]);
+    }
+  });
+
+  it("keeps rangeAssignedNoteIds a subset of the override keys", () => {
+    const file = JSON.parse(encodeSessionFile(sessionState()));
+    file.branchA.state.voiceOverrides = { a: "voice-2" };
+    file.branchA.state.rangeAssignedNoteIds = ["a", "not-an-override"];
+
+    const result = decodeSessionFile(JSON.stringify(file));
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect([...result.session.branchA.present.rangeAssignedNoteIds]).toEqual(["a"]);
+    }
+  });
+
+  it("falls back to defaults for unknown enum values instead of failing the load", () => {
+    const file = JSON.parse(encodeSessionFile(sessionState()));
+    file.preferences.separationStrategy = "TIME_TRAVEL";
+    file.preferences.instrument = "kazoo";
+
+    const result = decodeSessionFile(JSON.stringify(file));
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.session.preferences.separationStrategy).toBe("BALANCED");
+      expect(result.session.preferences.instrument).toBe("chiptune");
+    }
+  });
+
+  it("drops a side B whose project could not be resolved rather than half-restoring it", () => {
+    const file = JSON.parse(
+      encodeSessionFile(
+        sessionState({
+          branchB: createEditorBranch("B", document({ documentId: "B" })),
+          activeSide: "B",
+        }),
+      ),
+    );
+    file.branchB.state.projectRef = "project-missing";
+
+    const result = decodeSessionFile(JSON.stringify(file));
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.session.branchB).toBeNull();
+      expect(result.session.activeSide).toBe("A");
+    }
+  });
+
+  it("loads a session missing the preferences block entirely", () => {
+    const file = JSON.parse(encodeSessionFile(sessionState()));
+    delete file.preferences;
+
+    const result = decodeSessionFile(JSON.stringify(file));
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.session.preferences).toEqual(defaultSessionPreferences());
+    }
+  });
+});

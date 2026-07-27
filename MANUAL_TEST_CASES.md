@@ -365,6 +365,74 @@ PPQ (e.g. 96 or 192), so the snap grid is exercised away from the 480 default.
 
 - Reimport the exported file through the native **Import MIDI** dialog → every note and voice track returns, labels remain meaningful, and the app shows no unexpected warnings.
 
+## Session persistence (`.cvsproj`)
+
+Automated coverage lives in `e2e/session-persistence.e2e.ts` against a faked IPC boundary;
+these cases exercise the real native dialogs, filesystem, and window lifecycle.
+
+- With nothing loaded → header reads "Unsaved session" with no `•`; **Save session** and
+  **Save as...** are disabled.
+- Import a MIDI → header reads "Unsaved session •".
+- Click **Save session**, choose a destination → the native save dialog defaults to
+  `<midi name>.cvsproj` and filters to `.cvsproj`; afterwards the header reads the file name
+  with no `•` and a `Saved <name> at HH:MM` status appears.
+- Press `Ctrl+S` after another edit → saves to the same path with no dialog.
+- Make an edit, then **Undo** back to the saved state → the `•` disappears again.
+- Click **Save as...** on an already-saved session → a new file is written and the header
+  follows the new name; the original file is left as it was.
+- Quit and relaunch, then click **Open session** and pick the file → every voice reassignment,
+  paint stroke, note repair (pitch/timing/velocity/created/deleted), voice label, voice order,
+  lock, and named snapshot returns exactly as saved; **Undo** is disabled (history is not
+  persisted by design).
+- Save while an A/B comparison is open, relaunch, and reopen → both branches, the active side,
+  and the split view return; each side's undo stack is empty.
+- Confirm the persisted setup returns: separation strategy, search mode, max voice count,
+  pitch markers, diff target, and instrument.
+- Rename or move the source `.mid` on disk, then reopen the session → it still opens fully
+  (the project is embedded, not referenced).
+- Open a `.mid` through the **Open session** dialog (type the name manually) → an inline
+  `NOT_A_SESSION_FILE` error appears and the current work is untouched.
+- Hand-edit a saved `.cvsproj` to set `"formatVersion": 99` and open it → refused with
+  `UNSUPPORTED_FORMAT_VERSION` and a message naming the version mismatch.
+- Hand-edit a saved `.cvsproj` to corrupt the JSON → refused with `MALFORMED_SESSION`; the
+  current session is unaffected.
+- Save to a read-only location or a path you lack permission for → an inline error appears and
+  the header keeps its `•` (the save did not silently "succeed").
+- Save over an existing session, then check the folder → no `.cvsproj.tmp` file is left behind,
+  the previous contents are fully replaced, and a `.cvsproj.bak` holds the version that was
+  replaced. On the very first save to a path, no `.bak` is created.
+- With unsaved changes, click **Import MIDI** → a confirmation asks before discarding; cancelling
+  leaves every correction in place and imports nothing. Same for **Open session**, for clicking a
+  recent-session row, and for dropping a `.mid` or `.cvsproj` on the window.
+- Save the session, then click **Import MIDI** → no prompt (there is nothing to lose).
+- Open a saved session, add a new snapshot, then delete it → only that snapshot disappears. (A
+  restored session brings back snapshot ids the fresh id counter would otherwise re-issue;
+  a collision would silently delete the wrong row.)
+- Open a saved session and check the snapshot list still resolves correctly: set the diff target
+  to a restored snapshot, add a new snapshot, then confirm the diff target is unchanged and
+  **Restore** on each row restores that row's state.
+- Drag a `.cvsproj` onto the window → it opens as a session. Drag a `.mid` → it imports. Drag
+  both at once → the MIDI import wins.
+
+### Crash recovery and recent sessions
+
+- Import, edit, wait ~5 seconds without touching anything → an "Autosaved HH:MM" status appears
+  beside the session name.
+- Edit continuously for ~30 seconds without pausing → autosave still fires at least once.
+- With unsaved changes, kill the app from Task Manager, then relaunch → an "Unsaved work was
+  recovered" banner names the originating file (or says it was never saved) and its timestamp.
+- Click **Restore** → the work returns and is still marked unsaved (`•`), because it was never
+  written to its own file. Saving then clears both the marker and the recovery file.
+- Click **Discard** instead → the banner goes away and does not reappear on the next launch.
+- Save a session cleanly, then relaunch → no recovery banner appears.
+- With unsaved changes, close the window with the title-bar X → a confirmation asks before
+  closing; cancelling keeps the app open with the work intact.
+- With no unsaved changes, close the window → it closes immediately with no prompt.
+- Relaunch with at least one saved session → the empty state lists it with source file name,
+  note and voice counts, and timestamp; clicking the row opens it.
+- Delete a listed session file outside the app, then relaunch → the dead entry is gone from the
+  list rather than offered and failing.
+
 ## Cross-import comparison (Feature 8 acceptance)
 
 - Import a MIDI, make one visible voice reassignment, then click **Compare external MIDI…** and

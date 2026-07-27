@@ -1,4 +1,5 @@
 pub mod midi;
+pub mod session;
 
 use serde::Serialize;
 
