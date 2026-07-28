@@ -153,6 +153,7 @@ import {
   type ComparisonPaneProjection,
 } from "./editor/comparisonProjection";
 import { resolveLinkedLaneTarget } from "./editor/laneViewportLink";
+import { projectVoiceMixAcrossSides } from "./editor/voiceMixProjection";
 import {
   resolveKeyboardCommand,
   type CommandAvailabilityContext,
@@ -833,47 +834,47 @@ export default function App() {
     playbackChangedNoteIds,
     currentFlaggedNoteId,
   ]);
+  // Mute and level are authored against the edited side's voice ids, so
+  // monitoring the other side has to carry them across the fork correspondence.
+  // Anything that cannot be carried is reported rather than dropped in silence
+  // -- an unapplied mute is exactly what makes the two sides sound
+  // inexplicably different.
+  const projectedVoiceMix = useMemo(
+    () =>
+      projectVoiceMixAcrossSides(
+        { mutedVoiceIds, levelByVoiceId: voiceLevels },
+        editorActiveSide,
+        monitoredSide,
+        comparisonProjection.correspondence,
+        displayedProject?.voices.map((voice) => voice.id) ?? [],
+      ),
+    [
+      mutedVoiceIds,
+      voiceLevels,
+      editorActiveSide,
+      monitoredSide,
+      comparisonProjection.correspondence,
+      displayedProject,
+    ],
+  );
+  // Solo keeps the strict 1:1 `matched` mapping it always had: it is an
+  // exclusive gesture, and following a split would sound a voice carrying
+  // material the user did not ask to hear. Only mute and level use the richer
+  // correspondence (see `voiceMixProjection`).
   const monitoredSoloVoiceId = mapVoiceIdAcrossSides(
     soloVoiceId,
     editorActiveSide,
     monitoredSide,
     comparisonProjection.correspondence,
   );
-  // Mute and level are authored against the edited side's voice ids, so
-  // monitoring the other side has to carry them across the correspondence the
-  // same way solo already does. A voice with no match on the monitored side
-  // simply drops out of the mix rather than muting an unrelated voice.
-  const monitoredVoiceMix = useMemo<VoiceMix>(() => {
-    const mapAcross = (voiceId: string) =>
-      mapVoiceIdAcrossSides(
-        voiceId,
-        editorActiveSide,
-        monitoredSide,
-        comparisonProjection.correspondence,
-      );
-    const mapped = new Set<string>();
-    for (const voiceId of mutedVoiceIds) {
-      const target = mapAcross(voiceId);
-      if (target !== null) {
-        mapped.add(target);
-      }
-    }
-    const levels = new Map<string, number>();
-    for (const [voiceId, level] of voiceLevels) {
-      const target = mapAcross(voiceId);
-      if (target !== null) {
-        levels.set(target, level);
-      }
-    }
-    return { soloVoiceId: monitoredSoloVoiceId, mutedVoiceIds: mapped, levelByVoiceId: levels };
-  }, [
-    monitoredSoloVoiceId,
-    mutedVoiceIds,
-    voiceLevels,
-    editorActiveSide,
-    monitoredSide,
-    comparisonProjection.correspondence,
-  ]);
+  const monitoredVoiceMix = useMemo<VoiceMix>(
+    () => ({
+      soloVoiceId: monitoredSoloVoiceId,
+      mutedVoiceIds: projectedVoiceMix.mutedVoiceIds,
+      levelByVoiceId: projectedVoiceMix.levelByVoiceId,
+    }),
+    [monitoredSoloVoiceId, projectedVoiceMix],
+  );
   const activeLoopRegion = isLoopEnabled ? loopRegion : null;
   const monitoredPlaybackScope = useMemo<PlaybackScope>(() => {
     if (playbackScope.type !== "voice") {
@@ -889,16 +890,30 @@ export default function App() {
       ),
     };
   }, [playbackScope, editorActiveSide, monitoredSide, comparisonProjection.correspondence]);
+  // Voices whose mute/level could not be carried to the monitored side. Named
+  // rather than counted: "Bass" tells you what you are hearing that you did not
+  // expect, where "1 voice" leaves you guessing.
+  const unmappedMixVoiceLabels = useMemo(() => {
+    if (monitoredSide === editorActiveSide || projectedVoiceMix.unmappedVoiceIds.length === 0) {
+      return [];
+    }
+    const labelById = new Map(
+      (displayedProject?.voices ?? []).map((voice) => [voice.id, voice.label]),
+    );
+    return projectedVoiceMix.unmappedVoiceIds.map((voiceId) => labelById.get(voiceId) ?? voiceId);
+  }, [projectedVoiceMix, monitoredSide, editorActiveSide, displayedProject]);
   const monitorMappingMessage =
     monitoredSide !== editorActiveSide && soloVoiceId !== null && monitoredSoloVoiceId === null
       ? `Soloed voice has no match on ${monitoredSide}; playback will use all voices.`
-      : monitoredSide !== editorActiveSide &&
-          playbackScope.type === "voice" &&
-          playbackScope.voiceId !== null &&
-          monitoredPlaybackScope.type === "voice" &&
-          monitoredPlaybackScope.voiceId === null
-        ? `Current voice has no match on ${monitoredSide}.`
-        : null;
+      : unmappedMixVoiceLabels.length > 0
+        ? `Mute/level for ${unmappedMixVoiceLabels.join(", ")} does not carry to ${monitoredSide}; ${monitoredSide} plays those voices as they are.`
+        : monitoredSide !== editorActiveSide &&
+            playbackScope.type === "voice" &&
+            playbackScope.voiceId !== null &&
+            monitoredPlaybackScope.type === "voice" &&
+            monitoredPlaybackScope.voiceId === null
+          ? `Current voice has no match on ${monitoredSide}.`
+          : null;
   // Cross-side "matches voice X" / "new in preview" descriptions came from the
   // read-only B preview's voice matching. With B now a live editable branch,
   // rich correspondence-based labels move to the split-screen feature (M9/M10).

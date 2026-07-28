@@ -274,9 +274,15 @@ PPQ (e.g. 96 or 192), so the snap grid is exercised away from the 480 default.
 - Select some notes, click **Loop selection** -> the region spans exactly those notes' ticks.
 - Set a mix and a loop, save the session, reopen it -> mutes, levels, and the loop region all
   come back. Solo does not (by design).
-- Open an A/B comparison, mute a voice on the edited side, then switch the monitored side -> the
-  mute follows the matched voice. A voice with no match on the other side simply drops out of
-  the mix rather than muting something unrelated.
+- Open an A/B comparison, **Split view**, mute a voice on the edited side, then **Monitor** the
+  other side -> the mute follows the matched voice.
+- Mute a voice that exists only on the edited side (e.g. one a re-run split out) and monitor the
+  other side -> the transport names it: "Mute/level for <voice> does not carry to B...". It
+  should not silently do nothing. Un-mute, or go back to **Follow editing**, and the message
+  clears.
+- If the correspondence contains a merge (several edited-side voices became one on the other
+  side), muting just one of them should _not_ silence the merged voice -- it should report
+  instead. Muting all of them should silence it.
 
 ## Confidence heatmap
 

@@ -68,7 +68,13 @@ tracks.
   voice hears it), a voice at level 0 is silent but still "playing", and "Reset mix" returns
   everything to unsoloed, unmuted, full level. Changes take effect mid-playback. Both the mute
   set and the levels are saved in the session file; Solo is deliberately not, being a momentary
-  gesture rather than setup.
+  gesture rather than setup. When you monitor the _other_ side of an A/B comparison, the mix is
+  carried across the frozen fork correspondence: it follows a split to every voice the line
+  became, and applies to a merged voice only once every contributor is muted (or set to the same
+  level), so muting one voice can never silence material you left audible. Anything that cannot
+  be carried — typically a voice the other side simply does not have — is named in the transport
+  rather than dropped in silence, because an unapplied mute is exactly what makes the two sides
+  sound inexplicably different.
 - MIDI playback: Play/Pause/Stop and a time readout, with a choice of two sounds — chiptune
   (square/triangle/sawtooth oscillators cycling by voice, so a voice sounds consistent with
   how it looks) or a sampled grand piano (the CC-BY Salamander Grand Piano set, bundled in
