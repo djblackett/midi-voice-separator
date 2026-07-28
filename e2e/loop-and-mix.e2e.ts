@@ -1,6 +1,21 @@
 import { expect, test, type Page } from "@playwright/test";
 import { buildFixtureProject, installFakeTauri, note, voice } from "./fixtures/tauriMock";
 
+// ppq 480 at 120 BPM = 0.5s per quarter, so 480 ticks = 0.5s. This one runs
+// ~16s with a note every second, giving room to watch a loop in the middle
+// wrap at second-granularity in the time readout.
+const longProject = buildFixtureProject(
+  Array.from({ length: 16 }, (_, index) =>
+    note(`n${index}`, "voice-1", 60 + (index % 12), index * 960, { endTick: index * 960 + 480 }),
+  ),
+  [voice("voice-1", "Voice 1", 16, 60, 72)],
+  { durationTicks: 15360 },
+);
+
+async function currentTimeText(page: Page) {
+  return (await page.locator(".playback-time").innerText()).split("/")[0].trim();
+}
+
 const project = buildFixtureProject(
   [
     note("a", "voice-1", 60, 0),
@@ -174,5 +189,60 @@ test.describe("the mix survives a session round trip", () => {
     );
     await expect(page.getByLabel("Level for Voice 1", { exact: true })).toHaveValue("35");
     await expect(page.locator(".playback-loop")).toBeVisible();
+  });
+});
+
+test.describe("the loop actually repeats", () => {
+  test("playback wraps at the loop end instead of running to the end of the piece", async ({
+    page,
+  }) => {
+    // The DOM-level tests above prove the region is recorded; this one proves
+    // the transport honors it -- the recursive re-arm inside the playhead poll
+    // is the part most likely to be silently broken.
+    await installFakeTauri(page, { importedProject: longProject });
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: "Shortcuts" })).toBeVisible();
+    await page.getByRole("button", { name: "Import MIDI" }).click();
+    await page.waitForSelector(".piano-roll-toolbar");
+
+    // Loop seconds 4-8 (ticks 3840-7680) by selecting the notes in that span.
+    const ruler = page.getByLabel("Time ruler range selection");
+    await ruler.scrollIntoViewIfNeeded();
+    const box = await ruler.boundingBox();
+    if (!box) {
+      throw new Error("time ruler is not visible");
+    }
+    await page.keyboard.down("Shift");
+    await page.mouse.move(box.x + box.width * 0.25, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.5, box.y + box.height / 2, { steps: 8 });
+    await page.mouse.up();
+    await page.keyboard.up("Shift");
+    await expect(page.getByRole("button", { name: "Loop: on" })).toBeVisible();
+
+    await page.getByRole("button", { name: "Play" }).click();
+
+    // Play from tick 0 with a loop set snaps forward to the loop start.
+    await expect.poll(() => currentTimeText(page), { timeout: 5000 }).not.toBe("0:00");
+    const seen = new Set<string>();
+    await expect
+      .poll(
+        async () => {
+          seen.add(await currentTimeText(page));
+          return seen.size;
+        },
+        { timeout: 15000, intervals: [200] },
+      )
+      .toBeGreaterThan(2);
+
+    // Every position observed stays inside the looped span: if the loop were
+    // ignored the readout would climb past it toward 0:16.
+    const positions = [...seen].map((text) => {
+      const [minutes, seconds] = text.split(":").map(Number);
+      return minutes * 60 + seconds;
+    });
+    expect(Math.min(...positions)).toBeGreaterThanOrEqual(3);
+    expect(Math.max(...positions)).toBeLessThanOrEqual(9);
+    await page.getByRole("button", { name: "Stop" }).click();
   });
 });
