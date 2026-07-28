@@ -249,6 +249,35 @@ PPQ (e.g. 96 or 192), so the snap grid is exercised away from the 480 default.
   running one moves the active side exactly as `Alt+A`/`Alt+B` does.
 - On macOS, both surfaces should read "Cmd" and "Option", not "Ctrl"/"Alt".
 
+## Loop region and per-voice mix
+
+- Import a file with at least two voices. In **Voices**, each row now has **Solo**, **Mute**, and
+  a level fader reading 100%.
+- Press Play, then **Mute** one voice mid-playback -> it drops out immediately, without
+  restarting the transport. Unmute -> it returns.
+- Drag a voice's fader to ~30% while playing -> that voice gets quieter; the others do not.
+  Drag to 0% -> silent, and the transport keeps playing rather than reporting an empty scope.
+- **Solo** a voice that is currently muted -> you hear it. (Solo outranks mute.) Un-solo -> it
+  goes back to being muted.
+- Mute every voice and press Play -> "Every voice in scope is muted." rather than silent
+  confusion.
+- **Reset mix** -> solo cleared, all mutes cleared, every fader back to 100%; the button then
+  disables itself.
+- Shift-drag across the time ruler -> an amber band appears and **Loop: on** engages. A bare
+  drag on the ruler still selects notes in that range and does _not_ set a loop.
+- Press Play -> the passage repeats. Expect a small audible seam at the wrap; that is the known
+  poll-granularity limitation, not a bug to file.
+- While looping, seek outside the band -> playback snaps back to the loop start.
+- Notes that would ring past the loop end are cut there rather than sounding over the next pass.
+- Toggle **Loop: off** -> the band disappears but the region readout stays, so it can be
+  re-armed. Click the readout's x -> region gone and the Loop button disables.
+- Select some notes, click **Loop selection** -> the region spans exactly those notes' ticks.
+- Set a mix and a loop, save the session, reopen it -> mutes, levels, and the loop region all
+  come back. Solo does not (by design).
+- Open an A/B comparison, mute a voice on the edited side, then switch the monitored side -> the
+  mute follows the matched voice. A voice with no match on the other side simply drops out of
+  the mix rather than muting something unrelated.
+
 ## Confidence heatmap
 
 - Click **Confidence heat: off** (or press `H`) → notes recolor by

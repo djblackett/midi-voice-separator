@@ -11,7 +11,10 @@ import {
   buildAuditionNotes,
   buildScheduledNotes,
   filterNotesForPlaybackScope,
+  resolveLoopedStartTick,
+  type LoopRegion,
   type PlaybackScope,
+  type VoiceMix,
 } from "./scheduledNotes";
 
 const PLAYHEAD_UPDATE_INTERVAL_MS = 50; // ~20fps, enough to look smooth without flooding re-renders
@@ -43,9 +46,11 @@ export interface PlaybackSource {
   readonly ppq: number;
   readonly tempoChanges: MidiProject["tempoChanges"];
   readonly durationTicks: number;
-  readonly soloVoiceId: string | null;
+  readonly mix: VoiceMix;
   readonly scope: PlaybackScope;
   readonly presentationKeyByVoiceId: ReadonlyMap<string, string>;
+  /** When set, playback repeats this range instead of running to the end. */
+  readonly loop: LoopRegion | null;
 }
 
 export function usePlaybackEngine(
@@ -82,10 +87,14 @@ export function usePlaybackEngine(
     }
   }
 
-  async function startFrom(tick: number) {
+  async function startFrom(requestedTick: number) {
     if (!source) {
       return;
     }
+    // With a loop engaged the transport only ever plays inside it, so a resume
+    // (or a seek) landing outside is pulled to the loop start rather than
+    // playing material the user has excluded.
+    const tick = resolveLoopedStartTick(requestedTick, source.loop);
 
     const tempoMap = buildTempoMap(source.tempoChanges, source.ppq);
     tempoMapRef.current = tempoMap;
@@ -107,25 +116,19 @@ export function usePlaybackEngine(
       return;
     }
 
-    const scopeResult = filterNotesForPlaybackScope(
-      source.notes,
-      tick,
-      source.soloVoiceId,
-      source.scope,
-    );
+    const scopeResult = filterNotesForPlaybackScope(source.notes, tick, source.mix, source.scope);
     if (scopeResult.emptyReason) {
       setBlockedReason(scopeResult.emptyReason);
       setIsPlaying(false);
       return;
     }
-    const scheduledNotes = buildScheduledNotes(
-      source.notes,
-      tempoMap,
-      tick,
-      source.soloVoiceId,
-      source.scope,
-      source.presentationKeyByVoiceId,
-    );
+    const scheduledNotes = buildScheduledNotes(source.notes, tempoMap, {
+      startTick: tick,
+      endTick: source.loop?.endTick,
+      mix: source.mix,
+      scope: source.scope,
+      presentationKeyByVoiceId: source.presentationKeyByVoiceId,
+    });
     setBlockedReason(null);
     engine.play(scheduledNotes, instrument);
 
@@ -134,14 +137,24 @@ export function usePlaybackEngine(
     setCurrentTick(tick);
     setIsPlaying(true);
 
-    const durationSeconds = tickToSeconds(tempoMap, source.durationTicks);
+    // The loop end replaces the end of the piece as the boundary to watch for.
+    const loop = source.loop;
+    const endSeconds = tickToSeconds(tempoMap, loop ? loop.endTick : source.durationTicks);
     stopTickPolling();
     intervalRef.current = setInterval(() => {
       const elapsed = engine.getCurrentTime() - playStartedAtAudioTimeRef.current;
       const startSeconds = tickToSeconds(tempoMap, playStartedAtTickRef.current);
       const nowTick = secondsToTick(tempoMap, startSeconds + elapsed);
 
-      if (startSeconds + elapsed >= durationSeconds) {
+      if (startSeconds + elapsed >= endSeconds) {
+        if (loop) {
+          // Re-arming on the poll tick means the wrap can land up to one poll
+          // interval late, so the seam is audible on a tight loop. Acceptable
+          // for a monitoring loop; a seamless wrap would need the next pass
+          // pre-scheduled into the audio graph before this one ends.
+          void startFrom(loop.startTick);
+          return;
+        }
         engine.stop();
         stopTickPolling();
         setIsPlaying(false);
@@ -198,7 +211,15 @@ export function usePlaybackEngine(
 
   useEffect(() => {
     setBlockedReason(null);
-  }, [source?.scope, source?.soloVoiceId]);
+  }, [source?.scope, source?.mix]);
+  // Changing the mix or the loop while playing takes effect immediately, from
+  // the current position -- muting a voice you are listening to and waiting for
+  // the next Play would defeat the point of the control.
+  useEffect(() => {
+    if (isPlayingRef.current) {
+      void startFrom(currentTickRef.current);
+    }
+  }, [source?.mix, source?.loop]);
   // Switching the monitored side (or editing it) while playing reschedules from
   // the current tick, so the transport keeps rolling and Stop stays available --
   // it never stops to swap sources. A new lineage is left to the reset effect.

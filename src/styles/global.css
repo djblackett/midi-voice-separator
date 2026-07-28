@@ -660,7 +660,10 @@ button {
    alignment. */
 .voice-legend ul {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  /* Wide enough for the whole row -- swatch, name, readout, solo/mute, the
+     level fader, reorder arrows and the merge dropdown -- to fit on one line;
+     below this the controls would spill out of their grid cell. */
+  grid-template-columns: repeat(auto-fill, minmax(600px, 1fr));
   gap: 8px 14px;
   margin: 0;
   padding: 0;
@@ -721,6 +724,7 @@ button {
 }
 
 .voice-solo,
+.voice-mute,
 .voice-reorder {
   border: 1px solid #475569;
   border-radius: 4px;
@@ -736,6 +740,70 @@ button {
   border-color: #38bdf8;
   background: #0c4a6e;
   color: #f0f9ff;
+}
+
+/* Amber, matching the loop band and the unsaved-session cue: this is a
+   monitoring state, not a selection. */
+.voice-mute.active {
+  border-color: #fbbf24;
+  background: #422006;
+  color: #fde68a;
+}
+
+.voice-solo:disabled,
+.voice-mute:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.voice-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.voice-level input[type="range"] {
+  width: 72px;
+  flex-shrink: 0;
+  accent-color: #38bdf8;
+}
+
+.voice-level-value {
+  min-width: 34px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: #94a3b8;
+}
+
+.voices-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.playback-loop {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: #fde68a;
+  background: #422006;
+  border: 1px solid #a16207;
+  border-radius: 4px;
+}
+
+.playback-loop-clear {
+  padding: 0 3px;
+  font-size: 13px;
+  line-height: 1;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
 }
 
 .voice-reorder:disabled {

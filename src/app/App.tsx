@@ -217,7 +217,12 @@ import {
 import { formatPlaybackTime } from "../features/playback/formatPlaybackTime";
 import type { Instrument } from "../features/playback/playbackEngine";
 import { usePlaybackEngine, type PlaybackSource } from "../features/playback/usePlaybackEngine";
-import type { PlaybackScope } from "../features/playback/scheduledNotes";
+import {
+  toLoopRegion,
+  type LoopRegion,
+  type PlaybackScope,
+  type VoiceMix,
+} from "../features/playback/scheduledNotes";
 import { AssignmentMetricPanel } from "../features/assignment-metric/AssignmentMetricPanel";
 import { useAssignmentMetricComparison } from "../features/assignment-metric/useAssignmentMetricComparison";
 
@@ -337,6 +342,11 @@ export default function App() {
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [instrument, setInstrument] = useState<Instrument>("chiptune");
   const [playbackScopeMode, setPlaybackScopeMode] = useState<PlaybackScopeMode>("all");
+  const [mutedVoiceIds, setMutedVoiceIds] = useState<ReadonlySet<string>>(new Set());
+  /** Per-voice 0..1 gain; a voice with no entry plays at unity. */
+  const [voiceLevels, setVoiceLevels] = useState<ReadonlyMap<string, number>>(new Map());
+  const [loopRegion, setLoopRegion] = useState<LoopRegion | null>(null);
+  const [isLoopEnabled, setIsLoopEnabled] = useState(false);
   const [namedSnapshots, setNamedSnapshots] = useState<NamedSnapshot[]>([]);
   const [snapshotNameDraft, setSnapshotNameDraft] = useState("");
   const [diffTargetId, setDiffTargetId] = useState("");
@@ -829,6 +839,42 @@ export default function App() {
     monitoredSide,
     comparisonProjection.correspondence,
   );
+  // Mute and level are authored against the edited side's voice ids, so
+  // monitoring the other side has to carry them across the correspondence the
+  // same way solo already does. A voice with no match on the monitored side
+  // simply drops out of the mix rather than muting an unrelated voice.
+  const monitoredVoiceMix = useMemo<VoiceMix>(() => {
+    const mapAcross = (voiceId: string) =>
+      mapVoiceIdAcrossSides(
+        voiceId,
+        editorActiveSide,
+        monitoredSide,
+        comparisonProjection.correspondence,
+      );
+    const mapped = new Set<string>();
+    for (const voiceId of mutedVoiceIds) {
+      const target = mapAcross(voiceId);
+      if (target !== null) {
+        mapped.add(target);
+      }
+    }
+    const levels = new Map<string, number>();
+    for (const [voiceId, level] of voiceLevels) {
+      const target = mapAcross(voiceId);
+      if (target !== null) {
+        levels.set(target, level);
+      }
+    }
+    return { soloVoiceId: monitoredSoloVoiceId, mutedVoiceIds: mapped, levelByVoiceId: levels };
+  }, [
+    monitoredSoloVoiceId,
+    mutedVoiceIds,
+    voiceLevels,
+    editorActiveSide,
+    monitoredSide,
+    comparisonProjection.correspondence,
+  ]);
+  const activeLoopRegion = isLoopEnabled ? loopRegion : null;
   const monitoredPlaybackScope = useMemo<PlaybackScope>(() => {
     if (playbackScope.type !== "voice") {
       return playbackScope;
@@ -871,17 +917,19 @@ export default function App() {
       ppq: monitoredProject.ppq,
       tempoChanges: monitoredProject.tempoChanges,
       durationTicks: monitoredProject.durationTicks,
-      soloVoiceId: monitoredSoloVoiceId,
+      mix: monitoredVoiceMix,
       scope: monitoredPlaybackScope,
       presentationKeyByVoiceId:
         monitoredProjection.presentationKeyByVoiceId ?? EMPTY_PRESENTATION_KEYS,
+      loop: activeLoopRegion,
     };
   }, [
     monitoredProject,
     monitoredSide,
     monitoredProjection,
-    monitoredSoloVoiceId,
+    monitoredVoiceMix,
     monitoredPlaybackScope,
+    activeLoopRegion,
   ]);
   const playback = usePlaybackEngine(playbackSource, instrument);
   const tempoMap = useMemo(
@@ -1209,6 +1257,10 @@ export default function App() {
       instrument,
       pitchMarkers,
       diffTargetId,
+      mutedVoiceIds: [...mutedVoiceIds],
+      voiceLevels: Object.fromEntries(voiceLevels),
+      loopRegion,
+      loopEnabled: isLoopEnabled,
     }),
     [
       separationStrategy,
@@ -1217,6 +1269,10 @@ export default function App() {
       instrument,
       pitchMarkers,
       diffTargetId,
+      mutedVoiceIds,
+      voiceLevels,
+      loopRegion,
+      isLoopEnabled,
     ],
   );
 
@@ -1312,6 +1368,10 @@ export default function App() {
     setInstrument(session.preferences.instrument);
     setPitchMarkers([...session.preferences.pitchMarkers]);
     setDiffTargetId(session.preferences.diffTargetId);
+    setMutedVoiceIds(new Set(session.preferences.mutedVoiceIds));
+    setVoiceLevels(new Map(Object.entries(session.preferences.voiceLevels)));
+    setLoopRegion(session.preferences.loopRegion);
+    setIsLoopEnabled(session.preferences.loopEnabled && session.preferences.loopRegion !== null);
 
     setSelectedNoteIds(new Set());
     setSkippedReviewNoteIds(new Set());
@@ -2226,6 +2286,8 @@ export default function App() {
           currentPlaybackTick={playback.currentTick}
           isPlaying={playback.isPlaying}
           onSeek={editable ? playback.seek : () => {}}
+          loopRegion={activeLoopRegion}
+          onLoopRangeChange={handleLoopRangeDrag}
           changedNoteIds={paneOverlay?.changedNoteIds}
           previousVoiceId={paneOverlay?.previousVoiceId}
           readOnly={!editable}
@@ -2375,6 +2437,69 @@ export default function App() {
 
   function handleToggleSolo(voiceId: string) {
     setSoloVoiceId((current) => (current === voiceId ? null : voiceId));
+  }
+
+  function handleToggleMute(voiceId: string) {
+    setMutedVoiceIds((current) => {
+      const next = new Set(current);
+      if (!next.delete(voiceId)) {
+        next.add(voiceId);
+      }
+      return next;
+    });
+  }
+
+  function handleVoiceLevelChange(voiceId: string, level: number) {
+    setVoiceLevels((current) => {
+      const next = new Map(current);
+      // Unity is the default, so storing it would only make the session file
+      // (and the cross-side mapping) carry entries that mean nothing.
+      if (level >= 1) {
+        next.delete(voiceId);
+      } else {
+        next.set(voiceId, level);
+      }
+      return next;
+    });
+  }
+
+  function handleResetVoiceMix() {
+    setMutedVoiceIds(new Set());
+    setVoiceLevels(new Map());
+    setSoloVoiceId(null);
+  }
+
+  function handleSetLoopFromSelection() {
+    if (!displayedProject || selectedNoteIds.size === 0) {
+      return;
+    }
+    const selected = displayedProject.notes.filter((note) => selectedNoteIds.has(note.id));
+    if (selected.length === 0) {
+      return;
+    }
+    const region = toLoopRegion(
+      Math.min(...selected.map((note) => note.startTick)),
+      Math.max(...selected.map((note) => note.endTick)),
+    );
+    if (region) {
+      setLoopRegion(region);
+      setIsLoopEnabled(true);
+    }
+  }
+
+  function handleClearLoop() {
+    setLoopRegion(null);
+    setIsLoopEnabled(false);
+  }
+
+  /** Shift-dragging the time ruler defines the loop; a bare drag still selects. */
+  function handleLoopRangeDrag(anchorTick: number, releaseTick: number) {
+    const region = toLoopRegion(anchorTick, releaseTick);
+    if (!region) {
+      return;
+    }
+    setLoopRegion(region);
+    setIsLoopEnabled(true);
   }
 
   function applyNoteReassignment(noteIds: string[], voiceId: string) {
@@ -3382,7 +3507,21 @@ export default function App() {
 
       {displayedProject ? (
         <section className="voice-legend" aria-label="Voice assignments">
-          <h2>Voices</h2>
+          <div className="voices-heading">
+            <h2>Voices</h2>
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={handleResetVoiceMix}
+              disabled={
+                isCompareReadOnly ||
+                (soloVoiceId === null && mutedVoiceIds.size === 0 && voiceLevels.size === 0)
+              }
+              title="Unsolo, unmute, and return every voice to full level"
+            >
+              Reset mix
+            </button>
+          </div>
           <ul>
             {displayedProject.voices.map((voice, index) => (
               <li key={voice.id} className={activeVoiceId === voice.id ? "active" : undefined}>
@@ -3417,6 +3556,38 @@ export default function App() {
                 >
                   Solo
                 </button>
+                <button
+                  type="button"
+                  className={mutedVoiceIds.has(voice.id) ? "voice-mute active" : "voice-mute"}
+                  onClick={() => handleToggleMute(voice.id)}
+                  disabled={isCompareReadOnly}
+                  aria-pressed={mutedVoiceIds.has(voice.id) ? "true" : "false"}
+                  aria-label={`Mute ${voice.label}`}
+                  title={
+                    soloVoiceId !== null && soloVoiceId !== voice.id
+                      ? "Another voice is soloed, which overrides mute."
+                      : "Silence this voice during playback"
+                  }
+                >
+                  Mute
+                </button>
+                <label className="voice-level" title={`Playback level for ${voice.label}`}>
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    step={5}
+                    value={Math.round((voiceLevels.get(voice.id) ?? 1) * 100)}
+                    disabled={isCompareReadOnly}
+                    aria-label={`Level for ${voice.label}`}
+                    onChange={(event) =>
+                      handleVoiceLevelChange(voice.id, Number(event.target.value) / 100)
+                    }
+                  />
+                  <span className="voice-level-value">
+                    {Math.round((voiceLevels.get(voice.id) ?? 1) * 100)}%
+                  </span>
+                </label>
                 <button
                   type="button"
                   className="voice-reorder"
@@ -4434,6 +4605,43 @@ export default function App() {
             >
               Stop
             </button>
+            <button
+              type="button"
+              className={isLoopEnabled ? "secondary-button active" : "secondary-button"}
+              onClick={() => setIsLoopEnabled((current) => !current)}
+              disabled={!loopRegion || isCompareReadOnly}
+              aria-pressed={isLoopEnabled ? "true" : "false"}
+              title={
+                loopRegion
+                  ? "Repeat the loop region instead of playing to the end"
+                  : "Shift-drag the time ruler, or use Loop selection, to set a region first"
+              }
+            >
+              {isLoopEnabled ? "Loop: on" : "Loop: off"}
+            </button>
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={handleSetLoopFromSelection}
+              disabled={selectedNoteIds.size === 0 || isCompareReadOnly}
+              title="Loop the tick range spanned by the selected notes"
+            >
+              Loop selection
+            </button>
+            {loopRegion ? (
+              <span className="playback-loop" role="status">
+                Loop {formatPlaybackTime(tickToSeconds(tempoMap, loopRegion.startTick))}-
+                {formatPlaybackTime(tickToSeconds(tempoMap, loopRegion.endTick))}
+                <button
+                  type="button"
+                  className="playback-loop-clear"
+                  onClick={handleClearLoop}
+                  aria-label="Clear loop region"
+                >
+                  ×
+                </button>
+              </span>
+            ) : null}
             <label className="instrument-label">
               Sound
               <select
@@ -4990,6 +5198,8 @@ export default function App() {
               currentPlaybackTick={playback.currentTick}
               isPlaying={playback.isPlaying}
               onSeek={singleComparisonPane.kind === "reference" ? () => {} : playback.seek}
+              loopRegion={activeLoopRegion}
+              onLoopRangeChange={handleLoopRangeDrag}
               changedNoteIds={pianoRollChangedNoteIds}
               previousVoiceId={pianoRollPreviousVoiceId}
               onlyChangedNotes={pianoRollOnlyChangedNotes}

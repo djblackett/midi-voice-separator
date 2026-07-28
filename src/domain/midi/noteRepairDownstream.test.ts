@@ -177,8 +177,7 @@ describe("note repair downstream regression", () => {
     const scheduled = buildScheduledNotes(
       liveNotes(repairedDocument()),
       buildTempoMap(baseProject.tempoChanges, baseProject.ppq),
-      0,
-      null,
+      { startTick: 0 },
     );
     const ids = scheduled.map((entry) => entry.id);
 

@@ -39,6 +39,88 @@ export interface PlaybackScopeFilterResult {
   emptyReason: string | null;
 }
 
+/**
+ * The per-voice monitoring state: which voice is soloed, which are muted, and
+ * how loud each one is. Solo is exclusive and outranks mute, as in every DAW --
+ * soloing a muted voice hears it rather than silence, which is what "solo this"
+ * is asking for.
+ */
+export interface VoiceMix {
+  readonly soloVoiceId: string | null;
+  readonly mutedVoiceIds: ReadonlySet<string>;
+  /** 0..1 gain multiplier per voice; a missing entry means unity. */
+  readonly levelByVoiceId: ReadonlyMap<string, number>;
+}
+
+export const DEFAULT_VOICE_LEVEL = 1;
+
+/** Everything audible at unity gain: the mix before the user touches anything. */
+export const FULL_VOICE_MIX: VoiceMix = {
+  soloVoiceId: null,
+  mutedVoiceIds: new Set(),
+  levelByVoiceId: new Map(),
+};
+
+/** A half-open tick range `[startTick, endTick)` to repeat. */
+export interface LoopRegion {
+  readonly startTick: number;
+  readonly endTick: number;
+}
+
+/**
+ * Normalizes a dragged range into a loop, or `null` when the drag was too
+ * short to mean anything. Accepts the ticks in either order so dragging
+ * right-to-left across the ruler sets the same region as left-to-right.
+ */
+export function toLoopRegion(
+  anchorTick: number,
+  releaseTick: number,
+  minimumTicks = 1,
+): LoopRegion | null {
+  const startTick = Math.max(0, Math.min(anchorTick, releaseTick));
+  const endTick = Math.max(anchorTick, releaseTick);
+  return endTick - startTick < minimumTicks ? null : { startTick, endTick };
+}
+
+/**
+ * Where a `play()` from `tick` should actually begin. With a loop engaged the
+ * playhead is pulled to the loop start whenever it sits outside, so Play always
+ * plays the loop rather than material the user has excluded.
+ */
+export function resolveLoopedStartTick(tick: number, loop: LoopRegion | null): number {
+  if (!loop) {
+    return tick;
+  }
+  return tick < loop.startTick || tick >= loop.endTick ? loop.startTick : tick;
+}
+
+export interface ScheduleRequest {
+  readonly startTick: number;
+  /**
+   * Hard upper bound, used by looping: notes are cut here rather than ringing
+   * on past the loop end while the playhead has already jumped back.
+   */
+  readonly endTick?: number;
+  readonly mix?: VoiceMix;
+  readonly scope?: PlaybackScope;
+  readonly presentationKeyByVoiceId?: ReadonlyMap<string, string>;
+}
+
+export function isVoiceAudible(mix: VoiceMix, voiceId: string): boolean {
+  if (mix.soloVoiceId !== null) {
+    return voiceId === mix.soloVoiceId;
+  }
+  return !mix.mutedVoiceIds.has(voiceId);
+}
+
+export function voiceLevel(mix: VoiceMix, voiceId: string): number {
+  const level = mix.levelByVoiceId.get(voiceId);
+  if (level === undefined || Number.isNaN(level)) {
+    return DEFAULT_VOICE_LEVEL;
+  }
+  return Math.max(0, Math.min(1, level));
+}
+
 export function waveformForVoice(voiceId: string): Waveform {
   return WAVEFORMS[voiceColorIndex(voiceId) % WAVEFORMS.length];
 }
@@ -108,19 +190,22 @@ function noteIsInScope(
 export function filterNotesForPlaybackScope(
   notes: readonly MidiNote[],
   startTick: number,
-  soloVoiceId: string | null,
+  mix: VoiceMix = FULL_VOICE_MIX,
   scope: PlaybackScope = { type: "all" },
 ): PlaybackScopeFilterResult {
   const activeNotes = notes.filter((note) => note.endTick > startTick);
   const scopedNotes = activeNotes.filter((note) => noteIsInScope(note, notes, scope));
-  const filteredNotes =
-    soloVoiceId === null ? scopedNotes : scopedNotes.filter((note) => note.voiceId === soloVoiceId);
+  const filteredNotes = scopedNotes.filter((note) => isVoiceAudible(mix, note.voiceId));
 
+  // A voice turned down to zero is deliberately silent, not an error, so it
+  // never contributes an "empty" reason -- only scope, solo, and mute do.
   let emptyReason: string | null = null;
   if (scopedNotes.length === 0 && scope.type !== "all") {
     emptyReason = "No notes in playback scope.";
-  } else if (filteredNotes.length === 0 && soloVoiceId !== null) {
+  } else if (filteredNotes.length === 0 && mix.soloVoiceId !== null) {
     emptyReason = "No notes in scope for soloed voice.";
+  } else if (filteredNotes.length === 0 && mix.mutedVoiceIds.size > 0) {
+    emptyReason = "Every voice in scope is muted.";
   }
 
   return {
@@ -139,28 +224,39 @@ export function filterNotesForPlaybackScope(
 export function buildScheduledNotes(
   notes: readonly MidiNote[],
   tempoMap: TempoMap,
-  startTick: number,
-  soloVoiceId: string | null,
-  scope: PlaybackScope = { type: "all" },
-  presentationKeyByVoiceId: ReadonlyMap<string, string> = new Map(),
+  request: ScheduleRequest,
 ): ScheduledNote[] {
+  const {
+    startTick,
+    endTick,
+    mix = FULL_VOICE_MIX,
+    scope = { type: "all" },
+    presentationKeyByVoiceId = new Map(),
+  } = request;
   const scheduled: ScheduledNote[] = [];
-  const { notes: scopedNotes } = filterNotesForPlaybackScope(notes, startTick, soloVoiceId, scope);
+  const { notes: scopedNotes } = filterNotesForPlaybackScope(notes, startTick, mix, scope);
+  const originSeconds = tickToSeconds(tempoMap, startTick);
 
   for (const note of scopedNotes) {
     // A note already in progress at the resume point starts immediately
     // with its remaining duration, rather than being skipped or starting
     // late at its original tick.
     const effectiveStartTick = Math.max(note.startTick, startTick);
+    // Looping cuts the tail: a note that would ring past the loop end is
+    // truncated there, because the playhead has already jumped back and the
+    // next pass will re-trigger whatever should sound.
+    const effectiveEndTick = endTick === undefined ? note.endTick : Math.min(note.endTick, endTick);
+    if (effectiveEndTick <= effectiveStartTick) {
+      continue;
+    }
 
     scheduled.push({
       id: note.id,
-      startSeconds:
-        tickToSeconds(tempoMap, effectiveStartTick) - tickToSeconds(tempoMap, startTick),
-      endSeconds: tickToSeconds(tempoMap, note.endTick) - tickToSeconds(tempoMap, startTick),
+      startSeconds: tickToSeconds(tempoMap, effectiveStartTick) - originSeconds,
+      endSeconds: tickToSeconds(tempoMap, effectiveEndTick) - originSeconds,
       pitch: note.pitch,
       frequency: midiPitchToFrequency(note.pitch),
-      gain: NOTE_GAIN,
+      gain: NOTE_GAIN * voiceLevel(mix, note.voiceId),
       waveform: waveformForNote(note.voiceId, presentationKeyByVoiceId),
     });
   }

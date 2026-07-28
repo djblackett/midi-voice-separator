@@ -12,6 +12,7 @@ import {
   serializeSession,
   SESSION_FILE_KIND,
   SESSION_FORMAT_VERSION,
+  type SessionPreferences,
   type SessionState,
 } from "./sessionFile";
 
@@ -368,6 +369,10 @@ describe("decodeSessionFile round trip", () => {
           instrument: "piano",
           pitchMarkers: [{ id: "marker-1", label: "Split", pitch: 60 }],
           diffTargetId: "snapshot-2",
+          mutedVoiceIds: ["voice-2"],
+          voiceLevels: { "voice-3": 0.4 },
+          loopRegion: { startTick: 480, endTick: 1920 },
+          loopEnabled: true,
         },
       }),
     );
@@ -379,7 +384,44 @@ describe("decodeSessionFile round trip", () => {
       instrument: "piano",
       pitchMarkers: [{ id: "marker-1", label: "Split", pitch: 60 }],
       diffTargetId: "snapshot-2",
+      mutedVoiceIds: ["voice-2"],
+      voiceLevels: { "voice-3": 0.4 },
+      loopRegion: { startTick: 480, endTick: 1920 },
+      loopEnabled: true,
     });
+  });
+
+  it("defaults the mix and loop when reading a file saved before they existed", () => {
+    // Sessions written by an earlier build have no mix keys at all; they must
+    // load as "nothing muted, everything at unity, no loop" rather than fail.
+    const legacy = JSON.parse(encodeSessionFile(sessionState()));
+    delete legacy.preferences.mutedVoiceIds;
+    delete legacy.preferences.voiceLevels;
+    delete legacy.preferences.loopRegion;
+    delete legacy.preferences.loopEnabled;
+
+    const result = decodeSessionFile(JSON.stringify(legacy));
+
+    expect(result.ok).toBe(true);
+    const preferences = (result as { session: { preferences: SessionPreferences } }).session
+      .preferences;
+    expect(preferences.mutedVoiceIds).toEqual([]);
+    expect(preferences.voiceLevels).toEqual({});
+    expect(preferences.loopRegion).toBeNull();
+    expect(preferences.loopEnabled).toBe(false);
+  });
+
+  it("drops a corrupt level or loop rather than restoring a nonsense mix", () => {
+    const file = JSON.parse(encodeSessionFile(sessionState()));
+    file.preferences.voiceLevels = { good: 0.5, tooLoud: 4, notANumber: "x" };
+    file.preferences.loopRegion = { startTick: 900, endTick: 400 };
+
+    const result = decodeSessionFile(JSON.stringify(file));
+
+    const preferences = (result as { session: { preferences: SessionPreferences } }).session
+      .preferences;
+    expect(preferences.voiceLevels).toEqual({ good: 0.5 });
+    expect(preferences.loopRegion).toBeNull();
   });
 
   it("does not persist undo history, so a restored branch starts with a clean stack", () => {

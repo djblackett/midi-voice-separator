@@ -150,6 +150,10 @@ interface PianoRollProps {
   currentPlaybackTick?: number | null;
   isPlaying?: boolean;
   onSeek?: (tick: number) => void;
+  /** The active loop region, drawn as a band in the time ruler. */
+  loopRegion?: TickWindow | null;
+  /** Shift-dragging the ruler reports the dragged range as a new loop. */
+  onLoopRangeChange?: (anchorTick: number, releaseTick: number) => void;
   /** Note ids the active diff comparison reports as reassigned (Slice 4). */
   changedNoteIds?: ReadonlySet<string>;
   /** noteId -> voiceId on the diff's compared ("before") side, for the changed-note edge cue's color. */
@@ -210,6 +214,8 @@ export function PianoRoll({
   currentPlaybackTick = null,
   isPlaying = false,
   onSeek = () => {},
+  loopRegion = null,
+  onLoopRangeChange,
   changedNoteIds = new Set(),
   previousVoiceId = new Map(),
   onlyChangedNotes = false,
@@ -331,11 +337,14 @@ export function PianoRoll({
   const isPaintingRef = useRef(false);
   const paintedNoteIdsRef = useRef<Map<string, string>>(new Map());
   const draggedMarkerIdRef = useRef<string | null>(null);
+  const [loopDraft, setLoopDraft] = useState<TickWindow | null>(null);
   const timeRangeDragRef = useRef<{
     pointerId: number;
     startClientX: number;
     startTick: number;
     moved: boolean;
+    /** Shift held at pointer-down: this drag defines the loop, not a selection. */
+    isLoop: boolean;
   } | null>(null);
   const lastDurationTicksRef = useRef<number | null>(null);
   const previousLaneContextRef = useRef<{
@@ -978,6 +987,7 @@ export function PianoRoll({
           currentPlaybackTick,
           timeRangeDraft,
           viewGeometry.gutterWidth,
+          loopDraft ?? loopRegion,
         );
       }
     }
@@ -1018,6 +1028,8 @@ export function PianoRoll({
     confidenceHeatmap,
     conflictNoteIds,
     timeRangeDraft,
+    loopDraft,
+    loopRegion,
     viewMode,
     viewGeometry,
     presentationKeyByVoiceId,
@@ -1045,13 +1057,17 @@ export function PianoRoll({
     }
     event.currentTarget.setPointerCapture(event.pointerId);
     const tick = tickFromRulerEvent(event);
+    const isLoop = event.shiftKey && onLoopRangeChange !== undefined;
     timeRangeDragRef.current = {
       pointerId: event.pointerId,
       startClientX: event.clientX,
       startTick: tick,
       moved: false,
+      isLoop,
     };
-    if (!readOnly) {
+    if (isLoop) {
+      setLoopDraft({ startTick: tick, endTick: tick });
+    } else if (!readOnly) {
       setTimeRangeDraft({ startTick: tick, endTick: tick });
     }
   }
@@ -1063,6 +1079,12 @@ export function PianoRoll({
     }
     const moved = Math.abs(event.clientX - drag.startClientX) >= MARQUEE_THRESHOLD_PX;
     drag.moved = drag.moved || moved;
+    if (drag.isLoop) {
+      // A loop is a monitoring choice, not an edit, so it stays available on a
+      // read-only side and never touches the selection.
+      setLoopDraft({ startTick: drag.startTick, endTick: tickFromRulerEvent(event) });
+      return;
+    }
     if (!readOnly && drag.moved) {
       const endTick = tickFromRulerEvent(event);
       setTimeRangeDraft({ startTick: drag.startTick, endTick });
@@ -1082,7 +1104,14 @@ export function PianoRoll({
     drag.moved = drag.moved || Math.abs(event.clientX - drag.startClientX) >= MARQUEE_THRESHOLD_PX;
     timeRangeDragRef.current = null;
     setTimeRangeDraft(null);
+    setLoopDraft(null);
 
+    if (drag.isLoop) {
+      if (drag.moved) {
+        onLoopRangeChange?.(drag.startTick, endTick);
+      }
+      return;
+    }
     if (!drag.moved) {
       onSeek(endTick);
       return;
@@ -1098,6 +1127,7 @@ export function PianoRoll({
     if (timeRangeDragRef.current?.pointerId === event.pointerId) {
       timeRangeDragRef.current = null;
       setTimeRangeDraft(null);
+      setLoopDraft(null);
     }
   }
   function markerIdFromPoint(point: { x: number; y: number }): string | null {
@@ -1778,6 +1808,7 @@ export function PianoRoll({
         ref={rulerCanvasRef}
         className="piano-roll-time-ruler"
         aria-label="Time ruler range selection"
+        title="Drag to select notes in a time range, or Shift-drag to set the playback loop"
         onPointerDown={handleRulerPointerDown}
         onPointerMove={handleRulerPointerMove}
         onPointerUp={finishRulerGesture}

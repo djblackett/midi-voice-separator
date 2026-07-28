@@ -17,6 +17,7 @@ import {
 import type { PitchMarker } from "../../domain/midi/rangeRules";
 import type { AssignmentMode } from "../../lib/tauri/commands";
 import type { Instrument } from "../playback/playbackEngine";
+import type { LoopRegion } from "../playback/scheduledNotes";
 import {
   applyProjectDelta,
   deriveProject,
@@ -70,6 +71,15 @@ export interface SessionPreferences {
   readonly instrument: Instrument;
   readonly pitchMarkers: readonly PitchMarker[];
   readonly diffTargetId: string;
+  /**
+   * The monitoring mix and loop. Solo is deliberately absent: it is a momentary
+   * "let me hear this one" gesture, while a mute set, a level balance, and the
+   * passage you are working on are setup worth reopening into.
+   */
+  readonly mutedVoiceIds: readonly string[];
+  readonly voiceLevels: Readonly<Record<string, number>>;
+  readonly loopRegion: LoopRegion | null;
+  readonly loopEnabled: boolean;
 }
 
 export function defaultSessionPreferences(): SessionPreferences {
@@ -80,6 +90,10 @@ export function defaultSessionPreferences(): SessionPreferences {
     instrument: "chiptune",
     pitchMarkers: [],
     diffTargetId: "",
+    mutedVoiceIds: [],
+    voiceLevels: {},
+    loopRegion: null,
+    loopEnabled: false,
   };
 }
 
@@ -542,7 +556,34 @@ function readPreferences(value: unknown): SessionPreferences {
     pitchMarkers: readPitchMarkers(value.pitchMarkers),
     diffTargetId:
       typeof value.diffTargetId === "string" ? value.diffTargetId : defaults.diffTargetId,
+    mutedVoiceIds: asStringArray(value.mutedVoiceIds),
+    voiceLevels: readVoiceLevels(value.voiceLevels),
+    loopRegion: readLoopRegion(value.loopRegion),
+    loopEnabled: value.loopEnabled === true,
   };
+}
+
+/** Levels outside 0..1 are dropped rather than clamped: they are corrupt, not stale. */
+function readVoiceLevels(value: unknown): Record<string, number> {
+  if (!isRecord(value)) {
+    return {};
+  }
+  const levels: Record<string, number> = {};
+  for (const [voiceId, level] of Object.entries(value)) {
+    if (typeof level === "number" && Number.isFinite(level) && level >= 0 && level <= 1) {
+      levels[voiceId] = level;
+    }
+  }
+  return levels;
+}
+
+function readLoopRegion(value: unknown): LoopRegion | null {
+  if (!isRecord(value)) {
+    return null;
+  }
+  const startTick = asFiniteNumber(value.startTick, -1);
+  const endTick = asFiniteNumber(value.endTick, -1);
+  return startTick >= 0 && endTick > startTick ? { startTick, endTick } : null;
 }
 
 /**

@@ -57,6 +57,18 @@ tracks.
   too thin to read or click precisely at the default zoomed-out view. A minimap shows the
   current horizontal window against the full timeline, and review-mode `Tab`-stepping auto-pans
   on both axes (without changing zoom) to bring an off-screen flagged note into view.
+- Loop a passage: Shift-drag the time ruler to set a loop region (an amber band in the ruler),
+  or "Loop selection" to derive it from the selected notes. Playback then repeats that range
+  instead of running to the end, notes are cut at the loop end rather than ringing past it, and
+  Play from anywhere outside the region snaps to its start. The region survives toggling Loop
+  off, so a passage can be re-armed without redefining it.
+- Per-voice mute and level, alongside the existing exclusive Solo: mute any set of voices and
+  set each one's playback level from 0-100%, so a 4-voice split can be judged by hearing voice 2
+  against voice 3 — something Solo alone cannot express. Solo outranks mute (soloing a muted
+  voice hears it), a voice at level 0 is silent but still "playing", and "Reset mix" returns
+  everything to unsoloed, unmuted, full level. Changes take effect mid-playback. Both the mute
+  set and the levels are saved in the session file; Solo is deliberately not, being a momentary
+  gesture rather than setup.
 - MIDI playback: Play/Pause/Stop and a time readout, with a choice of two sounds — chiptune
   (square/triangle/sawtooth oscillators cycling by voice, so a voice sounds consistent with
   how it looks) or a sampled grand piano (the CC-BY Salamander Grand Piano set, bundled in
@@ -174,11 +186,14 @@ tracks.
 
 ## Non-capabilities
 
-This version does not yet perform DAW routing, audio separation, or machine learning.
-Playback has no looping or per-voice volume beyond the existing Solo toggle, and no
-general soundfont support (the piano sound is a single bundled sample set, not a
+This version does not yet perform DAW routing, audio separation, or machine learning, and has
+no general soundfont support (the piano sound is a single bundled sample set, not a
 user-selectable soundfont). The current voice assignment is a heuristic, not a
 finished musical separation algorithm.
+
+The loop wraps on the playhead poll rather than by pre-scheduling the next pass into the audio
+graph, so a tight loop has an audible seam of up to ~50ms at the wrap point. It is built for
+re-listening to a passage while correcting it, not for rhythmic practice.
 
 Note repair is a small correction workflow, not a DAW. It edits pitch, timing, duration,
 velocity, and note existence only: there is no velocity lane, no controller/pitch-bend editing,

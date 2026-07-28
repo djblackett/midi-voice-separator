@@ -456,6 +456,7 @@ export function drawTimeRuler(
   playheadTick: number | null = null,
   timeRangeSelection: TickWindow | null = null,
   gutterWidth: number = PIANO_VIEW_GUTTER_WIDTH,
+  loopRegion: TickWindow | null = null,
 ): void {
   context.clearRect(0, 0, viewport.width, TIME_RULER_HEIGHT);
   context.fillStyle = "#0f172a";
@@ -474,6 +475,23 @@ export function drawTimeRuler(
     const right = gutterWidth + tickToX(timeRangeSelection.endTick, rollViewport);
     context.fillStyle = "rgba(56, 189, 248, 0.28)";
     context.fillRect(Math.min(left, right), 0, Math.abs(right - left), TIME_RULER_HEIGHT);
+  }
+
+  // The loop band sits under the beat grid and uses amber rather than the
+  // selection's blue, so a loop and a time-range selection stay tellable apart
+  // when both are on screen.
+  if (loopRegion) {
+    const left = gutterWidth + tickToX(loopRegion.startTick, rollViewport);
+    const right = gutterWidth + tickToX(loopRegion.endTick, rollViewport);
+    context.fillStyle = "rgba(251, 191, 36, 0.22)";
+    context.fillRect(Math.min(left, right), 0, Math.abs(right - left), TIME_RULER_HEIGHT);
+    context.strokeStyle = "#fbbf24";
+    context.beginPath();
+    context.moveTo(left, 0);
+    context.lineTo(left, TIME_RULER_HEIGHT);
+    context.moveTo(right, 0);
+    context.lineTo(right, TIME_RULER_HEIGHT);
+    context.stroke();
   }
 
   const beatTicks = Math.max(1, ppq);

@@ -14,12 +14,14 @@ remaining wins are new capabilities.
 | --- | -------------------------------------- | ------------------------ |
 | 1   | Session persistence                    | **Done** (2026-07-26/27) |
 | 2   | Shortcut cheatsheet + command palette  | **Done** (2026-07-27)    |
-| 3   | Loop region + per-voice mute and level | Not started              |
+| 3   | Loop region + per-voice mute and level | **Done** (2026-07-27)    |
 | 4   | Information architecture               | Not started              |
 | 5   | Persistent mode indicator + `Esc`      | Not started              |
 | 6   | A real empty state                     | Partly done — see notes  |
 
-**If only one gets done next: #3.** It is the one that hurts most in the actual working loop.
+**If only one gets done next: #4.** Verify its caveat first — the panel census below was
+never confirmed against the running app, and this feature added a row of controls to the
+Voices panel, which makes that panel heavier than when the census was taken.
 
 ---
 
@@ -77,7 +79,7 @@ and ranking), and `e2e/shortcuts.e2e.ts` (10 specs).
 
 ---
 
-## 3. Loop a region, and per-voice mute and level
+## 3. Loop a region, and per-voice mute and level ✅ Done
 
 **The problem.** Both are named non-capabilities in the README, and they're the ones that hurt
 most in the actual working loop: _hear a passage → spot the wrong voice → fix → hear it again._
@@ -90,9 +92,23 @@ most in the actual working loop: _hear a passage → spot the wrong voice → fi
 Confirmed still absent: no `loopRegion`, `voiceVolume`, or `mutedVoice` anywhere in
 `src/features/playback/`.
 
-**Sketch.** Loop is a natural extension of the time-ruler drag that already selects a tick
-range. Per-voice gain is a small change to `scheduledNotes` (`note.gain` is already per-note)
-plus a gain node per voice in `playbackEngine`.
+**Delivered.** Both, as sketched, though the gain landed differently: `scheduledNotes` scales
+each note's existing `gain` by its voice level, so no per-voice gain node was needed in
+`playbackEngine` at all — the engine stayed a dumb node factory.
+
+`soloVoiceId` was replaced throughout by a `VoiceMix` (solo + mute set + level map), and
+`buildScheduledNotes` moved from six positional parameters to a `ScheduleRequest` object, which
+is also where the loop's `endTick` cut lives. `PlaybackSource` carries the mix and the loop, and
+a mid-playback change to either reschedules from the current tick rather than waiting for the
+next Play. Cross-side monitoring maps mute and level through the same voice correspondence solo
+already used.
+
+Loop is Shift-drag on the ruler (a bare drag still selects notes) or "Loop selection", drawn as
+an amber band. The mix and loop persist in `.cvsproj` preferences; solo does not.
+
+**Known limitation.** The loop re-arms on the 50ms playhead poll instead of pre-scheduling the
+next pass, so a tight loop has an audible seam. Fixing it means scheduling the following pass
+into the audio graph before the current one ends.
 
 ---
 
