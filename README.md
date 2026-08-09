@@ -145,6 +145,15 @@ tracks.
   a selection instead of a paint), "Keep top/bottom line only" (collapses a multi-chord
   selection to its melodic skyline or bass line), and "Assign to" voice swatches that act on
   the whole selection or just the clicked note depending on what's selected.
+- Assignment rules: an ordered list of "notes matching this go to that voice" — channel, pitch
+  bounds, bar range, combined — that describes a separation in a few lines instead of a few
+  hundred facts about notes. Earlier rules win, so ordering is meaningful and rules can be moved
+  up and down; a rule whose every note was already claimed above it is marked **shadowed**, since
+  a rule that silently does nothing is the characteristic failure of this kind of list. Each rule
+  shows how many notes it currently wins, live, before you apply anything. Applying goes through
+  the same path as the pitch-range markers, which means your hand corrections always win: a note
+  you fixed yourself is never reclaimed by a rule. Rules take effect when applied rather than
+  while you edit them, and are not yet saved in the session file.
 - Paint protection: two checkboxes in the paint toolbar decide what a stroke is allowed to alter,
   independently of what it covers. "Protect corrected" (on by default) leaves notes you have
   already fixed by hand untouched however wide the stroke, and "Flagged only" restricts painting

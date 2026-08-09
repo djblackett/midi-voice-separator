@@ -22,6 +22,14 @@ import {
 import { buildBarGrid } from "../domain/midi/barGrid";
 import { DEFAULT_PAINT_MASK, type PaintMask } from "../features/piano-roll/paintMask";
 import {
+  createAssignmentRule,
+  describeRule,
+  evaluateAssignmentRules,
+  formatRuleCascadeSummary,
+  moveRule,
+  type AssignmentRule,
+} from "../domain/midi/assignmentRules";
+import {
   buildVoiceEvidence,
   explainAssignmentReason,
   formatVoiceEvidence,
@@ -364,6 +372,8 @@ export default function App() {
   const [showArpeggioFigures, setShowArpeggioFigures] = useState(false);
   const [showVoiceThreads, setShowVoiceThreads] = useState(false);
   const [paintMask, setPaintMask] = useState<PaintMask>(DEFAULT_PAINT_MASK);
+  const [assignmentRules, setAssignmentRules] = useState<AssignmentRule[]>([]);
+  const nextRuleId = useRef(1);
   // The second opinion keeps only the *alternative run's* assignment, never
   // a computed diff: the map itself is derived below, so accepting a
   // proposal re-derives it and that note drops out of the queue on its own.
@@ -798,6 +808,11 @@ export default function App() {
     [displayedProject, barGrid],
   );
   const repeatSiteIndex = useMemo(() => buildRepeatSiteIndex(repeatGroups), [repeatGroups]);
+
+  const ruleEvaluation = useMemo(
+    () => evaluateAssignmentRules(displayedProject?.notes ?? [], assignmentRules, barGrid),
+    [displayedProject, assignmentRules, barGrid],
+  );
 
   const repeatPropagation = useMemo(() => {
     if (!displayedProject || selectedNoteIds.size === 0) {
@@ -2790,6 +2805,43 @@ export default function App() {
     );
   }
 
+  function updateRule(ruleId: string, changes: Partial<AssignmentRule>) {
+    setAssignmentRules((current) =>
+      current.map((rule) => (rule.id === ruleId ? { ...rule, ...changes } : rule)),
+    );
+  }
+
+  function handleAddRule() {
+    const voiceId = activeVoiceId ?? displayedProject?.voices[0]?.id;
+    if (!voiceId) {
+      return;
+    }
+    setAssignmentRules((current) => [
+      ...current,
+      createAssignmentRule(`rule-${nextRuleId.current++}`, voiceId),
+    ]);
+  }
+
+  /**
+   * Applies the cascade through the same editor command pitch ranges use,
+   * which is what keeps hand corrections winning: that command skips any
+   * note whose override was not itself rule-made. Rules and pitch markers
+   * are deliberately the same layer — both are rules, and the app should
+   * only have one notion of "assigned by a rule rather than by hand".
+   */
+  function handleApplyAssignmentRules() {
+    const assignments = ruleEvaluation.assignments;
+    if (!displayedProject || Object.keys(assignments).length === 0 || isCompareReadOnly) {
+      return;
+    }
+    dispatchEditorCommand({
+      kind: "applyRangeAssignments",
+      assignments: new Map(Object.entries(assignments)),
+    });
+    setSelectedNoteIds(new Set(Object.keys(assignments)));
+    setExportResult(null);
+  }
+
   function handleApplyPitchRanges() {
     if (!displayedProject || voiceRangeRules.length === 0) {
       return;
@@ -4103,6 +4155,162 @@ export default function App() {
         </section>
       ) : null}
 
+      {displayedProject ? (
+        <section className="assignment-rules" aria-label="Assignment rules">
+          <div className="second-opinion-header">
+            <h2>Rules</h2>
+            <span>{formatRuleCascadeSummary(ruleEvaluation, displayedProject.notes.length)}</span>
+          </div>
+          {assignmentRules.length > 0 ? (
+            <ol className="assignment-rules-list">
+              {assignmentRules.map((rule, index) => {
+                const isShadowed = ruleEvaluation.shadowedRuleIds.includes(rule.id);
+                return (
+                  <li key={rule.id} className={isShadowed ? "is-shadowed" : undefined}>
+                    <input
+                      type="checkbox"
+                      checked={rule.enabled}
+                      aria-label={`Rule ${index + 1} enabled`}
+                      onChange={(event) => updateRule(rule.id, { enabled: event.target.checked })}
+                    />
+                    <select
+                      value={rule.voiceId}
+                      aria-label={`Rule ${index + 1} voice`}
+                      onChange={(event) => updateRule(rule.id, { voiceId: event.target.value })}
+                    >
+                      {displayedProject.voices.map((voice) => (
+                        <option key={voice.id} value={voice.id}>
+                          {voice.label}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      type="number"
+                      className="rule-number"
+                      placeholder="ch"
+                      aria-label={`Rule ${index + 1} channel`}
+                      min={1}
+                      max={16}
+                      value={rule.channel === null ? "" : rule.channel + 1}
+                      onChange={(event) =>
+                        updateRule(rule.id, {
+                          channel:
+                            event.target.value === "" ? null : Number(event.target.value) - 1,
+                        })
+                      }
+                    />
+                    <input
+                      type="number"
+                      className="rule-number"
+                      placeholder="min"
+                      aria-label={`Rule ${index + 1} lowest pitch`}
+                      value={rule.minPitch ?? ""}
+                      onChange={(event) =>
+                        updateRule(rule.id, {
+                          minPitch: event.target.value === "" ? null : Number(event.target.value),
+                        })
+                      }
+                    />
+                    <input
+                      type="number"
+                      className="rule-number"
+                      placeholder="max"
+                      aria-label={`Rule ${index + 1} highest pitch`}
+                      value={rule.maxPitch ?? ""}
+                      onChange={(event) =>
+                        updateRule(rule.id, {
+                          maxPitch: event.target.value === "" ? null : Number(event.target.value),
+                        })
+                      }
+                    />
+                    <input
+                      type="number"
+                      className="rule-number"
+                      placeholder="bar"
+                      aria-label={`Rule ${index + 1} first bar`}
+                      min={1}
+                      value={rule.startBar ?? ""}
+                      onChange={(event) =>
+                        updateRule(rule.id, {
+                          startBar: event.target.value === "" ? null : Number(event.target.value),
+                        })
+                      }
+                    />
+                    <input
+                      type="number"
+                      className="rule-number"
+                      placeholder="to"
+                      aria-label={`Rule ${index + 1} last bar`}
+                      min={1}
+                      value={rule.endBar ?? ""}
+                      onChange={(event) =>
+                        updateRule(rule.id, {
+                          endBar: event.target.value === "" ? null : Number(event.target.value),
+                        })
+                      }
+                    />
+                    <span className="rule-description">{describeRule(rule)}</span>
+                    <span className="rule-count">
+                      {isShadowed
+                        ? "shadowed"
+                        : `${ruleEvaluation.matchCountByRuleId[rule.id] ?? 0} notes`}
+                    </span>
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      aria-label={`Move rule ${index + 1} up`}
+                      disabled={index === 0}
+                      onClick={() =>
+                        setAssignmentRules((current) => moveRule(current, rule.id, -1))
+                      }
+                    >
+                      ▲
+                    </button>
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      aria-label={`Move rule ${index + 1} down`}
+                      disabled={index === assignmentRules.length - 1}
+                      onClick={() => setAssignmentRules((current) => moveRule(current, rule.id, 1))}
+                    >
+                      ▼
+                    </button>
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      aria-label={`Delete rule ${index + 1}`}
+                      onClick={() =>
+                        setAssignmentRules((current) => current.filter((r) => r.id !== rule.id))
+                      }
+                    >
+                      Remove
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          ) : (
+            <p className="smart-fixes-empty">
+              Rules describe a separation in a few lines — &quot;channel 2 below C3 is the
+              bass&quot; — instead of a few hundred facts about notes. Earlier rules win, and your
+              hand corrections always win over both.
+            </p>
+          )}
+          <div className="second-opinion-actions">
+            <button type="button" className="secondary-button" onClick={handleAddRule}>
+              Add rule
+            </button>
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={handleApplyAssignmentRules}
+              disabled={Object.keys(ruleEvaluation.assignments).length === 0 || isCompareReadOnly}
+            >
+              Apply rules
+            </button>
+          </div>
+        </section>
+      ) : null}
       {displayedProject ? (
         <section className="range-rules" aria-label="Pitch range voice rules">
           <div className="range-rules-header">

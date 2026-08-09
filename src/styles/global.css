@@ -326,6 +326,7 @@ button {
 .smart-fixes,
 .second-opinion,
 .repeat-groups,
+.assignment-rules,
 .range-rules,
 .editor-snapshots,
 .diff-summary,
@@ -509,6 +510,7 @@ button {
 .smart-fixes,
 .second-opinion,
 .repeat-groups,
+.assignment-rules,
 .range-rules,
 .editor-snapshots,
 .diff-summary {
@@ -520,6 +522,7 @@ button {
 .smart-fixes h2,
 .second-opinion h2,
 .repeat-groups h2,
+.assignment-rules h2,
 .range-rules h2,
 .editor-snapshots h2,
 .diff-summary h2 {
@@ -593,6 +596,53 @@ button {
   font-size: 13px;
 }
 
+.assignment-rules-list {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: rule;
+}
+
+.assignment-rules-list li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #334155;
+  border-radius: 4px;
+  padding: 6px 8px;
+  font-size: 12px;
+}
+
+.assignment-rules-list li.is-shadowed {
+  border-color: #b45309;
+  opacity: 0.75;
+}
+
+.assignment-rules-list li::before {
+  counter-increment: rule;
+  content: counter(rule);
+  min-width: 14px;
+  color: #64748b;
+}
+
+.rule-number {
+  width: 52px;
+}
+
+.rule-description {
+  flex: 1;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rule-count {
+  color: #cbd5e1;
+  white-space: nowrap;
+}
 .paint-mask-controls {
   display: flex;
   align-items: center;

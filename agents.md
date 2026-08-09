@@ -98,6 +98,9 @@ Primary stack:
   — pitch distance, gap, channel match, register fit, crossings — for its current voice and every
   alternative. Mirrors the Rust cost model's feature set but applies **no weights**, and must
   never be presented as the separator's own scores. See the changelog entry.
+- `src/domain/midi/assignmentRules.ts`: the ordered predicate → voice cascade, first match wins,
+  with per-rule match counts and shadowed-rule detection. Generalises `rangeRules.ts`'s single
+  pitch predicate; deliberately reuses that module's precedence rather than adding its own.
 - `src/domain/midi/barGrid.ts`: bar boundaries from the time-signature map. The first place in
   the app that needs the notion of a measure — playback works in ticks and seconds, and the roll
   draws gridlines per beat.
@@ -2670,6 +2673,44 @@ Evidence: `pnpm test` 980/980 (16 new in `paintMask.test.ts`); new `e2e/paint-ma
 including the wand crossing a protected note without cutting its fill short; badge and the
 skipped-note gap confirmed by screenshot. `pnpm test:e2e --workers=1` 229 passed. `pnpm lint`,
 `pnpm build`, targeted Prettier clean.
+
+### Assignment rule cascade
+
+Tenth slice of `MANUAL_ASSIGNMENT_UX_BRAINSTORM.md` (§3.4), which billed it as the deepest change
+in the document. It turned out **not** to be, and the reason is worth recording: `rangeRules.ts`
+already had the hard part.
+
+Pitch-range markers were always a rule layer — one pitch predicate, three fixed bands — and
+`applyRangePatchPreservingHandCorrections` already encodes the precedence the cascade needs: _a
+note whose override was not itself rule-made is a hand correction, and hand corrections win_. So
+this slice generalises the **predicate** (channel, pitch bounds, bar range, combined with AND) and
+reuses the existing `applyRangeAssignments` editor command verbatim for application, precedence
+and undo. Ranges and rules are deliberately the same layer, because the app should have exactly
+one notion of "assigned by a rule rather than by hand".
+
+Design points:
+
+- **First match wins**, matching `rangeRules`' `rules.find`. Order is therefore meaningful and
+  reorder buttons are part of the feature, not a nicety.
+- **A rule with no condition is inert.** A bare rule matches everything, so as the first row it
+  would swallow the whole file the moment it was created; `isRuleComplete` makes it unmatchable
+  until it says something.
+- **Shadowed rules are detected and shown.** The evaluation deliberately does _not_ break on the
+  winning rule, because "matches nothing" and "is outranked" need different fixes — rewrite it
+  versus move it up — and reporting them the same way would hide the cascade's characteristic
+  failure. A first draft of this used a garbled condition that could never be true; the unit test
+  distinguishing the two cases is what caught it.
+- Counts are live before applying, so a rule can be aimed before it touches anything.
+
+**Not built:** rules as a live display layer. A rule takes effect when applied, not while being
+edited — inserting a new layer into `materializeEditorProject` would touch session persistence and
+the diff engine, and the value over "Apply" is small. Rules also survive re-runs only once applied
+(they become overrides, which every re-run already honours as locks), rather than being re-run
+inputs in their own right. Rules are session state and are not yet persisted in `.cvsproj`.
+
+Evidence: `pnpm test` 1000/1000 (20 new in `assignmentRules.test.ts`); new
+`e2e/assignment-rules.e2e.ts` 8/8, including hand corrections surviving a re-apply.
+`pnpm test:e2e --workers=1` 237 passed. `pnpm lint`, `pnpm build`, targeted Prettier clean.
 
 ## Architecture Invariants
 
