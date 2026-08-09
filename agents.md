@@ -84,6 +84,9 @@ Primary stack:
   lines.
 - `src/features/piano-roll/hitTest.ts`: piano-roll point and rectangle hit
   testing.
+- `src/domain/midi/scopedResolve.ts`: turns a selection into a lock set that confines a re-run to
+  that region — everything outside is pinned to what it already is. No second solver; scoping is
+  expressed entirely as locking.
 - `src/domain/midi/assignmentEvidence.ts`: the observable musical features behind a note's voice
   — pitch distance, gap, channel match, register fit, crossings — for its current voice and every
   alternative. Mirrors the Rust cost model's feature set but applies **no weights**, and must
@@ -2525,6 +2528,58 @@ Evidence: `pnpm test` 935/935 (24 new in `assignmentEvidence.test.ts`); new
 `e2e/assignment-evidence.e2e.ts` 7/7, whose fixture is built so every figure in the panel can be
 checked by hand. `pnpm lint`, `pnpm build`, targeted Prettier clean; panel confirmed by
 screenshot.
+
+### Scoped re-solve (seeded segmentation)
+
+Seventh slice of `MANUAL_ASSIGNMENT_UX_BRAINSTORM.md` (§2.2) — GrabCut for MIDI. Select a messy
+region, hand-correct two or three notes in it, press **Re-solve selection**, and the rest snaps
+into place around your seeds.
+
+**Scoping is expressed as locking.** No second solver, no sub-project. `buildScopedResolvePlan`
+pins every note outside the selection to the voice it already has and hands that lock set to the
+ordinary whole-file re-run. The solver then has freedom only inside the region while still seeing
+the entire piece as context — which matters, because a voice's history _before_ the region is
+exactly what continuity scoring reads. Extracting the region into a sub-project would have thrown
+that context away and returned voice ids from a different id space.
+
+The seeds are simply the manual overrides that already exist inside the selection: a note you
+corrected by hand is locked, so it constrains the solve instead of being re-decided by it. No new
+"scribble" concept was introduced — hand-correcting a note already means what the gesture needs
+it to mean.
+
+`handleReassign` gained one optional parameter (`scopedLocks`) rather than being split up.
+Everything downstream — before/after snapshots, voice reconciliation, `replaceProject`, undo — is
+deliberately shared, because a scoped solve _is_ a re-run, just a constrained one. It now also
+**returns the reassigned project**: the caller resumes immediately after the `await`, before React
+has flushed the dispatch, so reading `displayedProject` there would report the pre-solve state.
+
+Percussion is never freed, even when selected — it is isolated before separation ever runs, and
+freeing it would let the solver pull drums into a melodic voice, which export readiness separately
+flags as an error.
+
+**Layout gotcha, and the reason this panel is always rendered:** `selection-details` sits _above_
+the piano roll in the main layout. A block that appears when something is selected therefore
+pushes the roll down — and it does so **between the two clicks of a double-click**, so click 2
+lands on a different pitch row and the gesture silently fails. This broke
+`cluster-select.e2e.ts`'s Alt/Shift double-click spec, which had passed all along; a `git stash`
+of `src/` confirmed the cause was the new UI rather than the test. The fix is to render the panel
+whenever a project exists and let the offer text carry the empty case, so its height does not
+depend on the selection. **Anything added to a panel above the roll must not change height on
+selection.** (The single-note evidence block from the previous slice is the same hazard, and only
+escapes because the cluster specs always select two or more notes.)
+
+**E2E gotcha worth remembering:** the mock's `reassign` tries to move _every_ note into one voice
+and honours `locked` first, so whatever stays put proves the scoping worked. The first version of
+that fixture gave the target voice no notes of its own, and after the solve the voice holding the
+moved notes out-overlapped the original Lead and inherited its label through voice correspondence —
+correct app behaviour, unreadable assertions. Giving each voice notes that never move keeps the
+correspondence unambiguous.
+
+Not built: a preview before commit. The solve is one undo step and reports what it did
+("Re-solved 3 notes; 3 moved"), so looking and pressing Ctrl+Z is the accept/reject loop.
+
+Evidence: `pnpm test` 950/950 (15 new in `scopedResolve.test.ts`); new `e2e/scoped-resolve.e2e.ts`
+7/7. `pnpm lint`, `pnpm build`, targeted Prettier clean.
 
 ## Architecture Invariants
 

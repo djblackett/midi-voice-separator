@@ -593,6 +593,23 @@ button {
   font-size: 13px;
 }
 
+.scoped-resolve {
+  margin-top: 10px;
+  border-top: 1px solid #334155;
+  padding-top: 8px;
+}
+
+.scoped-resolve-offer {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+.scoped-resolve-outcome {
+  margin: 8px 0 0;
+  color: #94a3b8;
+  font-size: 12px;
+}
 .assignment-evidence {
   margin-top: 10px;
   border-top: 1px solid #334155;

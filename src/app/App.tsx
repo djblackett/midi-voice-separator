@@ -27,6 +27,14 @@ import {
   rankVoiceEvidence,
 } from "../domain/midi/assignmentEvidence";
 import {
+  buildScopedResolvePlan,
+  canScopedResolve,
+  formatScopedResolveOffer,
+  formatScopedResolveOutcome,
+  summarizeScopedResolve,
+  type ScopedResolveOutcome,
+} from "../domain/midi/scopedResolve";
+import {
   buildRepeatPropagation,
   buildRepeatSiteIndex,
   detectRepeatGroups,
@@ -368,6 +376,9 @@ export default function App() {
   const [isSecondOpinionRunning, setIsSecondOpinionRunning] = useState(false);
   const [secondOpinionError, setSecondOpinionError] = useState<string | null>(null);
   const [currentDisagreementNoteId, setCurrentDisagreementNoteId] = useState<string | null>(null);
+  const [scopedResolveOutcome, setScopedResolveOutcome] = useState<ScopedResolveOutcome | null>(
+    null,
+  );
   const [noteRepairGrid, setNoteRepairGrid] = useState<NoteRepairGrid>(DEFAULT_NOTE_REPAIR_GRID);
   const [repairTool, setRepairTool] = useState<RepairTool>("edit");
   /** In-progress inspector text; `null` means "show the selection's value". */
@@ -739,6 +750,16 @@ export default function App() {
         : [],
     [displayedProject, voiceOverrides],
   );
+  const scopedResolvePlan = useMemo(
+    () =>
+      buildScopedResolvePlan({
+        notes: displayedProject?.notes ?? [],
+        selectedNoteIds,
+        lockedNoteIds: new Set(Object.keys(voiceOverrides)),
+      }),
+    [displayedProject, selectedNoteIds, voiceOverrides],
+  );
+
   // Only ever computed for a single selected note, so the O(notes x voices)
   // scan stays trivial — it is an inspector detail, not a per-frame cost.
   const rankedVoiceEvidence = useMemo(
@@ -1908,6 +1929,26 @@ export default function App() {
     };
   }
 
+  async function handleScopedResolve() {
+    if (!displayedProject || !canScopedResolve(scopedResolvePlan) || isCompareReadOnly) {
+      return;
+    }
+    const before = new Map(displayedProject.notes.map((note) => [note.id, note.voiceId]));
+    const freeNoteIds = scopedResolvePlan.freeNoteIds;
+
+    setScopedResolveOutcome(null);
+    const solved = await handleReassign(scopedResolvePlan.locks);
+    if (solved) {
+      setScopedResolveOutcome(
+        summarizeScopedResolve(
+          freeNoteIds,
+          before,
+          new Map(solved.notes.map((note) => [note.id, note.voiceId])),
+        ),
+      );
+    }
+  }
+
   async function handleRunSecondOpinion() {
     if (!displayedProject) {
       return;
@@ -1939,7 +1980,15 @@ export default function App() {
     }
   }
 
-  async function handleReassign() {
+  /**
+   * `scopedLocks` turns the whole-file re-run into a scoped re-solve
+   * without a second solver: pinning every note outside the region to what
+   * it already is leaves the solver free only inside it, while still
+   * seeing the entire piece as context. Everything downstream — snapshots,
+   * voice reconciliation, undo — is deliberately identical, because a
+   * scoped solve *is* a re-run, just a constrained one.
+   */
+  async function handleReassign(scopedLocks?: Record<string, string>) {
     if (!project || !displayedProject) {
       return;
     }
@@ -1948,7 +1997,7 @@ export default function App() {
     const liveManualLocks = Object.fromEntries(
       Object.entries(voiceOverrides).filter(([noteId]) => liveNoteIds.has(noteId)),
     );
-    const rerunLocks = {
+    const rerunLocks = scopedLocks ?? {
       ...liveManualLocks,
       ...Object.fromEntries(
         Object.values(noteEdits.createdById).map((note) => [note.id, note.voiceId]),
@@ -2071,6 +2120,10 @@ export default function App() {
         ),
       );
       setExportResult(null);
+      // Returned rather than read back off state: the caller resumes
+      // immediately after the await, before React has flushed the
+      // dispatch above, so `displayedProject` is still the pre-run value.
+      return reassignedProject;
     } catch (commandError) {
       setReassignError(
         typeof commandError === "object" &&
@@ -2082,6 +2135,7 @@ export default function App() {
           ? { code: commandError.code, message: commandError.message }
           : { code: "UNKNOWN_ERROR", message: getErrorMessage(commandError) },
       );
+      return null;
     } finally {
       setIsReassigning(false);
     }
@@ -4543,6 +4597,34 @@ export default function App() {
           ) : (
             <p>{formatSelectedNote(null)}</p>
           )}
+          {/* Rendered whenever a project exists, not only when something is
+              selected. This panel sits *above* the piano roll in the layout,
+              so appearing on selection would push the roll down mid-gesture —
+              enough that the second click of a double-click lands on a
+              different pitch row. The offer text carries the empty case. */}
+          {displayedProject ? (
+            <div className="scoped-resolve">
+              <p className="scoped-resolve-offer">{formatScopedResolveOffer(scopedResolvePlan)}</p>
+              <div className="second-opinion-actions">
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => void handleScopedResolve()}
+                  disabled={
+                    !canScopedResolve(scopedResolvePlan) || isReassigning || isCompareReadOnly
+                  }
+                  title="Re-run the separator with everything outside the selection pinned, so it only re-decides these notes"
+                >
+                  {isReassigning ? "Re-solving..." : "Re-solve selection"}
+                </button>
+              </div>
+              {scopedResolveOutcome ? (
+                <p className="scoped-resolve-outcome">
+                  {formatScopedResolveOutcome(scopedResolveOutcome)}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
           {selectedNote && displayedProject && rankedVoiceEvidence.length > 0 ? (
             <details className="assignment-evidence">
               <summary>Why this voice?</summary>

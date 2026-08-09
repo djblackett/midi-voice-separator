@@ -145,6 +145,15 @@ tracks.
   a selection instead of a paint), "Keep top/bottom line only" (collapses a multi-chord
   selection to its melodic skyline or bass line), and "Assign to" voice swatches that act on
   the whole selection or just the clicked note depending on what's selected.
+- Scoped re-solve: select a messy region, hand-correct two or three notes inside it, and press
+  "Re-solve selection" — the separator re-decides only the selected notes, treating your
+  corrections as fixed points and everything outside the selection as settled. It is seeded
+  segmentation: you supply a few examples and the solver fills in the rest, instead of you
+  labelling every note. Because only the selection is freed, the rest of the file cannot move,
+  and because nothing is extracted into a sub-project, the solver still sees the whole piece as
+  context. Percussion is never freed. One undo step, and the result is reported ("Re-solved 3
+  notes; 3 moved") so a solve that confirms what you had is distinguishable from one that
+  changed nothing.
 - "Why this voice?": with one note selected, the inspector explains its assignment in plain
   language ("it was the closest continuation by pitch, 90% confident") and lists the musical
   evidence for its current voice and every alternative — same or different channel, semitones
