@@ -27,6 +27,54 @@ export function chordToleranceTicks(ppq: number): number {
 }
 
 /**
+ * The three boundary-alignment families, in the order they narrow. Each
+ * answers a different musical question, and — importantly — the answers
+ * imply *opposite* actions, which is why they are separate gestures
+ * rather than one tolerance slider:
+ *
+ * - `chord` (both boundaries): a true simultaneity. Nearly always wants
+ *   splitting across voices, one note each.
+ * - `onset` (start only): a stab over a held pedal, or a chord voiced
+ *   with mixed note lengths. The long note is usually a *different*
+ *   voice from the short ones.
+ * - `release` (end only): the arpeggio tell. Notes rolled in one at a
+ *   time that all release together are one harmonic gesture, and usually
+ *   want to *stay* in one voice.
+ *
+ * `chord` is exactly the intersection of the other two.
+ */
+export type ClusterAlignment = "chord" | "onset" | "release";
+
+function withinTolerance(a: number, b: number, toleranceTicks: number): boolean {
+  return Math.abs(a - b) <= toleranceTicks;
+}
+
+/**
+ * Every note whose boundaries align with `anchor`'s under `alignment`,
+ * within `toleranceTicks`. Always includes the anchor itself, which is
+ * trivially aligned with itself under all three.
+ */
+export function selectCluster(
+  anchor: MidiNote,
+  notes: readonly MidiNote[],
+  toleranceTicks: number,
+  alignment: ClusterAlignment,
+): MidiNote[] {
+  return notes.filter((note) => {
+    const startsTogether = withinTolerance(note.startTick, anchor.startTick, toleranceTicks);
+    const endsTogether = withinTolerance(note.endTick, anchor.endTick, toleranceTicks);
+    switch (alignment) {
+      case "chord":
+        return startsTogether && endsTogether;
+      case "onset":
+        return startsTogether;
+      case "release":
+        return endsTogether;
+    }
+  });
+}
+
+/**
  * The vertically stacked chord around `anchor`: every note whose start
  * AND end land within `toleranceTicks` of the anchor's. Always includes
  * the anchor itself.
@@ -36,11 +84,32 @@ export function selectChord(
   notes: readonly MidiNote[],
   toleranceTicks: number,
 ): MidiNote[] {
-  return notes.filter(
-    (note) =>
-      Math.abs(note.startTick - anchor.startTick) <= toleranceTicks &&
-      Math.abs(note.endTick - anchor.endTick) <= toleranceTicks,
-  );
+  return selectCluster(anchor, notes, toleranceTicks, "chord");
+}
+
+/**
+ * Every note starting when `anchor` starts, whatever its length — the
+ * chord `selectChord` refuses because the note lengths disagree.
+ */
+export function selectOnsetCluster(
+  anchor: MidiNote,
+  notes: readonly MidiNote[],
+  toleranceTicks: number,
+): MidiNote[] {
+  return selectCluster(anchor, notes, toleranceTicks, "onset");
+}
+
+/**
+ * Every note ending when `anchor` ends, whatever its start. A rolled or
+ * arpeggiated chord enters one note at a time and releases together, so
+ * this is the gesture that catches one as a single object.
+ */
+export function selectReleaseCluster(
+  anchor: MidiNote,
+  notes: readonly MidiNote[],
+  toleranceTicks: number,
+): MidiNote[] {
+  return selectCluster(anchor, notes, toleranceTicks, "release");
 }
 
 function sweepLine(notes: readonly MidiNote[], keep: "highest" | "lowest"): MidiNote[] {

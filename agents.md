@@ -69,12 +69,15 @@ Primary stack:
   marching-ants path, wand sparkle, brush-size HUD). Thin canvas glue,
   untested — same category as `drawPianoRoll.ts`'s draw calls.
 - `src/features/piano-roll/smartSelect.ts`: pure musical (tick/pitch
-  space) smart selection — `selectChord` (vertically stacked notes within
-  a 32nd-note boundary tolerance), `selectTopLine`/`selectBottomLine`
-  (skyline sweep: the highest/lowest sounding note per boundary segment),
-  and `selectPhrase` (the wand's flood fill over time-adjacent,
-  pitch-near notes; reach constants/clamp). Behind the double-click chord
-  gesture, the right-click context menu, and the wand paint tool.
+  space) smart selection — `selectCluster` and its three
+  `ClusterAlignment` families within a 32nd-note boundary tolerance
+  (`chord` both boundaries, `onset` start only, `release` end only; the
+  named wrappers `selectChord`/`selectOnsetCluster`/`selectReleaseCluster`
+  are thin), `selectTopLine`/`selectBottomLine` (skyline sweep: the
+  highest/lowest sounding note per boundary segment), and `selectPhrase`
+  (the wand's flood fill over time-adjacent, pitch-near notes; reach
+  constants/clamp). Behind the double-click gestures, the right-click
+  context menu, and the wand paint tool.
 - `src/features/piano-roll/hitTest.ts`: piano-roll point and rectangle hit
   testing.
 - `src/domain/midi/noteEdits.ts`, `noteTransforms.ts`, and `noteContentDiff.ts`: sparse content
@@ -2240,6 +2243,51 @@ Remaining for note repair: the `MANUAL_TEST_CASES.md` **Note repair** pass (spar
 unusual PPQ, fullscreen, split A/B, audition, and a real Tauri export/reimport of a file with a
 drawn note). `D2` in the plan's Phase D and the plan's `D3` velocity slice are both done; nothing
 in Phase D expanded the app toward a general-purpose DAW.
+
+### Boundary-alignment cluster selection (onset / release)
+
+First slice of `MANUAL_ASSIGNMENT_UX_BRAINSTORM.md` (§1.1, item 1 of its
+shortlist). `selectChord` required **both** boundaries to align, which is the
+strictest of three musically distinct families — and the other two are the ones
+that carry diagnostic information:
+
+- **chord** (start and end): a true simultaneity; usually wants splitting
+  across voices, one note each.
+- **onset** (start only): a stab over a held pedal, or a chord voiced with
+  mixed note lengths. The long note is usually a _different_ voice.
+- **release** (end only): **the arpeggio tell.** Notes rolled in one at a time
+  that all release together are one harmonic gesture, and usually want to
+  _stay_ in one voice — the opposite action from the chord case. This asymmetry
+  is why they are three gestures and not one tolerance slider.
+
+`selectCluster(anchor, notes, toleranceTicks, alignment)` is the one
+implementation; `chord` is exactly the intersection of the other two, and a unit
+test asserts that rather than trusting the comment.
+
+Surfaces:
+
+- **Context menu**: _Select chord (N)_, _Select same start (N)_, _Select same
+  end (N)_. The counts are computed on menu open (three O(n) passes) and are
+  load-bearing, not decoration — the three families exist because they disagree,
+  and the counts are how you see _whether_ they disagree before committing. Each
+  carries a `title` explaining what the family implies about voicing.
+- **Double-click**: plain = chord (unchanged), `Alt` = onset, `Shift` = release.
+  `Shift` is "additive" on a single click, but the two preceding clicks toggle
+  the anchor in and back out and this handler replaces the selection wholesale,
+  so nothing is left for the additive reading to act on. Before this change
+  `Shift`+double-click was an undefined accident that selected the chord.
+- The context menu's `top` clamp moved 180 → 240 for the two new items.
+
+Tick-based only, so it works unchanged in the voice-lane view.
+
+Evidence: `pnpm test` 826/826 (10 new in `smartSelect.test.ts`); new
+`e2e/cluster-select.e2e.ts` 7/7 — deliberately its own fixture, since
+distinguishing the three families needs notes agreeing on one boundary and
+disagreeing on the other, which `smart-select.e2e.ts`'s block chord cannot
+express without shifting every count assertion in it. `pnpm lint`, `pnpm build`,
+targeted Prettier clean. `pnpm test:e2e e2e/smart-select.e2e.ts` 6 passed, 1
+failed — `smart-select.e2e.ts:223` again, **re-verified as pre-existing by
+stashing `src/` and reproducing the identical failure on the clean tree**.
 
 ## Architecture Invariants
 

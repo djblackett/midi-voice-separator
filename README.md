@@ -145,6 +145,15 @@ tracks.
   a selection instead of a paint), "Keep top/bottom line only" (collapses a multi-chord
   selection to its melodic skyline or bass line), and "Assign to" voice swatches that act on
   the whole selection or just the clicked note depending on what's selected.
+- Boundary-alignment selection: notes that share a start but not an end, or an end but not a
+  start, are musically different things from a block chord, and each implies a different
+  correction. "Select same start" (`Alt`+double-click) catches a chord voiced with mixed note
+  lengths — a stab over a held pedal, where the long note usually belongs to another voice.
+  "Select same end" (`Shift`+double-click) catches a rolled or arpeggiated chord, which enters
+  one note at a time and releases together, and which usually wants to _stay_ in one voice.
+  Each menu item shows how many notes it would take, so you can see which of the three
+  readings you actually want before committing to one. All three work in the voice-lane view
+  too, being purely time-based.
 - Audition: clicking or painting a note plays a short, quiet blip at its pitch (throttled
   during a fast brush stroke, silent while transport playback is running), toggleable
   independently of Play/Pause/Stop.

@@ -54,10 +54,11 @@ import {
 import { drawPaintOverlay } from "./paintOverlay";
 import {
   chordToleranceTicks,
+  type ClusterAlignment,
   DEFAULT_WAND_REACH,
   notesInTickRange,
   selectBottomLine,
-  selectChord,
+  selectCluster,
   selectPhrase,
   selectTopLine,
 } from "./smartSelect";
@@ -676,12 +677,41 @@ export function PianoRoll({
     return hitTestNoteAtPoint(point, interactionProject?.notes ?? [], viewGeometry);
   }
 
+  // The anchor is always in its own cluster under every alignment, so a
+  // missing project degrades to "just this note" rather than to nothing —
+  // an empty result here would silently clear the selection.
+  function selectClusterAround(anchor: MidiNote, alignment: ClusterAlignment): MidiNote[] {
+    if (!interactionProject) {
+      return [anchor];
+    }
+    return selectCluster(
+      anchor,
+      interactionProject.notes,
+      chordToleranceTicks(interactionProject.ppq),
+      alignment,
+    );
+  }
+
   const contextNote = useMemo(() => {
     if (!contextMenu?.noteId || !interactionProject) {
       return null;
     }
     return interactionProject.notes.find((note) => note.id === contextMenu.noteId) ?? null;
   }, [contextMenu, interactionProject]);
+
+  // Counts go on the menu items themselves. The three families exist
+  // because they disagree, and seeing *how much* they disagree here is
+  // what tells you which one you actually wanted — without it you pick
+  // one, look, undo, and pick another.
+  const clusterCounts = useMemo(() => {
+    if (!contextNote || !interactionProject) {
+      return null;
+    }
+    const tolerance = chordToleranceTicks(interactionProject.ppq);
+    const countFor = (alignment: ClusterAlignment) =>
+      selectCluster(contextNote, interactionProject.notes, tolerance, alignment).length;
+    return { chord: countFor("chord"), onset: countFor("onset"), release: countFor("release") };
+  }, [contextNote, interactionProject]);
 
   const authorizedSelectedNoteIds = useMemo(
     () =>
@@ -1555,30 +1585,32 @@ export function PianoRoll({
     if (!note) {
       return;
     }
-    const chord = selectChord(
-      note,
-      interactionProject.notes,
-      chordToleranceTicks(interactionProject.ppq),
-    );
+    // Alt/Shift widen the double-click to the looser alignment families.
+    // Shift also means "additive" on a single click, but the two
+    // preceding clicks toggle the anchor in and back out again and this
+    // handler replaces the selection wholesale, so there is nothing left
+    // for the additive reading to act on.
+    const alignment: ClusterAlignment = event.altKey
+      ? "onset"
+      : event.shiftKey
+        ? "release"
+        : "chord";
+    const cluster = selectClusterAround(note, alignment);
     // Deliberately unthrottled: the preceding click's single-note blip
     // would otherwise suppress hearing the chord itself — the whole point
     // of double-clicking it.
     if (viewGeometry.capabilities.audition) {
-      onAuditionNotes(chord);
+      onAuditionNotes(cluster);
     }
-    onSelectionChange(new Set(chord.map((chordNote) => chordNote.id)));
+    onSelectionChange(new Set(cluster.map((clusterNote) => clusterNote.id)));
   }
 
-  function handleMenuSelectChord() {
-    if (!contextNote || !interactionProject) {
+  function handleMenuSelectCluster(alignment: ClusterAlignment) {
+    if (!contextNote) {
       return;
     }
-    const chord = selectChord(
-      contextNote,
-      interactionProject.notes,
-      chordToleranceTicks(interactionProject.ppq),
-    );
-    onSelectionChange(new Set(chord.map((note) => note.id)));
+    const cluster = selectClusterAround(contextNote, alignment);
+    onSelectionChange(new Set(cluster.map((note) => note.id)));
     setContextMenu(null);
   }
 
@@ -1870,13 +1902,37 @@ export function PianoRoll({
             aria-label="Note actions"
             style={{
               left: Math.min(contextMenu.x, Math.max(0, size.width - 210)),
-              top: Math.min(contextMenu.y + 8, Math.max(0, size.height - 180)),
+              // Reserves the menu's own height so it can't open off the
+              // bottom of the roll. Two more select items than the 180
+              // this was tuned for, at ~29px each.
+              top: Math.min(contextMenu.y + 8, Math.max(0, size.height - 240)),
             }}
           >
             {contextNote ? (
               <>
-                <button type="button" role="menuitem" onClick={handleMenuSelectChord}>
-                  Select chord
+                <button
+                  type="button"
+                  role="menuitem"
+                  title="Every note starting and ending with this one — a true simultaneity, which usually wants splitting across voices."
+                  onClick={() => handleMenuSelectCluster("chord")}
+                >
+                  Select chord{clusterCounts ? ` (${clusterCounts.chord})` : ""}
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  title="Every note starting with this one, whatever its length — a stab over a held pedal, where the long note is usually a different voice. (Alt+double-click)"
+                  onClick={() => handleMenuSelectCluster("onset")}
+                >
+                  Select same start{clusterCounts ? ` (${clusterCounts.onset})` : ""}
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  title="Every note ending with this one, whatever its start — often a rolled or arpeggiated chord, which usually wants to stay in one voice. (Shift+double-click)"
+                  onClick={() => handleMenuSelectCluster("release")}
+                >
+                  Select same end{clusterCounts ? ` (${clusterCounts.release})` : ""}
                 </button>
                 <button type="button" role="menuitem" onClick={handleMenuSelectPhrase}>
                   Select phrase

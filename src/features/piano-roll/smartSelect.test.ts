@@ -8,7 +8,9 @@ import {
   MIN_WAND_REACH,
   selectBottomLine,
   selectChord,
+  selectOnsetCluster,
   selectPhrase,
+  selectReleaseCluster,
   selectTopLine,
 } from "./smartSelect";
 
@@ -65,6 +67,66 @@ describe("selectChord", () => {
 
   it("tightening the tolerance drops loosely aligned notes", () => {
     expect(ids(selectChord(chordRoot, notes, 10))).toEqual(["root", "third"]);
+  });
+});
+
+describe("selectOnsetCluster / selectReleaseCluster", () => {
+  // A block chord at 480-960, a pedal that starts with it but holds on,
+  // and two notes rolled in later that release with it — one fixture
+  // covering all three alignment families from a single anchor.
+  const stackLow = makeNote("stack-low", 60, 480, 960);
+  const stackHigh = makeNote("stack-high", 64, 480, 960);
+  const pedal = makeNote("pedal", 48, 480, 1920);
+  const rollMid = makeNote("roll-mid", 67, 600, 960);
+  const rollTop = makeNote("roll-top", 72, 720, 940); // end within ±60 of 960
+  const unrelated = makeNote("unrelated", 55, 1920, 2400);
+  const notes = [stackLow, stackHigh, pedal, rollMid, rollTop, unrelated];
+
+  it("onset takes every note starting together, whatever its length", () => {
+    expect(ids(selectOnsetCluster(stackLow, notes, 60))).toEqual([
+      "pedal",
+      "stack-high",
+      "stack-low",
+    ]);
+  });
+
+  it("release takes every note ending together, whatever its start", () => {
+    expect(ids(selectReleaseCluster(stackLow, notes, 60))).toEqual([
+      "roll-mid",
+      "roll-top",
+      "stack-high",
+      "stack-low",
+    ]);
+  });
+
+  it("chord is exactly the intersection of the two", () => {
+    const onset = new Set(ids(selectOnsetCluster(stackLow, notes, 60)));
+    const release = ids(selectReleaseCluster(stackLow, notes, 60));
+    expect(release.filter((id) => onset.has(id))).toEqual(ids(selectChord(stackLow, notes, 60)));
+  });
+
+  it("each family always contains the anchor, even when nothing else aligns", () => {
+    expect(ids(selectOnsetCluster(unrelated, notes, 60))).toEqual(["unrelated"]);
+    expect(ids(selectReleaseCluster(unrelated, notes, 60))).toEqual(["unrelated"]);
+  });
+
+  it("anchoring on the pedal finds the same onset cluster but no release partners", () => {
+    expect(ids(selectOnsetCluster(pedal, notes, 60))).toEqual(["pedal", "stack-high", "stack-low"]);
+    expect(ids(selectReleaseCluster(pedal, notes, 60))).toEqual(["pedal"]);
+  });
+
+  it("tightening the tolerance drops the loosely aligned release", () => {
+    expect(ids(selectReleaseCluster(stackLow, notes, 10))).toEqual([
+      "roll-mid",
+      "stack-high",
+      "stack-low",
+    ]);
+  });
+
+  it("ignores pitch entirely — a two-octave spread still clusters", () => {
+    // pedal is 12 semitones below stackLow, rollTop 12 above.
+    expect(ids(selectOnsetCluster(stackLow, notes, 60))).toContain("pedal");
+    expect(ids(selectReleaseCluster(stackLow, notes, 60))).toContain("roll-top");
   });
 });
 
