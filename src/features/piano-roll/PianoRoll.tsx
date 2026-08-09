@@ -67,6 +67,7 @@ import {
   selectPhrase,
   selectTopLine,
 } from "./smartSelect";
+import { followStrokeNotes, type FollowStroke } from "./followLine";
 import { buildVoiceThreadSegments } from "./voiceThreads";
 import {
   defaultPitchViewportWindow,
@@ -372,6 +373,7 @@ export function PianoRoll({
   const cursorPointRef = useRef<Point | null>(null);
   const lassoPathRef = useRef<Point[]>([]);
   const lastBrushPointRef = useRef<Point | null>(null);
+  const followStrokeRef = useRef<FollowStroke | null>(null);
   const sizeHudUntilRef = useRef(0);
   const previousBrushRadiusRef = useRef(brushRadius);
   const onBrushRadiusChangeRef = useRef(onBrushRadiusChange);
@@ -925,6 +927,54 @@ export function PianoRoll({
   }
 
   /**
+   * Extends the follow stroke to the pointer's tick and previews the line.
+   *
+   * Recomputed from the anchor every move rather than appended to, so the
+   * stroke is a pure function of (anchor, pointer tick): dragging back
+   * shortens the line instead of stranding notes the pointer has left
+   * behind, which a note-at-a-time accumulation could not undo.
+   */
+  function stampFollow(point: Point) {
+    const stroke = followStrokeRef.current;
+    if (!activeVoiceId || !interactionProject || !stroke) {
+      return;
+    }
+    const pointerTick = xToTick(point.x - viewGeometry.gutterWidth, {
+      ...viewport,
+      width: Math.max(1, viewport.width - viewGeometry.gutterWidth),
+    });
+    const line = followStrokeNotes(stroke, interactionProject.notes, pointerTick, {
+      maxGapTicks: interactionProject.ppq,
+      maxPitchJumpSemitones: wandReach,
+    });
+
+    const next = new Map<string, string>();
+    for (const note of line) {
+      if (note.voiceId !== activeVoiceId) {
+        next.set(note.id, activeVoiceId);
+      }
+    }
+    if (next.size === paintedNoteIdsRef.current.size) {
+      let identical = true;
+      for (const noteId of next.keys()) {
+        if (!paintedNoteIdsRef.current.has(noteId)) {
+          identical = false;
+          break;
+        }
+      }
+      if (identical) {
+        return;
+      }
+    }
+    const grew = next.size > paintedNoteIdsRef.current.size;
+    paintedNoteIdsRef.current = next;
+    redrawCanvas();
+    if (grew) {
+      auditionThrottled(line.slice(-1));
+    }
+  }
+
+  /**
    * Recomputes which notes the in-progress lasso encloses and previews
    * them. The pending set is rebuilt from scratch each move (not
    * accumulated like brush stamps) so backing out of a region un-previews
@@ -1398,6 +1448,16 @@ export function PianoRoll({
         lassoPathRef.current = [point];
       } else if (paintTool === "wand") {
         stampWand(point);
+      } else if (paintTool === "follow") {
+        const anchor = resolvePencilPaintAnchor(
+          point,
+          interactionProject?.notes ?? [],
+          viewGeometry,
+        );
+        followStrokeRef.current = anchor
+          ? { anchorNoteId: anchor.id, anchorTick: anchor.startTick }
+          : null;
+        stampFollow(point);
       } else {
         const note = resolvePencilPaintAnchor(point, interactionProject?.notes ?? [], viewGeometry);
         if (note && shouldPaintNote(note, activeVoiceId, new Set())) {
@@ -1436,6 +1496,8 @@ export function PianoRoll({
         lastBrushPointRef.current = point;
       } else if (paintTool === "wand") {
         stampWand(point);
+      } else if (paintTool === "follow") {
+        stampFollow(point);
       } else if (paintTool === "lasso") {
         const path = lassoPathRef.current;
         const last = path[path.length - 1];

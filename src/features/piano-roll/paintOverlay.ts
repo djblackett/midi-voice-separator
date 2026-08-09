@@ -141,6 +141,45 @@ function drawLassoCursor(
   });
 }
 
+/**
+ * A short travelling wave with a dot at the hotspot: the tool follows a
+ * contour rather than covering an area, so it deliberately has no radius to
+ * draw — the brush ring would be a lie about what the stroke will take.
+ */
+function drawFollowCursor(
+  context: CanvasRenderingContext2D,
+  cursor: Point,
+  voiceColor: string | null,
+): void {
+  const accent = voiceColor ?? NO_VOICE_COLOR;
+
+  dualStroke(context, accent, () => {
+    context.beginPath();
+    context.moveTo(cursor.x - 12, cursor.y + 4);
+    context.bezierCurveTo(
+      cursor.x - 7,
+      cursor.y + 4,
+      cursor.x - 6,
+      cursor.y - 6,
+      cursor.x - 1,
+      cursor.y - 6,
+    );
+    context.bezierCurveTo(
+      cursor.x + 4,
+      cursor.y - 6,
+      cursor.x + 5,
+      cursor.y + 4,
+      cursor.x + 10,
+      cursor.y + 4,
+    );
+  });
+
+  context.fillStyle = accent;
+  context.beginPath();
+  context.arc(cursor.x, cursor.y, 2, 0, Math.PI * 2);
+  context.fill();
+}
+
 function drawWandCursor(
   context: CanvasRenderingContext2D,
   cursor: Point,
@@ -272,6 +311,8 @@ export function drawPaintOverlay(
     drawPencilCursor(context, frame.cursor, frame.voiceColor);
   } else if (frame.tool === "wand") {
     drawWandCursor(context, frame.cursor, frame.voiceColor);
+  } else if (frame.tool === "follow") {
+    drawFollowCursor(context, frame.cursor, frame.voiceColor);
   } else {
     drawLassoCursor(context, frame.cursor, frame.voiceColor);
   }

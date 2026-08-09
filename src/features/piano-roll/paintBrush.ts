@@ -15,9 +15,10 @@ export { pointInPolygon } from "./viewGeometry";
  * brush swept along the stroke; "lasso" pours every note enclosed by a
  * freehand loop into the active voice on release; "wand" flood-fills the
  * connected melodic phrase around the clicked note (see
- * `smartSelect.ts`'s `selectPhrase`).
+ * `smartSelect.ts`'s `selectPhrase`); "follow" walks a single melodic line
+ * under the pointer instead of a geometric radius (see `followLine.ts`).
  */
-export type PaintTool = "pencil" | "brush" | "lasso" | "wand";
+export type PaintTool = "pencil" | "brush" | "lasso" | "wand" | "follow";
 
 export function supportsPaintTool(capabilities: ViewCapabilities, tool: PaintTool): boolean {
   return capabilities[tool];

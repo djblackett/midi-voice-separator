@@ -145,6 +145,14 @@ tracks.
   a selection instead of a paint), "Keep top/bottom line only" (collapses a multi-chord
   selection to its melodic skyline or bass line), and "Assign to" voice swatches that act on
   the whole selection or just the clicked note depending on what's selected.
+- Follow-line brush (`F`): a fifth paint tool that follows the melody instead of a radius. The
+  ordinary brush takes every note inside a circle, which over a dense texture means a brush wide
+  enough to be quick catches every part at once — so the only safe brush is a small, slow one.
+  Follow instead starts on the note you press and walks the connected line under the pointer, so
+  you can sweep quickly across a four-voice passage and still repaint just the one part. It uses
+  the same continuity rule as the wand (and the same "Reach" slider for the widest pitch jump it
+  will cross), but where the wand floods every connected note, Follow picks a single path. Drag
+  back to shorten the stroke; the whole sweep is one undo step.
 - Scoped re-solve: select a messy region, hand-correct two or three notes inside it, and press
   "Re-solve selection" — the separator re-decides only the selected notes, treating your
   corrections as fixed points and everything outside the selection as settled. It is seeded

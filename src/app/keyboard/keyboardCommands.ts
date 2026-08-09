@@ -19,6 +19,7 @@ export type KeyboardCommandId =
   | "toolBrush"
   | "toolLasso"
   | "toolWand"
+  | "toolFollow"
   | "brushSmaller"
   | "brushLarger"
   | "toggleConfidenceHeat"
@@ -368,6 +369,15 @@ const COMMAND_SPECS: readonly CommandSpec[] = [
     id: "toolWand",
     chord: { key: "w", ctrlOrMeta: false, alt: false },
     label: "Magic wand tool",
+    group: "Paint tools",
+    requiresProject: true,
+    requiresEditable: true,
+    mutating: false,
+  },
+  {
+    id: "toolFollow",
+    chord: { key: "f", ctrlOrMeta: false, alt: false },
+    label: "Follow-line brush",
     group: "Paint tools",
     requiresProject: true,
     requiresEditable: true,

@@ -183,6 +183,7 @@ describe("view geometry adapters", () => {
       brush: true,
       lasso: true,
       wand: true,
+      follow: true,
       pitchRangeMarkers: true,
       verticalAxis: "pitch",
     });
@@ -206,6 +207,7 @@ describe("view geometry adapters", () => {
       brush: true,
       lasso: true,
       wand: true,
+      follow: true,
       pitchRangeMarkers: false,
       verticalAxis: "lanes",
     });

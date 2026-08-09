@@ -185,7 +185,12 @@ export interface PhraseOptions {
   maxPitchJumpSemitones: number;
 }
 
-function areConnected(a: MidiNote, b: MidiNote, options: PhraseOptions): boolean {
+/**
+ * Time-adjacent and pitch-near: the one continuity predicate shared by the
+ * wand's flood fill and the follow brush's walk, so the two can never
+ * disagree about what counts as the same line.
+ */
+export function notesAreConnected(a: MidiNote, b: MidiNote, options: PhraseOptions): boolean {
   if (Math.abs(a.pitch - b.pitch) > options.maxPitchJumpSemitones) {
     return false;
   }
@@ -213,7 +218,7 @@ export function selectPhrase(
   while (queue.length > 0) {
     const current = queue.pop() as MidiNote;
     for (const candidate of notes) {
-      if (!inPhrase.has(candidate.id) && areConnected(current, candidate, options)) {
+      if (!inPhrase.has(candidate.id) && notesAreConnected(current, candidate, options)) {
         inPhrase.add(candidate.id);
         queue.push(candidate);
       }

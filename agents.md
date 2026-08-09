@@ -78,6 +78,10 @@ Primary stack:
   (the wand's flood fill over time-adjacent, pitch-near notes; reach
   constants/clamp). Behind the double-click gestures, the right-click
   context menu, and the wand paint tool.
+- `src/features/piano-roll/followLine.ts`: the follow brush's walk — one connected melodic line
+  through an anchor, bounded by the stroke's tick window. Shares `smartSelect`'s
+  `notesAreConnected` with the wand; the difference is that the wand floods every connected note
+  while this picks one continuation per step.
 - `src/features/piano-roll/voiceThreads.ts`: pure segment building for the voice-thread overlay —
   each voice's notes joined in time order, with runs of consecutive arpeggio-figure members
   collapsed to a single straight segment. Geometry-free; `drawPianoRoll` turns segments into
@@ -2580,6 +2584,45 @@ Not built: a preview before commit. The solve is one undo step and reports what 
 
 Evidence: `pnpm test` 950/950 (15 new in `scopedResolve.test.ts`); new `e2e/scoped-resolve.e2e.ts`
 7/7. `pnpm lint`, `pnpm build`, targeted Prettier clean.
+
+### Follow-line brush
+
+Eighth slice of `MANUAL_ASSIGNMENT_UX_BRAINSTORM.md` (§2.1). A fifth `PaintTool` (`F`) that
+follows melodic continuity instead of screen proximity.
+
+The existing brush is _geometric_ — every note inside a capsule of radius r. Over a four-voice
+texture that is exactly wrong: a radius wide enough to be quick catches all four parts, so the
+only safe brush is a small slow one, which is why the brush is slow. Following the line lets the
+stroke be swept fast across a dense passage and still take only the part under it.
+
+Continuity is `smartSelect`'s predicate, now exported as `notesAreConnected` and shared with the
+wand so the two can never disagree about what "the same line" means. The difference is what each
+does with it: **the wand floods every connected note; the follow brush walks a single path**,
+choosing one continuation at each step. A unit test asserts both behaviours on the same forked
+fixture, since that contrast is the whole reason the tool exists alongside the wand.
+
+Two decisions worth keeping:
+
+- **Steps are strictly forward (or strictly back) in time.** Allowing `>=` let a stroke step
+  sideways into the other note of a dyad and then carry on down the wrong line — two notes sharing
+  an onset are a chord, not a continuation. A test covers the fork.
+- **The stroke is recomputed from its anchor on every pointer move**, not appended to. That makes
+  it a pure function of (anchor, pointer tick), so dragging back _shortens_ the line rather than
+  stranding notes the pointer has left behind — which an accumulate-only stroke could not undo.
+
+Continuation choice is greedy and local (nearest pitch, then soonest, then note id for
+reproducibility). A global best path over the region would be defensible, but a brush has to
+answer while the pointer moves, and a stroke that re-plans its own past under the cursor would be
+impossible to aim.
+
+The cursor deliberately has no radius ring — the tool covers a contour, not an area, and a ring
+would misstate what the stroke will take. Follow reuses the wand's "Reach" slider as its maximum
+pitch jump, so the control now shows for either tool.
+
+Evidence: `pnpm test` 964/964 (14 new in `followLine.test.ts`, plus the `follow` capability added
+to `viewGeometry.test.ts`'s two expectations); new `e2e/follow-brush.e2e.ts` 6/6, whose fixture
+puts the bass three semitones under the lead so a geometric brush sweeping one would take both.
+`pnpm lint`, `pnpm build`, targeted Prettier clean.
 
 ## Architecture Invariants
 

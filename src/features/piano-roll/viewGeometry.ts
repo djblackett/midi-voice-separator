@@ -46,6 +46,7 @@ export interface ViewCapabilities {
   readonly brush: boolean;
   readonly lasso: boolean;
   readonly wand: boolean;
+  readonly follow: boolean;
   readonly pitchRangeMarkers: boolean;
   readonly verticalAxis: "pitch" | "lanes";
 }
@@ -85,6 +86,7 @@ const COMMON_CAPABILITIES = {
   brush: true,
   lasso: true,
   wand: true,
+  follow: true,
 } as const;
 
 export const PIANO_VIEW_CAPABILITIES: ViewCapabilities = {

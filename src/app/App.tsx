@@ -1194,6 +1194,7 @@ export default function App() {
         case "toolPencil":
         case "toolBrush":
         case "toolLasso":
+        case "toolFollow":
         case "toolWand": {
           const tool: PaintTool =
             command === "toolPencil"
@@ -1202,7 +1203,9 @@ export default function App() {
                 ? "brush"
                 : command === "toolLasso"
                   ? "lasso"
-                  : "wand";
+                  : command === "toolFollow"
+                    ? "follow"
+                    : "wand";
           if (interactionMode === "paint" && paintTool === tool) {
             event.preventDefault();
             setInteractionMode("select");
@@ -5530,8 +5533,34 @@ export default function App() {
                     </svg>
                     <span>Wand</span>
                   </button>
+                  <button
+                    type="button"
+                    className={
+                      paintTool === "follow" ? "paint-tool-button active" : "paint-tool-button"
+                    }
+                    onClick={() => handleSelectPaintTool("follow")}
+                    aria-pressed={paintTool === "follow" ? "true" : "false"}
+                    disabled={
+                      isCompareReadOnly || !supportsPaintTool(currentViewCapabilities, "follow")
+                    }
+                    title="Follow — drag along one melodic line and paint only that line, however dense the texture (F)"
+                  >
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      aria-hidden="true"
+                    >
+                      <path d="M1.5 11.5C4 11.5 4 5 6.5 5s2.5 6.5 5 6.5" strokeLinecap="round" />
+                      <circle cx="14" cy="11.5" r="1.2" fill="currentColor" stroke="none" />
+                    </svg>
+                    <span>Follow</span>
+                  </button>
                 </div>
-                {paintTool === "wand" ? (
+                {paintTool === "follow" || paintTool === "wand" ? (
                   <label
                     className="paint-size-control"
                     title="Max pitch jump (semitones) the wand's phrase fill will cross"
@@ -5666,6 +5695,9 @@ export default function App() {
                   }
                   if (paintTool === "wand") {
                     return `Click a note to paint its connected phrase into ${voiceLabel} — Reach sets the max pitch jump.`;
+                  }
+                  if (paintTool === "follow") {
+                    return `Drag along one line to paint just that line into ${voiceLabel} — Reach sets the max pitch jump it will follow.`;
                   }
                   return `Click or drag to paint notes into ${voiceLabel}.`;
                 })()}
