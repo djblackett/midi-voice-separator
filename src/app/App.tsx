@@ -21,6 +21,12 @@ import {
 } from "../domain/midi/disagreementMap";
 import { buildBarGrid } from "../domain/midi/barGrid";
 import {
+  buildVoiceEvidence,
+  explainAssignmentReason,
+  formatVoiceEvidence,
+  rankVoiceEvidence,
+} from "../domain/midi/assignmentEvidence";
+import {
   buildRepeatPropagation,
   buildRepeatSiteIndex,
   detectRepeatGroups,
@@ -733,6 +739,16 @@ export default function App() {
         : [],
     [displayedProject, voiceOverrides],
   );
+  // Only ever computed for a single selected note, so the O(notes x voices)
+  // scan stays trivial — it is an inspector detail, not a per-frame cost.
+  const rankedVoiceEvidence = useMemo(
+    () =>
+      selectedNote && displayedProject
+        ? rankVoiceEvidence(buildVoiceEvidence(selectedNote, displayedProject))
+        : [],
+    [selectedNote, displayedProject],
+  );
+
   const barGrid = useMemo(
     () =>
       displayedProject
@@ -4527,6 +4543,49 @@ export default function App() {
           ) : (
             <p>{formatSelectedNote(null)}</p>
           )}
+          {selectedNote && displayedProject && rankedVoiceEvidence.length > 0 ? (
+            <details className="assignment-evidence">
+              <summary>Why this voice?</summary>
+              <p className="assignment-evidence-reason">
+                It {explainAssignmentReason(selectedNote.assignmentReason)} (
+                {Math.round(selectedNote.assignmentConfidence * 100)}% confident).
+              </p>
+              <ul className="assignment-evidence-list">
+                {rankedVoiceEvidence.map((entry) => (
+                  <li key={entry.voiceId} className={entry.isCurrent ? "is-current" : undefined}>
+                    <div>
+                      <strong>
+                        {voiceLabelFor(entry.voiceId)}
+                        {entry.isCurrent ? " (current)" : ""}
+                      </strong>
+                      <span>{formatVoiceEvidence(entry, displayedProject.ppq)}</span>
+                    </div>
+                    {entry.isCurrent ? null : (
+                      <button
+                        type="button"
+                        className="secondary-button"
+                        onClick={() => handleAssignNotesToVoice([selectedNote.id], entry.voiceId)}
+                        // A monophonic chiptune voice cannot play two notes
+                        // at once, so this is a hard objection, not a cost.
+                        disabled={entry.wouldOverlap || isCompareReadOnly}
+                        title={
+                          entry.wouldOverlap
+                            ? "That voice is already sounding here"
+                            : `Move to ${voiceLabelFor(entry.voiceId)}`
+                        }
+                      >
+                        Move here
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              <p className="assignment-evidence-caveat">
+                Musical evidence, not the separator&apos;s own scores — it weighs these same
+                features internally, but those weights never leave the backend.
+              </p>
+            </details>
+          ) : null}
           {interactionMode === "repair" ? (
             <div className="review-current-actions" aria-label="Selected-note repair actions">
               <label className="repair-velocity-field">

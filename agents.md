@@ -84,6 +84,10 @@ Primary stack:
   lines.
 - `src/features/piano-roll/hitTest.ts`: piano-roll point and rectangle hit
   testing.
+- `src/domain/midi/assignmentEvidence.ts`: the observable musical features behind a note's voice
+  — pitch distance, gap, channel match, register fit, crossings — for its current voice and every
+  alternative. Mirrors the Rust cost model's feature set but applies **no weights**, and must
+  never be presented as the separator's own scores. See the changelog entry.
 - `src/domain/midi/barGrid.ts`: bar boundaries from the time-signature map. The first place in
   the app that needs the notion of a measure — playback works in ticks and seconds, and the roll
   draws gridlines per beat.
@@ -2474,6 +2478,53 @@ Known limitation: grouping is bar-aligned, so a figure that repeats off the barl
 
 Evidence: `pnpm test` 911/911 (30 new across `barGrid.test.ts` and `repeatGroups.test.ts`); new
 `e2e/repeat-groups.e2e.ts` 5/5. `pnpm lint`, `pnpm build`, targeted Prettier clean.
+
+### "Why this voice?" — assignment evidence
+
+Sixth slice of `MANUAL_ASSIGNMENT_UX_BRAINSTORM.md` (§5.1/§5.2), and the one where **the
+brainstorm's premise was wrong**. It claimed "`assignmentProvenance.ts` is already there", but
+that module is _document-level_ (which strategy/mode produced the project). Per-note, the
+frontend has only `assignmentReason` and `assignmentConfidence`. There are no candidate scores,
+no runner-up, and no weights on this side of the IPC boundary at all.
+
+So the counterfactual the brainstorm led with — "it would have gone to Voice 1 if the pitch
+weight were 15% lower" — **is not implemented, and cannot be without a backend change.** What
+shipped instead, by explicit decision, is the evidence without the arithmetic.
+
+`buildVoiceEvidence` reports the same five features `voice_assignment.rs`'s `score_candidates` is
+built from, unweighted:
+
+| Evidence field     | Rust cost term                              |
+| ------------------ | ------------------------------------------- |
+| `pitchDistance`    | `pitch_distance`                            |
+| `registerDistance` | `register_distance * register_drift_weight` |
+| `gapTicks`         | `normalized_gap * gap_weight`               |
+| `channelMatches`   | `- channel_bonus`                           |
+| `crossingCount`    | `crossing_count * crossing_weight`          |
+
+Sharing the feature set means the evidence is about the right things; reporting it unweighted
+means it cannot misstate a decision the backend actually made. **The UI carries an explicit
+caveat line saying these are not the separator's scores — do not remove it, and do not start
+presenting these numbers as costs.** `REGISTER_ESTABLISHED_NOTE_COUNT` is duplicated here from
+the Rust constant so the register figure matches what the backend was looking at.
+
+`rankVoiceEvidence` orders the list (current first, then playable-before-overlapping, nearest
+pitch, smallest gap). That ordering is this module's own reading aid and is documented as making
+no claim to reproduce the backend's candidate order.
+
+`wouldOverlap` is treated as a hard objection rather than a cost — a monophonic chiptune voice
+cannot play two notes at once — so those rows have their "Move here" disabled.
+
+**If the counterfactual is ever wanted**, the honest route is a new Rust command that replays the
+deterministic assignment with the project's recorded provenance settings and captures the real
+candidate costs at the moment it decided one note ("explain by replay", no duplicated scoring
+logic). Note that GREEDY makes this straightforward while GLOBAL and CONTIG decide by windowed
+search, where "the candidates at decision time" needs its own definition.
+
+Evidence: `pnpm test` 935/935 (24 new in `assignmentEvidence.test.ts`); new
+`e2e/assignment-evidence.e2e.ts` 7/7, whose fixture is built so every figure in the panel can be
+checked by hand. `pnpm lint`, `pnpm build`, targeted Prettier clean; panel confirmed by
+screenshot.
 
 ## Architecture Invariants
 

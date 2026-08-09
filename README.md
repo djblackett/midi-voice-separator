@@ -145,6 +145,15 @@ tracks.
   a selection instead of a paint), "Keep top/bottom line only" (collapses a multi-chord
   selection to its melodic skyline or bass line), and "Assign to" voice swatches that act on
   the whole selection or just the clicked note depending on what's selected.
+- "Why this voice?": with one note selected, the inspector explains its assignment in plain
+  language ("it was the closest continuation by pitch, 90% confident") and lists the musical
+  evidence for its current voice and every alternative — same or different channel, semitones
+  from that voice's last note, the gap, how far outside the voice's established register it
+  falls, and whether the move would cross a voice that is still sounding. Each alternative has a
+  "Move here" button; a voice already sounding at that moment is disabled, since a monophonic
+  chiptune voice cannot play both. These are the same features the separator weighs internally,
+  reported unweighted: they are evidence you can check by ear and eye, **not** the separator's
+  own scores, which never leave the backend.
 - Repeat propagation: chiptune is loop-based, so a correction you make in one bar usually belongs
   in every other place that figure appears. Bars with identical note content are grouped
   automatically, and with corrected notes selected, "Propagate to repeats" copies their

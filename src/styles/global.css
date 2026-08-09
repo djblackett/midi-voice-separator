@@ -593,6 +593,62 @@ button {
   font-size: 13px;
 }
 
+.assignment-evidence {
+  margin-top: 10px;
+  border-top: 1px solid #334155;
+  padding-top: 8px;
+}
+
+.assignment-evidence summary {
+  cursor: pointer;
+  color: #e5e7eb;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.assignment-evidence-reason {
+  margin: 8px 0 0;
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+.assignment-evidence-list {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.assignment-evidence-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border: 1px solid #334155;
+  border-radius: 4px;
+  padding: 6px 8px;
+}
+
+.assignment-evidence-list li.is-current {
+  border-color: #38bdf8;
+}
+
+.assignment-evidence-list li div {
+  display: grid;
+  gap: 2px;
+}
+
+.assignment-evidence-list li span {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.assignment-evidence-caveat {
+  margin: 8px 0 0;
+  color: #64748b;
+  font-size: 11px;
+}
 .smart-fixes-list {
   display: grid;
   gap: 8px;
