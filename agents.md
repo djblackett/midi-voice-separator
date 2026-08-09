@@ -84,6 +84,12 @@ Primary stack:
   lines.
 - `src/features/piano-roll/hitTest.ts`: piano-roll point and rectangle hit
   testing.
+- `src/domain/midi/barGrid.ts`: bar boundaries from the time-signature map. The first place in
+  the app that needs the notion of a measure — playback works in ticks and seconds, and the roll
+  draws gridlines per beat.
+- `src/domain/midi/repeatGroups.ts`: bars whose note content is literally identical, and the
+  propagation of a correction from one copy to the others. The content hash deliberately
+  excludes `voiceId`.
 - `src/domain/midi/disagreementMap.ts`: pure comparison of the current assignment against a
   second separator run, reporting only the notes the two place differently. Voice ids are never
   compared directly — `voiceCorrespondence` matches the two runs' voices by note overlap first,
@@ -2427,6 +2433,47 @@ equivalent case, percussion corresponding by role, and unmatched-voice proposals
 `null`); new `e2e/second-opinion.e2e.ts` 9/9, whose mock deliberately returns a renumbered voice
 space so the specs also prove the correspondence step is load-bearing. `pnpm lint`, `pnpm build`,
 targeted Prettier clean.
+
+### Repeat-group propagation
+
+Fifth slice of `MANUAL_ASSIGNMENT_UX_BRAINSTORM.md` (§1.4). Chiptune is loop-based, so a
+correction made in bars 1-4 usually has a home in the seven other places that figure appears.
+
+`barGrid.ts` derives measures from the time-signature map (new — nothing needed bars before
+this). `repeatGroups.ts` hashes each bar's note content and groups the identical ones.
+
+Two properties carry the feature:
+
+- **The content hash excludes `voiceId`.** Voice assignment is exactly what differs between two
+  copies of a figure, so including it would mean two bars stopped being a repeat the moment you
+  corrected one of them — precisely when the offer becomes useful.
+- **Correspondence is positional, not nearest-match.** Equal hashes mean equal canonical tuple
+  lists, so index `i` refers to the same musical note in every bar of the group. Propagation is
+  therefore exact rather than a guess, which is what makes a bulk action safe to offer.
+
+Safety rules: a counterpart the user has already corrected is skipped and counted, never
+overwritten — a bulk action must not destroy considered work; and a counterpart that is itself
+in the source selection is skipped, so correcting two copies at once cannot have them fight.
+Counterparts already in the right voice _are_ included, because assigning records an override
+that locks them, and "apply this everywhere" plainly means the other copies should be pinned
+rather than left for a future re-run to undo.
+
+Applied per distinct voice, so the common case (spreading one voice) is one undo step; spreading
+several costs one step per voice, which is the honest price of reusing the ordinary reassignment
+path instead of inventing a compound command.
+
+**Two things from the brainstorm were deliberately not built.** The arrangement strip (`A A B A'`
+above the ruler) is orientation, not capability. And near-repeats — same rhythm, transposed pitch,
+matched by interval sequence — are a second tier that only pays off once exact repeats are
+exhausted. Also worth recording: the brainstorm predicted this and arpeggio detection would share
+"a canonical hash over a run of notes". They did not. Arpeggios needed autocorrelation over a
+pitch _sequence_; repeats need a hash of a note-tuple _multiset_ in a fixed window. The
+prediction was wrong and no primitive was forced into being.
+
+Known limitation: grouping is bar-aligned, so a figure that repeats off the barline is missed.
+
+Evidence: `pnpm test` 911/911 (30 new across `barGrid.test.ts` and `repeatGroups.test.ts`); new
+`e2e/repeat-groups.e2e.ts` 5/5. `pnpm lint`, `pnpm build`, targeted Prettier clean.
 
 ## Architecture Invariants
 

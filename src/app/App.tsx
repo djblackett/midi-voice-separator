@@ -19,6 +19,15 @@ import {
   formatDisagreementSummary,
   type DisagreementSide,
 } from "../domain/midi/disagreementMap";
+import { buildBarGrid } from "../domain/midi/barGrid";
+import {
+  buildRepeatPropagation,
+  buildRepeatSiteIndex,
+  detectRepeatGroups,
+  formatRepeatPropagationOffer,
+  formatRepeatStructureSummary,
+  propagationByVoice,
+} from "../domain/midi/repeatGroups";
 import { MidiImportButton } from "../features/midi-import/MidiImportButton";
 import { selectAndImportMidi } from "../features/midi-import/importMidi";
 import { selectExternalComparisonMidi } from "../features/midi-import/selectExternalComparisonMidi";
@@ -724,6 +733,39 @@ export default function App() {
         : [],
     [displayedProject, voiceOverrides],
   );
+  const barGrid = useMemo(
+    () =>
+      displayedProject
+        ? buildBarGrid({
+            ppq: displayedProject.ppq,
+            timeSignatures: displayedProject.timeSignatures,
+            durationTicks: displayedProject.durationTicks,
+          })
+        : [],
+    [displayedProject],
+  );
+
+  // Grouped on note content only, never on voice — two copies of a figure
+  // must stay a repeat after one of them has been corrected, or the offer
+  // to propagate would vanish exactly when it became useful.
+  const repeatGroups = useMemo(
+    () => (displayedProject ? detectRepeatGroups(displayedProject.notes, barGrid) : []),
+    [displayedProject, barGrid],
+  );
+  const repeatSiteIndex = useMemo(() => buildRepeatSiteIndex(repeatGroups), [repeatGroups]);
+
+  const repeatPropagation = useMemo(() => {
+    if (!displayedProject || selectedNoteIds.size === 0) {
+      return null;
+    }
+    return buildRepeatPropagation({
+      sourceNoteIds: [...selectedNoteIds],
+      assignments: new Map(displayedProject.notes.map((note) => [note.id, note.voiceId])),
+      siteIndex: repeatSiteIndex,
+      lockedNoteIds: new Set(Object.keys(voiceOverrides)),
+    });
+  }, [displayedProject, selectedNoteIds, repeatSiteIndex, voiceOverrides]);
+
   /**
    * Derived, never stored. Accepting a proposal edits `displayedProject`,
    * which re-derives this, which drops that note out of the queue — so the
@@ -3126,6 +3168,28 @@ export default function App() {
     handleStepDisagreement(1);
   }
 
+  /**
+   * Applies the selection's assignment to the same notes in every other
+   * copy of their repeated bars.
+   *
+   * Batched one call per distinct voice, so a propagation that spreads a
+   * single voice — the common case — is one undo step. Spreading several
+   * voices at once costs one step per voice, which is the honest cost of
+   * reusing the ordinary reassignment path rather than inventing a
+   * compound command for it.
+   */
+  function handlePropagateRepeats() {
+    if (!repeatPropagation || repeatPropagation.targets.length === 0 || isCompareReadOnly) {
+      return;
+    }
+    for (const batch of propagationByVoice(repeatPropagation)) {
+      applyNoteReassignment(batch.noteIds, batch.voiceId);
+    }
+    setSelectedNoteIds(
+      (current) => new Set([...current, ...repeatPropagation.targets.map((t) => t.noteId)]),
+    );
+  }
+
   function handleSelectAllDisagreements() {
     if (!disagreementMap) {
       return;
@@ -3623,6 +3687,39 @@ export default function App() {
           ) : (
             <p className="smart-fixes-empty">No obvious correction suggestions for this file.</p>
           )}
+        </section>
+      ) : null}
+      {displayedProject ? (
+        <section className="repeat-groups" aria-label="Repeated figures">
+          <div className="second-opinion-header">
+            <h2>Repeats</h2>
+            <span>{formatRepeatStructureSummary(repeatGroups, barGrid.length)}</span>
+          </div>
+          {repeatGroups.length > 0 ? (
+            <div className="second-opinion-verdict">
+              <span>
+                {selectedNoteIds.size === 0
+                  ? "Select corrected notes inside a repeated bar to copy their assignment to every other copy."
+                  : repeatPropagation
+                    ? formatRepeatPropagationOffer(repeatPropagation)
+                    : ""}
+              </span>
+              <div className="second-opinion-actions">
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={handlePropagateRepeats}
+                  disabled={
+                    !repeatPropagation ||
+                    repeatPropagation.targets.length === 0 ||
+                    isCompareReadOnly
+                  }
+                >
+                  Propagate to repeats
+                </button>
+              </div>
+            </div>
+          ) : null}
         </section>
       ) : null}
       {displayedProject ? (

@@ -145,6 +145,13 @@ tracks.
   a selection instead of a paint), "Keep top/bottom line only" (collapses a multi-chord
   selection to its melodic skyline or bass line), and "Assign to" voice swatches that act on
   the whole selection or just the clicked note depending on what's selected.
+- Repeat propagation: chiptune is loop-based, so a correction you make in one bar usually belongs
+  in every other place that figure appears. Bars with identical note content are grouped
+  automatically, and with corrected notes selected, "Propagate to repeats" copies their
+  assignment to the same notes in every other copy — reported as "Apply to 8 notes across 2 other
+  bars" before you commit. Notes you had already corrected elsewhere are left alone rather than
+  overwritten, and counted so you know it happened. Grouping is by exact content and bar-aligned:
+  a figure that repeats off the barline, or that returns transposed, is not matched.
 - Second opinion: run the separator a second way (any strategy and search mode) and review only
   the notes the two runs place differently — usually a small fraction of the file, and a better
   work queue than the flagged list, because confidence is the algorithm's own report under one

@@ -325,6 +325,7 @@ button {
 .voice-diagnostics,
 .smart-fixes,
 .second-opinion,
+.repeat-groups,
 .range-rules,
 .editor-snapshots,
 .diff-summary,
@@ -507,6 +508,7 @@ button {
 .voice-diagnostics,
 .smart-fixes,
 .second-opinion,
+.repeat-groups,
 .range-rules,
 .editor-snapshots,
 .diff-summary {
@@ -517,6 +519,7 @@ button {
 .voice-legend h2,
 .smart-fixes h2,
 .second-opinion h2,
+.repeat-groups h2,
 .range-rules h2,
 .editor-snapshots h2,
 .diff-summary h2 {
