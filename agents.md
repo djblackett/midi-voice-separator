@@ -78,6 +78,9 @@ Primary stack:
   (the wand's flood fill over time-adjacent, pitch-near notes; reach
   constants/clamp). Behind the double-click gestures, the right-click
   context menu, and the wand paint tool.
+- `src/features/piano-roll/paintMask.ts`: which notes a stroke may alter, independent of what it
+  covers, plus the cursor-badge string. Every paint tool routes its reached notes through
+  `partitionForPaint`, so protection cannot depend on which tool is selected.
 - `src/features/piano-roll/followLine.ts`: the follow brush's walk — one connected melodic line
   through an anchor, bounded by the stroke's tick window. Shares `smartSelect`'s
   `notesAreConnected` with the wand; the difference is that the wand floods every connected note
@@ -2623,6 +2626,50 @@ Evidence: `pnpm test` 964/964 (14 new in `followLine.test.ts`, plus the `follow`
 to `viewGeometry.test.ts`'s two expectations); new `e2e/follow-brush.e2e.ts` 6/6, whose fixture
 puts the bass three semitones under the lead so a geometric brush sweeping one would take both.
 `pnpm lint`, `pnpm build`, targeted Prettier clean.
+
+### Paint masks and the cursor badge
+
+Ninth slice of `MANUAL_ASSIGNMENT_UX_BRAINSTORM.md` (§2.4 and §2.7).
+
+**Why the brush was slow.** A big brush is fast but dangerous — it sweeps up hand-corrected work
+along with what you meant — so people use a small brush, and a small brush is slow. Protecting
+what has already been decided is what makes a big brush safe, and safety is what makes it fast.
+This is Photoshop's "lock transparent pixels": not a change to where the tool reaches, but to what
+it may alter once it gets there.
+
+Two rails, both in `PaintMask`:
+
+- `protectLocked` (**on by default**) skips notes the user has manually corrected. A bulk gesture
+  silently overwriting a considered decision is the failure this exists to prevent.
+- `onlyFlagged` (off by default) skips notes the separator was confident about, turning the brush
+  into a tool for sweeping the uncertain regions only. Off by default because it is a deliberate
+  narrowing, not a safety rail.
+
+`partitionForPaint` is the single choke point: pencil, brush, lasso, wand and follow all route
+their reached notes through `takePaintable` in `PianoRoll.tsx`, so protection can never depend on
+which tool happens to be selected. Note that **the wand and follow still compute over the full
+note list and filter the result** — masking their _candidates_ would let a protected note in the
+middle of a phrase cut the fill short instead of being stepped over.
+
+Notes already in the active voice, and notes the stroke has already taken, are counted as neither
+paintable nor protected: reporting them would make the badge alarming about notes that were never
+at risk.
+
+The badge (`+14 → Lead · 3 protected`) is drawn beside the cursor because that is where the eye
+already is mid-stroke — a count in the toolbar is read after the gesture, which is exactly too
+late to shorten it. It flips to the cursor's left near the right edge so it is never clipped.
+
+**Layout hazard, again.** The paint toolbar sits above the roll and grows when paint mode is
+entered; these checkboxes made it grow slightly more. That cost an hour: a throwaway diagnostic
+spec captured the canvas box _before_ entering paint mode, so every subsequent pointer coordinate
+missed the roll entirely, and the empty overlay looked exactly like a broken feature. It was the
+diagnostic that was wrong, not the app — but the same trap is live for any spec that caches a
+canvas box across a mode change. Re-read the box after anything that changes the toolbar.
+
+Evidence: `pnpm test` 980/980 (16 new in `paintMask.test.ts`); new `e2e/paint-mask.e2e.ts` 5/5,
+including the wand crossing a protected note without cutting its fill short; badge and the
+skipped-note gap confirmed by screenshot. `pnpm test:e2e --workers=1` 229 passed. `pnpm lint`,
+`pnpm build`, targeted Prettier clean.
 
 ## Architecture Invariants
 

@@ -145,6 +145,15 @@ tracks.
   a selection instead of a paint), "Keep top/bottom line only" (collapses a multi-chord
   selection to its melodic skyline or bass line), and "Assign to" voice swatches that act on
   the whole selection or just the clicked note depending on what's selected.
+- Paint protection: two checkboxes in the paint toolbar decide what a stroke is allowed to alter,
+  independently of what it covers. "Protect corrected" (on by default) leaves notes you have
+  already fixed by hand untouched however wide the stroke, and "Flagged only" restricts painting
+  to notes the separator was unsure about. This is what makes a big brush usable: without it a
+  fast stroke sweeps up your own earlier work, so the only safe brush is a small slow one. Both
+  rails apply to every paint tool, and the wand and follow brush still reach across a protected
+  note rather than stopping at it. While you paint, a badge follows the cursor reading
+  `+14 → Lead · 3 protected`, so you can see what the stroke is taking while there is still time
+  to shorten it rather than discovering it afterwards.
 - Follow-line brush (`F`): a fifth paint tool that follows the melody instead of a radius. The
   ordinary brush takes every note inside a circle, which over a dense texture means a brush wide
   enough to be quick catches every part at once — so the only safe brush is a small, slow one.

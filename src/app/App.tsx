@@ -20,6 +20,7 @@ import {
   type DisagreementSide,
 } from "../domain/midi/disagreementMap";
 import { buildBarGrid } from "../domain/midi/barGrid";
+import { DEFAULT_PAINT_MASK, type PaintMask } from "../features/piano-roll/paintMask";
 import {
   buildVoiceEvidence,
   explainAssignmentReason,
@@ -362,6 +363,7 @@ export default function App() {
   const [isConfidenceHeatOn, setIsConfidenceHeatOn] = useState(false);
   const [showArpeggioFigures, setShowArpeggioFigures] = useState(false);
   const [showVoiceThreads, setShowVoiceThreads] = useState(false);
+  const [paintMask, setPaintMask] = useState<PaintMask>(DEFAULT_PAINT_MASK);
   // The second opinion keeps only the *alternative run's* assignment, never
   // a computed diff: the map itself is derived below, so accepting a
   // proposal re-derives it and that note drops out of the queue on its own.
@@ -750,6 +752,12 @@ export default function App() {
         : [],
     [displayedProject, voiceOverrides],
   );
+  /** Manual corrections, as the paint mask's `protectLocked` rail reads them. */
+  const lockedNoteIdsForPaint = useMemo(
+    () => new Set(Object.keys(voiceOverrides)),
+    [voiceOverrides],
+  );
+
   const scopedResolvePlan = useMemo(
     () =>
       buildScopedResolvePlan({
@@ -2518,6 +2526,8 @@ export default function App() {
           onAuditionNotes={editable ? handleAuditionNotes : () => {}}
           confidenceHeatmap={isConfidenceHeatOn}
           showArpeggioFigures={showArpeggioFigures}
+          paintMask={paintMask}
+          lockedNoteIds={lockedNoteIdsForPaint}
           showVoiceThreads={showVoiceThreads}
           pitchMarkers={isReferencePane ? [] : pitchMarkers}
           onPitchMarkersChange={editable ? setPitchMarkers : () => {}}
@@ -5560,6 +5570,34 @@ export default function App() {
                     <span>Follow</span>
                   </button>
                 </div>
+                <div className="paint-mask-controls" aria-label="Paint protection">
+                  <label title="Leave notes you have already corrected by hand untouched, however wide the stroke">
+                    <input
+                      type="checkbox"
+                      checked={paintMask.protectLocked}
+                      onChange={(event) =>
+                        setPaintMask((current) => ({
+                          ...current,
+                          protectLocked: event.target.checked,
+                        }))
+                      }
+                    />
+                    Protect corrected
+                  </label>
+                  <label title="Paint only notes the separator was unsure about, leaving confident ones alone">
+                    <input
+                      type="checkbox"
+                      checked={paintMask.onlyFlagged}
+                      onChange={(event) =>
+                        setPaintMask((current) => ({
+                          ...current,
+                          onlyFlagged: event.target.checked,
+                        }))
+                      }
+                    />
+                    Flagged only
+                  </label>
+                </div>
                 {paintTool === "follow" || paintTool === "wand" ? (
                   <label
                     className="paint-size-control"
@@ -5767,6 +5805,8 @@ export default function App() {
               }
               confidenceHeatmap={isConfidenceHeatOn}
               showArpeggioFigures={showArpeggioFigures}
+              paintMask={paintMask}
+              lockedNoteIds={lockedNoteIdsForPaint}
               showVoiceThreads={showVoiceThreads}
               pitchMarkers={singleComparisonPane.kind === "reference" ? [] : pitchMarkers}
               onPitchMarkersChange={

@@ -18,6 +18,8 @@ export interface PaintOverlayFrame {
   antsPhase: number;
   /** 0..1 opacity of the brush-size HUD bubble shown while resizing. */
   sizeHudOpacity: number;
+  /** Running stroke tally drawn beside the cursor, or null when not painting. */
+  badge?: string | null;
 }
 
 const NO_VOICE_COLOR = "#94a3b8";
@@ -180,6 +182,44 @@ function drawFollowCursor(
   context.fill();
 }
 
+/**
+ * The running stroke tally, pinned beside the cursor.
+ *
+ * At the cursor rather than in a panel because that is where the eye
+ * already is mid-stroke — a count in the toolbar is read after the gesture,
+ * which is exactly too late to shorten it.
+ */
+function drawStrokeBadge(
+  context: CanvasRenderingContext2D,
+  cursor: Point,
+  text: string,
+  voiceColor: string | null,
+  canvasWidth: number,
+): void {
+  context.font = "11px system-ui";
+  const textWidth = context.measureText(text).width;
+  const paddingX = 6;
+  const boxWidth = textWidth + paddingX * 2;
+  const boxHeight = 18;
+  // Flips to the cursor's left near the right edge so the badge is never
+  // clipped by the canvas.
+  const left = cursor.x + 14 + boxWidth > canvasWidth ? cursor.x - 14 - boxWidth : cursor.x + 14;
+  const top = cursor.y - boxHeight - 6;
+
+  context.fillStyle = HALO_COLOR;
+  context.strokeStyle = voiceColor ?? NO_VOICE_COLOR;
+  context.lineWidth = 1;
+  context.beginPath();
+  context.roundRect(left, top, boxWidth, boxHeight, 4);
+  context.fill();
+  context.stroke();
+
+  context.fillStyle = "#e5e7eb";
+  context.textBaseline = "middle";
+  context.fillText(text, left + paddingX, top + boxHeight / 2);
+  context.textBaseline = "alphabetic";
+}
+
 function drawWandCursor(
   context: CanvasRenderingContext2D,
   cursor: Point,
@@ -315,5 +355,9 @@ export function drawPaintOverlay(
     drawFollowCursor(context, frame.cursor, frame.voiceColor);
   } else {
     drawLassoCursor(context, frame.cursor, frame.voiceColor);
+  }
+
+  if (frame.badge) {
+    drawStrokeBadge(context, frame.cursor, frame.badge, frame.voiceColor, width);
   }
 }

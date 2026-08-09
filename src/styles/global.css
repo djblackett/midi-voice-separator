@@ -593,6 +593,26 @@ button {
   font-size: 13px;
 }
 
+.paint-mask-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.paint-mask-controls label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #94a3b8;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.paint-mask-controls input {
+  margin: 0;
+  cursor: pointer;
+}
 .scoped-resolve {
   margin-top: 10px;
   border-top: 1px solid #334155;

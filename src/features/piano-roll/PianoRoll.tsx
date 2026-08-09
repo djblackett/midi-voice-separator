@@ -39,7 +39,7 @@ import {
   type LaneViewportContext,
   type LaneViewportWindow,
 } from "./laneViewport";
-import { resolvePencilPaintAnchor, resolveWandPaintTarget, shouldPaintNote } from "./paint";
+import { resolvePencilPaintAnchor, resolveWandPaintTarget } from "./paint";
 import {
   clampMovePreviewDelta,
   clampResizePreviewDelta,
@@ -68,6 +68,12 @@ import {
   selectTopLine,
 } from "./smartSelect";
 import { followStrokeNotes, type FollowStroke } from "./followLine";
+import {
+  DEFAULT_PAINT_MASK,
+  formatPaintBadge,
+  partitionForPaint,
+  type PaintMask,
+} from "./paintMask";
 import { buildVoiceThreadSegments } from "./voiceThreads";
 import {
   defaultPitchViewportWindow,
@@ -151,6 +157,10 @@ interface PianoRollProps {
   onSelectVoice?: (voiceId: string) => void;
   /** DAW-style audition: fired with the notes a click/paint gesture touched. */
   onAuditionNotes?: (notes: MidiNote[]) => void;
+  /** Which notes a paint stroke may alter, independent of what it covers. */
+  paintMask?: PaintMask;
+  /** Note ids the user has manually corrected; the `protectLocked` rail reads this. */
+  lockedNoteIds?: ReadonlySet<string>;
   /** When true, note colors show assignment confidence instead of voice. */
   confidenceHeatmap?: boolean;
   /** When true, detected arpeggio figures get a labelled slab behind them. */
@@ -200,6 +210,8 @@ interface PianoRollProps {
   linkedLaneReveal?: LinkedLaneRevealRequest | null;
 }
 
+const EMPTY_LOCKED_NOTE_IDS: ReadonlySet<string> = new Set();
+
 export function PianoRoll({
   project,
   selectedNoteIds,
@@ -220,6 +232,8 @@ export function PianoRoll({
   onAssignNotes = () => {},
   onSelectVoice = () => {},
   onAuditionNotes = () => {},
+  paintMask = DEFAULT_PAINT_MASK,
+  lockedNoteIds = EMPTY_LOCKED_NOTE_IDS,
   confidenceHeatmap = false,
   showArpeggioFigures = false,
   showVoiceThreads = false,
@@ -374,6 +388,8 @@ export function PianoRoll({
   const lassoPathRef = useRef<Point[]>([]);
   const lastBrushPointRef = useRef<Point | null>(null);
   const followStrokeRef = useRef<FollowStroke | null>(null);
+  // Notes this stroke reached but was not allowed to alter, for the badge.
+  const protectedNoteIdsRef = useRef<Set<string>>(new Set());
   const sizeHudUntilRef = useRef(0);
   const previousBrushRadiusRef = useRef(brushRadius);
   const onBrushRadiusChangeRef = useRef(onBrushRadiusChange);
@@ -859,6 +875,27 @@ export function PianoRoll({
    * from `from` to `to` to the in-progress stroke, live-previewing on the
    * main canvas when membership changed.
    */
+  /**
+   * The single place a stroke decides what it is allowed to alter. Every
+   * tool routes its reached notes through here, so protection can never
+   * depend on which tool happens to be selected.
+   */
+  function takePaintable(candidates: readonly MidiNote[]): MidiNote[] {
+    if (!activeVoiceId) {
+      return [];
+    }
+    const { paintable, protectedNotes } = partitionForPaint(
+      candidates,
+      activeVoiceId,
+      new Set(paintedNoteIdsRef.current.keys()),
+      { mask: paintMask, lockedNoteIds },
+    );
+    for (const note of protectedNotes) {
+      protectedNoteIdsRef.current.add(note.id);
+    }
+    return paintable;
+  }
+
   function stampBrush(from: Point, to: Point, erase: boolean) {
     if (!activeVoiceId) {
       return;
@@ -870,23 +907,23 @@ export function PianoRoll({
       interactionProject?.notes ?? [],
       viewGeometry,
     );
-    const alreadyPainted = new Set(paintedNoteIdsRef.current.keys());
-    const newlyPainted: MidiNote[] = [];
-    let changed = false;
-    for (const note of hits) {
-      if (erase) {
-        changed = paintedNoteIdsRef.current.delete(note.id) || changed;
-      } else if (shouldPaintNote(note, activeVoiceId, alreadyPainted)) {
-        paintedNoteIdsRef.current.set(note.id, activeVoiceId);
-        alreadyPainted.add(note.id);
-        newlyPainted.push(note);
-        changed = true;
+    if (erase) {
+      let erased = false;
+      for (const note of hits) {
+        erased = paintedNoteIdsRef.current.delete(note.id) || erased;
       }
+      if (erased) {
+        redrawCanvas();
+      }
+      return;
     }
-    if (changed) {
-      redrawCanvas();
+
+    const newlyPainted = takePaintable(hits);
+    for (const note of newlyPainted) {
+      paintedNoteIdsRef.current.set(note.id, activeVoiceId);
     }
     if (newlyPainted.length > 0) {
+      redrawCanvas();
       auditionThrottled([newlyPainted[0]]);
     }
   }
@@ -911,14 +948,14 @@ export function PianoRoll({
     if (!target || paintedNoteIdsRef.current.has(target.anchor.id)) {
       return;
     }
-    let changed = false;
-    for (const phraseNote of target.phrase) {
-      if (phraseNote.voiceId !== activeVoiceId && !paintedNoteIdsRef.current.has(phraseNote.id)) {
-        paintedNoteIdsRef.current.set(phraseNote.id, activeVoiceId);
-        changed = true;
-      }
+    // The flood still runs over every note, so a protected note in the
+    // middle of a phrase does not cut the fill short — it is simply left
+    // as it was while the rest of the phrase fills around it.
+    const newlyPainted = takePaintable(target.phrase);
+    for (const phraseNote of newlyPainted) {
+      paintedNoteIdsRef.current.set(phraseNote.id, activeVoiceId);
     }
-    if (changed) {
+    if (newlyPainted.length > 0) {
       redrawCanvas();
       // The anchor, not the whole phrase — one blip tells you the fill
       // landed; a full run would replay the melody on every click.
@@ -948,11 +985,19 @@ export function PianoRoll({
       maxPitchJumpSemitones: wandReach,
     });
 
+    // Recomputed from scratch each move, so the mask is re-applied rather
+    // than inherited from an earlier frame — a rail toggled mid-stroke
+    // takes effect on the next pointer move.
+    const { paintable, protectedNotes } = partitionForPaint(line, activeVoiceId, new Set(), {
+      mask: paintMask,
+      lockedNoteIds,
+    });
+    for (const note of protectedNotes) {
+      protectedNoteIdsRef.current.add(note.id);
+    }
     const next = new Map<string, string>();
-    for (const note of line) {
-      if (note.voiceId !== activeVoiceId) {
-        next.set(note.id, activeVoiceId);
-      }
+    for (const note of paintable) {
+      next.set(note.id, activeVoiceId);
     }
     if (next.size === paintedNoteIdsRef.current.size) {
       let identical = true;
@@ -989,11 +1034,18 @@ export function PianoRoll({
       interactionProject?.notes ?? [],
       viewGeometry,
     );
+    // Like follow, the lasso recomputes its whole preview each move, so the
+    // mask is re-applied rather than inherited from an earlier frame.
+    const { paintable, protectedNotes } = partitionForPaint(enclosed, activeVoiceId, new Set(), {
+      mask: paintMask,
+      lockedNoteIds,
+    });
+    for (const note of protectedNotes) {
+      protectedNoteIdsRef.current.add(note.id);
+    }
     const next = new Map<string, string>();
-    for (const note of enclosed) {
-      if (note.voiceId !== activeVoiceId) {
-        next.set(note.id, activeVoiceId);
-      }
+    for (const note of paintable) {
+      next.set(note.id, activeVoiceId);
     }
     const current = paintedNoteIdsRef.current;
     const changed = next.size !== current.size || [...next.keys()].some((id) => !current.has(id));
@@ -1058,6 +1110,10 @@ export function PianoRoll({
     const voiceColor = activeVoiceId
       ? getVoiceFillColor(presentationKeyByVoiceId.get(activeVoiceId) ?? activeVoiceId)
       : null;
+    const activeVoiceLabel = activeVoiceId
+      ? (interactionProject?.voices.find((voice) => voice.id === activeVoiceId)?.label ??
+        activeVoiceId)
+      : null;
     function drawFrame(time: number) {
       if (overlayContext) {
         drawPaintOverlay(overlayContext, canvasSize.width, canvasSize.height, {
@@ -1071,6 +1127,13 @@ export function PianoRoll({
             0,
             Math.min(1, (sizeHudUntilRef.current - performance.now()) / 300),
           ),
+          badge: isPaintingRef.current
+            ? formatPaintBadge(
+                paintedNoteIdsRef.current.size,
+                protectedNoteIdsRef.current.size,
+                activeVoiceLabel ?? "voice",
+              )
+            : null,
         });
       }
       rafId = requestAnimationFrame(drawFrame);
@@ -1441,6 +1504,7 @@ export function PianoRoll({
       }
       isPaintingRef.current = true;
       paintedNoteIdsRef.current = new Map();
+      protectedNoteIdsRef.current = new Set();
       if (paintTool === "brush") {
         lastBrushPointRef.current = point;
         stampBrush(point, point, event.altKey);
@@ -1460,10 +1524,11 @@ export function PianoRoll({
         stampFollow(point);
       } else {
         const note = resolvePencilPaintAnchor(point, interactionProject?.notes ?? [], viewGeometry);
-        if (note && shouldPaintNote(note, activeVoiceId, new Set())) {
-          paintedNoteIdsRef.current.set(note.id, activeVoiceId);
+        const [painted] = takePaintable(note ? [note] : []);
+        if (painted) {
+          paintedNoteIdsRef.current.set(painted.id, activeVoiceId);
           redrawCanvas();
-          auditionThrottled([note]);
+          auditionThrottled([painted]);
         }
       }
       return;
@@ -1508,13 +1573,11 @@ export function PianoRoll({
         }
       } else {
         const note = resolvePencilPaintAnchor(point, interactionProject?.notes ?? [], viewGeometry);
-        if (
-          note &&
-          shouldPaintNote(note, activeVoiceId, new Set(paintedNoteIdsRef.current.keys()))
-        ) {
-          paintedNoteIdsRef.current.set(note.id, activeVoiceId);
+        const [painted] = takePaintable(note ? [note] : []);
+        if (painted) {
+          paintedNoteIdsRef.current.set(painted.id, activeVoiceId);
           redrawCanvas();
-          auditionThrottled([note]);
+          auditionThrottled([painted]);
         }
       }
       return;
