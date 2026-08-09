@@ -80,6 +80,11 @@ Primary stack:
   context menu, and the wand paint tool.
 - `src/features/piano-roll/hitTest.ts`: piano-roll point and rectangle hit
   testing.
+- `src/domain/midi/arpeggioFigures.ts`: pure detection of the chiptune fake-chord idiom — a
+  single channel cycling through 2-4 pitches — plus `describeChord` for the implied harmony.
+  Groups by `(sourceTrackIndex, channel)` first, since only within a channel does "these notes
+  never overlap" evidence a single line. Deliberately tuned to prefer false negatives; see the
+  changelog entry for why.
 - `src/domain/midi/noteEdits.ts`, `noteTransforms.ts`, and `noteContentDiff.ts`: sparse content
   correction state, semantic transformations, and same-lineage content diffs. Do not mutate base
   `MidiProject.notes` or introduce a second materialization path.
@@ -2288,6 +2293,51 @@ express without shifting every count assertion in it. `pnpm lint`, `pnpm build`,
 targeted Prettier clean. `pnpm test:e2e e2e/smart-select.e2e.ts` 6 passed, 1
 failed — `smart-select.e2e.ts:223` again, **re-verified as pre-existing by
 stashing `src/` and reproducing the identical failure on the clean tree**.
+
+### Arpeggio figure detection
+
+Second slice of `MANUAL_ASSIGNMENT_UX_BRAINSTORM.md` (§1.2). The chiptune fake chord — one
+hardware channel alternating between 2-4 pitches faster than the ear separates them — is a
+single musical object that the separator shreds into three voices, after which
+`voiceDiagnostics.countLargeLeaps` flags it as suspicious for exactly the wrong reason.
+
+`detectArpeggioFigures(notes, { ppq })` in `src/domain/midi/arpeggioFigures.ts` runs over **all**
+notes regardless of voice — the figure worth finding is the one already split up, so grouping by
+current assignment would hide the cases this exists to surface. The pipeline is: group by
+`(sourceTrackIndex, channel)` → maximal monophonic runs of short notes → split wherever the pulse
+changes → smallest repeating pitch period in {2, 3, 4}.
+
+Three things worth knowing before touching the thresholds:
+
+- **The pulse tolerance must be relative, not absolute.** An absolute 32nd-note tolerance
+  (`ppq/8` = 60 ticks at 480) cannot tell sixteenths (120) from triplet eighths (160), because
+  the 40-tick difference falls inside it. It is now a ratio (0.15) with a 2-tick floor.
+- **The period counts positions, not pitches.** An earlier version required
+  `distinctPitches === period`, which rejected Alberti bass (C-G-E-G: period 4 over three
+  pitches) outright. Minimality comes free from trying periods in ascending order; the distinct
+  count is bounded separately (2 to `maxDistinctPitches`) purely to reject a repeated single
+  pitch and to keep melodic sequences out.
+- **Every threshold prefers false negatives.** A missed figure costs one manual selection; a
+  hallucinated one invites the user to merge unrelated notes into one voice. A file that puts
+  every part on channel 0 therefore yields nothing rather than guesses.
+
+Surfaces: a `Arpeggios: on/off` toolbar toggle and bare `A` (`Alt+A` remains "Edit side A" — the
+registry matches modifiers explicitly, so they cannot collide), drawing a translucent labelled
+slab _behind_ the notes in `drawPianoRoll`; and a context-menu `Select arpeggio · C major (12)`
+that selects the whole figure across whatever voices it currently spans, so it can be assigned
+into one in a single undoable step.
+
+**Gotcha this cost an hour of not noticing:** `PianoRoll.tsx`'s redraw `useEffect` has a manual
+dependency list, and a new draw input added to `drawCurrentView` **must** be added to it. The
+first working build detected figures, wired the toggle, and passed every test while rendering
+nothing at all, because toggling state never triggered a repaint. No test can catch this — the
+e2e suite cannot see canvas pixels. Verify a new overlay with a real screenshot.
+
+Evidence: `pnpm test` 851/851 (25 new in `arpeggioFigures.test.ts`, covering period 2/3/4,
+Alberti, partial trailing cycles, scale/trill/single-pitch rejection, pulse changes, chord
+interruption, per-channel and per-track separation, and chord naming); new
+`e2e/arpeggio-figures.e2e.ts` 6/6; slab rendering confirmed by screenshot. `pnpm lint`,
+`pnpm build`, targeted Prettier clean.
 
 ## Architecture Invariants
 

@@ -22,6 +22,7 @@ export type KeyboardCommandId =
   | "brushSmaller"
   | "brushLarger"
   | "toggleConfidenceHeat"
+  | "toggleArpeggioFigures"
   | "assignVoice1"
   | "assignVoice2"
   | "assignVoice3"
@@ -395,6 +396,18 @@ const COMMAND_SPECS: readonly CommandSpec[] = [
     id: "toggleConfidenceHeat",
     chord: { key: "h", ctrlOrMeta: false, alt: false },
     label: "Toggle the confidence heatmap",
+    group: "View",
+    requiresProject: true,
+    requiresEditable: true,
+    mutating: false,
+  },
+  {
+    // Bare `A`; `Alt+A` remains "Edit side A". The registry matches
+    // modifiers explicitly, so the two cannot collide, and the cheatsheet
+    // lists both chords side by side.
+    id: "toggleArpeggioFigures",
+    chord: { key: "a", ctrlOrMeta: false, alt: false },
+    label: "Toggle arpeggio figures",
     group: "View",
     requiresProject: true,
     requiresEditable: true,

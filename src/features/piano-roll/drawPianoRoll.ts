@@ -1,3 +1,4 @@
+import type { ArpeggioFigure } from "../../domain/midi/arpeggioFigures";
 import {
   LOW_CONFIDENCE_THRESHOLD,
   type MidiNote,
@@ -349,6 +350,7 @@ export function drawPianoRoll(
   conflictNoteIds: ReadonlySet<string> = new Set(),
   timeRangeSelection: TickWindow | null = null,
   presentationKeyByVoiceId: ReadonlyMap<string, string> = new Map(),
+  arpeggioFigures: readonly ArpeggioFigure[] = [],
 ): void {
   context.clearRect(0, 0, viewport.width, viewport.height);
   context.fillStyle = "#111827";
@@ -426,6 +428,7 @@ export function drawPianoRoll(
   context.beginPath();
   context.rect(gutterWidth, 0, Math.max(0, viewport.width - gutterWidth), viewport.height);
   context.clip();
+  drawArpeggioFigures(context, rollViewport, gutterWidth, rowHeight, arpeggioFigures);
   for (const note of sortedNotes) {
     const rect = geometry.noteRect(note);
     if (!rect) {
@@ -662,6 +665,58 @@ function drawPlayhead(
   context.lineTo(x, height);
   context.stroke();
   context.lineWidth = 1;
+}
+
+/**
+ * A translucent slab behind each detected arpeggio figure, spanning its
+ * ticks and its pitch range, labelled with the harmony it implies.
+ *
+ * Drawn *behind* the notes so the individual notes still read normally —
+ * the slab adds the grouping without taking away the detail. This is the
+ * rendering that lets a figure be seen as one object, which is the whole
+ * claim of the feature: without it, a correct arpeggio looks like a pile
+ * of large leaps.
+ */
+function drawArpeggioFigures(
+  context: CanvasRenderingContext2D,
+  rollViewport: PianoRollViewport,
+  gutterWidth: number,
+  rowHeight: number,
+  figures: readonly ArpeggioFigure[],
+): void {
+  if (figures.length === 0) {
+    return;
+  }
+
+  context.save();
+  for (const figure of figures) {
+    if (figure.endTick < rollViewport.startTick || figure.startTick > rollViewport.endTick) {
+      continue;
+    }
+
+    const left = gutterWidth + tickToX(figure.startTick, rollViewport);
+    const right = gutterWidth + tickToX(figure.endTick, rollViewport);
+    const highest = Math.max(...figure.pitches);
+    const lowest = Math.min(...figure.pitches);
+    const top = pitchToY(highest, rollViewport) - 2;
+    const bottom = pitchToY(lowest, rollViewport) + rowHeight + 2;
+
+    context.fillStyle = "rgba(168, 85, 247, 0.14)";
+    context.fillRect(left, top, Math.max(1, right - left), Math.max(1, bottom - top));
+    context.strokeStyle = "rgba(192, 132, 252, 0.55)";
+    context.lineWidth = 1;
+    context.strokeRect(left + 0.5, top + 0.5, Math.max(1, right - left) - 1, bottom - top - 1);
+
+    // Only label a slab wide enough to hold the text; a cramped label
+    // over a dense passage is worse than no label.
+    context.font = "11px system-ui";
+    const labelWidth = context.measureText(figure.label).width;
+    if (right - left >= labelWidth + 10 && top >= 12) {
+      context.fillStyle = "rgba(233, 213, 255, 0.95)";
+      context.fillText(figure.label, left + 4, top - 3);
+    }
+  }
+  context.restore();
 }
 
 function drawPitchMarkers(

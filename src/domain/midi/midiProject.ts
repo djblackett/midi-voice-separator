@@ -142,7 +142,7 @@ export function formatSelectedNote(note: MidiNote | null): string {
   return `Pitch ${note.pitch} | ${formatMidiChannel(note.channel)} | ${note.startTick}-${note.endTick} ticks | ${note.voiceId}`;
 }
 
-const PITCH_CLASS_NAMES = [
+export const PITCH_CLASS_NAMES = [
   "C",
   "C#",
   "D",

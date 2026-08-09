@@ -7,6 +7,11 @@ import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import {
+  buildArpeggioNoteIndex,
+  detectArpeggioFigures,
+  formatArpeggioFigureSummary,
+} from "../../domain/midi/arpeggioFigures";
 import { formatNoteTooltip, type MidiNote, type MidiProject } from "../../domain/midi/midiProject";
 import { EDITOR_CREATED_SOURCE_TRACK_INDEX } from "../../domain/midi/noteEdits";
 import { clampMidiPitch, type PitchMarker } from "../../domain/midi/rangeRules";
@@ -146,6 +151,8 @@ interface PianoRollProps {
   onAuditionNotes?: (notes: MidiNote[]) => void;
   /** When true, note colors show assignment confidence instead of voice. */
   confidenceHeatmap?: boolean;
+  /** When true, detected arpeggio figures get a labelled slab behind them. */
+  showArpeggioFigures?: boolean;
   pitchMarkers?: readonly PitchMarker[];
   onPitchMarkersChange?: (next: PitchMarker[]) => void;
   currentPlaybackTick?: number | null;
@@ -210,6 +217,7 @@ export function PianoRoll({
   onSelectVoice = () => {},
   onAuditionNotes = () => {},
   confidenceHeatmap = false,
+  showArpeggioFigures = false,
   pitchMarkers = [],
   onPitchMarkersChange = () => {},
   currentPlaybackTick = null,
@@ -677,6 +685,23 @@ export function PianoRoll({
     return hitTestNoteAtPoint(point, interactionProject?.notes ?? [], viewGeometry);
   }
 
+  // Recomputed only when the note list itself changes. Detection is
+  // several linear passes over the notes, which is cheap next to a redraw,
+  // but it must not run per-frame — it does not depend on the viewport,
+  // the selection, or any drag state.
+  const arpeggioFigures = useMemo(
+    () =>
+      interactionProject
+        ? detectArpeggioFigures(interactionProject.notes, { ppq: interactionProject.ppq })
+        : [],
+    [interactionProject],
+  );
+
+  const arpeggioByNoteId = useMemo(
+    () => buildArpeggioNoteIndex(arpeggioFigures),
+    [arpeggioFigures],
+  );
+
   // The anchor is always in its own cluster under every alignment, so a
   // missing project degrades to "just this note" rather than to nothing —
   // an empty result here would silently clear the selection.
@@ -712,6 +737,11 @@ export function PianoRoll({
       selectCluster(contextNote, interactionProject.notes, tolerance, alignment).length;
     return { chord: countFor("chord"), onset: countFor("onset"), release: countFor("release") };
   }, [contextNote, interactionProject]);
+
+  const contextArpeggio = useMemo(
+    () => (contextNote ? (arpeggioByNoteId.get(contextNote.id) ?? null) : null),
+    [contextNote, arpeggioByNoteId],
+  );
 
   const authorizedSelectedNoteIds = useMemo(
     () =>
@@ -774,6 +804,7 @@ export function PianoRoll({
       conflictNoteIds,
       timeRangeDraft,
       presentationKeyByVoiceId,
+      showArpeggioFigures ? arpeggioFigures : [],
     );
   }
   function redrawCanvas() {
@@ -1063,6 +1094,8 @@ export function PianoRoll({
     viewMode,
     viewGeometry,
     presentationKeyByVoiceId,
+    showArpeggioFigures,
+    arpeggioFigures,
   ]);
 
   function pointFromEvent(event: ReactPointerEvent<HTMLCanvasElement>) {
@@ -1614,6 +1647,14 @@ export function PianoRoll({
     setContextMenu(null);
   }
 
+  function handleMenuSelectArpeggio() {
+    if (!contextArpeggio) {
+      return;
+    }
+    onSelectionChange(new Set(contextArpeggio.noteIds));
+    setContextMenu(null);
+  }
+
   function handleMenuSelectPhrase() {
     if (!contextNote || !interactionProject) {
       return;
@@ -1937,6 +1978,16 @@ export function PianoRoll({
                 <button type="button" role="menuitem" onClick={handleMenuSelectPhrase}>
                   Select phrase
                 </button>
+                {contextArpeggio ? (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    title={formatArpeggioFigureSummary(contextArpeggio)}
+                    onClick={handleMenuSelectArpeggio}
+                  >
+                    Select arpeggio · {contextArpeggio.label} ({contextArpeggio.noteIds.length})
+                  </button>
+                ) : null}
               </>
             ) : null}
             {authorizedSelectedNoteIds.length >= 2 ? (

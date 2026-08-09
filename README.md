@@ -145,6 +145,16 @@ tracks.
   a selection instead of a paint), "Keep top/bottom line only" (collapses a multi-chord
   selection to its melodic skyline or bass line), and "Assign to" voice swatches that act on
   the whole selection or just the clicked note depending on what's selected.
+- Arpeggio figures: the chiptune fake chord — one channel alternating between 2-4 pitches faster
+  than the ear separates them — is a single musical object, but a separator that doesn't know the
+  idiom shreds it into three voices and then reports it as a pile of large leaps. `A` (or the
+  "Arpeggios" toolbar toggle) outlines every detected figure with a translucent slab labelled
+  with the harmony it implies ("C major", "Cm7"), and right-clicking a member note offers
+  "Select arpeggio," which takes the whole figure across however many voices it is currently
+  split between so it can be assigned into one in a single undoable step. Detection is
+  deliberately conservative — it prefers missing a figure to inventing one, since a wrong
+  suggestion here invites merging unrelated notes — so it needs an even pulse, short notes, and
+  a channel it can read as monophonic. A file that puts every part on one channel yields nothing.
 - Boundary-alignment selection: notes that share a start but not an end, or an end but not a
   start, are musically different things from a block chord, and each implies a different
   correction. "Select same start" (`Alt`+double-click) catches a chord voiced with mixed note

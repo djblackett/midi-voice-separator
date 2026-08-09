@@ -328,6 +328,7 @@ export default function App() {
   const [wandReach, setWandReach] = useState(DEFAULT_WAND_REACH);
   const [isAuditionEnabled, setIsAuditionEnabled] = useState(true);
   const [isConfidenceHeatOn, setIsConfidenceHeatOn] = useState(false);
+  const [showArpeggioFigures, setShowArpeggioFigures] = useState(false);
   const [noteRepairGrid, setNoteRepairGrid] = useState<NoteRepairGrid>(DEFAULT_NOTE_REPAIR_GRID);
   const [repairTool, setRepairTool] = useState<RepairTool>("edit");
   /** In-progress inspector text; `null` means "show the selection's value". */
@@ -1104,6 +1105,10 @@ export default function App() {
         case "toggleConfidenceHeat":
           event.preventDefault();
           setIsConfidenceHeatOn((current) => !current);
+          return;
+        case "toggleArpeggioFigures":
+          event.preventDefault();
+          setShowArpeggioFigures((current) => !current);
           return;
         case "repairTransposeUp":
           event.preventDefault();
@@ -2296,6 +2301,7 @@ export default function App() {
           onSelectVoice={editable ? handleSelectVoiceSwatch : () => {}}
           onAuditionNotes={editable ? handleAuditionNotes : () => {}}
           confidenceHeatmap={isConfidenceHeatOn}
+          showArpeggioFigures={showArpeggioFigures}
           pitchMarkers={isReferencePane ? [] : pitchMarkers}
           onPitchMarkersChange={editable ? setPitchMarkers : () => {}}
           currentPlaybackTick={playback.currentTick}
@@ -5111,6 +5117,15 @@ export default function App() {
                 <span aria-hidden="true">certain</span>
               </span>
             ) : null}
+            <button
+              type="button"
+              className={showArpeggioFigures ? "secondary-button active" : "secondary-button"}
+              onClick={() => setShowArpeggioFigures((current) => !current)}
+              aria-pressed={showArpeggioFigures ? "true" : "false"}
+              title="Outline runs that cycle through a chord — a fast arpeggio is one musical object, not a pile of large leaps (A)"
+            >
+              {showArpeggioFigures ? "Arpeggios: on" : "Arpeggios: off"}
+            </button>
             {interactionMode === "range" ? (
               <span id={RANGE_BLOCKS_VOICE_LANES_HINT_ID} className="piano-roll-toolbar-hint">
                 {RANGE_BLOCKS_VOICE_LANES_MESSAGE}
@@ -5206,6 +5221,7 @@ export default function App() {
                 singleComparisonPane.kind === "reference" ? () => {} : handleAuditionNotes
               }
               confidenceHeatmap={isConfidenceHeatOn}
+              showArpeggioFigures={showArpeggioFigures}
               pitchMarkers={singleComparisonPane.kind === "reference" ? [] : pitchMarkers}
               onPitchMarkersChange={
                 singleComparisonPane.kind === "reference" ? () => {} : setPitchMarkers
