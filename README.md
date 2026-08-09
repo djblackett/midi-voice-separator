@@ -145,6 +145,13 @@ tracks.
   a selection instead of a paint), "Keep top/bottom line only" (collapses a multi-chord
   selection to its melodic skyline or bass line), and "Assign to" voice swatches that act on
   the whole selection or just the clicked note depending on what's selected.
+- Voice threads: `T` (or the "Voice threads" toolbar toggle) joins each voice's notes into a
+  continuous line across the roll. A good separation reads as smooth, mostly-parallel curves; a
+  bad one has a thread that leaps an octave and comes straight back, which is far easier to spot
+  than telling one of twelve note colours from its neighbours. A detected arpeggio figure
+  collapses to one dashed straight segment instead of its internal sawtooth, so the idiom does
+  not read as an error. Threads follow Solo and a live paint stroke, and are piano-view only —
+  voice lanes give each voice its own band, so there is nothing to judge parallelism against.
 - Arpeggio figures: the chiptune fake chord — one channel alternating between 2-4 pitches faster
   than the ear separates them — is a single musical object, but a separator that doesn't know the
   idiom shreds it into three voices and then reports it as a pile of large leaps. `A` (or the

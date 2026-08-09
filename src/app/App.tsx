@@ -329,6 +329,7 @@ export default function App() {
   const [isAuditionEnabled, setIsAuditionEnabled] = useState(true);
   const [isConfidenceHeatOn, setIsConfidenceHeatOn] = useState(false);
   const [showArpeggioFigures, setShowArpeggioFigures] = useState(false);
+  const [showVoiceThreads, setShowVoiceThreads] = useState(false);
   const [noteRepairGrid, setNoteRepairGrid] = useState<NoteRepairGrid>(DEFAULT_NOTE_REPAIR_GRID);
   const [repairTool, setRepairTool] = useState<RepairTool>("edit");
   /** In-progress inspector text; `null` means "show the selection's value". */
@@ -1109,6 +1110,10 @@ export default function App() {
         case "toggleArpeggioFigures":
           event.preventDefault();
           setShowArpeggioFigures((current) => !current);
+          return;
+        case "toggleVoiceThreads":
+          event.preventDefault();
+          setShowVoiceThreads((current) => !current);
           return;
         case "repairTransposeUp":
           event.preventDefault();
@@ -2302,6 +2307,7 @@ export default function App() {
           onAuditionNotes={editable ? handleAuditionNotes : () => {}}
           confidenceHeatmap={isConfidenceHeatOn}
           showArpeggioFigures={showArpeggioFigures}
+          showVoiceThreads={showVoiceThreads}
           pitchMarkers={isReferencePane ? [] : pitchMarkers}
           onPitchMarkersChange={editable ? setPitchMarkers : () => {}}
           currentPlaybackTick={playback.currentTick}
@@ -5126,6 +5132,15 @@ export default function App() {
             >
               {showArpeggioFigures ? "Arpeggios: on" : "Arpeggios: off"}
             </button>
+            <button
+              type="button"
+              className={showVoiceThreads ? "secondary-button active" : "secondary-button"}
+              onClick={() => setShowVoiceThreads((current) => !current)}
+              aria-pressed={showVoiceThreads ? "true" : "false"}
+              title="Join each voice's notes into a line — a good separation reads as smooth parallel curves, a bad one as a thread that zigzags (T)"
+            >
+              {showVoiceThreads ? "Voice threads: on" : "Voice threads: off"}
+            </button>
             {interactionMode === "range" ? (
               <span id={RANGE_BLOCKS_VOICE_LANES_HINT_ID} className="piano-roll-toolbar-hint">
                 {RANGE_BLOCKS_VOICE_LANES_MESSAGE}
@@ -5222,6 +5237,7 @@ export default function App() {
               }
               confidenceHeatmap={isConfidenceHeatOn}
               showArpeggioFigures={showArpeggioFigures}
+              showVoiceThreads={showVoiceThreads}
               pitchMarkers={singleComparisonPane.kind === "reference" ? [] : pitchMarkers}
               onPitchMarkersChange={
                 singleComparisonPane.kind === "reference" ? () => {} : setPitchMarkers

@@ -78,6 +78,10 @@ Primary stack:
   (the wand's flood fill over time-adjacent, pitch-near notes; reach
   constants/clamp). Behind the double-click gestures, the right-click
   context menu, and the wand paint tool.
+- `src/features/piano-roll/voiceThreads.ts`: pure segment building for the voice-thread overlay —
+  each voice's notes joined in time order, with runs of consecutive arpeggio-figure members
+  collapsed to a single straight segment. Geometry-free; `drawPianoRoll` turns segments into
+  lines.
 - `src/features/piano-roll/hitTest.ts`: piano-roll point and rectangle hit
   testing.
 - `src/domain/midi/arpeggioFigures.ts`: pure detection of the chiptune fake-chord idiom — a
@@ -2338,6 +2342,40 @@ Alberti, partial trailing cycles, scale/trill/single-pitch rejection, pulse chan
 interruption, per-channel and per-track separation, and chord naming); new
 `e2e/arpeggio-figures.e2e.ts` 6/6; slab rendering confirmed by screenshot. `pnpm lint`,
 `pnpm build`, targeted Prettier clean.
+
+### Voice threads
+
+Third slice of `MANUAL_ASSIGNMENT_UX_BRAINSTORM.md` (§4.1), and the one the arpeggio work was
+sequenced ahead of.
+
+`T` (or the "Voice threads" toolbar toggle) joins each voice's notes into a polyline over the
+roll — right edge of one note to left edge of the next, so the line lives in the gaps.
+The point is to change the perceptual task: judging a separation by note colour means telling one
+of twelve blues from its neighbours, which people are bad at; judging it by thread shape means
+spotting a curve that zigzags among curves that don't, which people are very good at. A
+misassigned bass note sitting in the lead voice is a full-height vertical plunge and back,
+visible at a glance from across the room.
+
+**Arpeggio collapsing is not optional.** A run of consecutive notes belonging to one detected
+figure contributes a _single_ straight segment from its first member to its last, drawn dashed to
+say "one gesture, not a move between two notes". Without this, a fast arpeggio — a hard zigzag
+across a third or a fifth, repeated — is exactly the shape the view teaches you to distrust, so
+threads would slander the most idiomatic figure in a chiptune file every time it appeared. The
+collapse is per voice, so a figure the separator shredded across three voices collapses three
+times rather than one voice swallowing the others' notes. `voiceThreads.test.ts` keeps a test
+asserting the un-collapsed sawtooth is 11 segments, as the regression guard.
+
+Threads are built from the **preview** project, not the committed one, so an in-flight paint
+stroke's reassignments are reflected immediately; a thread lagging the notes by one gesture would
+be worse than no thread. They respect Solo (non-soloed voices drop to alpha 0.1) and the
+"only changed notes" filter, since they are built from the same filtered note list the roll draws.
+
+Piano view only, like pitch markers: voice lanes give each voice its own band, so "are these
+curves parallel" has nothing to compare against there.
+
+Evidence: `pnpm test` 863/863 (12 new in `voiceThreads.test.ts`); new `e2e/voice-threads.e2e.ts`
+5/5; rendering confirmed by screenshot against a fixture with a deliberate misassignment.
+`pnpm lint`, `pnpm build`, targeted Prettier clean.
 
 ## Architecture Invariants
 

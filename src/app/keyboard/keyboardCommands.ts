@@ -23,6 +23,7 @@ export type KeyboardCommandId =
   | "brushLarger"
   | "toggleConfidenceHeat"
   | "toggleArpeggioFigures"
+  | "toggleVoiceThreads"
   | "assignVoice1"
   | "assignVoice2"
   | "assignVoice3"
@@ -408,6 +409,15 @@ const COMMAND_SPECS: readonly CommandSpec[] = [
     id: "toggleArpeggioFigures",
     chord: { key: "a", ctrlOrMeta: false, alt: false },
     label: "Toggle arpeggio figures",
+    group: "View",
+    requiresProject: true,
+    requiresEditable: true,
+    mutating: false,
+  },
+  {
+    id: "toggleVoiceThreads",
+    chord: { key: "t", ctrlOrMeta: false, alt: false },
+    label: "Toggle voice threads",
     group: "View",
     requiresProject: true,
     requiresEditable: true,

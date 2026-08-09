@@ -13,6 +13,7 @@ import {
   type ScreenRect,
   type ViewGeometry,
 } from "./viewGeometry";
+import type { VoiceThreadSegment } from "./voiceThreads";
 
 /** @deprecated Prefer the active view geometry's `gutterWidth`. */
 export { PIANO_VIEW_GUTTER_WIDTH as PIANO_ROLL_LABEL_WIDTH } from "./viewGeometry";
@@ -351,6 +352,7 @@ export function drawPianoRoll(
   timeRangeSelection: TickWindow | null = null,
   presentationKeyByVoiceId: ReadonlyMap<string, string> = new Map(),
   arpeggioFigures: readonly ArpeggioFigure[] = [],
+  voiceThreadSegments: readonly VoiceThreadSegment[] = [],
 ): void {
   context.clearRect(0, 0, viewport.width, viewport.height);
   context.fillStyle = "#111827";
@@ -445,6 +447,17 @@ export function drawPianoRoll(
       presentationKeyByVoiceId,
     });
   }
+  // Over the notes, not behind them: the thread's value is reading as one
+  // continuous contour, and a line that disappears under every note it
+  // touches cannot do that.
+  drawVoiceThreads(
+    context,
+    geometry,
+    voiceThreadSegments,
+    new Map(sortedNotes.map((note) => [note.id, note])),
+    soloVoiceId,
+    presentationKeyByVoiceId,
+  );
   context.restore();
 
   drawPitchMarkers(context, viewport, gutterWidth, pitchMarkers);
@@ -665,6 +678,58 @@ function drawPlayhead(
   context.lineTo(x, height);
   context.stroke();
   context.lineWidth = 1;
+}
+
+/**
+ * Each voice's notes joined into a continuous thread, drawn from the right
+ * edge of one note to the left edge of the next so the line lives in the
+ * gaps rather than across the notes.
+ *
+ * Overlapping same-voice notes (already flagged separately as conflicts)
+ * would otherwise draw a backwards segment, so the destination x is
+ * clamped forward and the overlap reads as a vertical jump.
+ */
+function drawVoiceThreads(
+  context: CanvasRenderingContext2D,
+  geometry: ViewGeometry,
+  segments: readonly VoiceThreadSegment[],
+  noteById: ReadonlyMap<string, MidiNote>,
+  soloVoiceId: string | null,
+  presentationKeyByVoiceId: ReadonlyMap<string, string>,
+): void {
+  if (segments.length === 0) {
+    return;
+  }
+
+  context.save();
+  context.lineWidth = 1.5;
+  context.lineJoin = "round";
+  for (const segment of segments) {
+    const from = noteById.get(segment.fromNoteId);
+    const to = noteById.get(segment.toNoteId);
+    if (!from || !to) {
+      continue;
+    }
+    const fromRect = geometry.noteRect(from);
+    const toRect = geometry.noteRect(to);
+    if (!fromRect || !toRect) {
+      continue;
+    }
+
+    context.globalAlpha = soloVoiceId && segment.voiceId !== soloVoiceId ? 0.1 : 0.6;
+    context.strokeStyle = getVoiceStrokeColor(
+      presentationKeyByVoiceId.get(segment.voiceId) ?? segment.voiceId,
+    );
+    // A collapsed arpeggio spans the whole figure, so it is dashed to say
+    // "this is one gesture, not a move between two notes".
+    context.setLineDash(segment.collapsedFigure ? [5, 3] : []);
+    context.beginPath();
+    context.moveTo(fromRect.right, (fromRect.top + fromRect.bottom) / 2);
+    context.lineTo(Math.max(toRect.left, fromRect.right), (toRect.top + toRect.bottom) / 2);
+    context.stroke();
+  }
+  context.setLineDash([]);
+  context.restore();
 }
 
 /**

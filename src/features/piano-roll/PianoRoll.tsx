@@ -67,6 +67,7 @@ import {
   selectPhrase,
   selectTopLine,
 } from "./smartSelect";
+import { buildVoiceThreadSegments } from "./voiceThreads";
 import {
   defaultPitchViewportWindow,
   panPitchBy,
@@ -153,6 +154,8 @@ interface PianoRollProps {
   confidenceHeatmap?: boolean;
   /** When true, detected arpeggio figures get a labelled slab behind them. */
   showArpeggioFigures?: boolean;
+  /** When true, each voice's notes are joined by a thread showing its contour. */
+  showVoiceThreads?: boolean;
   pitchMarkers?: readonly PitchMarker[];
   onPitchMarkersChange?: (next: PitchMarker[]) => void;
   currentPlaybackTick?: number | null;
@@ -218,6 +221,7 @@ export function PianoRoll({
   onAuditionNotes = () => {},
   confidenceHeatmap = false,
   showArpeggioFigures = false,
+  showVoiceThreads = false,
   pitchMarkers = [],
   onPitchMarkersChange = () => {},
   currentPlaybackTick = null,
@@ -702,6 +706,17 @@ export function PianoRoll({
     [arpeggioFigures],
   );
 
+  // Built from the preview project so the threads describe what is drawn,
+  // including an in-flight paint stroke's reassignments — a thread that
+  // lagged the notes by one gesture would be worse than no thread.
+  const voiceThreadSegments = useMemo(
+    () =>
+      showVoiceThreads
+        ? buildVoiceThreadSegments(previewProject?.notes ?? [], arpeggioByNoteId)
+        : [],
+    [showVoiceThreads, previewProject, arpeggioByNoteId],
+  );
+
   // The anchor is always in its own cluster under every alignment, so a
   // missing project degrades to "just this note" rather than to nothing —
   // an empty result here would silently clear the selection.
@@ -805,6 +820,7 @@ export function PianoRoll({
       timeRangeDraft,
       presentationKeyByVoiceId,
       showArpeggioFigures ? arpeggioFigures : [],
+      voiceThreadSegments,
     );
   }
   function redrawCanvas() {
@@ -1096,6 +1112,10 @@ export function PianoRoll({
     presentationKeyByVoiceId,
     showArpeggioFigures,
     arpeggioFigures,
+    // Every new draw input belongs here: this list is manual, and omitting
+    // one ships an overlay that renders only when something else happens
+    // to trigger a repaint.
+    voiceThreadSegments,
   ]);
 
   function pointFromEvent(event: ReactPointerEvent<HTMLCanvasElement>) {
