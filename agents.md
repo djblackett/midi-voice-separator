@@ -84,6 +84,10 @@ Primary stack:
   lines.
 - `src/features/piano-roll/hitTest.ts`: piano-roll point and rectangle hit
   testing.
+- `src/domain/midi/disagreementMap.ts`: pure comparison of the current assignment against a
+  second separator run, reporting only the notes the two place differently. Voice ids are never
+  compared directly — `voiceCorrespondence` matches the two runs' voices by note overlap first,
+  and the proposal is translated back into this side's id space.
 - `src/domain/midi/arpeggioFigures.ts`: pure detection of the chiptune fake-chord idiom — a
   single channel cycling through 2-4 pitches — plus `describeChord` for the implied harmony.
   Groups by `(sourceTrackIndex, channel)` first, since only within a channel does "these notes
@@ -2376,6 +2380,53 @@ curves parallel" has nothing to compare against there.
 Evidence: `pnpm test` 863/863 (12 new in `voiceThreads.test.ts`); new `e2e/voice-threads.e2e.ts`
 5/5; rendering confirmed by screenshot against a fixture with a deliberate misassignment.
 `pnpm lint`, `pnpm build`, targeted Prettier clean.
+
+### Second opinion (the disagreement map)
+
+Fourth slice of `MANUAL_ASSIGNMENT_UX_BRAINSTORM.md` (§4.3), and the one assembled almost
+entirely from parts that already existed.
+
+Run the separator a second way, then review only the notes the two runs place differently.
+Typically ~5% of the file, and a much better-targeted work queue than the flagged list, because
+`assignmentConfidence` is the algorithm's _self-report_ under one scoring function — a
+systematically wrong weighting is confidently wrong — whereas disagreement is an **independent**
+signal. It is query-by-committee from active learning, or a second radiologist on the same scan.
+The two are complementary, not competing.
+
+**Voice ids are never compared directly.** A re-run allocates fresh ids, so "voice-1 here is
+voice-3 there" is the normal case and a raw id comparison would report every note as differing.
+`correspondVoices` matches the two runs' voices on shared note overlap first; agreement means
+"the alternative put this note in the voice corresponding to the one it is in now". The proposal
+is then translated _back_ into this side's id space, and is `null` when the alternative invented
+a voice with no counterpart here — the UI must offer nothing rather than a guess.
+
+Three decisions worth keeping:
+
+- **The map is derived, never stored.** `App.tsx` keeps only the alternative run's assignments;
+  the map is a `useMemo` over the current project. Accepting a proposal edits the project, which
+  re-derives the map, which drops that note from the queue — the count falls as the work gets
+  done, with no invalidation bookkeeping and no way for the map to go quietly stale after an
+  unrelated edit.
+- **Both verdicts write.** "Keep current" assigns the note to the voice it is already in, which
+  looks like a no-op but records a manual override, which locks the note out of the queue _and_
+  out of every future re-run's search. A decision, once made, stops being the algorithm's to
+  make. Both verdicts are therefore one ordinary undo step. This is also why the unlocked
+  denominator falls by one after either action — a fact worth knowing before writing assertions
+  against the summary string.
+- **Both runs get identical locks** (`currentRerunLocks`, extracted from `handleReassign`), so a
+  reported disagreement is the algorithm's own doing rather than an artefact of differing
+  constraints. Locked notes are skipped rather than counted as agreement, which would otherwise
+  inflate the score with work the algorithm never did.
+
+No canvas cue was added: stepping selects each note (revealing it through the existing selection
+path) and "Select all" puts the whole set in the selection, which reuses the rendering already
+there. A dedicated overlay can come later if the selection proves insufficient.
+
+Evidence: `pnpm test` 881/881 (18 new in `disagreementMap.test.ts`, including the renumbered-but-
+equivalent case, percussion corresponding by role, and unmatched-voice proposals resolving to
+`null`); new `e2e/second-opinion.e2e.ts` 9/9, whose mock deliberately returns a renumbered voice
+space so the specs also prove the correspondence step is load-bearing. `pnpm lint`, `pnpm build`,
+targeted Prettier clean.
 
 ## Architecture Invariants
 

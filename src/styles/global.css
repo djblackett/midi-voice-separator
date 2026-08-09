@@ -324,6 +324,7 @@ button {
 .voice-legend,
 .voice-diagnostics,
 .smart-fixes,
+.second-opinion,
 .range-rules,
 .editor-snapshots,
 .diff-summary,
@@ -505,6 +506,7 @@ button {
 .voice-legend,
 .voice-diagnostics,
 .smart-fixes,
+.second-opinion,
 .range-rules,
 .editor-snapshots,
 .diff-summary {
@@ -514,6 +516,7 @@ button {
 
 .voice-legend h2,
 .smart-fixes h2,
+.second-opinion h2,
 .range-rules h2,
 .editor-snapshots h2,
 .diff-summary h2 {
@@ -535,6 +538,7 @@ button {
   font-size: 13px;
 }
 
+.second-opinion-header,
 .smart-fixes-header {
   display: flex;
   align-items: baseline;
@@ -542,9 +546,47 @@ button {
   gap: 12px;
 }
 
+.second-opinion-header span,
 .smart-fixes-header span,
 .smart-fixes-empty {
   color: #94a3b8;
+  font-size: 13px;
+}
+
+.second-opinion-controls {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.second-opinion-controls label {
+  display: grid;
+  gap: 4px;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.second-opinion-steppers,
+.second-opinion-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.second-opinion-verdict {
+  margin-top: 10px;
+  border-top: 1px solid #334155;
+  padding-top: 10px;
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+.second-opinion-error {
+  margin: 10px 0 0;
+  color: #fca5a5;
   font-size: 13px;
 }
 

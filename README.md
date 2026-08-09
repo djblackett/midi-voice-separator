@@ -145,6 +145,16 @@ tracks.
   a selection instead of a paint), "Keep top/bottom line only" (collapses a multi-chord
   selection to its melodic skyline or bass line), and "Assign to" voice swatches that act on
   the whole selection or just the clicked note depending on what's selected.
+- Second opinion: run the separator a second way (any strategy and search mode) and review only
+  the notes the two runs place differently — usually a small fraction of the file, and a better
+  work queue than the flagged list, because confidence is the algorithm's own report under one
+  scoring setup while disagreement between two setups is an independent signal. Voice identity is
+  matched by note overlap rather than by id, so a re-run that merely renumbers its voices reports
+  no disagreement at all. Step through them, and for each either take the alternative's proposal
+  (translated back into your voices) or keep what you have; both are one undoable step, and both
+  lock the note, so it leaves the queue and stops being re-decided by future re-runs. The count
+  falls as you work. Notes you had already locked are excluded, since both runs are given them as
+  constraints and would agree about them by construction.
 - Voice threads: `T` (or the "Voice threads" toolbar toggle) joins each voice's notes into a
   continuous line across the roll. A good separation reads as smooth, mostly-parallel curves; a
   bad one has a thread that leaps an octave and comes straight back, which is far easier to spot

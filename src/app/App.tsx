@@ -4,12 +4,21 @@ import { emptyNoteEdits } from "../domain/midi/noteEdits";
 import {
   formatMidiChannel,
   formatMidiWarningLocation,
+  formatPitchName,
   formatProjectSummary,
   formatSelectedNote,
   formatSelectionSummary,
   formatSeparationSummary,
   formatStrategySuggestion,
+  STRATEGY_LABELS,
 } from "../domain/midi/midiProject";
+import {
+  buildDisagreementMap,
+  disagreementNoteIds,
+  findNextDisagreement,
+  formatDisagreementSummary,
+  type DisagreementSide,
+} from "../domain/midi/disagreementMap";
 import { MidiImportButton } from "../features/midi-import/MidiImportButton";
 import { selectAndImportMidi } from "../features/midi-import/importMidi";
 import { selectExternalComparisonMidi } from "../features/midi-import/selectExternalComparisonMidi";
@@ -330,6 +339,20 @@ export default function App() {
   const [isConfidenceHeatOn, setIsConfidenceHeatOn] = useState(false);
   const [showArpeggioFigures, setShowArpeggioFigures] = useState(false);
   const [showVoiceThreads, setShowVoiceThreads] = useState(false);
+  // The second opinion keeps only the *alternative run's* assignment, never
+  // a computed diff: the map itself is derived below, so accepting a
+  // proposal re-derives it and that note drops out of the queue on its own.
+  const [secondOpinion, setSecondOpinion] = useState<{
+    strategy: SeparationStrategy;
+    assignmentMode: AssignmentMode;
+    side: DisagreementSide;
+  } | null>(null);
+  const [secondOpinionStrategy, setSecondOpinionStrategy] =
+    useState<SeparationStrategy>("REGISTER_PRIORITY");
+  const [secondOpinionMode, setSecondOpinionMode] = useState<AssignmentMode>("GLOBAL");
+  const [isSecondOpinionRunning, setIsSecondOpinionRunning] = useState(false);
+  const [secondOpinionError, setSecondOpinionError] = useState<string | null>(null);
+  const [currentDisagreementNoteId, setCurrentDisagreementNoteId] = useState<string | null>(null);
   const [noteRepairGrid, setNoteRepairGrid] = useState<NoteRepairGrid>(DEFAULT_NOTE_REPAIR_GRID);
   const [repairTool, setRepairTool] = useState<RepairTool>("edit");
   /** In-progress inspector text; `null` means "show the selection's value". */
@@ -701,6 +724,30 @@ export default function App() {
         : [],
     [displayedProject, voiceOverrides],
   );
+  /**
+   * Derived, never stored. Accepting a proposal edits `displayedProject`,
+   * which re-derives this, which drops that note out of the queue — so the
+   * count falls as the work gets done without any invalidation bookkeeping.
+   * It also means the map cannot go quietly stale after an unrelated edit.
+   */
+  const disagreementMap = useMemo(
+    () =>
+      displayedProject && secondOpinion
+        ? buildDisagreementMap(
+            displayedProject.notes,
+            {
+              voiceIds: displayedProject.voices.map((voice) => voice.id),
+              assignments: new Map(displayedProject.notes.map((note) => [note.id, note.voiceId])),
+            },
+            secondOpinion.side,
+            { lockedNoteIds: new Set(Object.keys(voiceOverrides)) },
+          )
+        : null,
+    [displayedProject, secondOpinion, voiceOverrides],
+  );
+  const currentDisagreement =
+    disagreementMap?.disagreements.find((entry) => entry.noteId === currentDisagreementNoteId) ??
+    null;
   // The reference ("before") side's own materialized assignments -- its
   // noteId -> voiceId map, reused directly as the changed-note overlay's
   // "previous voice" lookup rather than recomputing it from the diff result.
@@ -1782,6 +1829,55 @@ export default function App() {
       );
     } finally {
       setIsExporting(false);
+    }
+  }
+
+  /**
+   * The constraints a re-run must honour: manual overrides on notes that
+   * still exist, plus every note the user drew. The second opinion passes
+   * exactly the same set, so any disagreement it reports is the algorithm's
+   * own doing rather than an artefact of differing constraints.
+   */
+  function currentRerunLocks(): Record<string, string> {
+    const liveNoteIds = new Set(displayedProject?.notes.map((note) => note.id) ?? []);
+    return {
+      ...Object.fromEntries(
+        Object.entries(voiceOverrides).filter(([noteId]) => liveNoteIds.has(noteId)),
+      ),
+      ...Object.fromEntries(
+        Object.values(noteEdits.createdById).map((note) => [note.id, note.voiceId]),
+      ),
+    };
+  }
+
+  async function handleRunSecondOpinion() {
+    if (!displayedProject) {
+      return;
+    }
+
+    setIsSecondOpinionRunning(true);
+    setSecondOpinionError(null);
+    try {
+      const result = await reassignVoices(
+        displayedProject,
+        currentRerunLocks(),
+        parseMaxVoiceCount(maxVoiceCountInput),
+        secondOpinionStrategy,
+        secondOpinionMode,
+      );
+      setSecondOpinion({
+        strategy: secondOpinionStrategy,
+        assignmentMode: secondOpinionMode,
+        side: {
+          voiceIds: result.project.voices.map((voice) => voice.id),
+          assignments: new Map(result.project.notes.map((note) => [note.id, note.voiceId])),
+        },
+      });
+      setCurrentDisagreementNoteId(null);
+    } catch (error) {
+      setSecondOpinionError(getErrorMessage(error));
+    } finally {
+      setIsSecondOpinionRunning(false);
     }
   }
 
@@ -2993,6 +3089,50 @@ export default function App() {
         break;
     }
   }
+  function voiceLabelFor(voiceId: string): string {
+    return displayedProject?.voices.find((voice) => voice.id === voiceId)?.label ?? voiceId;
+  }
+
+  function handleStepDisagreement(direction: 1 | -1) {
+    if (!disagreementMap) {
+      return;
+    }
+    const next = findNextDisagreement(disagreementMap, currentDisagreementNoteId, direction);
+    if (next) {
+      setCurrentDisagreementNoteId(next.noteId);
+      setSelectedNoteIds(new Set([next.noteId]));
+    }
+  }
+
+  /**
+   * Both verdicts go through the ordinary reassignment path, so both are one
+   * undo step. "Keep" assigns the note to the voice it is already in, which
+   * looks like a no-op but is the point: it records a manual override, which
+   * locks the note, which removes it from the queue and from every future
+   * re-run's search. Deciding to keep something is a decision worth storing.
+   */
+  function handleResolveDisagreement(verdict: "alternative" | "current") {
+    if (!currentDisagreement || isCompareReadOnly) {
+      return;
+    }
+    const targetVoiceId =
+      verdict === "alternative"
+        ? currentDisagreement.suggestedVoiceId
+        : currentDisagreement.currentVoiceId;
+    if (!targetVoiceId) {
+      return;
+    }
+    applyNoteReassignment([currentDisagreement.noteId], targetVoiceId);
+    handleStepDisagreement(1);
+  }
+
+  function handleSelectAllDisagreements() {
+    if (!disagreementMap) {
+      return;
+    }
+    setSelectedNoteIds(disagreementNoteIds(disagreementMap));
+  }
+
   function handleInspectDiagnosticVoice(voiceId: string) {
     if (!displayedProject) {
       return;
@@ -3483,6 +3623,126 @@ export default function App() {
           ) : (
             <p className="smart-fixes-empty">No obvious correction suggestions for this file.</p>
           )}
+        </section>
+      ) : null}
+      {displayedProject ? (
+        <section className="second-opinion" aria-label="Second opinion">
+          <div className="second-opinion-header">
+            <h2>Second opinion</h2>
+            <span>
+              {disagreementMap
+                ? formatDisagreementSummary(disagreementMap)
+                : "Run the separator a second way and review only where the two disagree."}
+            </span>
+          </div>
+          <div className="second-opinion-controls">
+            <label>
+              Strategy
+              <select
+                value={secondOpinionStrategy}
+                onChange={(event) =>
+                  setSecondOpinionStrategy(event.target.value as SeparationStrategy)
+                }
+                disabled={isSecondOpinionRunning}
+              >
+                {Object.entries(STRATEGY_LABELS).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Search
+              <select
+                value={secondOpinionMode}
+                onChange={(event) => setSecondOpinionMode(event.target.value as AssignmentMode)}
+                disabled={isSecondOpinionRunning}
+              >
+                <option value="GREEDY">Greedy</option>
+                <option value="GLOBAL">Global</option>
+                <option value="CONTIG">Contig</option>
+              </select>
+            </label>
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={handleRunSecondOpinion}
+              disabled={isSecondOpinionRunning || isReassigning}
+            >
+              {isSecondOpinionRunning ? "Comparing..." : "Compare"}
+            </button>
+          </div>
+          {secondOpinionError ? (
+            <p className="second-opinion-error" role="alert">
+              {secondOpinionError}
+            </p>
+          ) : null}
+          {disagreementMap && disagreementMap.disagreements.length > 0 ? (
+            <>
+              <div className="second-opinion-steppers">
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => handleStepDisagreement(-1)}
+                >
+                  Previous
+                </button>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => handleStepDisagreement(1)}
+                >
+                  Next disagreement ({disagreementMap.disagreements.length})
+                </button>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={handleSelectAllDisagreements}
+                >
+                  Select all
+                </button>
+              </div>
+              {currentDisagreement ? (
+                <div className="second-opinion-verdict">
+                  <span>
+                    {formatPitchName(currentDisagreement.pitch)} at tick{" "}
+                    {currentDisagreement.startTick} — now in{" "}
+                    <strong>{voiceLabelFor(currentDisagreement.currentVoiceId)}</strong>
+                    {currentDisagreement.suggestedVoiceId ? (
+                      <>
+                        , the alternative puts it in{" "}
+                        <strong>{voiceLabelFor(currentDisagreement.suggestedVoiceId)}</strong>.
+                      </>
+                    ) : (
+                      // No counterpart voice exists, so there is nothing
+                      // honest to offer -- the alternative wants a voice
+                      // this side does not have.
+                      <>, which the alternative splits into a voice this side has no match for.</>
+                    )}
+                  </span>
+                  <div className="second-opinion-actions">
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      onClick={() => handleResolveDisagreement("alternative")}
+                      disabled={!currentDisagreement.suggestedVoiceId || isCompareReadOnly}
+                    >
+                      Use alternative
+                    </button>
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      onClick={() => handleResolveDisagreement("current")}
+                      disabled={isCompareReadOnly}
+                    >
+                      Keep current (lock)
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+            </>
+          ) : null}
         </section>
       ) : null}
       {displayedProject ? (
