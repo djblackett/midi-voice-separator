@@ -70,6 +70,47 @@ describe("buildVoiceThreadSegments", () => {
     expect(buildVoiceThreadSegments([])).toEqual([]);
   });
 
+  describe("rests", () => {
+    it("does not draw a thread across a long silence", () => {
+      // A rest is not a leap. Drawing one produced huge false diagonals
+      // across a dense file — visually identical to a real octave jump.
+      const notes = [
+        makeNote("before", "voice-1", 60, 0),
+        makeNote("after", "voice-1", 62, PPQ * 8),
+      ];
+      expect(buildVoiceThreadSegments(notes, new Map(), PPQ * 2)).toEqual([]);
+    });
+
+    it("still connects across a short rest", () => {
+      const notes = [makeNote("a", "voice-1", 60, 0), makeNote("b", "voice-1", 62, PPQ * 2)];
+      expect(pairs(buildVoiceThreadSegments(notes, new Map(), PPQ * 2))).toEqual(["a->b"]);
+    });
+
+    it("treats the gap as end-to-start, not start-to-start", () => {
+      // A held note followed immediately by another is not a rest, however
+      // far apart the two onsets are.
+      const notes = [
+        makeNote("held", "voice-1", 60, 0, PPQ * 8),
+        makeNote("next", "voice-1", 62, PPQ * 8),
+      ];
+      expect(pairs(buildVoiceThreadSegments(notes, new Map(), PPQ))).toEqual(["held->next"]);
+    });
+
+    it("never breaks a collapsed arpeggio, whose anchors span the figure", () => {
+      // The two anchors are the figure's first and last notes, so the gap
+      // between them is large by construction. Applying the rest rule here
+      // would delete every collapsed segment.
+      const arp = Array.from({ length: 12 }, (_, index) =>
+        makeNote(`arp-${index}`, "voice-1", [60, 64, 67][index % 3], index * SIXTEENTH),
+      );
+      const index = buildArpeggioNoteIndex(detectArpeggioFigures(arp, { ppq: PPQ }));
+      const segments = buildVoiceThreadSegments(arp, index, 1);
+
+      expect(pairs(segments)).toEqual(["arp-0->arp-11"]);
+      expect(segments[0].collapsedFigure).toBe(true);
+    });
+  });
+
   it("breaks a same-tick tie by pitch so the order is deterministic", () => {
     const notes = [
       makeNote("high", "voice-1", 67, 0),
@@ -145,10 +186,14 @@ describe("buildVoiceThreadSegments", () => {
     it("leaves a lone figure member as an ordinary anchor", () => {
       // One note of the figure in its own voice cannot collapse against
       // itself, and must not be dropped from that voice's thread.
+      // Kept close together on purpose: the point here is that a lone
+      // figure member behaves as an ordinary anchor, so the neighbours
+      // must be near enough that the rest rule does not remove them and
+      // hide what is being tested.
       const notes = [
-        makeNote("solo-before", "voice-2", 50, 0),
+        makeNote("solo-before", "voice-2", 50, 2 * SIXTEENTH),
         { ...arpNotes[3], voiceId: "voice-2" },
-        makeNote("solo-after", "voice-2", 52, 20 * SIXTEENTH),
+        makeNote("solo-after", "voice-2", 52, 6 * SIXTEENTH),
       ];
       const lonelyIndex: ReadonlyMap<string, ArpeggioFigure> = new Map([
         [arpNotes[3].id, figures[0]],

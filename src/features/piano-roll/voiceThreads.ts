@@ -87,9 +87,16 @@ function threadAnchors(
  * "only changed notes" view included), so the threads can never describe a
  * connection between notes the user cannot see.
  */
+/**
+ * Two beats at the common 480 PPQ. Callers should pass the project's own
+ * resolution; this exists so the default can never be "span any silence".
+ */
+export const DEFAULT_THREAD_GAP_TICKS = 960;
+
 export function buildVoiceThreadSegments(
   notes: readonly MidiNote[],
   arpeggioByNoteId: ReadonlyMap<string, ArpeggioFigure> = new Map(),
+  maxGapTicks: number = DEFAULT_THREAD_GAP_TICKS,
 ): VoiceThreadSegment[] {
   const segments: VoiceThreadSegment[] = [];
 
@@ -99,11 +106,29 @@ export function buildVoiceThreadSegments(
     );
     const anchors = threadAnchors(sorted, arpeggioByNoteId);
     for (let index = 1; index < anchors.length; index += 1) {
+      const from = anchors[index - 1].note;
+      const to = anchors[index].note;
+      const collapsedFigure = anchors[index].endsCollapsedFigure;
+
+      // A rest is not a leap. Without this the thread drew a single line
+      // across several bars of silence, which looks exactly like a huge
+      // melodic jump and is the one thing this view must not misreport —
+      // on a dense file those false diagonals were most of what made it
+      // unreadable.
+      //
+      // Exempt for a collapsed figure, whose two anchors are the first and
+      // last notes of one arpeggio and so are far apart by construction:
+      // the notes between them are contiguous, and breaking there would
+      // delete every collapsed segment.
+      if (!collapsedFigure && to.startTick - from.endTick > maxGapTicks) {
+        continue;
+      }
+
       segments.push({
         voiceId,
-        fromNoteId: anchors[index - 1].note.id,
-        toNoteId: anchors[index].note.id,
-        collapsedFigure: anchors[index].endsCollapsedFigure,
+        fromNoteId: from.id,
+        toNoteId: to.id,
+        collapsedFigure,
       });
     }
   }

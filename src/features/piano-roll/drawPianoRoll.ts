@@ -431,6 +431,18 @@ export function drawPianoRoll(
   context.rect(gutterWidth, 0, Math.max(0, viewport.width - gutterWidth), viewport.height);
   context.clip();
   drawArpeggioFigures(context, rollViewport, gutterWidth, rowHeight, arpeggioFigures);
+  // Under the notes. An earlier version drew them on top, arguing a line
+  // that disappears behind every note it touches cannot read as one
+  // contour. On a real eight-voice file that was wrong: the threads
+  // competed with the notes, and the notes are the data.
+  drawVoiceThreads(
+    context,
+    geometry,
+    voiceThreadSegments,
+    new Map(sortedNotes.map((note) => [note.id, note])),
+    soloVoiceId,
+    presentationKeyByVoiceId,
+  );
   for (const note of sortedNotes) {
     const rect = geometry.noteRect(note);
     if (!rect) {
@@ -447,17 +459,6 @@ export function drawPianoRoll(
       presentationKeyByVoiceId,
     });
   }
-  // Over the notes, not behind them: the thread's value is reading as one
-  // continuous contour, and a line that disappears under every note it
-  // touches cannot do that.
-  drawVoiceThreads(
-    context,
-    geometry,
-    voiceThreadSegments,
-    new Map(sortedNotes.map((note) => [note.id, note])),
-    soloVoiceId,
-    presentationKeyByVoiceId,
-  );
   context.restore();
 
   drawPitchMarkers(context, viewport, gutterWidth, pitchMarkers);
@@ -702,7 +703,7 @@ function drawVoiceThreads(
   }
 
   context.save();
-  context.lineWidth = 1.5;
+  context.lineWidth = 1;
   context.lineJoin = "round";
   for (const segment of segments) {
     const from = noteById.get(segment.fromNoteId);
@@ -716,7 +717,7 @@ function drawVoiceThreads(
       continue;
     }
 
-    context.globalAlpha = soloVoiceId && segment.voiceId !== soloVoiceId ? 0.1 : 0.6;
+    context.globalAlpha = soloVoiceId && segment.voiceId !== soloVoiceId ? 0.08 : 0.45;
     context.strokeStyle = getVoiceStrokeColor(
       presentationKeyByVoiceId.get(segment.voiceId) ?? segment.voiceId,
     );

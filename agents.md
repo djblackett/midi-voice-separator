@@ -2838,6 +2838,38 @@ the e2e suite (which queries panel contents directly, mostly via `getByRole("reg
 panel by panel. Moving the editor above them captures most of the benefit at a fraction of the
 blast radius.
 
+### Voice threads, corrected against a real file
+
+The first version was designed and verified against a three-voice fixture with one deliberate
+error, where it looked excellent. Its first contact with a real eight-voice project showed two
+problems, one of them a defect rather than a matter of taste.
+
+**A rest is not a leap.** `buildVoiceThreadSegments` linked every consecutive pair in a voice with
+no gap threshold, so a voice that stopped at bar 8 and returned at bar 11 was drawn as one huge
+diagonal across three bars of silence — visually identical to a real octave jump. On a dense file
+those false diagonals were most of what made the view unreadable, and they misreported the one
+thing the view exists to be trusted about. Threads now break when the end-to-start gap exceeds
+`maxGapTicks` (two beats, passed from the project's own PPQ).
+
+That gap is deliberately looser than the wand's one-beat phrase gap. The two answer different
+questions: the wand decides phrase _membership_, while a thread only decides whether to draw a
+connector, and a line surviving a short rest is still one line.
+
+**The rule has one exemption, and missing it would have been silent.** A collapsed arpeggio
+segment's two anchors are the figure's first and last notes, so they are far apart by
+construction while everything between them is contiguous. Applying the rest rule there would have
+deleted every collapsed segment. There is a test for it.
+
+**Layering was wrong.** The original drew threads over the notes, arguing in a comment that a line
+disappearing behind every note it touches cannot read as one contour. At eight voices that was
+backwards: the threads competed with the notes, and the notes are the data. They now draw under
+the notes at `lineWidth` 1 and alpha 0.45, down from 1.5 and 0.6.
+
+**Still open:** at eight simultaneous threads the eye cannot isolate one curve to judge it. The
+likely answer is a "selected or soloed voice only" mode rather than all voices at once — the
+question the view answers is singular. Not built; needs a decision on whether it should follow
+Solo or the selection.
+
 ## Architecture Invariants
 
 - Ticks are the canonical timing coordinate. Do not convert core MIDI state to
