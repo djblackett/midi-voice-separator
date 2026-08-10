@@ -22,7 +22,8 @@ remaining wins are new capabilities.
 **If only one gets done next: #4** — and its caveat is now resolved rather than outstanding. The
 census has been checked against the running app and understated the problem: 13 panels, 107
 buttons, and a piano roll that starts ~1578px down the page. It also turned out to cause real
-defects, not just heaviness. Step 1 is done; see item 4.
+defects, not just heaviness. The editor now sits at the top of the page (~109px) and the layout
+hazard is structurally gone; what remains is folding the analysis panels away. See item 4.
 
 ---
 
@@ -135,11 +136,25 @@ anything.
 > voice-lane view for months — the failure recorded below as a "flaky test". Three separate
 > incidents traced to the same cause.
 
-**Step 1 done (2026-08-10):** `selection-details` now renders below the editor workspace, so the
-panel whose height varies most cannot move the roll. `e2e/smart-select.e2e.ts` asserts the
-invariant directly ("selecting a note does not move the piano roll"). The remaining work is the
-sketch above: an inspector with tabs or collapsible sections for the analysis panels, so the roll
-sits near the top of the page rather than behind fourteen sections.
+**Steps 1 and 2 done (2026-08-10).** The `.app-shell` children are now ordered by use:
+
+```text
+header > editor-workspace > selection-details > voice-legend > summary-bar > ...analysis... > footer
+```
+
+The piano roll starts at ~109px instead of ~1578px, so the editor and its two working panels are
+above the fold and the analysis panels are reference material below. The rule this encodes —
+**nothing renders above the roll except the header** — makes the layout-shift hazard structurally
+impossible rather than defended against, and let the `min-height` splint be deleted. Two e2e guards
+assert the roll cannot move when the selection changes.
+
+**Still to do:** collapsing the eleven analysis panels into a tabbed or accordion inspector. That
+is the remaining half of this item. It was deferred because it changes what is on screen for every
+panel and the e2e suite queries panel contents directly, so it needs revisiting panel by panel —
+whereas moving the editor above them captured most of the benefit at a fraction of the risk.
+
+**Needs a human:** whether this actually feels better to work in. It is verified structurally
+(248 e2e green, roll position measured) but not ergonomically.
 
 ---
 

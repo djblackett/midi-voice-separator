@@ -3471,6 +3471,7 @@ export default function App() {
           <p>Drop a .mid to import, or a .cvsproj to open a saved session</p>
         </div>
       ) : null}
+
       <header className="app-header">
         <div>
           <h1>Chiptune Voice Separator</h1>
@@ -3549,1454 +3550,6 @@ export default function App() {
           </button>
         </div>
       </header>
-
-      {pendingRecovery ? (
-        <section className="session-recovery" role="alert">
-          <div>
-            <strong>Unsaved work was recovered</strong>
-            <p>{formatRecoveryPrompt(pendingRecovery.savedAt, pendingRecovery.sessionPath)}</p>
-          </div>
-          <div className="session-actions">
-            <button type="button" className="primary-button" onClick={handleRestoreRecovery}>
-              Restore
-            </button>
-            <button type="button" className="secondary-button" onClick={handleDismissRecovery}>
-              Discard
-            </button>
-          </div>
-        </section>
-      ) : null}
-
-      {sessionError ? (
-        <section className="inline-error" role="alert">
-          <strong>{sessionError.code}</strong>
-          <span>{sessionError.message}</span>
-        </section>
-      ) : null}
-
-      <section className="summary-bar" aria-live="polite">
-        {isImporting ? (
-          <span>Importing MIDI...</span>
-        ) : isExporting ? (
-          <span>Exporting corrected MIDI...</span>
-        ) : project ? (
-          <span>Loaded {project.fileName}</span>
-        ) : (
-          <span>Select a Standard MIDI File to inspect its notes.</span>
-        )}
-      </section>
-
-      {!project && recentSessions.length > 0 ? (
-        <section className="recent-sessions">
-          <h2>Recent sessions</h2>
-          <ul>
-            {recentSessions.map((entry) => (
-              <li key={entry.path}>
-                <button
-                  type="button"
-                  className="recent-session-button"
-                  onClick={() => void handleOpenSessionPath(entry.path)}
-                  disabled={isOpeningSession || isImporting}
-                  title={entry.path}
-                >
-                  <span className="recent-session-name">{entry.fileName}</span>
-                  <span className="recent-session-meta">
-                    {entry.summary.fileName || "unknown source"} ·{" "}
-                    {entry.summary.noteCount.toLocaleString()} notes · {entry.summary.voiceCount}{" "}
-                    voices
-                    {entry.summary.hasComparison ? " · A/B" : ""}
-                    {entry.savedAt > 0 ? ` · ${new Date(entry.savedAt).toLocaleString()}` : ""}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      {error ? (
-        <section className="inline-error" role="alert">
-          <strong>{error.code}</strong>
-          <span>{error.message}</span>
-        </section>
-      ) : null}
-
-      {exportError ? (
-        <section className="inline-error" role="alert">
-          <strong>{exportError.code}</strong>
-          <span>{exportError.message}</span>
-        </section>
-      ) : null}
-
-      {reassignError ? (
-        <section className="inline-error" role="alert">
-          <strong>{reassignError.code}</strong>
-          <span>{reassignError.message}</span>
-        </section>
-      ) : null}
-
-      {visibleExportResult ? (
-        <>
-          <section className="export-success" aria-live="polite">
-            Exported {visibleExportResult.noteCount} notes across {visibleExportResult.trackCount}{" "}
-            tracks to {visibleExportResult.exportPath}.
-          </section>
-          {exportVerificationPresentation ? (
-            <section
-              className={
-                "export-verification export-verification-" + exportVerificationPresentation.tone
-              }
-              aria-label="Export round-trip verification"
-              aria-live="polite"
-            >
-              <div className="export-verification-header">
-                <div>
-                  <h2>{exportVerificationPresentation.heading}</h2>
-                  <p>{exportVerificationPresentation.summary}</p>
-                </div>
-                <span className="export-verification-versions">
-                  Verifier v{visibleExportResult.report.verifierVersion} · strict matcher v
-                  {visibleExportResult.report.matcherVersion}
-                </span>
-              </div>
-              <ul className="export-verification-facts">
-                <li>{exportVerificationPresentation.noteContent}</li>
-                <li>{exportVerificationPresentation.voicePartition}</li>
-                <li>{exportVerificationPresentation.metadata}</li>
-              </ul>
-              {exportVerificationPresentation.retryExportSuggestion ? (
-                <p className="export-verification-retry">
-                  {exportVerificationPresentation.retryExportSuggestion}
-                </p>
-              ) : null}
-              {exportVerificationPresentation.differenceSummary ? (
-                <details className="export-verification-differences">
-                  <summary>{exportVerificationPresentation.differenceSummary}</summary>
-                  <ul>
-                    {exportVerificationPresentation.differenceKinds.map((kind) => (
-                      <li key={kind}>{kind}</li>
-                    ))}
-                  </ul>
-                </details>
-              ) : null}
-            </section>
-          ) : null}
-        </>
-      ) : null}
-
-      {displayedProject ? (
-        <section
-          className={`export-readiness export-readiness-${exportReadinessSummary.status}`}
-          aria-label="Export readiness summary"
-        >
-          <div className="export-readiness-header">
-            <h2>Export readiness</h2>
-            <p>{formatExportReadinessStatus(exportReadinessSummary)}</p>
-          </div>
-          <ul className="export-readiness-list">
-            {exportReadinessSummary.findings.map((finding) => (
-              <li key={finding.id} className={`export-readiness-item ${finding.severity}`}>
-                <span className="export-readiness-label">{finding.label}</span>
-                <span>{finding.detail}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-      {displayedProject ? (
-        <section className="separation-summary" aria-live="polite">
-          <span>
-            {isReassigning
-              ? "Re-running separation..."
-              : formatSeparationSummary(
-                  displayedProject.separationSummary,
-                  displayedProject.notes.length,
-                )}
-          </span>
-          <div className="separation-summary-actions">
-            {flaggedNotes.length > 0 ? (
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={() => handleReviewStep(1)}
-                disabled={isReassigning || isCompareReadOnly}
-              >
-                Review flagged notes ({flaggedNotes.length})
-              </button>
-            ) : null}
-            {voiceConflicts.length > 0 ? (
-              <button
-                type="button"
-                className="secondary-button conflict-button"
-                onClick={() => handleConflictStep(1)}
-                disabled={isReassigning || isCompareReadOnly}
-              >
-                Next overlap ({voiceConflicts.length})
-              </button>
-            ) : null}
-            <label className="max-voice-count-label">
-              Max voices
-              <input
-                type="number"
-                className="max-voice-count-input"
-                min={1}
-                placeholder="auto"
-                value={maxVoiceCountInput}
-                onChange={(event) => setMaxVoiceCountInput(event.target.value)}
-                aria-label="Maximum voice count for re-run separation"
-              />
-            </label>
-            <label className="separation-strategy-label">
-              Strategy
-              <select
-                className="separation-strategy-select"
-                value={separationStrategy}
-                onChange={(event) =>
-                  setSeparationStrategy(event.target.value as SeparationStrategy)
-                }
-                aria-label="Separation strategy for re-run separation"
-              >
-                <option value="BALANCED">Balanced</option>
-                <option value="CHANNEL_PRIORITY">Channel priority</option>
-                <option value="REGISTER_PRIORITY">Register priority</option>
-                <option value="STRICT_CHANNEL">Strict channel</option>
-              </select>
-            </label>
-            <label className="assignment-mode-label">
-              Search
-              <select
-                className="assignment-mode-select"
-                value={assignmentMode}
-                onChange={(event) => setAssignmentMode(event.target.value as AssignmentMode)}
-                aria-label="Assignment search mode for re-run separation"
-              >
-                <option value="GREEDY">Greedy (fast)</option>
-                <option value="GLOBAL">Global (lookahead)</option>
-                <option value="CONTIG">Contig (structure)</option>
-              </select>
-            </label>
-            <button
-              type="button"
-              className="secondary-button"
-              onClick={() => void handleReassign()}
-              disabled={isImporting || isExporting || isReassigning || isCompareReadOnly}
-            >
-              Re-run separation
-            </button>
-          </div>
-          <p className="strategy-suggestion">
-            {formatStrategySuggestion(displayedProject.strategySuggestion)}
-          </p>
-        </section>
-      ) : null}
-
-      {displayedProject ? (
-        <section className="voice-diagnostics" aria-label="Voice diagnostics">
-          <details open={suspiciousVoiceCount > 0}>
-            <summary>
-              Voice diagnostics: {suspiciousVoiceCount} suspicious of {voiceDiagnostics.length}
-            </summary>
-            {separationRecommendation ? (
-              <p className="voice-diagnostics-recommendation">{separationRecommendation.message}</p>
-            ) : null}{" "}
-            {channelSplitVoiceIds.length > 1 || pitchSplitVoiceIds.length > 1 ? (
-              <div className="voice-diagnostics-toolbar">
-                {channelSplitVoiceIds.length > 1 ? (
-                  <button
-                    type="button"
-                    className="secondary-button"
-                    onClick={handleSplitAllMixedChannels}
-                    disabled={isReassigning || isCompareReadOnly}
-                  >
-                    Split all mixed-channel voices ({channelSplitVoiceIds.length})
-                  </button>
-                ) : null}
-                {pitchSplitVoiceIds.length > 1 ? (
-                  <button
-                    type="button"
-                    className="secondary-button"
-                    onClick={handleSplitAllWidePitchVoices}
-                    disabled={isReassigning || isCompareReadOnly}
-                  >
-                    Split all wide voices ({pitchSplitVoiceIds.length})
-                  </button>
-                ) : null}
-              </div>
-            ) : null}
-            {sortedVoiceDiagnostics.length > 0 ? (
-              <ul className="voice-diagnostics-list">
-                {sortedVoiceDiagnostics.map((diagnostic) => {
-                  const splitPreview = voiceSplitPreviews.get(diagnostic.voiceId);
-                  const flaggedNoteIds = flaggedNoteIdsByVoice.get(diagnostic.voiceId) ?? [];
-                  return (
-                    <li
-                      key={diagnostic.voiceId}
-                      className={diagnostic.suspicious ? "suspicious" : undefined}
-                    >
-                      <div>
-                        <strong>{formatVoiceDiagnosticSummary(diagnostic)}</strong>
-                        <span>
-                          {diagnostic.suspiciousReasons.length > 0
-                            ? `Reasons: ${diagnostic.suspiciousReasons.join(", ")}`
-                            : "No obvious sanity flags."}
-                        </span>
-                        <span>{formatVoiceChannelDistribution(diagnostic)}</span>
-                      </div>
-                      <div className="voice-diagnostics-actions">
-                        <button
-                          type="button"
-                          className="secondary-button"
-                          onClick={() => handleInspectDiagnosticVoice(diagnostic.voiceId)}
-                          disabled={isCompareReadOnly}
-                        >
-                          Focus in roll
-                        </button>
-                        {flaggedNoteIds.length > 0 ? (
-                          <button
-                            type="button"
-                            className="secondary-button"
-                            onClick={() =>
-                              handleInspectDiagnosticNoteIds(diagnostic.voiceId, flaggedNoteIds)
-                            }
-                            disabled={isCompareReadOnly}
-                          >
-                            {formatVoiceFlaggedReviewLabel(flaggedNoteIds)}
-                          </button>
-                        ) : null}
-                        {splitPreview?.channelRepair ? (
-                          <button
-                            type="button"
-                            className="secondary-button"
-                            onClick={() => handleSplitVoiceByChannel(diagnostic.voiceId)}
-                            disabled={isReassigning || isCompareReadOnly}
-                          >
-                            {formatSplitVoiceByChannelRepairLabel(splitPreview.channelRepair)}
-                          </button>
-                        ) : null}
-                        {splitPreview?.pitchRepair ? (
-                          <button
-                            type="button"
-                            className="secondary-button"
-                            onClick={() => handleSplitVoiceByPitch(diagnostic.voiceId)}
-                            disabled={isReassigning || isCompareReadOnly}
-                          >
-                            {formatSplitVoiceByPitchRepairLabel(splitPreview.pitchRepair)}
-                          </button>
-                        ) : null}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <p className="voice-diagnostics-empty">No voices to diagnose.</p>
-            )}
-          </details>
-        </section>
-      ) : null}
-
-      {displayedProject ? (
-        <section className="smart-fixes" aria-label="Smart fix suggestions">
-          <div className="smart-fixes-header">
-            <h2>Smart fixes</h2>
-            <span>{smartFixSuggestions.length} suggestion(s)</span>
-          </div>
-          {smartFixSuggestions.length > 0 ? (
-            <ul className="smart-fixes-list">
-              {smartFixSuggestions.map((suggestion) => (
-                <li key={suggestion.id}>
-                  <div>
-                    <strong>{suggestion.title}</strong>
-                    <span>{suggestion.reason}</span>
-                    <span>{formatSmartFixActionDetail(suggestion, displayedProject.voices)}</span>
-                  </div>
-                  <button
-                    type="button"
-                    className="secondary-button"
-                    onClick={() => handleSmartFix(suggestion)}
-                    disabled={isReassigning || isCompareReadOnly}
-                  >
-                    {suggestion.actionLabel}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="smart-fixes-empty">No obvious correction suggestions for this file.</p>
-          )}
-        </section>
-      ) : null}
-      {displayedProject ? (
-        <section className="repeat-groups" aria-label="Repeated figures">
-          <div className="second-opinion-header">
-            <h2>Repeats</h2>
-            <span>{formatRepeatStructureSummary(repeatGroups, barGrid.length)}</span>
-          </div>
-          {repeatGroups.length > 0 ? (
-            <div className="second-opinion-verdict">
-              <span>
-                {selectedNoteIds.size === 0
-                  ? "Select corrected notes inside a repeated bar to copy their assignment to every other copy."
-                  : repeatPropagation
-                    ? formatRepeatPropagationOffer(repeatPropagation)
-                    : ""}
-              </span>
-              <div className="second-opinion-actions">
-                <button
-                  type="button"
-                  className="secondary-button"
-                  onClick={handlePropagateRepeats}
-                  disabled={
-                    !repeatPropagation ||
-                    repeatPropagation.targets.length === 0 ||
-                    isCompareReadOnly
-                  }
-                >
-                  Propagate to repeats
-                </button>
-              </div>
-            </div>
-          ) : null}
-        </section>
-      ) : null}
-      {displayedProject ? (
-        <section className="second-opinion" aria-label="Second opinion">
-          <div className="second-opinion-header">
-            <h2>Second opinion</h2>
-            <span>
-              {disagreementMap
-                ? formatDisagreementSummary(disagreementMap)
-                : "Run the separator a second way and review only where the two disagree."}
-            </span>
-          </div>
-          <div className="second-opinion-controls">
-            <label>
-              Strategy
-              <select
-                value={secondOpinionStrategy}
-                onChange={(event) =>
-                  setSecondOpinionStrategy(event.target.value as SeparationStrategy)
-                }
-                disabled={isSecondOpinionRunning}
-              >
-                {Object.entries(STRATEGY_LABELS).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Search
-              <select
-                value={secondOpinionMode}
-                onChange={(event) => setSecondOpinionMode(event.target.value as AssignmentMode)}
-                disabled={isSecondOpinionRunning}
-              >
-                <option value="GREEDY">Greedy</option>
-                <option value="GLOBAL">Global</option>
-                <option value="CONTIG">Contig</option>
-              </select>
-            </label>
-            <button
-              type="button"
-              className="secondary-button"
-              onClick={handleRunSecondOpinion}
-              disabled={isSecondOpinionRunning || isReassigning}
-            >
-              {isSecondOpinionRunning ? "Comparing..." : "Compare"}
-            </button>
-          </div>
-          {secondOpinionError ? (
-            <p className="second-opinion-error" role="alert">
-              {secondOpinionError}
-            </p>
-          ) : null}
-          {disagreementMap && disagreementMap.disagreements.length > 0 ? (
-            <>
-              <div className="second-opinion-steppers">
-                <button
-                  type="button"
-                  className="secondary-button"
-                  onClick={() => handleStepDisagreement(-1)}
-                >
-                  Previous
-                </button>
-                <button
-                  type="button"
-                  className="secondary-button"
-                  onClick={() => handleStepDisagreement(1)}
-                >
-                  Next disagreement ({disagreementMap.disagreements.length})
-                </button>
-                <button
-                  type="button"
-                  className="secondary-button"
-                  onClick={handleSelectAllDisagreements}
-                >
-                  Select all
-                </button>
-              </div>
-              {currentDisagreement ? (
-                <div className="second-opinion-verdict">
-                  <span>
-                    {formatPitchName(currentDisagreement.pitch)} at tick{" "}
-                    {currentDisagreement.startTick} — now in{" "}
-                    <strong>{voiceLabelFor(currentDisagreement.currentVoiceId)}</strong>
-                    {currentDisagreement.suggestedVoiceId ? (
-                      <>
-                        , the alternative puts it in{" "}
-                        <strong>{voiceLabelFor(currentDisagreement.suggestedVoiceId)}</strong>.
-                      </>
-                    ) : (
-                      // No counterpart voice exists, so there is nothing
-                      // honest to offer -- the alternative wants a voice
-                      // this side does not have.
-                      <>, which the alternative splits into a voice this side has no match for.</>
-                    )}
-                  </span>
-                  <div className="second-opinion-actions">
-                    <button
-                      type="button"
-                      className="secondary-button"
-                      onClick={() => handleResolveDisagreement("alternative")}
-                      disabled={!currentDisagreement.suggestedVoiceId || isCompareReadOnly}
-                    >
-                      Use alternative
-                    </button>
-                    <button
-                      type="button"
-                      className="secondary-button"
-                      onClick={() => handleResolveDisagreement("current")}
-                      disabled={isCompareReadOnly}
-                    >
-                      Keep current (lock)
-                    </button>
-                  </div>
-                </div>
-              ) : null}
-            </>
-          ) : null}
-        </section>
-      ) : null}
-      {displayedProject ? (
-        <section className="file-details" aria-label="Imported file details">
-          <div>
-            <span className="detail-label">Format</span>
-            <strong>{displayedProject.format}</strong>
-          </div>
-          <div>
-            <span className="detail-label">Suggested voices</span>
-            <strong>{displayedProject.voices.length}</strong>
-          </div>
-          <div>
-            <span className="detail-label">Tempo changes</span>
-            <strong>{displayedProject.tempoChanges.length}</strong>
-          </div>
-          <div>
-            <span className="detail-label">Time signatures</span>
-            <strong>{displayedProject.timeSignatures.length}</strong>
-          </div>
-          <div>
-            <span className="detail-label">Recoverable warnings</span>
-            <strong>{displayedProject.warnings.length}</strong>
-          </div>
-        </section>
-      ) : null}
-
-      {displayedProject && displayedProject.warnings.length > 0 ? (
-        <section className="warnings" aria-label="Import warnings">
-          <details>
-            <summary>Recoverable import warnings ({displayedProject.warnings.length})</summary>
-            <p>The MIDI file was imported, but the parser repaired or ignored these events.</p>
-            <ul className="warning-list">
-              {displayedProject.warnings.map((warning, index) => (
-                <li
-                  key={`${warning.code}-${warning.trackIndex ?? "none"}-${warning.tick ?? "none"}-${index}`}
-                >
-                  <div className="warning-heading">
-                    <span>{warning.code}</span>
-                    <span>{formatMidiWarningLocation(warning)}</span>
-                  </div>
-                  <p>{warning.message}</p>
-                </li>
-              ))}
-            </ul>
-          </details>
-        </section>
-      ) : null}
-
-      {displayedProject ? (
-        <section className="voice-legend" aria-label="Voice assignments">
-          <div className="voices-heading">
-            <h2>Voices</h2>
-            <button
-              type="button"
-              className="secondary-button"
-              onClick={handleResetVoiceMix}
-              disabled={
-                isCompareReadOnly ||
-                (soloVoiceId === null && mutedVoiceIds.size === 0 && voiceLevels.size === 0)
-              }
-              title="Unsolo, unmute, and return every voice to full level"
-            >
-              Reset mix
-            </button>
-          </div>
-          <ul>
-            {displayedProject.voices.map((voice, index) => (
-              <li key={voice.id} className={activeVoiceId === voice.id ? "active" : undefined}>
-                <button
-                  type="button"
-                  className="voice-swatch"
-                  disabled={isCompareReadOnly}
-                  style={{
-                    backgroundColor: getVoiceFillColor(
-                      displayedPresentationKeyByVoiceId.get(voice.id) ?? `voice-${index + 1}`,
-                    ),
-                  }}
-                  aria-label={`Select notes in ${voice.label}`}
-                  onClick={() => handleSelectVoiceSwatch(voice.id)}
-                />
-                <input
-                  className="voice-name-input"
-                  disabled={isCompareReadOnly}
-                  value={voice.label}
-                  onChange={(event) => handleRenameVoice(voice.id, event.target.value)}
-                  aria-label={`Rename ${voice.label}`}
-                />
-                <span>
-                  {voice.noteCount} notes, pitches {voice.lowestPitch}-{voice.highestPitch}
-                </span>
-                <button
-                  type="button"
-                  className={soloVoiceId === voice.id ? "voice-solo active" : "voice-solo"}
-                  onClick={() => handleToggleSolo(voice.id)}
-                  disabled={isCompareReadOnly}
-                  aria-pressed={soloVoiceId === voice.id ? "true" : "false"}
-                >
-                  Solo
-                </button>
-                <button
-                  type="button"
-                  className={mutedVoiceIds.has(voice.id) ? "voice-mute active" : "voice-mute"}
-                  onClick={() => handleToggleMute(voice.id)}
-                  disabled={isCompareReadOnly}
-                  aria-pressed={mutedVoiceIds.has(voice.id) ? "true" : "false"}
-                  aria-label={`Mute ${voice.label}`}
-                  title={
-                    soloVoiceId !== null && soloVoiceId !== voice.id
-                      ? "Another voice is soloed, which overrides mute."
-                      : "Silence this voice during playback"
-                  }
-                >
-                  Mute
-                </button>
-                <label className="voice-level" title={`Playback level for ${voice.label}`}>
-                  <input
-                    type="range"
-                    min={0}
-                    max={100}
-                    step={5}
-                    value={Math.round((voiceLevels.get(voice.id) ?? 1) * 100)}
-                    disabled={isCompareReadOnly}
-                    aria-label={`Level for ${voice.label}`}
-                    onChange={(event) =>
-                      handleVoiceLevelChange(voice.id, Number(event.target.value) / 100)
-                    }
-                  />
-                  <span className="voice-level-value">
-                    {Math.round((voiceLevels.get(voice.id) ?? 1) * 100)}%
-                  </span>
-                </label>
-                <button
-                  type="button"
-                  className="voice-reorder"
-                  onClick={() => handleReorderVoice(voice.id, -1)}
-                  disabled={index === 0 || isCompareReadOnly}
-                  aria-label={`Move ${voice.label} up`}
-                >
-                  ▲
-                </button>
-                <button
-                  type="button"
-                  className="voice-reorder"
-                  onClick={() => handleReorderVoice(voice.id, 1)}
-                  disabled={index === displayedProject.voices.length - 1 || isCompareReadOnly}
-                  aria-label={`Move ${voice.label} down`}
-                >
-                  ▼
-                </button>
-                <select
-                  className="voice-merge-select"
-                  disabled={isCompareReadOnly}
-                  value=""
-                  onChange={(event) => handleMergeVoice(voice.id, event.target.value)}
-                  aria-label={`Merge ${voice.label} into another voice`}
-                >
-                  <option value="">Merge into...</option>
-                  {displayedProject.voices
-                    .filter((otherVoice) => otherVoice.id !== voice.id)
-                    .map((otherVoice) => (
-                      <option key={otherVoice.id} value={otherVoice.id}>
-                        {otherVoice.label}
-                      </option>
-                    ))}
-                </select>
-              </li>
-            ))}
-          </ul>
-          <button
-            type="button"
-            className="secondary-button"
-            onClick={handleCreateVoice}
-            disabled={isCompareReadOnly}
-          >
-            + New voice
-          </button>
-        </section>
-      ) : null}
-
-      {displayedProject ? (
-        <section className="assignment-rules" aria-label="Assignment rules">
-          <div className="second-opinion-header">
-            <h2>Rules</h2>
-            <span>{formatRuleCascadeSummary(ruleEvaluation, displayedProject.notes.length)}</span>
-          </div>
-          {assignmentRules.length > 0 ? (
-            <ol className="assignment-rules-list">
-              {assignmentRules.map((rule, index) => {
-                const isShadowed = ruleEvaluation.shadowedRuleIds.includes(rule.id);
-                return (
-                  <li key={rule.id} className={isShadowed ? "is-shadowed" : undefined}>
-                    <input
-                      type="checkbox"
-                      checked={rule.enabled}
-                      aria-label={`Rule ${index + 1} enabled`}
-                      onChange={(event) => updateRule(rule.id, { enabled: event.target.checked })}
-                    />
-                    <select
-                      value={rule.voiceId}
-                      aria-label={`Rule ${index + 1} voice`}
-                      onChange={(event) => updateRule(rule.id, { voiceId: event.target.value })}
-                    >
-                      {displayedProject.voices.map((voice) => (
-                        <option key={voice.id} value={voice.id}>
-                          {voice.label}
-                        </option>
-                      ))}
-                    </select>
-                    <input
-                      type="number"
-                      className="rule-number"
-                      placeholder="ch"
-                      aria-label={`Rule ${index + 1} channel`}
-                      min={1}
-                      max={16}
-                      value={rule.channel === null ? "" : rule.channel + 1}
-                      onChange={(event) =>
-                        updateRule(rule.id, {
-                          channel:
-                            event.target.value === "" ? null : Number(event.target.value) - 1,
-                        })
-                      }
-                    />
-                    <input
-                      type="number"
-                      className="rule-number"
-                      placeholder="min"
-                      aria-label={`Rule ${index + 1} lowest pitch`}
-                      value={rule.minPitch ?? ""}
-                      onChange={(event) =>
-                        updateRule(rule.id, {
-                          minPitch: event.target.value === "" ? null : Number(event.target.value),
-                        })
-                      }
-                    />
-                    <input
-                      type="number"
-                      className="rule-number"
-                      placeholder="max"
-                      aria-label={`Rule ${index + 1} highest pitch`}
-                      value={rule.maxPitch ?? ""}
-                      onChange={(event) =>
-                        updateRule(rule.id, {
-                          maxPitch: event.target.value === "" ? null : Number(event.target.value),
-                        })
-                      }
-                    />
-                    <input
-                      type="number"
-                      className="rule-number"
-                      placeholder="bar"
-                      aria-label={`Rule ${index + 1} first bar`}
-                      min={1}
-                      value={rule.startBar ?? ""}
-                      onChange={(event) =>
-                        updateRule(rule.id, {
-                          startBar: event.target.value === "" ? null : Number(event.target.value),
-                        })
-                      }
-                    />
-                    <input
-                      type="number"
-                      className="rule-number"
-                      placeholder="to"
-                      aria-label={`Rule ${index + 1} last bar`}
-                      min={1}
-                      value={rule.endBar ?? ""}
-                      onChange={(event) =>
-                        updateRule(rule.id, {
-                          endBar: event.target.value === "" ? null : Number(event.target.value),
-                        })
-                      }
-                    />
-                    <span className="rule-description">{describeRule(rule)}</span>
-                    <span className="rule-count">
-                      {isShadowed
-                        ? "shadowed"
-                        : `${ruleEvaluation.matchCountByRuleId[rule.id] ?? 0} notes`}
-                    </span>
-                    <button
-                      type="button"
-                      className="secondary-button"
-                      aria-label={`Move rule ${index + 1} up`}
-                      disabled={index === 0}
-                      onClick={() =>
-                        setAssignmentRules((current) => moveRule(current, rule.id, -1))
-                      }
-                    >
-                      ▲
-                    </button>
-                    <button
-                      type="button"
-                      className="secondary-button"
-                      aria-label={`Move rule ${index + 1} down`}
-                      disabled={index === assignmentRules.length - 1}
-                      onClick={() => setAssignmentRules((current) => moveRule(current, rule.id, 1))}
-                    >
-                      ▼
-                    </button>
-                    <button
-                      type="button"
-                      className="secondary-button"
-                      aria-label={`Delete rule ${index + 1}`}
-                      onClick={() =>
-                        setAssignmentRules((current) => current.filter((r) => r.id !== rule.id))
-                      }
-                    >
-                      Remove
-                    </button>
-                  </li>
-                );
-              })}
-            </ol>
-          ) : (
-            <p className="smart-fixes-empty">
-              Rules describe a separation in a few lines — &quot;channel 2 below C3 is the
-              bass&quot; — instead of a few hundred facts about notes. Earlier rules win, and your
-              hand corrections always win over both.
-            </p>
-          )}
-          <div className="second-opinion-actions">
-            <button type="button" className="secondary-button" onClick={handleAddRule}>
-              Add rule
-            </button>
-            <button
-              type="button"
-              className="secondary-button"
-              onClick={handleApplyAssignmentRules}
-              disabled={Object.keys(ruleEvaluation.assignments).length === 0 || isCompareReadOnly}
-            >
-              Apply rules
-            </button>
-          </div>
-        </section>
-      ) : null}
-      {displayedProject ? (
-        <section className="range-rules" aria-label="Pitch range voice rules">
-          <div className="range-rules-header">
-            <h2>Pitch ranges</h2>
-            <button
-              type="button"
-              className="secondary-button"
-              onClick={handleApplyPitchRanges}
-              disabled={voiceRangeRules.length === 0 || isCompareReadOnly}
-            >
-              Apply ranges
-            </button>
-          </div>
-          <div className="pitch-marker-list">
-            {pitchMarkers.map((marker) => (
-              <label key={marker.id} className="pitch-marker-control">
-                {marker.label}
-                <input
-                  type="number"
-                  disabled={isCompareReadOnly}
-                  min={0}
-                  max={127}
-                  value={marker.pitch}
-                  onChange={(event) =>
-                    handleMarkerPitchChange(marker.id, Number.parseInt(event.target.value, 10))
-                  }
-                />
-              </label>
-            ))}
-          </div>
-          {voiceRangeRules.length > 0 ? (
-            <ul className="range-rule-list">
-              {voiceRangeRules.map((rule) => {
-                const voiceLabel =
-                  displayedProject.voices.find((voice) => voice.id === rule.voiceId)?.label ??
-                  rule.voiceId;
-                return (
-                  <li key={rule.id}>
-                    <span>{rule.label}</span>
-                    <strong>{voiceLabel}</strong>
-                    <span>{describePitchRangeRule(rule, pitchMarkers)}</span>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <p className="range-rules-empty">Create at least one voice before applying ranges.</p>
-          )}
-        </section>
-      ) : null}
-
-      {displayedProject ? (
-        <section className="editor-snapshots" aria-label="Editor snapshots">
-          <div className="editor-snapshots-header">
-            <h2>Snapshots</h2>
-            <div className="editor-snapshots-save">
-              <input
-                type="text"
-                className="snapshot-name-input"
-                placeholder="Snapshot name"
-                value={snapshotNameDraft}
-                onChange={(event) => setSnapshotNameDraft(event.target.value)}
-                aria-label="New snapshot name"
-                disabled={isCompareReadOnly}
-              />
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={handleSaveSnapshot}
-                disabled={isCompareReadOnly}
-              >
-                Save snapshot
-              </button>
-            </div>
-          </div>
-          <p className="editor-snapshots-hint">
-            Restoring a snapshot also restores which notes are locked for re-runs.
-          </p>
-          {namedSnapshots.length > 0 ? (
-            <ul className="snapshot-list">
-              {namedSnapshots
-                .slice()
-                .reverse()
-                .map((snapshot) => (
-                  <li key={snapshot.id}>
-                    <div className="snapshot-meta">
-                      <input
-                        className="snapshot-name-input"
-                        value={snapshot.name}
-                        onChange={(event) => handleRenameSnapshot(snapshot.id, event.target.value)}
-                        disabled={isCompareReadOnly}
-                        aria-label={`Rename snapshot ${snapshot.name}`}
-                      />
-                      <span>{formatSnapshotSummary(snapshot)}</span>
-                    </div>
-                    <div className="snapshot-actions">
-                      <button
-                        type="button"
-                        className="secondary-button"
-                        onClick={() => handleUseSnapshotSettings(snapshot)}
-                        disabled={isCompareReadOnly}
-                      >
-                        Use these settings
-                      </button>
-                      <button
-                        type="button"
-                        className="secondary-button"
-                        onClick={() => handleRestoreSnapshot(snapshot)}
-                        disabled={isReassigning || isCompareReadOnly}
-                      >
-                        Restore
-                      </button>
-                      <button
-                        type="button"
-                        className="secondary-button"
-                        onClick={() => handleDeleteSnapshot(snapshot.id)}
-                        disabled={isCompareReadOnly}
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  </li>
-                ))}
-            </ul>
-          ) : (
-            <p className="snapshot-list-empty">No snapshots yet.</p>
-          )}
-        </section>
-      ) : null}
-
-      {displayedProject ? (
-        <section className="diff-summary" aria-label="Assignment diff summary">
-          <div className="diff-summary-header">
-            <h2>What changed?</h2>
-            <label className="diff-target-label">
-              Compare current to
-              <select
-                className="diff-target-select"
-                value={diffTargetId}
-                onChange={(event) => handleDiffTargetChange(event.target.value)}
-                aria-label="Snapshot to compare the current state against"
-              >
-                <option value="">No comparison</option>
-                {importSnapshot ? (
-                  <option value={importSnapshot.id}>
-                    Import ({formatSnapshotTimestamp(importSnapshot.createdAt)})
-                  </option>
-                ) : null}
-                {mostRecentSnapshot && mostRecentSnapshot.id !== importSnapshot?.id ? (
-                  <option value={mostRecentSnapshot.id}>
-                    Most recent snapshot ({formatSnapshotTimestamp(mostRecentSnapshot.createdAt)})
-                  </option>
-                ) : null}
-                {namedSnapshots
-                  .filter(
-                    (entry) =>
-                      entry.id !== importSnapshot?.id && entry.id !== mostRecentSnapshot?.id,
-                  )
-                  .slice()
-                  .reverse()
-                  .map((entry) => (
-                    <option key={entry.id} value={entry.id}>
-                      {entry.name}
-                    </option>
-                  ))}
-              </select>
-            </label>
-          </div>
-          {!isExternalComparisonOpen ? (
-            <div className="external-reference-controls" aria-label="External MIDI comparison">
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={() => void handleStartExternalComparison()}
-                disabled={
-                  isExternalComparisonLoading ||
-                  editorBranchB !== null ||
-                  isImporting ||
-                  isExporting ||
-                  isReassigning
-                }
-                title={
-                  editorBranchB
-                    ? "Exit A/B compare before loading an external MIDI reference."
-                    : undefined
-                }
-              >
-                {isExternalComparisonLoading
-                  ? "Comparing external MIDI…"
-                  : crossImportState.reference
-                    ? "Replace external MIDI…"
-                    : "Compare external MIDI…"}
-              </button>
-              {crossImportState.status === "idle" && crossImportState.reference ? (
-                <button
-                  type="button"
-                  className="secondary-button"
-                  onClick={() => void crossImportComparison.retry()}
-                  disabled={editorBranchB !== null || isImporting || isExporting || isReassigning}
-                >
-                  Reopen external reference
-                </button>
-              ) : null}
-              {isExternalComparisonLoading && externalReferenceName ? (
-                <span className="external-reference-status" role="status">
-                  Comparing {externalReferenceName}…
-                </span>
-              ) : null}
-            </div>
-          ) : null}
-          {editorBranchB ? (
-            <p className="diff-summary-note">
-              Exit A/B compare before loading an external MIDI reference.
-            </p>
-          ) : null}
-          {crossImportState.status === "error" ? (
-            <p className="external-reference-error" role="alert">
-              External MIDI comparison failed: {crossImportState.message}
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={() => void crossImportComparison.retry()}
-              >
-                Retry external MIDI
-              </button>
-            </p>
-          ) : null}
-          {crossImportState.status === "outOfDate" ? (
-            <p className="external-reference-status" role="status">
-              The external comparison is out of date after an editor change.
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={() => void crossImportComparison.retry()}
-              >
-                Recompute external match
-              </button>
-            </p>
-          ) : null}
-          {crossImportState.status === "ready" ? (
-            <section className="cross-import-summary" aria-label="External MIDI comparison summary">
-              <div className="cross-import-summary-header">
-                <div>
-                  <h3>External MIDI comparison</h3>
-                  <p>{externalReferenceName ?? "External reference"}</p>
-                </div>
-                <span>
-                  Policy {crossImportState.diff.matcher.policy} · matcher v
-                  {crossImportState.diff.matcher.matcherVersion}
-                </span>
-              </div>
-              <div className="cross-import-coverage-grid">
-                <div>
-                  <h4>Reference matcher coverage</h4>
-                  <p>{formatMatcherCoverage(crossImportState.diff.matcher.referenceCoverage)}</p>
-                </div>
-                <div>
-                  <h4>Current matcher coverage</h4>
-                  <p>{formatMatcherCoverage(crossImportState.diff.matcher.editableCoverage)}</p>
-                </div>
-                <div>
-                  <h4>Reference trusted-pair coverage</h4>
-                  <p>
-                    {formatTrustedPairCoverage(crossImportState.diff.trustedPairCoverage.reference)}
-                  </p>
-                </div>
-                <div>
-                  <h4>Current trusted-pair coverage</h4>
-                  <p>
-                    {formatTrustedPairCoverage(crossImportState.diff.trustedPairCoverage.editable)}
-                  </p>
-                </div>
-              </div>
-              {crossImportState.diff.comparable ? (
-                <dl className="cross-import-assignment-stats">
-                  <div>
-                    <dt>Reassigned paired notes</dt>
-                    <dd>{crossImportState.diff.changedPairs.length}</dd>
-                  </div>
-                  <div>
-                    <dt>Matched voices</dt>
-                    <dd>{crossImportState.diff.matchedVoices.length}</dd>
-                  </div>
-                  <div>
-                    <dt>Current-only voices</dt>
-                    <dd>{crossImportState.diff.addedEditableVoices.length}</dd>
-                  </div>
-                  <div>
-                    <dt>Reference-only voices</dt>
-                    <dd>{crossImportState.diff.removedReferenceVoices.length}</dd>
-                  </div>
-                </dl>
-              ) : (
-                <p className="cross-import-incomparable">
-                  {describeCrossImportIncomparable(crossImportState.diff)}
-                </p>
-              )}
-              <details className="cross-import-diagnostics">
-                <summary>
-                  Ambiguity and unmatched notes (
-                  {crossImportState.response.correspondence.ambiguous.length} groups,{" "}
-                  {crossImportState.response.correspondence.unmatchedReference.length} reference,{" "}
-                  {crossImportState.response.correspondence.unmatchedEditable.length} current)
-                </summary>
-                {crossImportState.response.correspondence.ambiguous.length > 0 ? (
-                  <ul>
-                    {crossImportState.response.correspondence.ambiguous.map((group, index) => (
-                      <li key={group.kind + "-" + index}>
-                        <strong>{group.kind}</strong>: reference{" "}
-                        {group.reference.map(formatCorrespondenceNoteRef).join(", ") || "none"};
-                        current{" "}
-                        {group.editable.map(formatCorrespondenceNoteRef).join(", ") || "none"}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p>No ambiguous note groups.</p>
-                )}
-                <div className="cross-import-unmatched">
-                  <div>
-                    <h4>Reference-only notes</h4>
-                    {crossImportState.response.correspondence.unmatchedReference.length > 0 ? (
-                      <ul>
-                        {crossImportState.response.correspondence.unmatchedReference.map(
-                          (reference) => (
-                            <li key={reference.documentId + "-" + reference.noteId}>
-                              {formatCorrespondenceNoteRef(reference)}
-                            </li>
-                          ),
-                        )}
-                      </ul>
-                    ) : (
-                      <p>None.</p>
-                    )}
-                  </div>
-                  <div>
-                    <h4>Current-only notes</h4>
-                    {crossImportState.response.correspondence.unmatchedEditable.length > 0 ? (
-                      <ul>
-                        {crossImportState.response.correspondence.unmatchedEditable.map(
-                          (reference) => (
-                            <li key={reference.documentId + "-" + reference.noteId}>
-                              {formatCorrespondenceNoteRef(reference)}
-                            </li>
-                          ),
-                        )}
-                      </ul>
-                    ) : (
-                      <p>None.</p>
-                    )}
-                  </div>
-                </div>
-              </details>
-            </section>
-          ) : null}
-          {!diffTargetId ? (
-            <p className="diff-summary-empty">Choose a snapshot above to see what changed.</p>
-          ) : !assignmentDiffResult ? (
-            <p className="diff-summary-empty">Nothing to compare yet.</p>
-          ) : !assignmentDiffResult.comparable ? (
-            <p className="diff-summary-incomparable">{assignmentDiffResult.reason}</p>
-          ) : (
-            <>
-              <dl className="diff-summary-stats">
-                <div>
-                  <dt>Notes reassigned</dt>
-                  <dd>{assignmentDiffResult.changedNoteIds.length}</dd>
-                </div>
-                <div>
-                  <dt>Voices added</dt>
-                  <dd>{assignmentDiffResult.addedVoiceIds.length}</dd>
-                </div>
-                <div>
-                  <dt>Voices removed</dt>
-                  <dd>{assignmentDiffResult.removedVoiceIds.length}</dd>
-                </div>
-                <div>
-                  <dt>Labels changed</dt>
-                  <dd>{assignmentDiffResult.changedVoiceLabels.length}</dd>
-                </div>
-                <div>
-                  <dt>Locks preserved</dt>
-                  <dd>{assignmentDiffResult.locksPreservedCount}</dd>
-                </div>
-                <div>
-                  <dt>Confidence</dt>
-                  <dd>{formatConfidenceDelta(assignmentDiffResult)}</dd>
-                </div>
-              </dl>
-              {noteContentDiffResult ? (
-                <dl className="diff-summary-stats" aria-label="Note content changes">
-                  <div>
-                    <dt>Notes content-edited</dt>
-                    <dd>{noteContentDiffResult.changed.length}</dd>
-                  </div>
-                  <div>
-                    <dt>Notes added</dt>
-                    <dd>{noteContentDiffResult.addedNoteIds.length}</dd>
-                  </div>
-                  <div>
-                    <dt>Notes deleted</dt>
-                    <dd>{noteContentDiffResult.deletedNoteIds.length}</dd>
-                  </div>
-                </dl>
-              ) : null}{" "}
-              {assignmentDiffResult.percussionDelta ? (
-                <p className="diff-summary-note">
-                  {formatPercussionDelta(assignmentDiffResult.percussionDelta)}
-                </p>
-              ) : null}
-              {formatOnlyInOneSideSummary(assignmentDiffResult) ? (
-                <p className="diff-summary-note">
-                  {formatOnlyInOneSideSummary(assignmentDiffResult)}
-                </p>
-              ) : null}
-              <AssignmentMetricPanel
-                state={assignmentMetric.state}
-                targetLabel={diffTarget?.name ?? "Target"}
-                onRetry={assignmentMetric.retry}
-              />
-              <div className="diff-visual-controls" aria-label="Piano-roll change display">
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={showChangedNotes}
-                    onChange={(event) => {
-                      setShowChangedNotes(event.target.checked);
-                      if (!event.target.checked) {
-                        setOnlyChangedNotes(false);
-                      }
-                    }}
-                    disabled={!canShowChangedNotes}
-                  />
-                  Show changes in piano roll
-                </label>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={onlyChangedNotes}
-                    onChange={(event) => setOnlyChangedNotes(event.target.checked)}
-                    disabled={!canShowChangedNotes || !showChangedNotes}
-                  />
-                  Only changed notes
-                </label>
-              </div>
-              <div className="compare-controls" aria-label="A/B compare preview controls">
-                {compareState?.kind === "editableSnapshot" ? (
-                  <p className="compare-active-hint">
-                    A/B compare active — use the A / B / Diff toggle above the piano roll to switch
-                    views.
-                  </p>
-                ) : isExternalComparisonOpen ? (
-                  <p className="compare-active-hint">
-                    An external reference is active — close it above the piano roll before starting
-                    A/B compare.
-                  </p>
-                ) : (
-                  <button
-                    type="button"
-                    className="secondary-button"
-                    onClick={handleStartCompare}
-                    disabled={
-                      !diffTargetId || !assignmentDiffResult || !assignmentDiffResult.comparable
-                    }
-                  >
-                    Start A/B compare
-                  </button>
-                )}
-              </div>
-            </>
-          )}
-        </section>
-      ) : null}
-
-      {displayedProject && flaggedNotes.length > 0 ? (
-        <section className="review-queue-panel" aria-label="Guided flagged-note review">
-          <div className="review-queue-header">
-            <div>
-              <h2>Flagged note review</h2>
-              <p>
-                {reviewProgress.reviewedCount} of {reviewProgress.flaggedCount} reviewed. Re-run
-                updated the flagged list after assignments last changed.
-              </p>
-            </div>
-            <div className="review-queue-actions">
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={() => handleReviewStep(-1)}
-                disabled={isCompareReadOnly}
-              >
-                Previous
-              </button>
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={() => handleReviewStep(1)}
-                disabled={isCompareReadOnly}
-              >
-                Next
-              </button>
-            </div>
-          </div>
-          {currentFlaggedNote ? (
-            <div className="review-current-note">
-              <dl>
-                <div>
-                  <dt>Pitch</dt>
-                  <dd>{currentFlaggedNote.pitch}</dd>
-                </div>
-                <div>
-                  <dt>Voice</dt>
-                  <dd>{currentFlaggedNote.voiceId}</dd>
-                </div>
-                <div>
-                  <dt>Confidence</dt>
-                  <dd>{Math.round(currentFlaggedNote.assignmentConfidence * 100)}%</dd>
-                </div>
-                <div>
-                  <dt>Ticks</dt>
-                  <dd>
-                    {currentFlaggedNote.startTick}-{currentFlaggedNote.endTick}
-                  </dd>
-                </div>
-              </dl>
-              <div className="review-current-actions">
-                <button
-                  type="button"
-                  className="secondary-button"
-                  onClick={handleAcceptCurrentReviewNote}
-                  disabled={isCompareReadOnly}
-                >
-                  Accept & lock
-                </button>
-                <label>
-                  Assign to
-                  <select
-                    className="review-assign-select"
-                    value=""
-                    onChange={(event) => handleAssignCurrentReviewNote(event.target.value)}
-                    disabled={isCompareReadOnly}
-                  >
-                    <option value="">Choose voice...</option>
-                    {displayedProject.voices.map((voice) => (
-                      <option key={voice.id} value={voice.id}>
-                        {voice.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <button
-                  type="button"
-                  className="secondary-button"
-                  onClick={handleSkipCurrentReviewNote}
-                  disabled={isCompareReadOnly}
-                >
-                  Skip
-                </button>
-              </div>
-            </div>
-          ) : (
-            <p className="review-queue-empty">
-              Select a flagged note or use Next to start reviewing.
-            </p>
-          )}
-        </section>
-      ) : null}
-      {compareState ? (
-        <section
-          className={
-            isCompareReadOnly
-              ? "compare-readonly-banner"
-              : "compare-readonly-banner compare-readonly-banner-placeholder"
-          }
-          aria-live="polite"
-          aria-hidden={isCompareReadOnly ? undefined : "true"}
-        >
-          {compareState?.kind === "externalReference"
-            ? compareState.viewing === "reference"
-              ? "Read-only reference: editing, snapshots, export, and playback stay on the current document."
-              : "Read-only diff preview: select Current to resume editing."
-            : "Read-only preview: editing is disabled in the diff view. Switch to A or B to edit."}
-        </section>
-      ) : null}
 
       <section
         className={
@@ -6149,6 +4702,1454 @@ export default function App() {
             zooms vertically (both anchored at the cursor); plain wheel pans horizontally and{" "}
             <kbd>Shift</kbd>+wheel pans vertically.
           </p>
+        </section>
+      ) : null}
+
+      {displayedProject ? (
+        <section className="voice-legend" aria-label="Voice assignments">
+          <div className="voices-heading">
+            <h2>Voices</h2>
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={handleResetVoiceMix}
+              disabled={
+                isCompareReadOnly ||
+                (soloVoiceId === null && mutedVoiceIds.size === 0 && voiceLevels.size === 0)
+              }
+              title="Unsolo, unmute, and return every voice to full level"
+            >
+              Reset mix
+            </button>
+          </div>
+          <ul>
+            {displayedProject.voices.map((voice, index) => (
+              <li key={voice.id} className={activeVoiceId === voice.id ? "active" : undefined}>
+                <button
+                  type="button"
+                  className="voice-swatch"
+                  disabled={isCompareReadOnly}
+                  style={{
+                    backgroundColor: getVoiceFillColor(
+                      displayedPresentationKeyByVoiceId.get(voice.id) ?? `voice-${index + 1}`,
+                    ),
+                  }}
+                  aria-label={`Select notes in ${voice.label}`}
+                  onClick={() => handleSelectVoiceSwatch(voice.id)}
+                />
+                <input
+                  className="voice-name-input"
+                  disabled={isCompareReadOnly}
+                  value={voice.label}
+                  onChange={(event) => handleRenameVoice(voice.id, event.target.value)}
+                  aria-label={`Rename ${voice.label}`}
+                />
+                <span>
+                  {voice.noteCount} notes, pitches {voice.lowestPitch}-{voice.highestPitch}
+                </span>
+                <button
+                  type="button"
+                  className={soloVoiceId === voice.id ? "voice-solo active" : "voice-solo"}
+                  onClick={() => handleToggleSolo(voice.id)}
+                  disabled={isCompareReadOnly}
+                  aria-pressed={soloVoiceId === voice.id ? "true" : "false"}
+                >
+                  Solo
+                </button>
+                <button
+                  type="button"
+                  className={mutedVoiceIds.has(voice.id) ? "voice-mute active" : "voice-mute"}
+                  onClick={() => handleToggleMute(voice.id)}
+                  disabled={isCompareReadOnly}
+                  aria-pressed={mutedVoiceIds.has(voice.id) ? "true" : "false"}
+                  aria-label={`Mute ${voice.label}`}
+                  title={
+                    soloVoiceId !== null && soloVoiceId !== voice.id
+                      ? "Another voice is soloed, which overrides mute."
+                      : "Silence this voice during playback"
+                  }
+                >
+                  Mute
+                </button>
+                <label className="voice-level" title={`Playback level for ${voice.label}`}>
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    step={5}
+                    value={Math.round((voiceLevels.get(voice.id) ?? 1) * 100)}
+                    disabled={isCompareReadOnly}
+                    aria-label={`Level for ${voice.label}`}
+                    onChange={(event) =>
+                      handleVoiceLevelChange(voice.id, Number(event.target.value) / 100)
+                    }
+                  />
+                  <span className="voice-level-value">
+                    {Math.round((voiceLevels.get(voice.id) ?? 1) * 100)}%
+                  </span>
+                </label>
+                <button
+                  type="button"
+                  className="voice-reorder"
+                  onClick={() => handleReorderVoice(voice.id, -1)}
+                  disabled={index === 0 || isCompareReadOnly}
+                  aria-label={`Move ${voice.label} up`}
+                >
+                  ▲
+                </button>
+                <button
+                  type="button"
+                  className="voice-reorder"
+                  onClick={() => handleReorderVoice(voice.id, 1)}
+                  disabled={index === displayedProject.voices.length - 1 || isCompareReadOnly}
+                  aria-label={`Move ${voice.label} down`}
+                >
+                  ▼
+                </button>
+                <select
+                  className="voice-merge-select"
+                  disabled={isCompareReadOnly}
+                  value=""
+                  onChange={(event) => handleMergeVoice(voice.id, event.target.value)}
+                  aria-label={`Merge ${voice.label} into another voice`}
+                >
+                  <option value="">Merge into...</option>
+                  {displayedProject.voices
+                    .filter((otherVoice) => otherVoice.id !== voice.id)
+                    .map((otherVoice) => (
+                      <option key={otherVoice.id} value={otherVoice.id}>
+                        {otherVoice.label}
+                      </option>
+                    ))}
+                </select>
+              </li>
+            ))}
+          </ul>
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={handleCreateVoice}
+            disabled={isCompareReadOnly}
+          >
+            + New voice
+          </button>
+        </section>
+      ) : null}
+
+      {pendingRecovery ? (
+        <section className="session-recovery" role="alert">
+          <div>
+            <strong>Unsaved work was recovered</strong>
+            <p>{formatRecoveryPrompt(pendingRecovery.savedAt, pendingRecovery.sessionPath)}</p>
+          </div>
+          <div className="session-actions">
+            <button type="button" className="primary-button" onClick={handleRestoreRecovery}>
+              Restore
+            </button>
+            <button type="button" className="secondary-button" onClick={handleDismissRecovery}>
+              Discard
+            </button>
+          </div>
+        </section>
+      ) : null}
+
+      {sessionError ? (
+        <section className="inline-error" role="alert">
+          <strong>{sessionError.code}</strong>
+          <span>{sessionError.message}</span>
+        </section>
+      ) : null}
+
+      <section className="summary-bar" aria-live="polite">
+        {isImporting ? (
+          <span>Importing MIDI...</span>
+        ) : isExporting ? (
+          <span>Exporting corrected MIDI...</span>
+        ) : project ? (
+          <span>Loaded {project.fileName}</span>
+        ) : (
+          <span>Select a Standard MIDI File to inspect its notes.</span>
+        )}
+      </section>
+
+      {!project && recentSessions.length > 0 ? (
+        <section className="recent-sessions">
+          <h2>Recent sessions</h2>
+          <ul>
+            {recentSessions.map((entry) => (
+              <li key={entry.path}>
+                <button
+                  type="button"
+                  className="recent-session-button"
+                  onClick={() => void handleOpenSessionPath(entry.path)}
+                  disabled={isOpeningSession || isImporting}
+                  title={entry.path}
+                >
+                  <span className="recent-session-name">{entry.fileName}</span>
+                  <span className="recent-session-meta">
+                    {entry.summary.fileName || "unknown source"} ·{" "}
+                    {entry.summary.noteCount.toLocaleString()} notes · {entry.summary.voiceCount}{" "}
+                    voices
+                    {entry.summary.hasComparison ? " · A/B" : ""}
+                    {entry.savedAt > 0 ? ` · ${new Date(entry.savedAt).toLocaleString()}` : ""}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {error ? (
+        <section className="inline-error" role="alert">
+          <strong>{error.code}</strong>
+          <span>{error.message}</span>
+        </section>
+      ) : null}
+
+      {exportError ? (
+        <section className="inline-error" role="alert">
+          <strong>{exportError.code}</strong>
+          <span>{exportError.message}</span>
+        </section>
+      ) : null}
+
+      {reassignError ? (
+        <section className="inline-error" role="alert">
+          <strong>{reassignError.code}</strong>
+          <span>{reassignError.message}</span>
+        </section>
+      ) : null}
+
+      {visibleExportResult ? (
+        <>
+          <section className="export-success" aria-live="polite">
+            Exported {visibleExportResult.noteCount} notes across {visibleExportResult.trackCount}{" "}
+            tracks to {visibleExportResult.exportPath}.
+          </section>
+          {exportVerificationPresentation ? (
+            <section
+              className={
+                "export-verification export-verification-" + exportVerificationPresentation.tone
+              }
+              aria-label="Export round-trip verification"
+              aria-live="polite"
+            >
+              <div className="export-verification-header">
+                <div>
+                  <h2>{exportVerificationPresentation.heading}</h2>
+                  <p>{exportVerificationPresentation.summary}</p>
+                </div>
+                <span className="export-verification-versions">
+                  Verifier v{visibleExportResult.report.verifierVersion} · strict matcher v
+                  {visibleExportResult.report.matcherVersion}
+                </span>
+              </div>
+              <ul className="export-verification-facts">
+                <li>{exportVerificationPresentation.noteContent}</li>
+                <li>{exportVerificationPresentation.voicePartition}</li>
+                <li>{exportVerificationPresentation.metadata}</li>
+              </ul>
+              {exportVerificationPresentation.retryExportSuggestion ? (
+                <p className="export-verification-retry">
+                  {exportVerificationPresentation.retryExportSuggestion}
+                </p>
+              ) : null}
+              {exportVerificationPresentation.differenceSummary ? (
+                <details className="export-verification-differences">
+                  <summary>{exportVerificationPresentation.differenceSummary}</summary>
+                  <ul>
+                    {exportVerificationPresentation.differenceKinds.map((kind) => (
+                      <li key={kind}>{kind}</li>
+                    ))}
+                  </ul>
+                </details>
+              ) : null}
+            </section>
+          ) : null}
+        </>
+      ) : null}
+
+      {displayedProject ? (
+        <section
+          className={`export-readiness export-readiness-${exportReadinessSummary.status}`}
+          aria-label="Export readiness summary"
+        >
+          <div className="export-readiness-header">
+            <h2>Export readiness</h2>
+            <p>{formatExportReadinessStatus(exportReadinessSummary)}</p>
+          </div>
+          <ul className="export-readiness-list">
+            {exportReadinessSummary.findings.map((finding) => (
+              <li key={finding.id} className={`export-readiness-item ${finding.severity}`}>
+                <span className="export-readiness-label">{finding.label}</span>
+                <span>{finding.detail}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      {displayedProject ? (
+        <section className="separation-summary" aria-live="polite">
+          <span>
+            {isReassigning
+              ? "Re-running separation..."
+              : formatSeparationSummary(
+                  displayedProject.separationSummary,
+                  displayedProject.notes.length,
+                )}
+          </span>
+          <div className="separation-summary-actions">
+            {flaggedNotes.length > 0 ? (
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => handleReviewStep(1)}
+                disabled={isReassigning || isCompareReadOnly}
+              >
+                Review flagged notes ({flaggedNotes.length})
+              </button>
+            ) : null}
+            {voiceConflicts.length > 0 ? (
+              <button
+                type="button"
+                className="secondary-button conflict-button"
+                onClick={() => handleConflictStep(1)}
+                disabled={isReassigning || isCompareReadOnly}
+              >
+                Next overlap ({voiceConflicts.length})
+              </button>
+            ) : null}
+            <label className="max-voice-count-label">
+              Max voices
+              <input
+                type="number"
+                className="max-voice-count-input"
+                min={1}
+                placeholder="auto"
+                value={maxVoiceCountInput}
+                onChange={(event) => setMaxVoiceCountInput(event.target.value)}
+                aria-label="Maximum voice count for re-run separation"
+              />
+            </label>
+            <label className="separation-strategy-label">
+              Strategy
+              <select
+                className="separation-strategy-select"
+                value={separationStrategy}
+                onChange={(event) =>
+                  setSeparationStrategy(event.target.value as SeparationStrategy)
+                }
+                aria-label="Separation strategy for re-run separation"
+              >
+                <option value="BALANCED">Balanced</option>
+                <option value="CHANNEL_PRIORITY">Channel priority</option>
+                <option value="REGISTER_PRIORITY">Register priority</option>
+                <option value="STRICT_CHANNEL">Strict channel</option>
+              </select>
+            </label>
+            <label className="assignment-mode-label">
+              Search
+              <select
+                className="assignment-mode-select"
+                value={assignmentMode}
+                onChange={(event) => setAssignmentMode(event.target.value as AssignmentMode)}
+                aria-label="Assignment search mode for re-run separation"
+              >
+                <option value="GREEDY">Greedy (fast)</option>
+                <option value="GLOBAL">Global (lookahead)</option>
+                <option value="CONTIG">Contig (structure)</option>
+              </select>
+            </label>
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => void handleReassign()}
+              disabled={isImporting || isExporting || isReassigning || isCompareReadOnly}
+            >
+              Re-run separation
+            </button>
+          </div>
+          <p className="strategy-suggestion">
+            {formatStrategySuggestion(displayedProject.strategySuggestion)}
+          </p>
+        </section>
+      ) : null}
+
+      {displayedProject ? (
+        <section className="voice-diagnostics" aria-label="Voice diagnostics">
+          <details open={suspiciousVoiceCount > 0}>
+            <summary>
+              Voice diagnostics: {suspiciousVoiceCount} suspicious of {voiceDiagnostics.length}
+            </summary>
+            {separationRecommendation ? (
+              <p className="voice-diagnostics-recommendation">{separationRecommendation.message}</p>
+            ) : null}{" "}
+            {channelSplitVoiceIds.length > 1 || pitchSplitVoiceIds.length > 1 ? (
+              <div className="voice-diagnostics-toolbar">
+                {channelSplitVoiceIds.length > 1 ? (
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    onClick={handleSplitAllMixedChannels}
+                    disabled={isReassigning || isCompareReadOnly}
+                  >
+                    Split all mixed-channel voices ({channelSplitVoiceIds.length})
+                  </button>
+                ) : null}
+                {pitchSplitVoiceIds.length > 1 ? (
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    onClick={handleSplitAllWidePitchVoices}
+                    disabled={isReassigning || isCompareReadOnly}
+                  >
+                    Split all wide voices ({pitchSplitVoiceIds.length})
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+            {sortedVoiceDiagnostics.length > 0 ? (
+              <ul className="voice-diagnostics-list">
+                {sortedVoiceDiagnostics.map((diagnostic) => {
+                  const splitPreview = voiceSplitPreviews.get(diagnostic.voiceId);
+                  const flaggedNoteIds = flaggedNoteIdsByVoice.get(diagnostic.voiceId) ?? [];
+                  return (
+                    <li
+                      key={diagnostic.voiceId}
+                      className={diagnostic.suspicious ? "suspicious" : undefined}
+                    >
+                      <div>
+                        <strong>{formatVoiceDiagnosticSummary(diagnostic)}</strong>
+                        <span>
+                          {diagnostic.suspiciousReasons.length > 0
+                            ? `Reasons: ${diagnostic.suspiciousReasons.join(", ")}`
+                            : "No obvious sanity flags."}
+                        </span>
+                        <span>{formatVoiceChannelDistribution(diagnostic)}</span>
+                      </div>
+                      <div className="voice-diagnostics-actions">
+                        <button
+                          type="button"
+                          className="secondary-button"
+                          onClick={() => handleInspectDiagnosticVoice(diagnostic.voiceId)}
+                          disabled={isCompareReadOnly}
+                        >
+                          Focus in roll
+                        </button>
+                        {flaggedNoteIds.length > 0 ? (
+                          <button
+                            type="button"
+                            className="secondary-button"
+                            onClick={() =>
+                              handleInspectDiagnosticNoteIds(diagnostic.voiceId, flaggedNoteIds)
+                            }
+                            disabled={isCompareReadOnly}
+                          >
+                            {formatVoiceFlaggedReviewLabel(flaggedNoteIds)}
+                          </button>
+                        ) : null}
+                        {splitPreview?.channelRepair ? (
+                          <button
+                            type="button"
+                            className="secondary-button"
+                            onClick={() => handleSplitVoiceByChannel(diagnostic.voiceId)}
+                            disabled={isReassigning || isCompareReadOnly}
+                          >
+                            {formatSplitVoiceByChannelRepairLabel(splitPreview.channelRepair)}
+                          </button>
+                        ) : null}
+                        {splitPreview?.pitchRepair ? (
+                          <button
+                            type="button"
+                            className="secondary-button"
+                            onClick={() => handleSplitVoiceByPitch(diagnostic.voiceId)}
+                            disabled={isReassigning || isCompareReadOnly}
+                          >
+                            {formatSplitVoiceByPitchRepairLabel(splitPreview.pitchRepair)}
+                          </button>
+                        ) : null}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="voice-diagnostics-empty">No voices to diagnose.</p>
+            )}
+          </details>
+        </section>
+      ) : null}
+
+      {displayedProject ? (
+        <section className="smart-fixes" aria-label="Smart fix suggestions">
+          <div className="smart-fixes-header">
+            <h2>Smart fixes</h2>
+            <span>{smartFixSuggestions.length} suggestion(s)</span>
+          </div>
+          {smartFixSuggestions.length > 0 ? (
+            <ul className="smart-fixes-list">
+              {smartFixSuggestions.map((suggestion) => (
+                <li key={suggestion.id}>
+                  <div>
+                    <strong>{suggestion.title}</strong>
+                    <span>{suggestion.reason}</span>
+                    <span>{formatSmartFixActionDetail(suggestion, displayedProject.voices)}</span>
+                  </div>
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    onClick={() => handleSmartFix(suggestion)}
+                    disabled={isReassigning || isCompareReadOnly}
+                  >
+                    {suggestion.actionLabel}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="smart-fixes-empty">No obvious correction suggestions for this file.</p>
+          )}
+        </section>
+      ) : null}
+      {displayedProject ? (
+        <section className="repeat-groups" aria-label="Repeated figures">
+          <div className="second-opinion-header">
+            <h2>Repeats</h2>
+            <span>{formatRepeatStructureSummary(repeatGroups, barGrid.length)}</span>
+          </div>
+          {repeatGroups.length > 0 ? (
+            <div className="second-opinion-verdict">
+              <span>
+                {selectedNoteIds.size === 0
+                  ? "Select corrected notes inside a repeated bar to copy their assignment to every other copy."
+                  : repeatPropagation
+                    ? formatRepeatPropagationOffer(repeatPropagation)
+                    : ""}
+              </span>
+              <div className="second-opinion-actions">
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={handlePropagateRepeats}
+                  disabled={
+                    !repeatPropagation ||
+                    repeatPropagation.targets.length === 0 ||
+                    isCompareReadOnly
+                  }
+                >
+                  Propagate to repeats
+                </button>
+              </div>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+      {displayedProject ? (
+        <section className="second-opinion" aria-label="Second opinion">
+          <div className="second-opinion-header">
+            <h2>Second opinion</h2>
+            <span>
+              {disagreementMap
+                ? formatDisagreementSummary(disagreementMap)
+                : "Run the separator a second way and review only where the two disagree."}
+            </span>
+          </div>
+          <div className="second-opinion-controls">
+            <label>
+              Strategy
+              <select
+                value={secondOpinionStrategy}
+                onChange={(event) =>
+                  setSecondOpinionStrategy(event.target.value as SeparationStrategy)
+                }
+                disabled={isSecondOpinionRunning}
+              >
+                {Object.entries(STRATEGY_LABELS).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Search
+              <select
+                value={secondOpinionMode}
+                onChange={(event) => setSecondOpinionMode(event.target.value as AssignmentMode)}
+                disabled={isSecondOpinionRunning}
+              >
+                <option value="GREEDY">Greedy</option>
+                <option value="GLOBAL">Global</option>
+                <option value="CONTIG">Contig</option>
+              </select>
+            </label>
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={handleRunSecondOpinion}
+              disabled={isSecondOpinionRunning || isReassigning}
+            >
+              {isSecondOpinionRunning ? "Comparing..." : "Compare"}
+            </button>
+          </div>
+          {secondOpinionError ? (
+            <p className="second-opinion-error" role="alert">
+              {secondOpinionError}
+            </p>
+          ) : null}
+          {disagreementMap && disagreementMap.disagreements.length > 0 ? (
+            <>
+              <div className="second-opinion-steppers">
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => handleStepDisagreement(-1)}
+                >
+                  Previous
+                </button>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => handleStepDisagreement(1)}
+                >
+                  Next disagreement ({disagreementMap.disagreements.length})
+                </button>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={handleSelectAllDisagreements}
+                >
+                  Select all
+                </button>
+              </div>
+              {currentDisagreement ? (
+                <div className="second-opinion-verdict">
+                  <span>
+                    {formatPitchName(currentDisagreement.pitch)} at tick{" "}
+                    {currentDisagreement.startTick} — now in{" "}
+                    <strong>{voiceLabelFor(currentDisagreement.currentVoiceId)}</strong>
+                    {currentDisagreement.suggestedVoiceId ? (
+                      <>
+                        , the alternative puts it in{" "}
+                        <strong>{voiceLabelFor(currentDisagreement.suggestedVoiceId)}</strong>.
+                      </>
+                    ) : (
+                      // No counterpart voice exists, so there is nothing
+                      // honest to offer -- the alternative wants a voice
+                      // this side does not have.
+                      <>, which the alternative splits into a voice this side has no match for.</>
+                    )}
+                  </span>
+                  <div className="second-opinion-actions">
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      onClick={() => handleResolveDisagreement("alternative")}
+                      disabled={!currentDisagreement.suggestedVoiceId || isCompareReadOnly}
+                    >
+                      Use alternative
+                    </button>
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      onClick={() => handleResolveDisagreement("current")}
+                      disabled={isCompareReadOnly}
+                    >
+                      Keep current (lock)
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+            </>
+          ) : null}
+        </section>
+      ) : null}
+      {displayedProject ? (
+        <section className="file-details" aria-label="Imported file details">
+          <div>
+            <span className="detail-label">Format</span>
+            <strong>{displayedProject.format}</strong>
+          </div>
+          <div>
+            <span className="detail-label">Suggested voices</span>
+            <strong>{displayedProject.voices.length}</strong>
+          </div>
+          <div>
+            <span className="detail-label">Tempo changes</span>
+            <strong>{displayedProject.tempoChanges.length}</strong>
+          </div>
+          <div>
+            <span className="detail-label">Time signatures</span>
+            <strong>{displayedProject.timeSignatures.length}</strong>
+          </div>
+          <div>
+            <span className="detail-label">Recoverable warnings</span>
+            <strong>{displayedProject.warnings.length}</strong>
+          </div>
+        </section>
+      ) : null}
+
+      {displayedProject && displayedProject.warnings.length > 0 ? (
+        <section className="warnings" aria-label="Import warnings">
+          <details>
+            <summary>Recoverable import warnings ({displayedProject.warnings.length})</summary>
+            <p>The MIDI file was imported, but the parser repaired or ignored these events.</p>
+            <ul className="warning-list">
+              {displayedProject.warnings.map((warning, index) => (
+                <li
+                  key={`${warning.code}-${warning.trackIndex ?? "none"}-${warning.tick ?? "none"}-${index}`}
+                >
+                  <div className="warning-heading">
+                    <span>{warning.code}</span>
+                    <span>{formatMidiWarningLocation(warning)}</span>
+                  </div>
+                  <p>{warning.message}</p>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </section>
+      ) : null}
+
+      {displayedProject ? (
+        <section className="assignment-rules" aria-label="Assignment rules">
+          <div className="second-opinion-header">
+            <h2>Rules</h2>
+            <span>{formatRuleCascadeSummary(ruleEvaluation, displayedProject.notes.length)}</span>
+          </div>
+          {assignmentRules.length > 0 ? (
+            <ol className="assignment-rules-list">
+              {assignmentRules.map((rule, index) => {
+                const isShadowed = ruleEvaluation.shadowedRuleIds.includes(rule.id);
+                return (
+                  <li key={rule.id} className={isShadowed ? "is-shadowed" : undefined}>
+                    <input
+                      type="checkbox"
+                      checked={rule.enabled}
+                      aria-label={`Rule ${index + 1} enabled`}
+                      onChange={(event) => updateRule(rule.id, { enabled: event.target.checked })}
+                    />
+                    <select
+                      value={rule.voiceId}
+                      aria-label={`Rule ${index + 1} voice`}
+                      onChange={(event) => updateRule(rule.id, { voiceId: event.target.value })}
+                    >
+                      {displayedProject.voices.map((voice) => (
+                        <option key={voice.id} value={voice.id}>
+                          {voice.label}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      type="number"
+                      className="rule-number"
+                      placeholder="ch"
+                      aria-label={`Rule ${index + 1} channel`}
+                      min={1}
+                      max={16}
+                      value={rule.channel === null ? "" : rule.channel + 1}
+                      onChange={(event) =>
+                        updateRule(rule.id, {
+                          channel:
+                            event.target.value === "" ? null : Number(event.target.value) - 1,
+                        })
+                      }
+                    />
+                    <input
+                      type="number"
+                      className="rule-number"
+                      placeholder="min"
+                      aria-label={`Rule ${index + 1} lowest pitch`}
+                      value={rule.minPitch ?? ""}
+                      onChange={(event) =>
+                        updateRule(rule.id, {
+                          minPitch: event.target.value === "" ? null : Number(event.target.value),
+                        })
+                      }
+                    />
+                    <input
+                      type="number"
+                      className="rule-number"
+                      placeholder="max"
+                      aria-label={`Rule ${index + 1} highest pitch`}
+                      value={rule.maxPitch ?? ""}
+                      onChange={(event) =>
+                        updateRule(rule.id, {
+                          maxPitch: event.target.value === "" ? null : Number(event.target.value),
+                        })
+                      }
+                    />
+                    <input
+                      type="number"
+                      className="rule-number"
+                      placeholder="bar"
+                      aria-label={`Rule ${index + 1} first bar`}
+                      min={1}
+                      value={rule.startBar ?? ""}
+                      onChange={(event) =>
+                        updateRule(rule.id, {
+                          startBar: event.target.value === "" ? null : Number(event.target.value),
+                        })
+                      }
+                    />
+                    <input
+                      type="number"
+                      className="rule-number"
+                      placeholder="to"
+                      aria-label={`Rule ${index + 1} last bar`}
+                      min={1}
+                      value={rule.endBar ?? ""}
+                      onChange={(event) =>
+                        updateRule(rule.id, {
+                          endBar: event.target.value === "" ? null : Number(event.target.value),
+                        })
+                      }
+                    />
+                    <span className="rule-description">{describeRule(rule)}</span>
+                    <span className="rule-count">
+                      {isShadowed
+                        ? "shadowed"
+                        : `${ruleEvaluation.matchCountByRuleId[rule.id] ?? 0} notes`}
+                    </span>
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      aria-label={`Move rule ${index + 1} up`}
+                      disabled={index === 0}
+                      onClick={() =>
+                        setAssignmentRules((current) => moveRule(current, rule.id, -1))
+                      }
+                    >
+                      ▲
+                    </button>
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      aria-label={`Move rule ${index + 1} down`}
+                      disabled={index === assignmentRules.length - 1}
+                      onClick={() => setAssignmentRules((current) => moveRule(current, rule.id, 1))}
+                    >
+                      ▼
+                    </button>
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      aria-label={`Delete rule ${index + 1}`}
+                      onClick={() =>
+                        setAssignmentRules((current) => current.filter((r) => r.id !== rule.id))
+                      }
+                    >
+                      Remove
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          ) : (
+            <p className="smart-fixes-empty">
+              Rules describe a separation in a few lines — &quot;channel 2 below C3 is the
+              bass&quot; — instead of a few hundred facts about notes. Earlier rules win, and your
+              hand corrections always win over both.
+            </p>
+          )}
+          <div className="second-opinion-actions">
+            <button type="button" className="secondary-button" onClick={handleAddRule}>
+              Add rule
+            </button>
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={handleApplyAssignmentRules}
+              disabled={Object.keys(ruleEvaluation.assignments).length === 0 || isCompareReadOnly}
+            >
+              Apply rules
+            </button>
+          </div>
+        </section>
+      ) : null}
+      {displayedProject ? (
+        <section className="range-rules" aria-label="Pitch range voice rules">
+          <div className="range-rules-header">
+            <h2>Pitch ranges</h2>
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={handleApplyPitchRanges}
+              disabled={voiceRangeRules.length === 0 || isCompareReadOnly}
+            >
+              Apply ranges
+            </button>
+          </div>
+          <div className="pitch-marker-list">
+            {pitchMarkers.map((marker) => (
+              <label key={marker.id} className="pitch-marker-control">
+                {marker.label}
+                <input
+                  type="number"
+                  disabled={isCompareReadOnly}
+                  min={0}
+                  max={127}
+                  value={marker.pitch}
+                  onChange={(event) =>
+                    handleMarkerPitchChange(marker.id, Number.parseInt(event.target.value, 10))
+                  }
+                />
+              </label>
+            ))}
+          </div>
+          {voiceRangeRules.length > 0 ? (
+            <ul className="range-rule-list">
+              {voiceRangeRules.map((rule) => {
+                const voiceLabel =
+                  displayedProject.voices.find((voice) => voice.id === rule.voiceId)?.label ??
+                  rule.voiceId;
+                return (
+                  <li key={rule.id}>
+                    <span>{rule.label}</span>
+                    <strong>{voiceLabel}</strong>
+                    <span>{describePitchRangeRule(rule, pitchMarkers)}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="range-rules-empty">Create at least one voice before applying ranges.</p>
+          )}
+        </section>
+      ) : null}
+
+      {displayedProject ? (
+        <section className="editor-snapshots" aria-label="Editor snapshots">
+          <div className="editor-snapshots-header">
+            <h2>Snapshots</h2>
+            <div className="editor-snapshots-save">
+              <input
+                type="text"
+                className="snapshot-name-input"
+                placeholder="Snapshot name"
+                value={snapshotNameDraft}
+                onChange={(event) => setSnapshotNameDraft(event.target.value)}
+                aria-label="New snapshot name"
+                disabled={isCompareReadOnly}
+              />
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={handleSaveSnapshot}
+                disabled={isCompareReadOnly}
+              >
+                Save snapshot
+              </button>
+            </div>
+          </div>
+          <p className="editor-snapshots-hint">
+            Restoring a snapshot also restores which notes are locked for re-runs.
+          </p>
+          {namedSnapshots.length > 0 ? (
+            <ul className="snapshot-list">
+              {namedSnapshots
+                .slice()
+                .reverse()
+                .map((snapshot) => (
+                  <li key={snapshot.id}>
+                    <div className="snapshot-meta">
+                      <input
+                        className="snapshot-name-input"
+                        value={snapshot.name}
+                        onChange={(event) => handleRenameSnapshot(snapshot.id, event.target.value)}
+                        disabled={isCompareReadOnly}
+                        aria-label={`Rename snapshot ${snapshot.name}`}
+                      />
+                      <span>{formatSnapshotSummary(snapshot)}</span>
+                    </div>
+                    <div className="snapshot-actions">
+                      <button
+                        type="button"
+                        className="secondary-button"
+                        onClick={() => handleUseSnapshotSettings(snapshot)}
+                        disabled={isCompareReadOnly}
+                      >
+                        Use these settings
+                      </button>
+                      <button
+                        type="button"
+                        className="secondary-button"
+                        onClick={() => handleRestoreSnapshot(snapshot)}
+                        disabled={isReassigning || isCompareReadOnly}
+                      >
+                        Restore
+                      </button>
+                      <button
+                        type="button"
+                        className="secondary-button"
+                        onClick={() => handleDeleteSnapshot(snapshot.id)}
+                        disabled={isCompareReadOnly}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </li>
+                ))}
+            </ul>
+          ) : (
+            <p className="snapshot-list-empty">No snapshots yet.</p>
+          )}
+        </section>
+      ) : null}
+
+      {displayedProject ? (
+        <section className="diff-summary" aria-label="Assignment diff summary">
+          <div className="diff-summary-header">
+            <h2>What changed?</h2>
+            <label className="diff-target-label">
+              Compare current to
+              <select
+                className="diff-target-select"
+                value={diffTargetId}
+                onChange={(event) => handleDiffTargetChange(event.target.value)}
+                aria-label="Snapshot to compare the current state against"
+              >
+                <option value="">No comparison</option>
+                {importSnapshot ? (
+                  <option value={importSnapshot.id}>
+                    Import ({formatSnapshotTimestamp(importSnapshot.createdAt)})
+                  </option>
+                ) : null}
+                {mostRecentSnapshot && mostRecentSnapshot.id !== importSnapshot?.id ? (
+                  <option value={mostRecentSnapshot.id}>
+                    Most recent snapshot ({formatSnapshotTimestamp(mostRecentSnapshot.createdAt)})
+                  </option>
+                ) : null}
+                {namedSnapshots
+                  .filter(
+                    (entry) =>
+                      entry.id !== importSnapshot?.id && entry.id !== mostRecentSnapshot?.id,
+                  )
+                  .slice()
+                  .reverse()
+                  .map((entry) => (
+                    <option key={entry.id} value={entry.id}>
+                      {entry.name}
+                    </option>
+                  ))}
+              </select>
+            </label>
+          </div>
+          {!isExternalComparisonOpen ? (
+            <div className="external-reference-controls" aria-label="External MIDI comparison">
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => void handleStartExternalComparison()}
+                disabled={
+                  isExternalComparisonLoading ||
+                  editorBranchB !== null ||
+                  isImporting ||
+                  isExporting ||
+                  isReassigning
+                }
+                title={
+                  editorBranchB
+                    ? "Exit A/B compare before loading an external MIDI reference."
+                    : undefined
+                }
+              >
+                {isExternalComparisonLoading
+                  ? "Comparing external MIDI…"
+                  : crossImportState.reference
+                    ? "Replace external MIDI…"
+                    : "Compare external MIDI…"}
+              </button>
+              {crossImportState.status === "idle" && crossImportState.reference ? (
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => void crossImportComparison.retry()}
+                  disabled={editorBranchB !== null || isImporting || isExporting || isReassigning}
+                >
+                  Reopen external reference
+                </button>
+              ) : null}
+              {isExternalComparisonLoading && externalReferenceName ? (
+                <span className="external-reference-status" role="status">
+                  Comparing {externalReferenceName}…
+                </span>
+              ) : null}
+            </div>
+          ) : null}
+          {editorBranchB ? (
+            <p className="diff-summary-note">
+              Exit A/B compare before loading an external MIDI reference.
+            </p>
+          ) : null}
+          {crossImportState.status === "error" ? (
+            <p className="external-reference-error" role="alert">
+              External MIDI comparison failed: {crossImportState.message}
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => void crossImportComparison.retry()}
+              >
+                Retry external MIDI
+              </button>
+            </p>
+          ) : null}
+          {crossImportState.status === "outOfDate" ? (
+            <p className="external-reference-status" role="status">
+              The external comparison is out of date after an editor change.
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => void crossImportComparison.retry()}
+              >
+                Recompute external match
+              </button>
+            </p>
+          ) : null}
+          {crossImportState.status === "ready" ? (
+            <section className="cross-import-summary" aria-label="External MIDI comparison summary">
+              <div className="cross-import-summary-header">
+                <div>
+                  <h3>External MIDI comparison</h3>
+                  <p>{externalReferenceName ?? "External reference"}</p>
+                </div>
+                <span>
+                  Policy {crossImportState.diff.matcher.policy} · matcher v
+                  {crossImportState.diff.matcher.matcherVersion}
+                </span>
+              </div>
+              <div className="cross-import-coverage-grid">
+                <div>
+                  <h4>Reference matcher coverage</h4>
+                  <p>{formatMatcherCoverage(crossImportState.diff.matcher.referenceCoverage)}</p>
+                </div>
+                <div>
+                  <h4>Current matcher coverage</h4>
+                  <p>{formatMatcherCoverage(crossImportState.diff.matcher.editableCoverage)}</p>
+                </div>
+                <div>
+                  <h4>Reference trusted-pair coverage</h4>
+                  <p>
+                    {formatTrustedPairCoverage(crossImportState.diff.trustedPairCoverage.reference)}
+                  </p>
+                </div>
+                <div>
+                  <h4>Current trusted-pair coverage</h4>
+                  <p>
+                    {formatTrustedPairCoverage(crossImportState.diff.trustedPairCoverage.editable)}
+                  </p>
+                </div>
+              </div>
+              {crossImportState.diff.comparable ? (
+                <dl className="cross-import-assignment-stats">
+                  <div>
+                    <dt>Reassigned paired notes</dt>
+                    <dd>{crossImportState.diff.changedPairs.length}</dd>
+                  </div>
+                  <div>
+                    <dt>Matched voices</dt>
+                    <dd>{crossImportState.diff.matchedVoices.length}</dd>
+                  </div>
+                  <div>
+                    <dt>Current-only voices</dt>
+                    <dd>{crossImportState.diff.addedEditableVoices.length}</dd>
+                  </div>
+                  <div>
+                    <dt>Reference-only voices</dt>
+                    <dd>{crossImportState.diff.removedReferenceVoices.length}</dd>
+                  </div>
+                </dl>
+              ) : (
+                <p className="cross-import-incomparable">
+                  {describeCrossImportIncomparable(crossImportState.diff)}
+                </p>
+              )}
+              <details className="cross-import-diagnostics">
+                <summary>
+                  Ambiguity and unmatched notes (
+                  {crossImportState.response.correspondence.ambiguous.length} groups,{" "}
+                  {crossImportState.response.correspondence.unmatchedReference.length} reference,{" "}
+                  {crossImportState.response.correspondence.unmatchedEditable.length} current)
+                </summary>
+                {crossImportState.response.correspondence.ambiguous.length > 0 ? (
+                  <ul>
+                    {crossImportState.response.correspondence.ambiguous.map((group, index) => (
+                      <li key={group.kind + "-" + index}>
+                        <strong>{group.kind}</strong>: reference{" "}
+                        {group.reference.map(formatCorrespondenceNoteRef).join(", ") || "none"};
+                        current{" "}
+                        {group.editable.map(formatCorrespondenceNoteRef).join(", ") || "none"}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p>No ambiguous note groups.</p>
+                )}
+                <div className="cross-import-unmatched">
+                  <div>
+                    <h4>Reference-only notes</h4>
+                    {crossImportState.response.correspondence.unmatchedReference.length > 0 ? (
+                      <ul>
+                        {crossImportState.response.correspondence.unmatchedReference.map(
+                          (reference) => (
+                            <li key={reference.documentId + "-" + reference.noteId}>
+                              {formatCorrespondenceNoteRef(reference)}
+                            </li>
+                          ),
+                        )}
+                      </ul>
+                    ) : (
+                      <p>None.</p>
+                    )}
+                  </div>
+                  <div>
+                    <h4>Current-only notes</h4>
+                    {crossImportState.response.correspondence.unmatchedEditable.length > 0 ? (
+                      <ul>
+                        {crossImportState.response.correspondence.unmatchedEditable.map(
+                          (reference) => (
+                            <li key={reference.documentId + "-" + reference.noteId}>
+                              {formatCorrespondenceNoteRef(reference)}
+                            </li>
+                          ),
+                        )}
+                      </ul>
+                    ) : (
+                      <p>None.</p>
+                    )}
+                  </div>
+                </div>
+              </details>
+            </section>
+          ) : null}
+          {!diffTargetId ? (
+            <p className="diff-summary-empty">Choose a snapshot above to see what changed.</p>
+          ) : !assignmentDiffResult ? (
+            <p className="diff-summary-empty">Nothing to compare yet.</p>
+          ) : !assignmentDiffResult.comparable ? (
+            <p className="diff-summary-incomparable">{assignmentDiffResult.reason}</p>
+          ) : (
+            <>
+              <dl className="diff-summary-stats">
+                <div>
+                  <dt>Notes reassigned</dt>
+                  <dd>{assignmentDiffResult.changedNoteIds.length}</dd>
+                </div>
+                <div>
+                  <dt>Voices added</dt>
+                  <dd>{assignmentDiffResult.addedVoiceIds.length}</dd>
+                </div>
+                <div>
+                  <dt>Voices removed</dt>
+                  <dd>{assignmentDiffResult.removedVoiceIds.length}</dd>
+                </div>
+                <div>
+                  <dt>Labels changed</dt>
+                  <dd>{assignmentDiffResult.changedVoiceLabels.length}</dd>
+                </div>
+                <div>
+                  <dt>Locks preserved</dt>
+                  <dd>{assignmentDiffResult.locksPreservedCount}</dd>
+                </div>
+                <div>
+                  <dt>Confidence</dt>
+                  <dd>{formatConfidenceDelta(assignmentDiffResult)}</dd>
+                </div>
+              </dl>
+              {noteContentDiffResult ? (
+                <dl className="diff-summary-stats" aria-label="Note content changes">
+                  <div>
+                    <dt>Notes content-edited</dt>
+                    <dd>{noteContentDiffResult.changed.length}</dd>
+                  </div>
+                  <div>
+                    <dt>Notes added</dt>
+                    <dd>{noteContentDiffResult.addedNoteIds.length}</dd>
+                  </div>
+                  <div>
+                    <dt>Notes deleted</dt>
+                    <dd>{noteContentDiffResult.deletedNoteIds.length}</dd>
+                  </div>
+                </dl>
+              ) : null}{" "}
+              {assignmentDiffResult.percussionDelta ? (
+                <p className="diff-summary-note">
+                  {formatPercussionDelta(assignmentDiffResult.percussionDelta)}
+                </p>
+              ) : null}
+              {formatOnlyInOneSideSummary(assignmentDiffResult) ? (
+                <p className="diff-summary-note">
+                  {formatOnlyInOneSideSummary(assignmentDiffResult)}
+                </p>
+              ) : null}
+              <AssignmentMetricPanel
+                state={assignmentMetric.state}
+                targetLabel={diffTarget?.name ?? "Target"}
+                onRetry={assignmentMetric.retry}
+              />
+              <div className="diff-visual-controls" aria-label="Piano-roll change display">
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={showChangedNotes}
+                    onChange={(event) => {
+                      setShowChangedNotes(event.target.checked);
+                      if (!event.target.checked) {
+                        setOnlyChangedNotes(false);
+                      }
+                    }}
+                    disabled={!canShowChangedNotes}
+                  />
+                  Show changes in piano roll
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={onlyChangedNotes}
+                    onChange={(event) => setOnlyChangedNotes(event.target.checked)}
+                    disabled={!canShowChangedNotes || !showChangedNotes}
+                  />
+                  Only changed notes
+                </label>
+              </div>
+              <div className="compare-controls" aria-label="A/B compare preview controls">
+                {compareState?.kind === "editableSnapshot" ? (
+                  <p className="compare-active-hint">
+                    A/B compare active — use the A / B / Diff toggle above the piano roll to switch
+                    views.
+                  </p>
+                ) : isExternalComparisonOpen ? (
+                  <p className="compare-active-hint">
+                    An external reference is active — close it above the piano roll before starting
+                    A/B compare.
+                  </p>
+                ) : (
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    onClick={handleStartCompare}
+                    disabled={
+                      !diffTargetId || !assignmentDiffResult || !assignmentDiffResult.comparable
+                    }
+                  >
+                    Start A/B compare
+                  </button>
+                )}
+              </div>
+            </>
+          )}
+        </section>
+      ) : null}
+
+      {displayedProject && flaggedNotes.length > 0 ? (
+        <section className="review-queue-panel" aria-label="Guided flagged-note review">
+          <div className="review-queue-header">
+            <div>
+              <h2>Flagged note review</h2>
+              <p>
+                {reviewProgress.reviewedCount} of {reviewProgress.flaggedCount} reviewed. Re-run
+                updated the flagged list after assignments last changed.
+              </p>
+            </div>
+            <div className="review-queue-actions">
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => handleReviewStep(-1)}
+                disabled={isCompareReadOnly}
+              >
+                Previous
+              </button>
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => handleReviewStep(1)}
+                disabled={isCompareReadOnly}
+              >
+                Next
+              </button>
+            </div>
+          </div>
+          {currentFlaggedNote ? (
+            <div className="review-current-note">
+              <dl>
+                <div>
+                  <dt>Pitch</dt>
+                  <dd>{currentFlaggedNote.pitch}</dd>
+                </div>
+                <div>
+                  <dt>Voice</dt>
+                  <dd>{currentFlaggedNote.voiceId}</dd>
+                </div>
+                <div>
+                  <dt>Confidence</dt>
+                  <dd>{Math.round(currentFlaggedNote.assignmentConfidence * 100)}%</dd>
+                </div>
+                <div>
+                  <dt>Ticks</dt>
+                  <dd>
+                    {currentFlaggedNote.startTick}-{currentFlaggedNote.endTick}
+                  </dd>
+                </div>
+              </dl>
+              <div className="review-current-actions">
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={handleAcceptCurrentReviewNote}
+                  disabled={isCompareReadOnly}
+                >
+                  Accept & lock
+                </button>
+                <label>
+                  Assign to
+                  <select
+                    className="review-assign-select"
+                    value=""
+                    onChange={(event) => handleAssignCurrentReviewNote(event.target.value)}
+                    disabled={isCompareReadOnly}
+                  >
+                    <option value="">Choose voice...</option>
+                    {displayedProject.voices.map((voice) => (
+                      <option key={voice.id} value={voice.id}>
+                        {voice.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={handleSkipCurrentReviewNote}
+                  disabled={isCompareReadOnly}
+                >
+                  Skip
+                </button>
+              </div>
+            </div>
+          ) : (
+            <p className="review-queue-empty">
+              Select a flagged note or use Next to start reviewing.
+            </p>
+          )}
+        </section>
+      ) : null}
+      {compareState ? (
+        <section
+          className={
+            isCompareReadOnly
+              ? "compare-readonly-banner"
+              : "compare-readonly-banner compare-readonly-banner-placeholder"
+          }
+          aria-live="polite"
+          aria-hidden={isCompareReadOnly ? undefined : "true"}
+        >
+          {compareState?.kind === "externalReference"
+            ? compareState.viewing === "reference"
+              ? "Read-only reference: editing, snapshots, export, and playback stay on the current document."
+              : "Read-only diff preview: select Current to resume editing."
+            : "Read-only preview: editing is disabled in the diff view. Switch to A or B to edit."}
         </section>
       ) : null}
 

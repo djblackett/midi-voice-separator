@@ -2784,7 +2784,7 @@ A misplaced probe also cost time: an instrumentation line placed _after_ the han
 guard read as "the handler never runs", when it meant "the guard bailed". Put probes at the top of
 the function.
 
-### Information architecture, step 1: the selected-note inspector moved below the roll
+### Information architecture: the editor moved to the top of the page
 
 First structural step against `UX_IMPROVEMENTS.md` #4, taken because the layout problem stopped
 being ergonomic and started producing defects (see the voice-lane double-click bug above).
@@ -2810,6 +2810,33 @@ Still to do here: an inspector with tabs or collapsible sections for the analysi
 `editor-snapshots`, `diff-summary`), so the roll sits near the top of the page. Note also that
 `.app-shell` is `grid-template-rows: auto auto auto 1fr auto` against seventeen children, so the
 `1fr` currently lands on `separation-summary` by position rather than on the editor workspace.
+
+#### Step 2: the editor workspace is now the first thing after the header
+
+`.app-shell` children are now ordered by use rather than by accident of code order:
+
+```text
+app-header > editor-workspace > selection-details > voice-legend > summary-bar > ...analysis... > metrics-bar
+```
+
+The piano roll starts at **~109px** instead of ~1578px. The tight working loop — look at the
+roll, select notes, see what is selected, assign to a voice — is now contiguous and above the
+fold; everything else is reference material below it.
+
+**The rule this encodes: nothing renders above the roll except the header.** That makes the
+layout-shift hazard structurally impossible rather than defended against, because only content
+above the canvas can move it. Both guard tests ("selecting a note does not move the piano roll",
+in `smart-select.e2e.ts` and `repeat-groups.e2e.ts`) still pass, and now pass trivially.
+
+`.app-shell` was also `grid-template-rows: auto auto auto 1fr auto` against seventeen children,
+so the growing row landed on whichever section happened to be fourth. It is now `auto 1fr`:
+header, then the editor, with everything else in implicit auto rows.
+
+Not done, and deliberately: collapsing the eleven analysis panels into a tabbed or accordion
+inspector. That is worth doing, but it changes what is on screen for every panel and would need
+the e2e suite (which queries panel contents directly, mostly via `getByRole("region")`) revisited
+panel by panel. Moving the editor above them captures most of the benefit at a fraction of the
+blast radius.
 
 ## Architecture Invariants
 

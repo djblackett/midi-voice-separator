@@ -42,7 +42,10 @@ button {
 
 .app-shell {
   display: grid;
-  grid-template-rows: auto auto auto 1fr auto;
+  /* Header, then the editor. Everything else flows below in implicit auto
+     rows. The old `auto auto auto 1fr auto` assigned the growing row by
+     position, so it landed on whichever section happened to be fourth. */
+  grid-template-rows: auto 1fr;
   min-height: 100vh;
 }
 
