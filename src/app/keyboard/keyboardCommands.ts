@@ -20,6 +20,8 @@ export type KeyboardCommandId =
   | "toolLasso"
   | "toolWand"
   | "toolFollow"
+  | "expandSelection"
+  | "contractSelection"
   | "brushSmaller"
   | "brushLarger"
   | "toggleConfidenceHeat"
@@ -432,6 +434,26 @@ const COMMAND_SPECS: readonly CommandSpec[] = [
     requiresProject: true,
     requiresEditable: true,
     mutating: false,
+  },
+  {
+    id: "expandSelection",
+    chord: { key: "e", ctrlOrMeta: false, alt: false, shift: false },
+    label: "Expand selection to the next musical object",
+    group: "Selection & review",
+    requiresProject: true,
+    requiresEditable: true,
+    mutating: false,
+    repeatable: true,
+  },
+  {
+    id: "contractSelection",
+    chord: { key: "e", ctrlOrMeta: false, alt: false, shift: true },
+    label: "Contract selection back down",
+    group: "Selection & review",
+    requiresProject: true,
+    requiresEditable: true,
+    mutating: false,
+    repeatable: true,
   },
   ...assignVoiceSpecs,
   ...repairSpecs,

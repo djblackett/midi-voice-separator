@@ -20,7 +20,9 @@ import {
   type DisagreementSide,
 } from "../domain/midi/disagreementMap";
 import { buildBarGrid } from "../domain/midi/barGrid";
+import { buildArpeggioNoteIndex, detectArpeggioFigures } from "../domain/midi/arpeggioFigures";
 import { DEFAULT_PAINT_MASK, type PaintMask } from "../features/piano-roll/paintMask";
+import { describeSelectionLevel, expandSelection } from "../features/piano-roll/selectionLadder";
 import {
   createAssignmentRule,
   describeRule,
@@ -373,7 +375,12 @@ export default function App() {
   const [showVoiceThreads, setShowVoiceThreads] = useState(false);
   const [paintMask, setPaintMask] = useState<PaintMask>(DEFAULT_PAINT_MASK);
   const [assignmentRules, setAssignmentRules] = useState<AssignmentRule[]>([]);
+  const [selectionLadderLevel, setSelectionLadderLevel] = useState<string | null>(null);
   const nextRuleId = useRef(1);
+  // The ladder's undo stack. Only valid while the selection is still the
+  // one the last expand produced; any other change to the selection makes
+  // it stale and it is rebuilt from scratch.
+  const selectionLadderRef = useRef<{ history: Set<string>[]; produced: Set<string> } | null>(null);
   // The second opinion keeps only the *alternative run's* assignment, never
   // a computed diff: the map itself is derived below, so accepting a
   // proposal re-derives it and that note drops out of the queue on its own.
@@ -808,6 +815,29 @@ export default function App() {
     [displayedProject, barGrid],
   );
   const repeatSiteIndex = useMemo(() => buildRepeatSiteIndex(repeatGroups), [repeatGroups]);
+
+  // The ladder needs the same arpeggio index the roll uses, but App does
+  // not otherwise compute one -- PianoRoll derives its own internally.
+  const arpeggioByNoteIdForLadder = useMemo(
+    () =>
+      displayedProject
+        ? buildArpeggioNoteIndex(
+            detectArpeggioFigures(displayedProject.notes, { ppq: displayedProject.ppq }),
+          )
+        : new Map(),
+    [displayedProject],
+  );
+
+  // The level caption belongs to the ladder, not to the selection. Any
+  // selection the ladder did not produce — a click, a marquee, a smart
+  // action — drops it, so the caption can never describe something the
+  // user has since replaced.
+  useEffect(() => {
+    const ladder = selectionLadderRef.current;
+    if (!ladder || !sameSelection(ladder.produced, selectedNoteIds)) {
+      setSelectionLadderLevel(null);
+    }
+  }, [selectedNoteIds]);
 
   const ruleEvaluation = useMemo(
     () => evaluateAssignmentRules(displayedProject?.notes ?? [], assignmentRules, barGrid),
@@ -1262,6 +1292,14 @@ export default function App() {
         case "toggleArpeggioFigures":
           event.preventDefault();
           setShowArpeggioFigures((current) => !current);
+          return;
+        case "expandSelection":
+          event.preventDefault();
+          handleExpandSelection();
+          return;
+        case "contractSelection":
+          event.preventDefault();
+          handleContractSelection();
           return;
         case "toggleVoiceThreads":
           event.preventDefault();
@@ -3325,6 +3363,52 @@ export default function App() {
     );
   }
 
+  function sameSelection(left: ReadonlySet<string>, right: ReadonlySet<string>): boolean {
+    return left.size === right.size && [...left].every((noteId) => right.has(noteId));
+  }
+
+  function handleExpandSelection() {
+    if (!displayedProject || selectedNoteIds.size === 0) {
+      return;
+    }
+    const step = expandSelection(selectedNoteIds, {
+      notes: displayedProject.notes,
+      bars: barGrid,
+      ppq: displayedProject.ppq,
+      arpeggioByNoteId: arpeggioByNoteIdForLadder,
+      repeatSiteIndex: repeatSiteIndex,
+      maxPitchJumpSemitones: wandReach,
+    });
+    if (!step) {
+      return;
+    }
+
+    const ladder = selectionLadderRef.current;
+    // A selection the user built by other means starts a fresh ladder, so
+    // contract can never step back into a history that no longer describes
+    // what is on screen.
+    const history =
+      ladder && sameSelection(ladder.produced, selectedNoteIds)
+        ? ladder.history
+        : [new Set(selectedNoteIds)];
+    const next = new Set(step.noteIds);
+    selectionLadderRef.current = { history: [...history, next], produced: next };
+    setSelectedNoteIds(next);
+    setSelectionLadderLevel(describeSelectionLevel(step.level));
+  }
+
+  function handleContractSelection() {
+    const ladder = selectionLadderRef.current;
+    if (!ladder || !sameSelection(ladder.produced, selectedNoteIds) || ladder.history.length < 2) {
+      return;
+    }
+    const history = ladder.history.slice(0, -1);
+    const previous = history[history.length - 1];
+    selectionLadderRef.current = { history, produced: previous };
+    setSelectedNoteIds(new Set(previous));
+    setSelectionLadderLevel(history.length === 1 ? null : selectionLadderLevel);
+  }
+
   function handleSelectAllDisagreements() {
     if (!disagreementMap) {
       return;
@@ -4814,7 +4898,12 @@ export default function App() {
               </div>
             </dl>
           ) : selectedNotes.length > 1 ? (
-            <p>{formatSelectionSummary(selectedNotes)}</p>
+            <p>
+              {formatSelectionSummary(selectedNotes)}
+              {selectionLadderLevel ? (
+                <span className="selection-ladder-level"> · {selectionLadderLevel}</span>
+              ) : null}
+            </p>
           ) : (
             <p>{formatSelectedNote(null)}</p>
           )}

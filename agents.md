@@ -78,6 +78,9 @@ Primary stack:
   (the wand's flood fill over time-adjacent, pitch-near notes; reach
   constants/clamp). Behind the double-click gestures, the right-click
   context menu, and the wand paint tool.
+- `src/features/piano-roll/selectionLadder.ts`: the expand/contract rungs — chord, onset/release
+  cluster, arpeggio figure, phrase, bar, repeat group, voice, all. Computes no new kind of object;
+  every rung calls a selector that exists for its own sake elsewhere.
 - `src/features/piano-roll/paintMask.ts`: which notes a stroke may alter, independent of what it
   covers, plus the cursor-badge string. Every paint tool routes its reached notes through
   `partitionForPaint`, so protection cannot depend on which tool is selected.
@@ -2711,6 +2714,41 @@ inputs in their own right. Rules are session state and are not yet persisted in 
 Evidence: `pnpm test` 1000/1000 (20 new in `assignmentRules.test.ts`); new
 `e2e/assignment-rules.e2e.ts` 8/8, including hand corrections surviving a re-apply.
 `pnpm test:e2e --workers=1` 237 passed. `pnpm lint`, `pnpm build`, targeted Prettier clean.
+
+### Semantic expand/contract ladder
+
+Eleventh and final slice of `MANUAL_ASSIGNMENT_UX_BRAINSTORM.md` (§1.7), and the one the rest of
+the work paid for. `E` grows the selection to the next larger musical object; `Shift+E` steps back
+down.
+
+**The ladder computes nothing.** Every rung calls a selector that exists for its own sake:
+`selectCluster` (three alignment families), the arpeggio figure index, `selectPhrase`, the bar
+grid, the repeat-group site index, then voice and all. The brainstorm predicted this would be "a
+stack of previous selections plus an ordered list of expanders — each of which you'd have written
+anyway", and that is exactly how it landed: the module is an ordering over existing capabilities,
+not a capability.
+
+Two rules make it usable:
+
+- **A candidate must be a strict superset of the current selection.** An expand that dropped
+  notes would make the key impossible to hold, since you could never predict what you still had.
+  A selection spanning two voices therefore skips the voice rung entirely and jumps to all.
+- **Among qualifying rungs the smallest wins**, so it climbs one meaningful step at a time. Ties
+  break on declaration order, which is smallest-first, so the caption is deterministic rather
+  than arbitrary — on a short file where phrase, bar and voice hold the same notes, "phrase" wins
+  and keeps winning.
+
+The anchor is the _earliest_ selected note, not the last clicked, so repeating a sequence of
+presses always produces the same sequence of selections.
+
+Contract is a history stack held in a ref, valid only while the selection still matches what the
+last expand produced. Any selection built by other means — a click, a marquee, a smart action —
+invalidates it, so `Shift+E` can never step back into a path that no longer describes what is on
+screen. The same check drives the level caption in the inspector.
+
+Evidence: `pnpm test` 1010/1010 (10 new in `selectionLadder.test.ts`, including that sizes climb
+strictly and that no rung ever drops a selected note); new `e2e/selection-ladder.e2e.ts` 7/7.
+`pnpm test:e2e --workers=1` 244 passed. `pnpm lint`, `pnpm build`, targeted Prettier clean.
 
 ## Architecture Invariants
 

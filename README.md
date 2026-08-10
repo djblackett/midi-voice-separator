@@ -145,6 +145,15 @@ tracks.
   a selection instead of a paint), "Keep top/bottom line only" (collapses a multi-chord
   selection to its melodic skyline or bass line), and "Assign to" voice swatches that act on
   the whole selection or just the clicked note depending on what's selected.
+- Expand and contract selection (`E` / `Shift+E`): one key grows the selection to the next larger
+  musical object — chord, notes starting or ending together, arpeggio figure, phrase, bar, every
+  repeat of that bar, the whole voice, everything — and another steps back down the same path.
+  Two keys and one mental model replace a menu of separate "select the chord", "select the
+  phrase", "select the voice" commands. It never shrinks what you have: a rung that would drop a
+  selected note is skipped, so a selection spanning two voices jumps straight to everything rather
+  than silently discarding half of it. The selected-notes panel names the level you have reached,
+  and building a selection any other way starts a fresh ladder so stepping back always retraces
+  the path you actually took.
 - Assignment rules: an ordered list of "notes matching this go to that voice" — channel, pitch
   bounds, bar range, combined — that describes a separation in a few lines instead of a few
   hundred facts about notes. Earlier rules win, so ordering is meaningful and rules can be moved

@@ -596,6 +596,10 @@ button {
   font-size: 13px;
 }
 
+.selection-ladder-level {
+  color: #38bdf8;
+}
+
 .assignment-rules-list {
   display: grid;
   gap: 6px;
