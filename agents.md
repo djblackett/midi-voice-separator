@@ -2750,6 +2750,40 @@ Evidence: `pnpm test` 1010/1010 (10 new in `selectionLadder.test.ts`, including 
 strictly and that no rung ever drops a selected note); new `e2e/selection-ladder.e2e.ts` 7/7.
 `pnpm test:e2e --workers=1` 244 passed. `pnpm lint`, `pnpm build`, targeted Prettier clean.
 
+### The voice-lane double-click bug (and the end of the "known flaky" test)
+
+`e2e/smart-select.e2e.ts:223` had failed since Feature 6 and was recorded in several places as
+pre-existing lane-interaction flakiness. **It was not flaky. It was a real bug, and the test was
+right all along.**
+
+Double-clicking a note in the voice-lane view silently did nothing. Native event log:
+
+```
+click:CANVAS[Voice lane note visualization] > click:SECTION[] > dblclick:SECTION[]
+```
+
+Click 1 hits the canvas and selects a note. `.selection-details` sits _above_ the roll, and its
+single-note state — a five-field `<dl>` plus the evidence block — is ~107px taller than its empty
+and multi-note states, which are both 214px. The panel grows, the canvas moves down, and click 2
+at the same viewport point lands on the section behind it. The browser dispatches `dblclick` on
+the two clicks' common ancestor, so the canvas never sees it and React's `onDoubleClick` never
+runs. Piano view survives only because its test clicks lower in a much taller canvas.
+
+Fixed by reserving the panel's height (`min-height` on `.selection-details`) so the selection can
+never move the roll. `e2e/smart-select.e2e.ts` now guards the invariant directly — it asserts the
+canvas `y` and `height` are unchanged across selecting a note, and it fails without the fix.
+
+**Two lessons worth keeping.** First, this is the third and worst instance of the hazard already
+recorded under the scoped re-solve slice: _anything above the roll that changes height on
+selection breaks pointer gestures_. It is now a tested invariant rather than a note. Second,
+`scrollIntoViewIfNeeded()` before `boundingBox()` scrolls the canvas back into place and **hides**
+exactly this shift — an early measurement here reported "shiftY=0" and sent the investigation down
+a wrong path for some time. Measure layout shift without re-scrolling.
+
+A misplaced probe also cost time: an instrumentation line placed _after_ the handler's early-return
+guard read as "the handler never runs", when it meant "the guard bailed". Put probes at the top of
+the function.
+
 ## Architecture Invariants
 
 - Ticks are the canonical timing coordinate. Do not convert core MIDI state to

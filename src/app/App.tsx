@@ -1471,6 +1471,7 @@ export default function App() {
       maxVoiceCountInput,
       instrument,
       pitchMarkers,
+      assignmentRules,
       diffTargetId,
       mutedVoiceIds: [...mutedVoiceIds],
       voiceLevels: Object.fromEntries(voiceLevels),
@@ -1483,6 +1484,7 @@ export default function App() {
       maxVoiceCountInput,
       instrument,
       pitchMarkers,
+      assignmentRules,
       diffTargetId,
       mutedVoiceIds,
       voiceLevels,
@@ -1582,6 +1584,15 @@ export default function App() {
     setMaxVoiceCountInput(session.preferences.maxVoiceCountInput);
     setInstrument(session.preferences.instrument);
     setPitchMarkers([...session.preferences.pitchMarkers]);
+    setAssignmentRules([...session.preferences.assignmentRules]);
+    // Rule ids are minted from a counter, so reopening a session has to
+    // resume past the highest id it carries or a newly added rule would
+    // collide with a restored one.
+    nextRuleId.current =
+      session.preferences.assignmentRules.reduce((highest, rule) => {
+        const parsed = Number.parseInt(rule.id.replace("rule-", ""), 10);
+        return Number.isFinite(parsed) ? Math.max(highest, parsed) : highest;
+      }, 0) + 1;
     setDiffTargetId(session.preferences.diffTargetId);
     setMutedVoiceIds(new Set(session.preferences.mutedVoiceIds));
     setVoiceLevels(new Map(Object.entries(session.preferences.voiceLevels)));
@@ -1747,6 +1758,13 @@ export default function App() {
     setMonitorOverride(null);
     setInteractionMode("select");
     setPitchMarkers(buildDefaultPitchMarkers(importedProject.notes));
+    // Cleared for the same reason the markers are rebuilt: a cascade
+    // describes one piece's channels, registers and bars, and its target
+    // voice ids belong to the project that is being replaced. Carrying it
+    // into a different file would silently point rules at voices that no
+    // longer mean what they did.
+    setAssignmentRules([]);
+    nextRuleId.current = 1;
     setMaxVoiceCountInput("");
     setExportResult(null);
     setExportError(null);

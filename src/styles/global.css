@@ -596,6 +596,19 @@ button {
   font-size: 13px;
 }
 
+/**
+ * Reserved height, not decoration. `.selection-details` sits ABOVE the piano
+ * roll, and its single-note state (a five-field <dl> plus the evidence block)
+ * is ~107px taller than its empty and multi-note states. Letting it grow
+ * pushed the roll down mid-gesture: the second click of a double-click landed
+ * on the section behind the canvas, so the browser dispatched `dblclick` on
+ * their common ancestor and the roll never saw it. That silently broke
+ * double-click chord selection in the voice-lane view, where the click point
+ * sits near the top of a short canvas.
+ */
+.selection-details {
+  min-height: 330px;
+}
 .selection-ladder-level {
   color: #38bdf8;
 }

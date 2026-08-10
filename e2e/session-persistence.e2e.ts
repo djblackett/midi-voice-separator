@@ -147,6 +147,41 @@ test.describe("save and reopen", () => {
     await expect(page.locator(".session-status")).toContainText("Opened boss.cvsproj");
   });
 
+  test("the assignment rule cascade survives a save/open round trip", async ({ page }) => {
+    // Rules are a description of the separation, not a result of it, so
+    // losing them on reload would throw away the most reusable work in the
+    // session.
+    await installFakeTauri(page, {
+      importedProject: twoVoiceProject,
+      sessionSavePath: "C:/fake/boss.cvsproj",
+    });
+    await page.goto("/");
+    await importFixture(page);
+
+    const rules = page.getByRole("region", { name: "Assignment rules" });
+    await rules.getByRole("button", { name: "Add rule" }).click();
+    await rules.getByLabel("Rule 1 channel").fill("1");
+    await rules.getByLabel("Rule 1 highest pitch").fill("48");
+    await expect(rules).toContainText("≤ C3");
+
+    await page.getByRole("button", { name: "Save session" }).click();
+    await expect(page.locator(sessionName)).toHaveText("boss.cvsproj");
+
+    // Re-import to tear the rule list down before reopening.
+    await page.getByRole("button", { name: "Import MIDI" }).click();
+    await expect(rules).toContainText("Rules describe a separation in a few lines");
+
+    await page.getByRole("button", { name: "Open session" }).click();
+
+    await expect(rules.getByLabel("Rule 1 channel")).toHaveValue("1");
+    await expect(rules.getByLabel("Rule 1 highest pitch")).toHaveValue("48");
+    await expect(rules).toContainText("≤ C3");
+
+    // A rule added after reopening must not collide with the restored one.
+    await rules.getByRole("button", { name: "Add rule" }).click();
+    await expect(rules.locator(".assignment-rules-list li")).toHaveCount(2);
+  });
+
   test("a reopened session starts with an empty undo stack", async ({ page }) => {
     await installFakeTauri(page, {
       importedProject: twoVoiceProject,

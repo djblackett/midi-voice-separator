@@ -15,6 +15,7 @@ import {
   type NoteEdits,
 } from "../../domain/midi/noteEdits";
 import type { PitchMarker } from "../../domain/midi/rangeRules";
+import type { AssignmentRule } from "../../domain/midi/assignmentRules";
 import type { AssignmentMode } from "../../lib/tauri/commands";
 import type { Instrument } from "../playback/playbackEngine";
 import type { LoopRegion } from "../playback/scheduledNotes";
@@ -70,6 +71,12 @@ export interface SessionPreferences {
   readonly maxVoiceCountInput: string;
   readonly instrument: Instrument;
   readonly pitchMarkers: readonly PitchMarker[];
+  /**
+   * The assignment rule cascade. Setup-shaped in exactly the way pitch
+   * markers are -- a description of the separation rather than a result of
+   * it -- so it belongs beside them rather than in the document.
+   */
+  readonly assignmentRules: readonly AssignmentRule[];
   readonly diffTargetId: string;
   /**
    * The monitoring mix and loop. Solo is deliberately absent: it is a momentary
@@ -89,6 +96,7 @@ export function defaultSessionPreferences(): SessionPreferences {
     maxVoiceCountInput: "",
     instrument: "chiptune",
     pitchMarkers: [],
+    assignmentRules: [],
     diffTargetId: "",
     mutedVoiceIds: [],
     voiceLevels: {},
@@ -536,6 +544,41 @@ function readPitchMarkers(value: unknown): PitchMarker[] {
   });
 }
 
+/** A nullable numeric bound, dropping anything that is not a real number. */
+function readNullableNumber(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+/**
+ * Mirrors `readPitchMarkers`: a malformed rule is dropped rather than
+ * failing the load, since a half-readable cascade is still worth more than
+ * an unopenable session.
+ */
+function readAssignmentRules(value: unknown): AssignmentRule[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  return value.flatMap((entry) => {
+    if (!isRecord(entry) || typeof entry.id !== "string" || typeof entry.voiceId !== "string") {
+      return [];
+    }
+    return [
+      {
+        id: entry.id,
+        voiceId: entry.voiceId,
+        // An older or hand-edited file that omits `enabled` reads as on,
+        // matching how a freshly added rule behaves.
+        enabled: entry.enabled !== false,
+        channel: readNullableNumber(entry.channel),
+        minPitch: readNullableNumber(entry.minPitch),
+        maxPitch: readNullableNumber(entry.maxPitch),
+        startBar: readNullableNumber(entry.startBar),
+        endBar: readNullableNumber(entry.endBar),
+      },
+    ];
+  });
+}
+
 function readPreferences(value: unknown): SessionPreferences {
   const defaults = defaultSessionPreferences();
   if (!isRecord(value)) {
@@ -554,6 +597,7 @@ function readPreferences(value: unknown): SessionPreferences {
         : defaults.maxVoiceCountInput,
     instrument: readEnum(value.instrument, ["chiptune", "piano"] as const, defaults.instrument),
     pitchMarkers: readPitchMarkers(value.pitchMarkers),
+    assignmentRules: readAssignmentRules(value.assignmentRules),
     diffTargetId:
       typeof value.diffTargetId === "string" ? value.diffTargetId : defaults.diffTargetId,
     mutedVoiceIds: asStringArray(value.mutedVoiceIds),

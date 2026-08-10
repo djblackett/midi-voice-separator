@@ -368,6 +368,18 @@ describe("decodeSessionFile round trip", () => {
           maxVoiceCountInput: "6",
           instrument: "piano",
           pitchMarkers: [{ id: "marker-1", label: "Split", pitch: 60 }],
+          assignmentRules: [
+            {
+              id: "rule-1",
+              voiceId: "voice-2",
+              enabled: true,
+              channel: 1,
+              minPitch: null,
+              maxPitch: 48,
+              startBar: null,
+              endBar: null,
+            },
+          ],
           diffTargetId: "snapshot-2",
           mutedVoiceIds: ["voice-2"],
           voiceLevels: { "voice-3": 0.4 },
@@ -383,6 +395,18 @@ describe("decodeSessionFile round trip", () => {
       maxVoiceCountInput: "6",
       instrument: "piano",
       pitchMarkers: [{ id: "marker-1", label: "Split", pitch: 60 }],
+      assignmentRules: [
+        {
+          id: "rule-1",
+          voiceId: "voice-2",
+          enabled: true,
+          channel: 1,
+          minPitch: null,
+          maxPitch: 48,
+          startBar: null,
+          endBar: null,
+        },
+      ],
       diffTargetId: "snapshot-2",
       mutedVoiceIds: ["voice-2"],
       voiceLevels: { "voice-3": 0.4 },
@@ -605,6 +629,65 @@ describe("decodeSessionFile tolerance", () => {
     if (result.ok) {
       expect(result.session.preferences.separationStrategy).toBe("BALANCED");
       expect(result.session.preferences.instrument).toBe("chiptune");
+    }
+  });
+
+  it("drops only the malformed assignment rules, keeping the readable ones", () => {
+    // A half-readable cascade is worth more than an unopenable session, so
+    // a bad rule is skipped the same way a bad pitch marker is.
+    const file = JSON.parse(encodeSessionFile(sessionState()));
+    file.preferences.assignmentRules = [
+      { id: "rule-1", voiceId: "voice-1", enabled: true, channel: 2 },
+      { id: "rule-2" }, // no voice
+      { voiceId: "voice-3" }, // no id
+      "not a rule",
+      { id: "rule-4", voiceId: "voice-4", enabled: false, minPitch: 30 },
+    ];
+
+    const result = decodeSessionFile(JSON.stringify(file));
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      const rules = result.session.preferences.assignmentRules;
+      expect(rules.map((rule) => rule.id)).toEqual(["rule-1", "rule-4"]);
+      expect(rules[0].channel).toBe(2);
+      expect(rules[1].enabled).toBe(false);
+    }
+  });
+
+  it("reads a rule with no bounds as unbounded rather than zero", () => {
+    // `null` and "absent" must both mean "no limit"; coercing a missing
+    // bound to 0 would silently turn an open rule into one matching almost
+    // nothing.
+    const file = JSON.parse(encodeSessionFile(sessionState()));
+    file.preferences.assignmentRules = [{ id: "r", voiceId: "v", channel: 1 }];
+
+    const result = decodeSessionFile(JSON.stringify(file));
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.session.preferences.assignmentRules[0]).toEqual({
+        id: "r",
+        voiceId: "v",
+        enabled: true,
+        channel: 1,
+        minPitch: null,
+        maxPitch: null,
+        startBar: null,
+        endBar: null,
+      });
+    }
+  });
+
+  it("reads a session saved before rules existed", () => {
+    const file = JSON.parse(encodeSessionFile(sessionState()));
+    delete file.preferences.assignmentRules;
+
+    const result = decodeSessionFile(JSON.stringify(file));
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.session.preferences.assignmentRules).toEqual([]);
     }
   });
 

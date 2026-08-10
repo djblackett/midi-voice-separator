@@ -220,6 +220,30 @@ test.describe("smart selection", () => {
     await expect(page.getByText(/4 notes selected/)).toBeVisible();
   });
 
+  test("selecting a note does not move the piano roll", async ({ page }) => {
+    // The invariant behind the reserved height on `.selection-details`.
+    // That panel sits above the roll, and its single-note state is much
+    // taller than its empty one; letting it grow pushed the canvas down
+    // between the two clicks of a double-click, so the second click landed
+    // on the section behind it and the browser dispatched `dblclick` on
+    // their common ancestor instead of the canvas. Measured without
+    // scrollIntoViewIfNeeded, which would scroll the canvas back and hide
+    // the very shift this is guarding.
+    await importFixture(page);
+    const canvas = page.getByLabel("Piano roll note visualization", { exact: true });
+    await canvas.scrollIntoViewIfNeeded();
+
+    const before = await canvas.boundingBox();
+    const box = await canvasBox(page);
+    const local = noteScreenCenter(chordRoot, box);
+    await page.mouse.click(box.x + local.x, box.y + local.y);
+    await expect(page.getByLabel("Selected note details")).toContainText("Pitch");
+
+    const after = await canvas.boundingBox();
+    expect(after?.y).toBe(before?.y);
+    expect(after?.height).toBe(before?.height);
+  });
+
   test("voice lanes double-click a chord and assign the selected chord from its context menu", async ({
     page,
   }) => {

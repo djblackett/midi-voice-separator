@@ -41,6 +41,19 @@ function preferencesKey(preferences: SessionPreferences): string {
     preferences.instrument,
     preferences.diffTargetId,
     preferences.pitchMarkers.map((marker) => [marker.id, marker.label, marker.pitch]),
+    // Editing the cascade is setup work like moving a marker: it must mark
+    // the session unsaved, or a rule list built and then closed is lost
+    // without the guard ever asking.
+    preferences.assignmentRules.map((rule) => [
+      rule.id,
+      rule.voiceId,
+      rule.enabled,
+      rule.channel,
+      rule.minPitch,
+      rule.maxPitch,
+      rule.startBar,
+      rule.endBar,
+    ]),
   ]);
 }
 

@@ -5,7 +5,11 @@ import { createNamedSnapshot } from "../../app/editorSnapshots";
 import { emptyNoteEdits } from "../../domain/midi/noteEdits";
 import type { MidiProject } from "../../domain/midi/midiProject";
 import { formatSessionLabel, isSessionDirty, sessionMarker } from "./sessionDirty";
-import { defaultSessionPreferences, type SessionState } from "./sessionFile";
+import {
+  defaultSessionPreferences,
+  type SessionPreferences,
+  type SessionState,
+} from "./sessionFile";
 
 function project(): MidiProject {
   return {
@@ -172,6 +176,64 @@ describe("isSessionDirty", () => {
 
     expect(isSessionDirty(withMarker(60), withMarker(61))).toBe(true);
     expect(isSessionDirty(withMarker(60), withMarker(60))).toBe(false);
+  });
+
+  it("becomes dirty when an assignment rule is edited or toggled", () => {
+    // Otherwise a cascade built and then closed is lost without the
+    // unsaved-work guard ever asking.
+    const branch = createEditorBranch("A", document());
+    const withRule = (maxPitch: number | null, enabled = true) =>
+      sessionMarker(
+        state(branch, {
+          preferences: {
+            ...defaultSessionPreferences(),
+            assignmentRules: [
+              {
+                id: "rule-1",
+                voiceId: "voice-1",
+                enabled,
+                channel: 1,
+                minPitch: null,
+                maxPitch,
+                startBar: null,
+                endBar: null,
+              },
+            ],
+          },
+        }),
+      );
+
+    expect(isSessionDirty(withRule(48), withRule(50))).toBe(true);
+    expect(isSessionDirty(withRule(48), withRule(48, false))).toBe(true);
+    expect(isSessionDirty(withRule(48), withRule(48))).toBe(false);
+  });
+
+  it("becomes dirty when a rule is added", () => {
+    const branch = createEditorBranch("A", document());
+    const withRules = (rules: SessionPreferences["assignmentRules"]) =>
+      sessionMarker(
+        state(branch, {
+          preferences: { ...defaultSessionPreferences(), assignmentRules: rules },
+        }),
+      );
+
+    expect(
+      isSessionDirty(
+        withRules([]),
+        withRules([
+          {
+            id: "rule-1",
+            voiceId: "voice-1",
+            enabled: true,
+            channel: 1,
+            minPitch: null,
+            maxPitch: null,
+            startBar: null,
+            endBar: null,
+          },
+        ]),
+      ),
+    ).toBe(true);
   });
 });
 

@@ -170,6 +170,11 @@ with flagged notes visible would teach the entire workflow in one click.
 - `pnpm format:check` is already red on a clean tree for two files:
   `native-e2e/native-shell.e2e.mjs` (deliberate) and `src/domain/midi/voiceManagement.ts`
   (pre-existing). Format the files you touched, not the tree, or you'll sweep them into your diff.
+- ~~`e2e/smart-select.e2e.ts:223` ("voice lanes double-click a chord…") fails on this machine~~
+  **Fixed 2026-08-10.** It was never flaky: double-click genuinely did nothing in the voice-lane
+  view, because `.selection-details` grew when a note was selected and pushed the roll out from
+  under the second click. See `agents.md` → "The voice-lane double-click bug". The original text
+  is kept below for context.
 - `e2e/smart-select.e2e.ts:223` ("voice lanes double-click a chord…") fails on this machine
   independently of any change. Known voice-lane interaction flakiness; the rest of the serial
   Chromium suite is green.
