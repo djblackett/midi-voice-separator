@@ -2784,6 +2784,33 @@ A misplaced probe also cost time: an instrumentation line placed _after_ the han
 guard read as "the handler never runs", when it meant "the guard bailed". Put probes at the top of
 the function.
 
+### Information architecture, step 1: the selected-note inspector moved below the roll
+
+First structural step against `UX_IMPROVEMENTS.md` #4, taken because the layout problem stopped
+being ergonomic and started producing defects (see the voice-lane double-click bug above).
+
+`selection-details` now renders **after** the editor workspace instead of before it. That deletes
+the `min-height: 330px` splint entirely: a panel below the roll can change height freely, because
+nothing it does can move the canvas. The fix is structural rather than defensive — the hazard
+class is gone for that panel, not merely mitigated.
+
+Verified two ways: `e2e/smart-select.e2e.ts` still passes 8/8 with the splint removed, and the
+DOM order now reads `... editor-workspace > selection-details > footer`.
+
+`repeat-groups` is the other selection-dependent panel still above the roll. Its offer line was
+measured and does not change height on selection, and `e2e/repeat-groups.e2e.ts` now asserts that
+directly rather than assuming it.
+
+**The number that argues for continuing:** with a project loaded, the piano roll starts ~1578px
+down the page, behind fourteen stacked sections. Reaching the editor means scrolling past every
+analysis panel in the app. Moving one panel fixed a bug; it did not fix that.
+
+Still to do here: an inspector with tabs or collapsible sections for the analysis panels
+(`smart-fixes`, `repeat-groups`, `second-opinion`, `assignment-rules`, `range-rules`,
+`editor-snapshots`, `diff-summary`), so the roll sits near the top of the page. Note also that
+`.app-shell` is `grid-template-rows: auto auto auto 1fr auto` against seventeen children, so the
+`1fr` currently lands on `separation-summary` by position rather than on the editor workspace.
+
 ## Architecture Invariants
 
 - Ticks are the canonical timing coordinate. Do not convert core MIDI state to

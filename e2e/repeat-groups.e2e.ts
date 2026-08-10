@@ -94,6 +94,26 @@ async function dragRulerRange(page: Page, startTick: number, endTick: number) {
 }
 
 test.describe("repeat groups", () => {
+  test("selecting notes does not move the piano roll", async ({ page }) => {
+    // The Repeats panel sits above the roll and its offer line is
+    // selection-dependent, so it is the remaining candidate for the
+    // layout-shift hazard that broke voice-lane double-click. Measured
+    // without scrollIntoViewIfNeeded, which would scroll the canvas back
+    // and hide the shift.
+    await importFixture(page);
+    const canvas = page.getByLabel("Piano roll note visualization", { exact: true });
+    await canvas.scrollIntoViewIfNeeded();
+    const before = await canvas.boundingBox();
+
+    await dragRulerRange(page, 10, BAR - 10);
+    await expect(page.getByText(/4 notes selected/)).toBeVisible();
+    await expect(panel(page)).toContainText("Apply to 8 notes");
+
+    const after = await canvas.boundingBox();
+    expect(after?.y).toBe(before?.y);
+    expect(after?.height).toBe(before?.height);
+  });
+
   test("detects the repeated bars and says so", async ({ page }) => {
     await importFixture(page);
     await expect(panel(page)).toContainText("1 repeated figure covering 3 of 3 bars.");

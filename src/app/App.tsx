@@ -4887,218 +4887,6 @@ export default function App() {
         </section>
       ) : null}
 
-      {displayedProject ? (
-        <section className="selection-details" aria-label="Selected note details">
-          <h2>Selected note{selectedNotes.length === 1 ? "" : "s"}</h2>
-          {selectedNote ? (
-            <dl>
-              <div>
-                <dt>Pitch</dt>
-                <dd>{selectedNote.pitch}</dd>
-              </div>
-              <div>
-                <dt>Voice</dt>
-                <dd>{selectedNote.voiceId}</dd>
-              </div>
-              <div>
-                <dt>Channel</dt>
-                <dd>{formatMidiChannel(selectedNote.channel)}</dd>
-              </div>
-              <div>
-                <dt>Velocity</dt>
-                <dd>{selectedNote.velocity}</dd>
-              </div>
-              <div>
-                <dt>Ticks</dt>
-                <dd>
-                  {selectedNote.startTick}-{selectedNote.endTick}
-                </dd>
-              </div>
-            </dl>
-          ) : selectedNotes.length > 1 ? (
-            <p>
-              {formatSelectionSummary(selectedNotes)}
-              {selectionLadderLevel ? (
-                <span className="selection-ladder-level"> · {selectionLadderLevel}</span>
-              ) : null}
-            </p>
-          ) : (
-            <p>{formatSelectedNote(null)}</p>
-          )}
-          {/* Rendered whenever a project exists, not only when something is
-              selected. This panel sits *above* the piano roll in the layout,
-              so appearing on selection would push the roll down mid-gesture —
-              enough that the second click of a double-click lands on a
-              different pitch row. The offer text carries the empty case. */}
-          {displayedProject ? (
-            <div className="scoped-resolve">
-              <p className="scoped-resolve-offer">{formatScopedResolveOffer(scopedResolvePlan)}</p>
-              <div className="second-opinion-actions">
-                <button
-                  type="button"
-                  className="secondary-button"
-                  onClick={() => void handleScopedResolve()}
-                  disabled={
-                    !canScopedResolve(scopedResolvePlan) || isReassigning || isCompareReadOnly
-                  }
-                  title="Re-run the separator with everything outside the selection pinned, so it only re-decides these notes"
-                >
-                  {isReassigning ? "Re-solving..." : "Re-solve selection"}
-                </button>
-              </div>
-              {scopedResolveOutcome ? (
-                <p className="scoped-resolve-outcome">
-                  {formatScopedResolveOutcome(scopedResolveOutcome)}
-                </p>
-              ) : null}
-            </div>
-          ) : null}
-          {selectedNote && displayedProject && rankedVoiceEvidence.length > 0 ? (
-            <details className="assignment-evidence">
-              <summary>Why this voice?</summary>
-              <p className="assignment-evidence-reason">
-                It {explainAssignmentReason(selectedNote.assignmentReason)} (
-                {Math.round(selectedNote.assignmentConfidence * 100)}% confident).
-              </p>
-              <ul className="assignment-evidence-list">
-                {rankedVoiceEvidence.map((entry) => (
-                  <li key={entry.voiceId} className={entry.isCurrent ? "is-current" : undefined}>
-                    <div>
-                      <strong>
-                        {voiceLabelFor(entry.voiceId)}
-                        {entry.isCurrent ? " (current)" : ""}
-                      </strong>
-                      <span>{formatVoiceEvidence(entry, displayedProject.ppq)}</span>
-                    </div>
-                    {entry.isCurrent ? null : (
-                      <button
-                        type="button"
-                        className="secondary-button"
-                        onClick={() => handleAssignNotesToVoice([selectedNote.id], entry.voiceId)}
-                        // A monophonic chiptune voice cannot play two notes
-                        // at once, so this is a hard objection, not a cost.
-                        disabled={entry.wouldOverlap || isCompareReadOnly}
-                        title={
-                          entry.wouldOverlap
-                            ? "That voice is already sounding here"
-                            : `Move to ${voiceLabelFor(entry.voiceId)}`
-                        }
-                      >
-                        Move here
-                      </button>
-                    )}
-                  </li>
-                ))}
-              </ul>
-              <p className="assignment-evidence-caveat">
-                Musical evidence, not the separator&apos;s own scores — it weighs these same
-                features internally, but those weights never leave the backend.
-              </p>
-            </details>
-          ) : null}
-          {interactionMode === "repair" ? (
-            <div className="review-current-actions" aria-label="Selected-note repair actions">
-              <label className="repair-velocity-field">
-                Velocity
-                <input
-                  type="number"
-                  min={MIN_EDITABLE_VELOCITY}
-                  max={MAX_EDITABLE_VELOCITY}
-                  step={1}
-                  value={velocityFieldValue}
-                  placeholder={selectedNoteIds.size > 0 ? "mixed" : ""}
-                  onChange={(event) => setVelocityDraft(event.target.value)}
-                  onBlur={handleCommitVelocity}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter") {
-                      handleCommitVelocity();
-                    }
-                  }}
-                  aria-label="Velocity of the selected notes"
-                  disabled={selectedNoteIds.size === 0 || pianoRollViewMode !== "piano"}
-                />
-              </label>
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={() => handleNoteRepairAction("transposeDown")}
-                disabled={selectedNoteIds.size === 0}
-              >
-                Lower
-              </button>
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={() => handleNoteRepairAction("transposeUp")}
-                disabled={selectedNoteIds.size === 0}
-              >
-                Raise
-              </button>
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={() => handleNoteRepairAction("nudgeEarlier")}
-                disabled={selectedNoteIds.size === 0}
-              >
-                Earlier
-              </button>
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={() => handleNoteRepairAction("nudgeLater")}
-                disabled={selectedNoteIds.size === 0}
-              >
-                Later
-              </button>
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={() => handleNoteRepairAction("resizeEarlier")}
-                disabled={selectedNoteIds.size === 0}
-              >
-                Shorten
-              </button>
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={() => handleNoteRepairAction("resizeLater")}
-                disabled={selectedNoteIds.size === 0}
-              >
-                Extend
-              </button>
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={() => handleNoteRepairAction("delete")}
-                disabled={selectedNoteIds.size === 0}
-              >
-                Delete
-              </button>
-            </div>
-          ) : null}{" "}
-          {interactionMode === "repair" ? (
-            <p className="keyboard-hint">
-              Repair: <kbd>↑</kbd>/<kbd>↓</kbd> transpose a semitone, <kbd>←</kbd>/<kbd>→</kbd>{" "}
-              nudge one grid step, <kbd>Shift</kbd>+<kbd>←</kbd>/<kbd>→</kbd> move the right edge,
-              and <kbd>Delete</kbd> removes the selection. Drag a selected note to move it or its
-              right edge to resize; hold <kbd>Alt</kbd> to ignore snapping for one drag and press{" "}
-              <kbd>Esc</kbd> to abandon it. With the Draw tool, drag empty space to create a note in
-              the active voice, or click for one grid unit.
-            </p>
-          ) : null}
-          <p className="keyboard-hint">
-            Click a note, shift-click to add or remove one, or drag a marquee over many. Press{" "}
-            <kbd>1</kbd>-<kbd>9</kbd> to assign the selection to an existing voice. Press{" "}
-            <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> to step through flagged notes. Press{" "}
-            <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> to undo or
-            redo a correction. Press <kbd>Esc</kbd> to clear selection. On the piano roll,{" "}
-            <kbd>Ctrl</kbd>+wheel zooms horizontally and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+wheel
-            zooms vertically (both anchored at the cursor); plain wheel pans horizontally and{" "}
-            <kbd>Shift</kbd>+wheel pans vertically.
-          </p>
-        </section>
-      ) : null}
-
       {displayedProject && flaggedNotes.length > 0 ? (
         <section className="review-queue-panel" aria-label="Guided flagged-note review">
           <div className="review-queue-header">
@@ -6151,6 +5939,218 @@ export default function App() {
           )}
         </section>
       </section>
+
+      {displayedProject ? (
+        <section className="selection-details" aria-label="Selected note details">
+          <h2>Selected note{selectedNotes.length === 1 ? "" : "s"}</h2>
+          {selectedNote ? (
+            <dl>
+              <div>
+                <dt>Pitch</dt>
+                <dd>{selectedNote.pitch}</dd>
+              </div>
+              <div>
+                <dt>Voice</dt>
+                <dd>{selectedNote.voiceId}</dd>
+              </div>
+              <div>
+                <dt>Channel</dt>
+                <dd>{formatMidiChannel(selectedNote.channel)}</dd>
+              </div>
+              <div>
+                <dt>Velocity</dt>
+                <dd>{selectedNote.velocity}</dd>
+              </div>
+              <div>
+                <dt>Ticks</dt>
+                <dd>
+                  {selectedNote.startTick}-{selectedNote.endTick}
+                </dd>
+              </div>
+            </dl>
+          ) : selectedNotes.length > 1 ? (
+            <p>
+              {formatSelectionSummary(selectedNotes)}
+              {selectionLadderLevel ? (
+                <span className="selection-ladder-level"> · {selectionLadderLevel}</span>
+              ) : null}
+            </p>
+          ) : (
+            <p>{formatSelectedNote(null)}</p>
+          )}
+          {/* Rendered whenever a project exists, not only when something is
+              selected. This panel sits *above* the piano roll in the layout,
+              so appearing on selection would push the roll down mid-gesture —
+              enough that the second click of a double-click lands on a
+              different pitch row. The offer text carries the empty case. */}
+          {displayedProject ? (
+            <div className="scoped-resolve">
+              <p className="scoped-resolve-offer">{formatScopedResolveOffer(scopedResolvePlan)}</p>
+              <div className="second-opinion-actions">
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => void handleScopedResolve()}
+                  disabled={
+                    !canScopedResolve(scopedResolvePlan) || isReassigning || isCompareReadOnly
+                  }
+                  title="Re-run the separator with everything outside the selection pinned, so it only re-decides these notes"
+                >
+                  {isReassigning ? "Re-solving..." : "Re-solve selection"}
+                </button>
+              </div>
+              {scopedResolveOutcome ? (
+                <p className="scoped-resolve-outcome">
+                  {formatScopedResolveOutcome(scopedResolveOutcome)}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+          {selectedNote && displayedProject && rankedVoiceEvidence.length > 0 ? (
+            <details className="assignment-evidence">
+              <summary>Why this voice?</summary>
+              <p className="assignment-evidence-reason">
+                It {explainAssignmentReason(selectedNote.assignmentReason)} (
+                {Math.round(selectedNote.assignmentConfidence * 100)}% confident).
+              </p>
+              <ul className="assignment-evidence-list">
+                {rankedVoiceEvidence.map((entry) => (
+                  <li key={entry.voiceId} className={entry.isCurrent ? "is-current" : undefined}>
+                    <div>
+                      <strong>
+                        {voiceLabelFor(entry.voiceId)}
+                        {entry.isCurrent ? " (current)" : ""}
+                      </strong>
+                      <span>{formatVoiceEvidence(entry, displayedProject.ppq)}</span>
+                    </div>
+                    {entry.isCurrent ? null : (
+                      <button
+                        type="button"
+                        className="secondary-button"
+                        onClick={() => handleAssignNotesToVoice([selectedNote.id], entry.voiceId)}
+                        // A monophonic chiptune voice cannot play two notes
+                        // at once, so this is a hard objection, not a cost.
+                        disabled={entry.wouldOverlap || isCompareReadOnly}
+                        title={
+                          entry.wouldOverlap
+                            ? "That voice is already sounding here"
+                            : `Move to ${voiceLabelFor(entry.voiceId)}`
+                        }
+                      >
+                        Move here
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              <p className="assignment-evidence-caveat">
+                Musical evidence, not the separator&apos;s own scores — it weighs these same
+                features internally, but those weights never leave the backend.
+              </p>
+            </details>
+          ) : null}
+          {interactionMode === "repair" ? (
+            <div className="review-current-actions" aria-label="Selected-note repair actions">
+              <label className="repair-velocity-field">
+                Velocity
+                <input
+                  type="number"
+                  min={MIN_EDITABLE_VELOCITY}
+                  max={MAX_EDITABLE_VELOCITY}
+                  step={1}
+                  value={velocityFieldValue}
+                  placeholder={selectedNoteIds.size > 0 ? "mixed" : ""}
+                  onChange={(event) => setVelocityDraft(event.target.value)}
+                  onBlur={handleCommitVelocity}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      handleCommitVelocity();
+                    }
+                  }}
+                  aria-label="Velocity of the selected notes"
+                  disabled={selectedNoteIds.size === 0 || pianoRollViewMode !== "piano"}
+                />
+              </label>
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => handleNoteRepairAction("transposeDown")}
+                disabled={selectedNoteIds.size === 0}
+              >
+                Lower
+              </button>
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => handleNoteRepairAction("transposeUp")}
+                disabled={selectedNoteIds.size === 0}
+              >
+                Raise
+              </button>
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => handleNoteRepairAction("nudgeEarlier")}
+                disabled={selectedNoteIds.size === 0}
+              >
+                Earlier
+              </button>
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => handleNoteRepairAction("nudgeLater")}
+                disabled={selectedNoteIds.size === 0}
+              >
+                Later
+              </button>
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => handleNoteRepairAction("resizeEarlier")}
+                disabled={selectedNoteIds.size === 0}
+              >
+                Shorten
+              </button>
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => handleNoteRepairAction("resizeLater")}
+                disabled={selectedNoteIds.size === 0}
+              >
+                Extend
+              </button>
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => handleNoteRepairAction("delete")}
+                disabled={selectedNoteIds.size === 0}
+              >
+                Delete
+              </button>
+            </div>
+          ) : null}{" "}
+          {interactionMode === "repair" ? (
+            <p className="keyboard-hint">
+              Repair: <kbd>↑</kbd>/<kbd>↓</kbd> transpose a semitone, <kbd>←</kbd>/<kbd>→</kbd>{" "}
+              nudge one grid step, <kbd>Shift</kbd>+<kbd>←</kbd>/<kbd>→</kbd> move the right edge,
+              and <kbd>Delete</kbd> removes the selection. Drag a selected note to move it or its
+              right edge to resize; hold <kbd>Alt</kbd> to ignore snapping for one drag and press{" "}
+              <kbd>Esc</kbd> to abandon it. With the Draw tool, drag empty space to create a note in
+              the active voice, or click for one grid unit.
+            </p>
+          ) : null}
+          <p className="keyboard-hint">
+            Click a note, shift-click to add or remove one, or drag a marquee over many. Press{" "}
+            <kbd>1</kbd>-<kbd>9</kbd> to assign the selection to an existing voice. Press{" "}
+            <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> to step through flagged notes. Press{" "}
+            <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> to undo or
+            redo a correction. Press <kbd>Esc</kbd> to clear selection. On the piano roll,{" "}
+            <kbd>Ctrl</kbd>+wheel zooms horizontally and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+wheel
+            zooms vertically (both anchored at the cursor); plain wheel pans horizontally and{" "}
+            <kbd>Shift</kbd>+wheel pans vertically.
+          </p>
+        </section>
+      ) : null}
 
       <footer className="metrics-bar">{formatProjectSummary(displayedProject)}</footer>
 

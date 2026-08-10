@@ -15,13 +15,14 @@ remaining wins are new capabilities.
 | 1   | Session persistence                    | **Done** (2026-07-26/27) |
 | 2   | Shortcut cheatsheet + command palette  | **Done** (2026-07-27)    |
 | 3   | Loop region + per-voice mute and level | **Done** (2026-07-27)    |
-| 4   | Information architecture               | Not started              |
+| 4   | Information architecture               | **In progress**          |
 | 5   | Persistent mode indicator + `Esc`      | Not started              |
 | 6   | A real empty state                     | Partly done — see notes  |
 
-**If only one gets done next: #4.** Verify its caveat first — the panel census below was
-never confirmed against the running app, and this feature added a row of controls to the
-Voices panel, which makes that panel heavier than when the census was taken.
+**If only one gets done next: #4** — and its caveat is now resolved rather than outstanding. The
+census has been checked against the running app and understated the problem: 13 panels, 107
+buttons, and a piano roll that starts ~1578px down the page. It also turned out to cause real
+defects, not just heaviness. Step 1 is done; see item 4.
 
 ---
 
@@ -125,13 +126,20 @@ problem, not a solution.
 their state. This would make the existing feature set feel half as heavy without adding
 anything.
 
-> ⚠️ **Caveat.** This item is inferred from a class-name census, the heading list, and the CSS —
-> not from running the app. If most panels are already collapsed by default in practice, this
-> drops well down the list. Verify before investing.
+> ✅ **Caveat resolved, and the severity was understated.** The census was never checked against
+> the running app. It has been now, and the count is worse: **13 panels and 107**
+> `secondary-button`s, with the piano roll starting ~1578px down the page.
 >
-> Note also that `.app-shell` assigns its `1fr` row by index, so adding an always-present
-> top-level section shifts which row expands. The session bar was folded into the existing
-> `<header>` for exactly this reason.
+> More importantly this is not only an ergonomics item. Content above the roll that changes
+> height moves the canvas mid-gesture, which silently broke double-click chord selection in the
+> voice-lane view for months — the failure recorded below as a "flaky test". Three separate
+> incidents traced to the same cause.
+
+**Step 1 done (2026-08-10):** `selection-details` now renders below the editor workspace, so the
+panel whose height varies most cannot move the roll. `e2e/smart-select.e2e.ts` asserts the
+invariant directly ("selecting a note does not move the piano roll"). The remaining work is the
+sketch above: an inspector with tabs or collapsible sections for the analysis panels, so the roll
+sits near the top of the page rather than behind fourteen sections.
 
 ---
 
