@@ -221,7 +221,9 @@ tracks.
   than telling one of twelve note colours from its neighbours. A detected arpeggio figure
   collapses to one dashed straight segment instead of its internal sawtooth, so the idiom does
   not read as an error. A thread also breaks across a rest longer than two beats rather than
-  drawing a line through the silence, since a rest is not a leap. Threads are drawn under the
+  drawing a line through the silence, since a rest is not a leap. Soloing a voice narrows the threads to that voice alone, since
+  judging whether one line is coherent is hard with eight curves on screen at once.
+  Threads are drawn under the
   notes so they support them rather than compete with them. Threads follow Solo and a live paint stroke, and are piano-view only —
   voice lanes give each voice its own band, so there is nothing to judge parallelism against.
 - Arpeggio figures: the chiptune fake chord — one channel alternating between 2-4 pitches faster

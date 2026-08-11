@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ArpeggioFigure } from "../../domain/midi/arpeggioFigures";
 import { buildArpeggioNoteIndex, detectArpeggioFigures } from "../../domain/midi/arpeggioFigures";
 import type { MidiNote } from "../../domain/midi/midiProject";
-import { buildVoiceThreadSegments } from "./voiceThreads";
+import { buildVoiceThreadSegments, visibleThreadSegments } from "./voiceThreads";
 
 const PPQ = 480;
 const SIXTEENTH = PPQ / 4;
@@ -108,6 +108,36 @@ describe("buildVoiceThreadSegments", () => {
 
       expect(pairs(segments)).toEqual(["arp-0->arp-11"]);
       expect(segments[0].collapsedFigure).toBe(true);
+    });
+  });
+
+  describe("solo", () => {
+    const notes = [
+      makeNote("a1", "voice-1", 60, 0),
+      makeNote("a2", "voice-1", 62, SIXTEENTH),
+      makeNote("b1", "voice-2", 40, 0),
+      makeNote("b2", "voice-2", 41, SIXTEENTH),
+    ];
+    const all = buildVoiceThreadSegments(notes);
+
+    it("shows every voice when nothing is soloed", () => {
+      expect(pairs(visibleThreadSegments(all, null))).toHaveLength(2);
+    });
+
+    it("shows only the soloed voice's threads", () => {
+      // The view's question is singular; eight curves at once cannot be
+      // read one at a time.
+      expect(pairs(visibleThreadSegments(all, "voice-2"))).toEqual(["b1->b2"]);
+    });
+
+    it("shows nothing when the soloed voice has no threads", () => {
+      expect(visibleThreadSegments(all, "voice-9")).toEqual([]);
+    });
+
+    it("does not mutate the segments it was given", () => {
+      const before = pairs(all);
+      visibleThreadSegments(all, "voice-1");
+      expect(pairs(all)).toEqual(before);
     });
   });
 

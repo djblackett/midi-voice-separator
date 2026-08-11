@@ -440,7 +440,6 @@ export function drawPianoRoll(
     geometry,
     voiceThreadSegments,
     new Map(sortedNotes.map((note) => [note.id, note])),
-    soloVoiceId,
     presentationKeyByVoiceId,
   );
   for (const note of sortedNotes) {
@@ -695,7 +694,6 @@ function drawVoiceThreads(
   geometry: ViewGeometry,
   segments: readonly VoiceThreadSegment[],
   noteById: ReadonlyMap<string, MidiNote>,
-  soloVoiceId: string | null,
   presentationKeyByVoiceId: ReadonlyMap<string, string>,
 ): void {
   if (segments.length === 0) {
@@ -717,7 +715,7 @@ function drawVoiceThreads(
       continue;
     }
 
-    context.globalAlpha = soloVoiceId && segment.voiceId !== soloVoiceId ? 0.08 : 0.45;
+    context.globalAlpha = 0.45;
     context.strokeStyle = getVoiceStrokeColor(
       presentationKeyByVoiceId.get(segment.voiceId) ?? segment.voiceId,
     );

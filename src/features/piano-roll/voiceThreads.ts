@@ -93,6 +93,30 @@ function threadAnchors(
  */
 export const DEFAULT_THREAD_GAP_TICKS = 960;
 
+/**
+ * Threads for the soloed voice only, when one is soloed.
+ *
+ * The question this view answers is singular — *is this line coherent?* —
+ * and at eight simultaneous threads the eye cannot isolate one curve to
+ * ask it. Solo is already the app's "let me concentrate on this voice"
+ * gesture, so it carries the meaning without inventing a second control:
+ * soloing dims the other voices' notes and now removes their threads
+ * entirely, leaving one contour to read against the rest of the texture.
+ *
+ * Faintly ghosting the others was the alternative and is worse: at the
+ * opacity that stops them competing they are invisible anyway, so they
+ * cost render time to communicate nothing.
+ */
+export function visibleThreadSegments(
+  segments: readonly VoiceThreadSegment[],
+  soloVoiceId: string | null,
+): VoiceThreadSegment[] {
+  if (!soloVoiceId) {
+    return [...segments];
+  }
+  return segments.filter((segment) => segment.voiceId === soloVoiceId);
+}
+
 export function buildVoiceThreadSegments(
   notes: readonly MidiNote[],
   arpeggioByNoteId: ReadonlyMap<string, ArpeggioFigure> = new Map(),

@@ -2865,10 +2865,16 @@ disappearing behind every note it touches cannot read as one contour. At eight v
 backwards: the threads competed with the notes, and the notes are the data. They now draw under
 the notes at `lineWidth` 1 and alpha 0.45, down from 1.5 and 0.6.
 
-**Still open:** at eight simultaneous threads the eye cannot isolate one curve to judge it. The
-likely answer is a "selected or soloed voice only" mode rather than all voices at once — the
-question the view answers is singular. Not built; needs a decision on whether it should follow
-Solo or the selection.
+**Threads follow Solo.** At eight simultaneous threads the eye cannot isolate one curve to judge
+it, and the question this view answers is singular. Solo is already the app's "let me concentrate
+on this voice" gesture, so `visibleThreadSegments` reuses it rather than inventing a second
+control: soloing dims the other voices' notes and removes their threads entirely, leaving one
+contour to read against the rest of the texture. Ghosting the others faintly was the alternative
+and is worse — at the opacity that stops them competing they are invisible anyway.
+
+The policy lives in `voiceThreads.ts`, not in the canvas code, so it is unit-tested rather than
+only screenshot-verified; `drawVoiceThreads` lost its `soloVoiceId` parameter and its dimming
+branch with it.
 
 ## Architecture Invariants
 

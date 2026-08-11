@@ -74,7 +74,7 @@ import {
   partitionForPaint,
   type PaintMask,
 } from "./paintMask";
-import { buildVoiceThreadSegments } from "./voiceThreads";
+import { buildVoiceThreadSegments, visibleThreadSegments } from "./voiceThreads";
 import {
   defaultPitchViewportWindow,
   panPitchBy,
@@ -730,17 +730,20 @@ export function PianoRoll({
   const voiceThreadSegments = useMemo(
     () =>
       showVoiceThreads
-        ? buildVoiceThreadSegments(
-            previewProject?.notes ?? [],
-            arpeggioByNoteId,
-            // Two beats. Deliberately looser than the wand's one-beat
-            // phrase gap: the wand decides membership, while this only
-            // decides whether to draw a connector, and a line surviving a
-            // short rest is still one line.
-            (previewProject?.ppq ?? 480) * 2,
+        ? visibleThreadSegments(
+            buildVoiceThreadSegments(
+              previewProject?.notes ?? [],
+              arpeggioByNoteId,
+              // Two beats. Deliberately looser than the wand's one-beat
+              // phrase gap: the wand decides membership, while this only
+              // decides whether to draw a connector, and a line surviving a
+              // short rest is still one line.
+              (previewProject?.ppq ?? 480) * 2,
+            ),
+            soloVoiceId,
           )
         : [],
-    [showVoiceThreads, previewProject, arpeggioByNoteId],
+    [showVoiceThreads, previewProject, arpeggioByNoteId, soloVoiceId],
   );
 
   // The anchor is always in its own cluster under every alignment, so a
