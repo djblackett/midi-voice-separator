@@ -2,7 +2,7 @@
 
 Repository: `chiptune-voice-separator`
 Date: 2026-07-10
-Consumes: `NEXT_FEATURES_MASTER_PLAN.md` (contracts M1–M11), `PLAN.local.md` (completed
+Consumes: `NEXT_FEATURES_MASTER_PLAN.md` (contracts M1–M11), `SNAPSHOTS_DIFF_COMPARE_PLAN.md` (completed
 snapshots/diff/compare contracts C1–C6).
 Status: architecture drafted; implementation not started.
 Verified entry boundary: Feature 1 (cost-based assignment metric) is complete and its exit
@@ -423,7 +423,7 @@ independently; neither mutates the other or the source snapshot; stale reruns ca
 2. **Provenance production site (B1).** Confirm the backend (not the frontend) is where
    `AssignmentProvenance` is minted, including a non-heuristic kind for app-exported voice tracks.
 3. **Plan-file home.** This lives at repo root beside `NEXT_FEATURES_MASTER_PLAN.md` and
-   `PLAN.local.md`; confirm that is the intended convention for per-feature detailed plans.
+   `SNAPSHOTS_DIFF_COMPARE_PLAN.md`; confirm that is the intended convention for per-feature detailed plans.
 
 ---
 

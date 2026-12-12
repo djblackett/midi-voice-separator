@@ -287,8 +287,9 @@ tracks.
   file, note and voice counts, and timestamp. Entries whose file no longer exists are dropped
   rather than offered as dead links.
 - Frontend (Vitest) and Rust (`cargo test`) test suites, plus a permanent Playwright
-  end-to-end suite (`pnpm test:e2e`) driving the real dev-server bundle against a faked Tauri
-  IPC boundary.
+  end-to-end suite (`npm run test:e2e`) driving the real dev-server bundle against a faked Tauri
+  IPC boundary, and an unmocked browser-mode suite (`npm run test:browser`) that runs the real
+  Rust engine offline with no GPU.
 
 ## Non-capabilities
 
@@ -329,40 +330,94 @@ decisiveness under one scoring setup; the separate assignment-model cost evaluat
 cross-strategy measure. Pitch-range markers remain piano-only because voice lanes have no global
 pitch axis.
 
-## Windows prerequisites
+## Running it
 
-Build this Windows desktop application from a native Windows shell, not WSL or a `\\wsl$`
-path.
+The app runs in two hosts that share all frontend and engine code:
 
-Install:
+- **Browser mode**: the app in Chrome or Chromium, backed by a small Rust server on `localhost`
+  that runs the MIDI engine. Needs only Node.js and Rust; no GUI toolkit, GPU, audio device or
+  internet connection.
+- **Native desktop**: the Tauri 2 shell (`src-tauri/`), with native file dialogs.
 
-- Node.js stable or LTS.
-- pnpm.
-- Rust through rustup with the stable MSVC toolchain, normally
-  `stable-x86_64-pc-windows-msvc`.
-- Microsoft C++ Build Tools or Visual Studio with the "Desktop development with C++" tools.
-- Microsoft Edge WebView2 Runtime.
+### Requirements
+
+- Node.js 22 or newer with npm.
+- Rust stable with Cargo.
+- Chrome or Chromium for browser mode and the Playwright suites.
+- Native desktop only: the Tauri 2 platform prerequisites (on Windows the MSVC toolchain, C++
+  build tools and the WebView2 runtime; on Linux the WebKitGTK/GTK development packages).
+
+### Browser mode
+
+```sh
+npm ci                # install exactly what package-lock.json records
+npm run browser       # build the frontend, then serve the app at http://localhost:1430/
+npm run browser:dev   # hot-reloading frontend at http://localhost:1420/ plus the API server
+```
+
+Importing opens the browser's file picker (or drop a `.mid` file on the window); the file is
+uploaded to the local server, which keeps it in a workspace folder (`./browser-data/` by
+default). Export and "Save session" write into that workspace and hand you the file as a
+download. Recent sessions and crash recovery live in the same folder. The server listens only on
+loopback addresses and accepts only local requests. Run
+`cargo run -p chiptune-browser-server -- --help` for its options (`--port`, `--data-dir`,
+`--static-dir`).
+
+Audio playback uses Web Audio. On a machine with no audio output, Play reports that audio is
+unavailable and everything else keeps working.
+
+### Native desktop
+
+```sh
+npm ci
+npm run tauri dev
+```
 
 ## Development commands
 
-```powershell
-pnpm install
-pnpm tauri dev
-pnpm build
-pnpm test
-pnpm lint
-pnpm format:check
-pnpm rust:check
-pnpm rust:test
-pnpm rust:clippy
+```sh
+npm run lint            # ESLint
+npm run format:check    # Prettier
+npm test                # Vitest unit tests
+npm run build           # type-check and production build
+npm run test:e2e        # Playwright: frontend wiring against a mocked Tauri IPC
+npm run test:browser    # Playwright: real browser mode, real engine, offline, no GPU
+npm run rust:fmt        # rustfmt check (engine + browser server)
+npm run rust:clippy     # clippy -D warnings
+npm run rust:test       # engine and browser-server tests (no Tauri needed)
+npm run verify          # lint, format, unit tests, build and the Rust gates
 ```
+
+Native shell checks (need the desktop toolkit): `npm run native:check`, `npm run native:clippy`,
+`npm run native:fmt`. The Windows-only WebdriverIO suite that drives the real native binary is
+an opt-in package: `npm --prefix native-e2e ci`, then `npm run test:native:e2e`.
+
+To use a system Chrome/Chromium with Playwright instead of Playwright's cached browser, set
+`PLAYWRIGHT_CHROMIUM_EXECUTABLE` to its path.
+
+### Repository layout
+
+- `src/`: React frontend. `src/platform/` is the only code that knows which host it runs in.
+- `crates/voice-engine/`: the MIDI engine (parsing, separation, matching, export, verification,
+  session file access). Depends only on `midly`, `serde` and `serde_json`.
+- `crates/browser-server/`: the localhost host for browser mode (standard library HTTP).
+- `src-tauri/`: the native host; thin command wrappers over the engine.
+- `e2e/`, `e2e-browser/`, `native-e2e/`: mocked-IPC, real browser-mode and native test suites.
+- `fixtures/`: MIDI test fixtures with provenance; `public/samples/`: bundled piano samples.
+- `docs/MANUAL_TEST_CASES.md`: manual acceptance checklist. `docs/history/`: completed plans
+  and the implementation log.
+- `agents.md`: instructions for AI coding agents working in this repository.
 
 ## Architecture
 
-React renders the editor UI in the WebView. Rust owns native file access and MIDI parsing.
-Tauri commands form the boundary between those processes: the frontend selects a path with
-the dialog plugin, passes that path to Rust with `invoke`, and receives owned serializable
-DTOs.
+React renders the editor UI. Rust owns file access and MIDI processing, in the host-agnostic
+`crates/voice-engine` crate. Each command (`import_midi`, `reassign_voices`, `export_midi`, ...)
+is an engine operation taking and returning serializable DTOs, and two hosts expose the same
+operations: the Tauri shell as `#[tauri::command]`s reached through `invoke`, and the browser
+server as `POST /api/invoke/<command>` with the same camelCase arguments. `src/platform/`
+chooses the transport at runtime and replaces native file dialogs with browser uploads and
+downloads, so the rest of the frontend works with paths in both hosts (real filesystem paths
+natively, sandboxed workspace paths such as `uploads/<id>/song.mid` in the browser).
 
 Ticks are the canonical timing coordinate; a `TempoMap` (a piecewise-linear tick/seconds
 mapping built from the project's tempo changes, defaulting to 120 BPM if none is present)
@@ -386,7 +441,7 @@ sufficient at chiptune-file scale.
 
 `midly` parses SMF data into structures that borrow from the input byte buffer. The Rust
 parser converts those borrowed structures into owned application DTOs before returning them
-through Tauri.
+to either host.
 
 Session persistence inverts the usual ownership at that boundary. The MIDI commands pass typed
 DTOs both ways, but `save_session`/`load_session` carry the `.cvsproj` payload as an opaque
@@ -457,24 +512,20 @@ undo/redo step, like every other correction. Export sends the current corrected 
 Rust, which writes a format-1 Standard MIDI File with a conductor track and one note track
 per voice.
 
-## Next milestone
+## Status
 
-The original correction-UX plan (multi-select, voice management, confidence scoring, review
-mode, paint mode, locked re-run, undo/redo, pan/zoom, playback, separation-strategy and
-search-mode selection, pitch-range provenance) is complete and was validated on two real
-CC0-licensed dense chiptune fixtures alongside synthetic stress tests, confirmed fast at
-every scale tried.
+Everything listed under "Current capabilities" is implemented and covered by automated tests:
+the correction workflow, snapshots and diff, A/B editing and split comparison, voice-lane
+editing parity, content-based note matching, cross-import comparison, export round-trip
+verification, session persistence, the manual-assignment tools and note repair. What remains is
+manual acceptance that automation cannot provide (listening to playback, native-window
+ergonomics), tracked in `docs/MANUAL_TEST_CASES.md`. Design records for each feature are in
+`docs/history/`.
 
-A second plan added snapshots, assignment diff, scoped playback, guided review, export readiness,
-the initial voice-lane view, and smart fixes. The next architecture sequence has implemented its
-first six features: a versioned assignment-model cost evaluator, editable side B, split-screen
-comparison, keyboard side switching, monitored A/B playback, and voice-lane editing parity.
+## Third-party content
 
-Feature 6's implementation and non-browser automated E3 gates are complete, including 562 passing
-unit tests and discovery of all 108 Playwright tests. A real serial Chromium run on 2026-07-13
-found one deterministic fullscreen split-lane pointer-interception failure (107/108 passed), and
-the manual audio/ergonomics pass remains outstanding; Feature 6 is not yet fully accepted.
-Feature 7's content-based-matching plan is drafted, but implementation has not started. The next
-planned boundaries are content-based note matching, cross-import diffing, and automated
-export→reimport verification; see `NEXT_FEATURES_MASTER_PLAN.md`,
-`CONTENT_BASED_NOTE_MATCHING_PLAN.md`, and `VOICE_LANE_PARITY_PLAN.md`.
+- Piano samples in `public/samples/salamander/`: Salamander Grand Piano by Alexander Holm,
+  CC-BY 3.0. Attribution and sources are in `public/samples/salamander/ATTRIBUTION.md`, which is
+  shipped with the built app and must be kept with the samples.
+- `fixtures/boss-battle-6-*.mid`: "Boss Battle #6 (8 bit)" by cynicmusic, dedicated to the public
+  domain (CC0). `fixtures/two-note-smoke.mid` is synthetic. See `fixtures/README.md`.

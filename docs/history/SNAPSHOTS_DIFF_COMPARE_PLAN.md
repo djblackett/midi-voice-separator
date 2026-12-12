@@ -1,6 +1,6 @@
 # Revised Plan: Snapshots, Diff, Compare, Review — with Coupling Contracts Resolved
 
-Repo: `chiptune-voice-separator` (c:\Users\davej\dev\midi-separator)
+Repo: `chiptune-voice-separator`
 Date: 2026-07-08
 Status: Slices 1-11 implemented. This file preserves their historical scope; later roadmap work is
 tracked by `NEXT_FEATURES_MASTER_PLAN.md`.

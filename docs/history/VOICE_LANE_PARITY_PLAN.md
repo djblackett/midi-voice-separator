@@ -402,7 +402,7 @@ toolbar selectors. The Feature 6 browser slice (`e2e/voice-lanes.e2e.ts` plus
 `e2e/split-screen.e2e.ts`) passed 22/22 serial Chromium tests before the complete 108/108 run.
 
 The audio and interaction-quality pause points also remain pending. Run `pnpm tauri dev` and work
-through the Feature 6 section in `MANUAL_TEST_CASES.md`, including audition by ear, brush/lasso
+through the Feature 6 section in `../MANUAL_TEST_CASES.md`, including audition by ear, brush/lasso
 ergonomics, last-lane reachability, fullscreen, and split A/B behavior. Until that manual
 acceptance is recorded, Feature 6 is implemented and fully automated but not fully accepted.
 

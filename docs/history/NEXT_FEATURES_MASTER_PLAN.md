@@ -42,7 +42,7 @@ intercepted a visible voice-swatch click). The manual audio/ergonomics pass is a
 This checkpoint therefore does not call Feature 6 fully accepted or authorize Feature 7
 implementation. `CONTENT_BASED_NOTE_MATCHING_PLAN.md` is the detailed plan for Feature 7.
 
-`PLAN.local.md` records the completed snapshots/diff/read-only-compare roadmap. Do not
+`SNAPSHOTS_DIFF_COMPARE_PLAN.md` records the completed snapshots/diff/read-only-compare roadmap. Do not
 overwrite or reinterpret it as the implementation plan for the work above. Each feature in
 this document will receive its own detailed, commit-sliced plan later.
 

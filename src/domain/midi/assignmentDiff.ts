@@ -124,8 +124,8 @@ export interface VoiceMatching {
 /**
  * Pairs `before`/`after` voices so voice ids (which are reallocated fresh on
  * every full re-run, preserving only locked ids) never get mistaken for stable
- * identity -- see C3 in `PLAN.local.md`. A thin adapter over the deterministic
- * maximum-weight `correspondVoices` service (M9): a matched pair is expressed
+ * identity -- see contract C3 in `docs/history/SNAPSHOTS_DIFF_COMPARE_PLAN.md`.
+ * A thin adapter over the deterministic maximum-weight `correspondVoices` service (M9): a matched pair is expressed
  * as before/after, and the percussion voice keeps its existing diff treatment
  * -- pre-matched to itself when present on both sides, excluded from
  * `addedVoiceIds`/`removedVoiceIds` when one-sided (its presence is reported

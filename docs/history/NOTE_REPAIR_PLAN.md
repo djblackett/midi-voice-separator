@@ -7,7 +7,7 @@ Depends on: `NEXT_FEATURES_MASTER_PLAN.md` (M1-M3, M7, M11-M18),
 Status: implemented through E2 — A1-A4, B1-B3, C1-C3, D1-D3, and E1-E2 are complete. The
 mandatory real-file trial was never recorded; the user authorized the remaining features
 directly, so Phase D shipped without it. The only outstanding work is the manual acceptance
-pass in `MANUAL_TEST_CASES.md`'s **Note repair** section.
+pass in `../MANUAL_TEST_CASES.md`'s **Note repair** section.
 
 This is a post-master-plan product extension. It deliberately adds a small note-correction
 workflow to the separator; it does not turn the application into a general-purpose DAW.
@@ -539,7 +539,7 @@ the remaining planned features, so Phase D proceeded on that authorization inste
 - **E1. Cross-cutting automated regression.** Cover snapshots, A/B, stale rerun, playback source
   invalidation, conflicts, export readiness, native export/reimport, and strict exact-content
   verification for moved, resized, deleted, and created notes.
-- **E2. Documentation and manual acceptance.** Update `README.md`, `MANUAL_TEST_CASES.md`,
+- **E2. Documentation and manual acceptance.** Update `README.md`, `../MANUAL_TEST_CASES.md`,
   keyboard help, `agents.md`, and plan status. Trial dense/sparse files, unusual PPQs, fullscreen,
   split comparison, audition, playback, and actual Tauri export/reimport.
 

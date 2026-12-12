@@ -1,7 +1,10 @@
 # Manual test cases
 
-A checklist of every currently implemented use case, for manual `pnpm tauri dev`
-verification passes. Grouped by feature area in the order you'd naturally hit
+A checklist of every currently implemented use case, for manual verification passes in browser
+mode (`npm run browser`, then open `http://localhost:1430/`) or the native app
+(`npm run tauri dev`). In browser mode, "pick a file" means the browser's file picker and
+exports/saved sessions arrive as downloads; native-only items (OS file dialogs, window close
+guard) are marked where they differ. Grouped by feature area in the order you'd naturally hit
 them with a real MIDI file loaded. Each line is a "do this, expect that."
 
 ## Import
@@ -548,29 +551,9 @@ these cases exercise the real native dialogs, filesystem, and window lifecycle.
 
 ## Historical Feature 6 acceptance note (superseded)
 
-> Superseded on 2026-07-15: the fullscreen split-lane regression below was fixed, and the current
-> automated gates pass (612 unit tests and 117 serial Chromium tests). The Feature 6 checklist
-> still needs a human sparse/dense lane and audition pass. The Feature 8 and Feature 9 sections
-> above likewise need manual acceptance despite the now-passing real Tauri/WebView IPC coverage.
-
-Feature 6 implementation and the available non-browser gates are complete: `pnpm test` passed 562
-unit tests, lint/typecheck/build passed, and Playwright discovery found 108 tests (106 before the
-two E3 branch-isolation and pointer-cancel regressions). A real serial Chromium run on 2026-07-13
-reached the suite but is not a pass: 107/108 tests passed and the fullscreen split-lane branch
-isolation test failed deterministically because the Side A canvas/editor grid intercepted a visible
-`Select notes in Lead` voice-swatch click. Its focused `--repeat-each=3` retry failed 3/3.
-
-Targeted Prettier checks for the Feature 6/E3 files pass. The repo-wide `pnpm format:check` still
-reports only the pre-existing untouched `native-e2e/native-shell.e2e.mjs`; this Feature 6 slice
-does not rewrite that unrelated native test.
-
-After fixing that regression, run:
-
-```powershell
-pnpm exec playwright test e2e/voice-lanes.e2e.ts e2e/split-screen.e2e.ts --workers=1
-pnpm test:e2e
-```
-
-Then run `pnpm tauri dev` and complete the Feature 6 checklist above on sparse and dense real files,
-including audition by ear. Record those results before calling Feature 6 fully accepted or starting
-Feature 7 implementation.
+Automated status: the Feature 6 regressions recorded during its implementation were fixed, and
+the unit, mocked-IPC Playwright (`npm run test:e2e`) and real browser-mode
+(`npm run test:browser`) suites pass. What remains for Feature 6 is a human pass over the
+checklist above on sparse and dense real files, including audition by ear (on a machine with an
+audio device). The Feature 8 and Feature 9 sections likewise still need manual acceptance. Record
+results here when done.
