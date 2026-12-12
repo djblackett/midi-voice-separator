@@ -1,0 +1,23 @@
+{
+  "name": "chiptune-voice-separator-native-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Opt-in, Windows-only WebdriverIO harness that drives the real Tauri binary through WebView2. Not part of the default install: its drivers are downloaded at install time.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "wdio run wdio.conf.mjs"
+  },
+  "devDependencies": {
+    "@wdio/cli": "^9.29.1",
+    "@wdio/local-runner": "^9.29.1",
+    "@wdio/mocha-framework": "^9.29.1",
+    "@wdio/spec-reporter": "^9.29.1",
+    "@wdio/tauri-plugin": "^1.2.0",
+    "@wdio/tauri-service": "^1.2.0"
+  },
+  "overrides": {
+    "@wdio/native-utils": "2.5.0"
+  }
+}

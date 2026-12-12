@@ -2,7 +2,8 @@ import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = fileURLToPath(new URL(".", import.meta.url));
+// The harness lives in native-e2e/, but builds and launches the app from the repo root.
+const root = fileURLToPath(new URL("..", import.meta.url));
 const appBinaryPath = path.join(
   root,
   "src-tauri",
@@ -12,7 +13,7 @@ const appBinaryPath = path.join(
 );
 export const config = {
   runner: "local",
-  specs: ["./native-e2e/**/*.e2e.mjs"],
+  specs: ["./**/*.e2e.mjs"],
   maxInstances: 1,
   logLevel: "warn",
   waitforTimeout: 10_000,
@@ -45,7 +46,7 @@ export const config = {
     // `cargo build` alone always compiles with Tauri's dev-mode routing (loading
     // devUrl), regardless of debug/release profile — only the `tauri` CLI enables
     // the `custom-protocol` feature that embeds frontendDist into the binary.
-    const build = spawnSync("pnpm.cmd", ["tauri", "build", "--debug", "--no-bundle"], {
+    const build = spawnSync("npm.cmd", ["run", "tauri", "--", "build", "--debug", "--no-bundle"], {
       cwd: root,
       env: { ...process.env, VITE_WDIO_NATIVE_TEST: "1" },
       stdio: "inherit",

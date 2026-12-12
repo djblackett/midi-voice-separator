@@ -3,7 +3,6 @@ name = "chiptune-browser-server"
 description = "Localhost HTTP host that runs the voice engine for the browser-mode frontend"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
 publish.workspace = true
 
 [lib]

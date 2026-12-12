@@ -1,11 +1,12 @@
 import { defineConfig, devices } from "@playwright/test";
 
 // End-to-end specs drive the real Vite dev-server bundle in Chromium with a
-// faked Tauri IPC boundary (see e2e/fixtures/tauriMock.ts) -- no
-// tauri-driver/WebDriver is configured for this project, so these tests
-// verify frontend logic and wiring, not native file-dialog or Rust IPC
-// behavior. `reuseExistingServer` is on locally since `pnpm tauri dev` is
-// usually already running on port 1420; CI always starts a fresh server.
+// faked Tauri IPC boundary (see e2e/fixtures/tauriMock.ts), so these tests
+// verify frontend logic and wiring, not Rust behavior. The unmocked suite
+// that runs the real engine is playwright.browser.config.ts
+// (`npm run test:browser`). `reuseExistingServer` is on locally since
+// `npm run tauri dev` is often already running on port 1420; CI always starts
+// a fresh server.
 export default defineConfig({
   testDir: "./e2e",
   testMatch: "**/*.e2e.ts",
@@ -21,11 +22,16 @@ export default defineConfig({
     // Playback specs create a real Web Audio AudioContext; Chromium's
     // autoplay policy can otherwise leave it suspended even after a real
     // click-driven gesture in some headless configurations.
-    launchOptions: { args: ["--autoplay-policy=no-user-gesture-required"] },
+    launchOptions: {
+      args: ["--autoplay-policy=no-user-gesture-required"],
+      // Offline workspaces may provide Chrome/Chromium outside Playwright's
+      // browser cache; point at it instead of downloading a browser.
+      executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined,
+    },
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: "pnpm dev",
+    command: "npm run dev",
     url: "http://localhost:1420",
     reuseExistingServer: !process.env.CI,
     timeout: 30_000,

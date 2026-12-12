@@ -3,29 +3,39 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
+    "browser": "npm run build && cargo run --release --package chiptune-browser-server --bin voice-separator-server -- --static-dir dist",
+    "browser:dev": "node scripts/browser-dev.mjs",
+    "browser:server": "cargo run --package chiptune-browser-server --bin voice-separator-server --",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
+    "test:browser": "npm run build && playwright test --config playwright.browser.config.ts",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "tauri": "tauri",
-    "rust:fmt": "cargo fmt --manifest-path src-tauri/Cargo.toml -- --check",
-    "rust:check": "cargo check --manifest-path src-tauri/Cargo.toml",
-    "rust:test": "cargo test --manifest-path src-tauri/Cargo.toml",
-    "rust:clippy": "cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --all-features -- -D warnings",
-    "test:native:e2e": "wdio run wdio.conf.mjs"
+    "rust:fmt": "cargo fmt --all -- --check",
+    "rust:check": "cargo check --workspace --all-targets",
+    "rust:test": "cargo test --workspace",
+    "rust:clippy": "cargo clippy --workspace --all-targets --all-features -- -D warnings",
+    "native:fmt": "cargo fmt --manifest-path src-tauri/Cargo.toml -- --check",
+    "native:check": "cargo check --manifest-path src-tauri/Cargo.toml --all-targets",
+    "native:clippy": "cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings",
+    "test:native:e2e": "npm --prefix native-e2e test",
+    "verify": "npm run lint && npm run format:check && npm test && npm run build && npm run rust:fmt && npm run rust:clippy && npm run rust:test"
   },
   "dependencies": {
     "@tauri-apps/api": "^2",
     "@tauri-apps/plugin-dialog": "~2.7.1",
-    "@tauri-apps/plugin-opener": "^2",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
@@ -37,12 +47,6 @@
     "@types/react-dom": "^19.1.6",
     "@vitejs/plugin-react": "^4.6.0",
     "@vitest/coverage-v8": "4.1.8",
-    "@wdio/cli": "^9.29.1",
-    "@wdio/local-runner": "^9.29.1",
-    "@wdio/mocha-framework": "^9.29.1",
-    "@wdio/spec-reporter": "^9.29.1",
-    "@wdio/tauri-plugin": "^1.2.0",
-    "@wdio/tauri-service": "^1.2.0",
     "eslint": "^10.5.0",
     "globals": "^17.6.0",
     "prettier": "^3.8.4",
@@ -50,11 +54,5 @@
     "typescript-eslint": "^8.61.0",
     "vite": "^7.0.4",
     "vitest": "^4.1.8"
-  },
-  "packageManager": "pnpm@10.11.1+sha512.e519b9f7639869dc8d5c3c5dfef73b3f091094b0a006d7317353c72b124e80e1afd429732e28705ad6bfa1ee879c1fce46c128ccebd3192101f43dd67c667912",
-  "pnpm": {
-    "overrides": {
-      "@wdio/native-utils": "2.5.0"
-    }
   }
 }

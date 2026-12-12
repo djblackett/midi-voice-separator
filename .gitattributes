@@ -1,0 +1,11 @@
+# Normalize text to LF in the repository and in checkouts, so formatting checks
+# and shell scripts behave the same on Linux, macOS and Windows.
+* text=auto eol=lf
+
+# Binary assets: never diff or convert.
+*.mid binary
+*.midi binary
+*.mp3 binary
+*.png binary
+*.ico binary
+*.icns binary

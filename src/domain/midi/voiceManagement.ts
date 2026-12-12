@@ -25,8 +25,7 @@ export function buildVoiceList(
     const pitches = voiceNotes.map((note) => note.pitch);
 
     const role: VoiceRole | undefined =
-      roleByVoiceId.get(voiceId) ??
-      (voiceId === PERCUSSION_VOICE_ID ? "PERCUSSION" : undefined);
+      roleByVoiceId.get(voiceId) ?? (voiceId === PERCUSSION_VOICE_ID ? "PERCUSSION" : undefined);
     return {
       id: voiceId,
       label:

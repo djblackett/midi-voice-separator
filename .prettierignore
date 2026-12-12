@@ -1,8 +1,14 @@
 node_modules
+native-e2e/node_modules
 dist
 coverage
+target
 src-tauri/target
 src-tauri/gen/schemas
 src-tauri/Cargo.lock
-pnpm-lock.yaml
-
+Cargo.lock
+package-lock.json
+native-e2e/package-lock.json
+browser-data
+playwright-report
+test-results

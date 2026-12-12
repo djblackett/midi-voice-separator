@@ -13,7 +13,6 @@ exclude = ["src-tauri"]
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
-license = "UNLICENSED"
 publish = false
 
 # The real-fixture regression tests run the Global beam search over thousands
