@@ -1,0 +1,23 @@
+# Portable Rust workspace: the MIDI engine and the browser-mode server.
+#
+# `src-tauri` (the native desktop shell) is deliberately *not* a member. It has
+# its own Cargo.lock and pulls in Tauri plus native GUI toolkits that are not
+# available on every development machine. Keeping it out of this workspace means
+# `cargo test` / `cargo build` here resolve and compile only small, pure-Rust
+# dependencies (midly, serde, serde_json) and never touch the Tauri graph.
+[workspace]
+resolver = "2"
+members = ["crates/voice-engine", "crates/browser-server"]
+exclude = ["src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "UNLICENSED"
+publish = false
+
+# The real-fixture regression tests run the Global beam search over thousands
+# of notes; at opt-level 0 that alone takes tens of seconds per `cargo test`
+# run. Light optimization keeps the suite fast without hurting debuggability.
+[profile.test]
+opt-level = 1

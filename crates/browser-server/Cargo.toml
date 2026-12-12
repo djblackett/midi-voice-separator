@@ -1,0 +1,22 @@
+[package]
+name = "chiptune-browser-server"
+description = "Localhost HTTP host that runs the voice engine for the browser-mode frontend"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "chiptune_browser_server"
+
+[[bin]]
+name = "voice-separator-server"
+path = "src/main.rs"
+
+# Deliberately std-only HTTP: no async runtime or web framework, so the browser
+# mode builds from the same three small crates as the engine and needs nothing
+# unusual from a restricted package mirror.
+[dependencies]
+chiptune-voice-engine = { path = "../voice-engine" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

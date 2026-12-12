@@ -7,24 +7,20 @@
 //! state shape free to evolve without a matching set of Rust DTOs, while native
 //! file access stays on the Rust side of the boundary as everywhere else.
 //!
-//! Every command here is declared `async` on purpose. Tauri runs synchronous
-//! commands on the main thread, where they block the webview: a session for a
-//! large project runs to several megabytes, and the recent-sessions list stats
-//! paths that may live on a disconnected network or removable drive. Both would
-//! freeze the UI. Declaring the commands `async` moves that work onto the async
-//! runtime instead. The bodies stay ordinary blocking `std::fs` calls, which is
-//! fine off the main thread and keeps the logic directly testable -- each
-//! command is a thin wrapper over a sync function the unit tests call directly.
+//! These are plain blocking functions. Hosts decide where to run them: the
+//! Tauri shell wraps each in an `async` command so a multi-megabyte session or
+//! a recent-sessions list that stats a disconnected drive never blocks the
+//! webview's main thread, and the browser server runs each request on its own
+//! thread. Recovery and recent-session state live in a host-supplied state
+//! directory (the Tauri app-data folder, or the browser server's data folder).
 
 use std::{
     fs,
     path::{Path, PathBuf},
 };
 
-use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Manager};
-
 use crate::error::AppError;
+use serde::{Deserialize, Serialize};
 
 pub const SESSION_FILE_EXTENSION: &str = "cvsproj";
 
@@ -151,12 +147,9 @@ fn read_session_string(path: &Path) -> Result<String, AppError> {
     String::from_utf8(bytes).map_err(|_| AppError::invalid_session_file())
 }
 
-fn app_state_dir(app: &AppHandle) -> Result<PathBuf, AppError> {
-    let directory = app
-        .path()
-        .app_data_dir()
-        .map_err(|_| AppError::session_storage_unavailable())?;
-
+/// Creates (if needed) and returns the host-supplied state directory used for
+/// crash recovery and the recent-sessions list.
+pub fn ensure_state_dir(directory: PathBuf) -> Result<PathBuf, AppError> {
     fs::create_dir_all(&directory).map_err(|error| {
         eprintln!(
             "Failed to create app data directory '{}': {error}",
@@ -168,7 +161,7 @@ fn app_state_dir(app: &AppHandle) -> Result<PathBuf, AppError> {
     Ok(directory)
 }
 
-fn save_session_to(path: &str, contents: &str) -> Result<SaveSessionResultDto, AppError> {
+pub fn save_session(path: &str, contents: &str) -> Result<SaveSessionResultDto, AppError> {
     let trimmed_path = path.trim();
     if trimmed_path.is_empty() {
         return Err(AppError::empty_session_path());
@@ -188,7 +181,7 @@ fn save_session_to(path: &str, contents: &str) -> Result<SaveSessionResultDto, A
     })
 }
 
-fn load_session_from(path: &str) -> Result<String, AppError> {
+pub fn load_session(path: &str) -> Result<String, AppError> {
     let trimmed_path = path.trim();
     if trimmed_path.is_empty() {
         return Err(AppError::empty_session_path());
@@ -197,28 +190,13 @@ fn load_session_from(path: &str) -> Result<String, AppError> {
     read_session_string(Path::new(trimmed_path))
 }
 
-#[tauri::command]
-pub async fn save_session(
-    path: String,
-    contents: String,
-) -> Result<SaveSessionResultDto, AppError> {
-    save_session_to(&path, &contents)
-}
-
-#[tauri::command]
-pub async fn load_session(path: String) -> Result<String, AppError> {
-    load_session_from(&path)
-}
-
 /// Autosave target for crash recovery. Failures here are reported but are never
 /// allowed to interrupt editing, so the caller treats this as best-effort.
-#[tauri::command]
-pub async fn write_session_recovery(
-    app: AppHandle,
+pub fn write_session_recovery(
+    state_dir: &Path,
     session_path: Option<String>,
     contents: String,
 ) -> Result<(), AppError> {
-    let directory = app_state_dir(&app)?;
     let recovery = RecoveredSessionDto {
         session_path,
         saved_at: now_millis(),
@@ -227,14 +205,11 @@ pub async fn write_session_recovery(
     let encoded =
         serde_json::to_string(&recovery).map_err(|_| AppError::session_storage_unavailable())?;
 
-    write_atomically(&directory.join(RECOVERY_FILE_NAME), &encoded)
+    write_atomically(&state_dir.join(RECOVERY_FILE_NAME), &encoded)
 }
 
-#[tauri::command]
-pub async fn read_session_recovery(
-    app: AppHandle,
-) -> Result<Option<RecoveredSessionDto>, AppError> {
-    let path = app_state_dir(&app)?.join(RECOVERY_FILE_NAME);
+pub fn read_session_recovery(state_dir: &Path) -> Result<Option<RecoveredSessionDto>, AppError> {
+    let path = state_dir.join(RECOVERY_FILE_NAME);
     if !path.exists() {
         return Ok(None);
     }
@@ -247,9 +222,8 @@ pub async fn read_session_recovery(
     Ok(serde_json::from_str::<RecoveredSessionDto>(&contents).ok())
 }
 
-#[tauri::command]
-pub async fn clear_session_recovery(app: AppHandle) -> Result<(), AppError> {
-    let path = app_state_dir(&app)?.join(RECOVERY_FILE_NAME);
+pub fn clear_session_recovery(state_dir: &Path) -> Result<(), AppError> {
+    let path = state_dir.join(RECOVERY_FILE_NAME);
     match fs::remove_file(&path) {
         Ok(()) => Ok(()),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
@@ -263,37 +237,31 @@ pub async fn clear_session_recovery(app: AppHandle) -> Result<(), AppError> {
     }
 }
 
-#[tauri::command]
-pub async fn list_recent_sessions(app: AppHandle) -> Result<Vec<RecentSessionDto>, AppError> {
-    let directory = app_state_dir(&app)?;
-    Ok(prune_missing(read_recent(&directory)))
+pub fn list_recent_sessions(state_dir: &Path) -> Result<Vec<RecentSessionDto>, AppError> {
+    Ok(prune_missing(read_recent(state_dir)))
 }
 
-#[tauri::command]
-pub async fn record_recent_session(
-    app: AppHandle,
+pub fn record_recent_session(
+    state_dir: &Path,
     path: String,
 ) -> Result<Vec<RecentSessionDto>, AppError> {
-    let directory = app_state_dir(&app)?;
-    let existing = read_recent(&directory);
+    let existing = read_recent(state_dir);
     let entry = recent_entry_for(Path::new(path.trim()));
     let updated = prune_missing(merge_recent(existing, entry));
-    write_recent(&directory, &updated);
+    write_recent(state_dir, &updated);
     Ok(updated)
 }
 
-#[tauri::command]
-pub async fn forget_recent_session(
-    app: AppHandle,
+pub fn forget_recent_session(
+    state_dir: &Path,
     path: String,
 ) -> Result<Vec<RecentSessionDto>, AppError> {
-    let directory = app_state_dir(&app)?;
     let target = path.trim();
-    let updated: Vec<RecentSessionDto> = read_recent(&directory)
+    let updated: Vec<RecentSessionDto> = read_recent(state_dir)
         .into_iter()
         .filter(|entry| !paths_equal(&entry.path, target))
         .collect();
-    write_recent(&directory, &updated);
+    write_recent(state_dir, &updated);
     Ok(updated)
 }
 
@@ -394,7 +362,7 @@ mod tests {
 
     #[test]
     fn save_session_rejects_a_non_session_extension() {
-        let error = save_session_to("song.mid", "{}").unwrap_err();
+        let error = save_session("song.mid", "{}").unwrap_err();
         assert_eq!(
             error.code,
             crate::error::AppErrorCode::UnsupportedFileExtension
@@ -403,7 +371,7 @@ mod tests {
 
     #[test]
     fn save_session_rejects_an_empty_path() {
-        let error = save_session_to("   ", "{}").unwrap_err();
+        let error = save_session("   ", "{}").unwrap_err();
         assert_eq!(error.code, crate::error::AppErrorCode::EmptyPath);
     }
 
@@ -413,10 +381,10 @@ mod tests {
         let path = directory.join("work.cvsproj");
         let contents = session_json("boss-battle.mid", 812);
 
-        let result = save_session_to(&path.display().to_string(), &contents).unwrap();
+        let result = save_session(&path.display().to_string(), &contents).unwrap();
         assert_eq!(result.byte_length, contents.len() as u64);
         assert_eq!(
-            load_session_from(&path.display().to_string()).unwrap(),
+            load_session(&path.display().to_string()).unwrap(),
             contents,
             "the frontend owns the schema, so bytes must survive untouched"
         );
@@ -429,10 +397,10 @@ mod tests {
         let directory = temp_dir("replace");
         let path = directory.join("work.cvsproj");
 
-        save_session_to(&path.display().to_string(), &session_json("first.mid", 1)).unwrap();
-        save_session_to(&path.display().to_string(), &session_json("second.mid", 2)).unwrap();
+        save_session(&path.display().to_string(), &session_json("first.mid", 1)).unwrap();
+        save_session(&path.display().to_string(), &session_json("second.mid", 2)).unwrap();
 
-        assert!(load_session_from(&path.display().to_string())
+        assert!(load_session(&path.display().to_string())
             .unwrap()
             .contains("second.mid"));
         let leftovers: Vec<_> = fs::read_dir(&directory)
@@ -450,20 +418,20 @@ mod tests {
         let directory = temp_dir("backup");
         let path = directory.join("work.cvsproj");
 
-        save_session_to(&path.display().to_string(), &session_json("first.mid", 1)).unwrap();
+        save_session(&path.display().to_string(), &session_json("first.mid", 1)).unwrap();
         assert!(
             !directory.join("work.cvsproj.bak").exists(),
             "the first save has nothing to back up"
         );
 
-        save_session_to(&path.display().to_string(), &session_json("second.mid", 2)).unwrap();
+        save_session(&path.display().to_string(), &session_json("second.mid", 2)).unwrap();
 
         let backup = fs::read_to_string(directory.join("work.cvsproj.bak")).unwrap();
         assert!(
             backup.contains("first.mid"),
             "the backup must hold the version that was replaced"
         );
-        assert!(load_session_from(&path.display().to_string())
+        assert!(load_session(&path.display().to_string())
             .unwrap()
             .contains("second.mid"));
 
@@ -478,7 +446,7 @@ mod tests {
         let path = directory.join("work.cvsproj");
         fs::create_dir(directory.join("work.cvsproj.tmp")).unwrap();
 
-        let result = save_session_to(&path.display().to_string(), &session_json("x.mid", 1));
+        let result = save_session(&path.display().to_string(), &session_json("x.mid", 1));
 
         assert!(result.is_err());
         assert!(!path.exists(), "the destination must not be created");
@@ -488,7 +456,7 @@ mod tests {
 
     #[test]
     fn load_session_reports_a_missing_file() {
-        let error = load_session_from("Z:/definitely/missing.cvsproj").unwrap_err();
+        let error = load_session("Z:/definitely/missing.cvsproj").unwrap_err();
         assert_eq!(error.code, crate::error::AppErrorCode::FileNotFound);
     }
 
@@ -498,7 +466,7 @@ mod tests {
         let path = directory.join("binary.cvsproj");
         fs::write(&path, [0xff_u8, 0xfe, 0x00, 0x9f]).unwrap();
 
-        let error = load_session_from(&path.display().to_string()).unwrap_err();
+        let error = load_session(&path.display().to_string()).unwrap_err();
         assert_eq!(error.code, crate::error::AppErrorCode::InvalidSessionFile);
 
         fs::remove_dir_all(&directory).ok();
@@ -508,7 +476,7 @@ mod tests {
     fn recent_entries_carry_the_summary_from_the_saved_envelope() {
         let directory = temp_dir("summary");
         let path = directory.join("work.cvsproj");
-        save_session_to(&path.display().to_string(), &session_json("boss.mid", 812)).unwrap();
+        save_session(&path.display().to_string(), &session_json("boss.mid", 812)).unwrap();
 
         let entry = recent_entry_for(&path);
         assert_eq!(entry.file_name, "work.cvsproj");
@@ -584,7 +552,7 @@ mod tests {
     fn missing_files_are_dropped_from_the_recent_list() {
         let directory = temp_dir("prune");
         let present = directory.join("present.cvsproj");
-        save_session_to(&present.display().to_string(), &session_json("x.mid", 1)).unwrap();
+        save_session(&present.display().to_string(), &session_json("x.mid", 1)).unwrap();
 
         let entries = vec![
             recent_entry_for(&present),
@@ -607,7 +575,7 @@ mod tests {
     fn recent_list_reads_back_what_it_wrote() {
         let directory = temp_dir("recent-io");
         let session = directory.join("work.cvsproj");
-        save_session_to(&session.display().to_string(), &session_json("x.mid", 5)).unwrap();
+        save_session(&session.display().to_string(), &session_json("x.mid", 5)).unwrap();
 
         let entries = vec![recent_entry_for(&session)];
         write_recent(&directory, &entries);

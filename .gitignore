@@ -28,3 +28,9 @@ coverage
 *.njsproj
 *.sln
 *.sw?
+
+# Rust workspace build output (engine + browser server)
+/target/
+
+# Browser-mode server workspace (uploads, exports, sessions, recovery state)
+/browser-data/

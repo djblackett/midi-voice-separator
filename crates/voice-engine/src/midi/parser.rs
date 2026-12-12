@@ -749,6 +749,7 @@ mod tests {
     fn parses_manual_smoke_fixture() {
         let fixture_path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("..")
+            .join("..")
             .join("fixtures")
             .join("two-note-smoke.mid");
         let bytes = std::fs::read(&fixture_path).expect("manual fixture should be readable");

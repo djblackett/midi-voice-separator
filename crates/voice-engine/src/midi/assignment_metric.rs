@@ -690,6 +690,7 @@ mod tests {
     fn fixture_request(name: &str) -> AssignmentEvaluationRequestDto {
         let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("..")
+            .join("..")
             .join("fixtures")
             .join(name);
         let bytes = fs::read(&path).expect("fixture should be readable");

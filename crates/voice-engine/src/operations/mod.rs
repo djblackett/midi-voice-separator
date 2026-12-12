@@ -1,3 +1,8 @@
+//! Host-agnostic entry points, one per frontend command.
+//!
+//! Argument and result types are the serializable DTOs the frontend already
+//! uses, so a host only has to deserialize arguments and serialize results.
+
 pub mod midi;
 pub mod session;
 
@@ -10,7 +15,6 @@ pub struct BackendStatus {
     application: &'static str,
 }
 
-#[tauri::command]
 pub fn backend_status() -> BackendStatus {
     BackendStatus {
         status: "ready",

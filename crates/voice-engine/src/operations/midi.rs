@@ -24,7 +24,6 @@ use crate::{
     },
 };
 
-#[tauri::command]
 pub fn evaluate_assignment(
     request: AssignmentEvaluationRequestDto,
 ) -> Result<AssignmentMetricReportDto, AppError> {
@@ -42,7 +41,6 @@ pub fn evaluate_assignment(
     })
 }
 
-#[tauri::command]
 pub fn import_midi(path: String) -> Result<AssignmentOperationResultDto, AppError> {
     let trimmed_path = path.trim();
     if trimmed_path.is_empty() {
@@ -87,7 +85,6 @@ pub fn import_midi(path: String) -> Result<AssignmentOperationResultDto, AppErro
 /// content to the materialized editable project supplied by the frontend.
 /// The command is deliberately read-only: it returns a reference document and
 /// matcher diagnostics without changing any application/editor state.
-#[tauri::command]
 pub fn compare_external_midi(
     request: CrossImportComparisonRequestDto,
 ) -> Result<CrossImportComparisonResponseDto, AppError> {
@@ -184,7 +181,6 @@ fn cross_import_match_error(error: ContentMatchError) -> AppError {
     }
 }
 
-#[tauri::command]
 pub fn export_midi(path: String, project: MidiProjectDto) -> Result<ExportMidiResultDto, AppError> {
     let trimmed_path = path.trim();
     if trimmed_path.is_empty() {
@@ -262,7 +258,6 @@ fn write_and_verify_midi_export(
     })
 }
 
-#[tauri::command]
 pub fn reassign_voices(
     mut project: MidiProjectDto,
     locked: HashMap<String, String>,
@@ -356,6 +351,7 @@ mod tests {
 
     fn fixture_path() -> PathBuf {
         PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
             .join("..")
             .join("fixtures")
             .join("two-note-smoke.mid")
@@ -846,6 +842,7 @@ mod workflow_integration_tests {
 
     fn fixture_path() -> PathBuf {
         PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
             .join("..")
             .join("fixtures")
             .join("two-note-smoke.mid")

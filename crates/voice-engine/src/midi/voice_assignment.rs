@@ -2410,6 +2410,7 @@ mod windowed_tests {
     fn assert_global_matches_or_beats_greedy_cost_on_fixture(fixture_file_name: &str) {
         let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("..")
+            .join("..")
             .join("fixtures")
             .join(fixture_file_name);
         let bytes = std::fs::read(&path).expect("fixture should be readable");
@@ -2774,6 +2775,7 @@ mod contig_tests {
             "boss-battle-6-separate-tracks.mid",
         ] {
             let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                .join("..")
                 .join("..")
                 .join("fixtures")
                 .join(fixture_file_name);

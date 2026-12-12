@@ -18,6 +18,8 @@ pub enum AppErrorCode {
     InvalidCrossImportComparison,
     InvalidSessionFile,
     SessionStorageUnavailable,
+    /// A host rejected a malformed request (browser-mode server only).
+    InvalidRequest,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -187,6 +189,15 @@ impl AppError {
                 code: AppErrorCode::UnreadableFile,
                 message: "The session file could not be read.".to_string(),
             },
+        }
+    }
+}
+
+impl AppError {
+    pub fn invalid_request(message: impl Into<String>) -> Self {
+        Self {
+            code: AppErrorCode::InvalidRequest,
+            message: message.into(),
         }
     }
 }

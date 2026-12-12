@@ -454,12 +454,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9330f8b2ff13f34540b44e946ef35111825727b38d33286ef986142615121801"
 
 [[package]]
-name = "chiptune-voice-separator"
+name = "chiptune-voice-engine"
 version = "0.1.0"
 dependencies = [
  "midly",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "chiptune-voice-separator"
+version = "0.1.0"
+dependencies = [
+ "chiptune-voice-engine",
  "tauri",
  "tauri-build",
  "tauri-plugin-dialog",
