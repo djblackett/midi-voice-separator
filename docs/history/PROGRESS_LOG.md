@@ -2655,3 +2655,26 @@ and is worse — at the opacity that stops them competing they are invisible any
 The policy lives in `voiceThreads.ts`, not in the canvas code, so it is unit-tested rather than
 only screenshot-verified; `drawVoiceThreads` lost its `soloVoiceId` parameter and its dimming
 branch with it.
+
+### 2026-12-12: offline browser-mode preparation
+
+Prepared the repository for a restricted, offline Linux workspace without changing features:
+the Rust engine moved to `crates/voice-engine` (no Tauri dependency), `crates/browser-server`
+serves the real engine to the browser on `localhost`, `src/platform/` became the single host
+boundary, pnpm was replaced by npm, and the WebdriverIO harness moved to the opt-in
+`native-e2e/` package because its drivers download binaries at install time. `agents.md` and
+the README describe the result.
+
+Verified on Linux (WSL Ubuntu 24.04, Node 22.24.0, Rust 1.90), pinned to 4 CPU cores, inside a
+network namespace with only loopback (DNS lookups failing), no `/dev/dri`, no sound card and no
+WebKitGTK, after filling the npm and Cargo caches online: `npm ci --offline`, lint, format
+check, 1033 unit tests, build, `cargo fmt`/`clippy -D warnings`, 196 Rust tests,
+`npm run test:browser` (9 passed) and the mocked-IPC Playwright suite (248 passed). Not
+reproduced: the 16 GB memory limit, a restricted package mirror (the caches came from the public
+registries), and anything native (`src-tauri` needs WebKitGTK on Linux; `native-e2e` is
+Windows-only).
+
+That run found one real portability bug: `.editorconfig` said `end_of_line = crlf` while
+`.gitattributes` checks text out as LF. Prettier honours `.editorconfig`, so `format:check`
+failed on every LF checkout and had only passed on a Windows working copy that still held CRLF
+files. `.editorconfig` now says `lf`.
