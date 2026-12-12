@@ -1,4 +1,3 @@
-import { open, save } from "@tauri-apps/plugin-dialog";
 import {
   loadSession,
   recordRecentSession,
@@ -13,6 +12,7 @@ import {
   type SessionLoadError,
   type SessionState,
 } from "./sessionFile";
+import { chooseSaveTarget, deliverSavedFile, pickFile } from "../../platform/files";
 
 const SESSION_DIALOG_FILTER = {
   name: "Voice separator sessions",
@@ -40,6 +40,8 @@ export async function saveSessionTo(path: string, state: SessionState): Promise<
   const savedAt = Date.now();
   const contents = encodeSessionFile(state, savedAt);
   const result = await saveSession(path, contents);
+  // Browser mode hands the written file back as a download; native: no-op.
+  deliverSavedFile(result.path);
   try {
     await recordRecentSession(result.path);
   } catch {
@@ -59,10 +61,11 @@ export async function selectAndSaveSession(
   readState: () => SessionState,
   midiFileName: string | undefined,
 ): Promise<SavedSession | null> {
-  const selectedPath = await save({
-    defaultPath: defaultSessionFileName(midiFileName),
-    filters: [SESSION_DIALOG_FILTER],
-  });
+  const selectedPath = await chooseSaveTarget(
+    defaultSessionFileName(midiFileName),
+    [SESSION_DIALOG_FILTER],
+    "sessions",
+  );
 
   if (selectedPath === null) {
     return null;
@@ -97,10 +100,7 @@ export async function openSessionAt(path: string): Promise<OpenSessionOutcome> {
 }
 
 export async function selectAndOpenSession(): Promise<OpenSessionOutcome> {
-  const selectedPath = await open({
-    multiple: false,
-    filters: [SESSION_DIALOG_FILTER],
-  });
+  const selectedPath = await pickFile([SESSION_DIALOG_FILTER]);
 
   if (selectedPath === null) {
     return { kind: "cancelled" };

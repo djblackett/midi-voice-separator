@@ -1,25 +1,28 @@
-import { save } from "@tauri-apps/plugin-dialog";
 import type { MidiProject } from "../../domain/midi/midiProject";
 import { exportMidi, type ExportMidiResult } from "../../lib/tauri/commands";
+import { chooseSaveTarget, deliverSavedFile } from "../../platform/files";
 
 function defaultExportName(fileName: string): string {
   return fileName.replace(/\.(mid|midi)$/i, "") + "-voices.mid";
 }
 
 export async function selectAndExportMidi(project: MidiProject): Promise<ExportMidiResult | null> {
-  const selectedPath = await save({
-    defaultPath: defaultExportName(project.fileName),
-    filters: [
+  const selectedPath = await chooseSaveTarget(
+    defaultExportName(project.fileName),
+    [
       {
         name: "MIDI files",
         extensions: ["mid"],
       },
     ],
-  });
+    "exports",
+  );
 
   if (selectedPath === null) {
     return null;
   }
 
-  return exportMidi(selectedPath, project);
+  const result = await exportMidi(selectedPath, project);
+  deliverSavedFile(result.path);
+  return result;
 }

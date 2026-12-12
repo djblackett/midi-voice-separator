@@ -12,6 +12,22 @@ const RELEASE_SECONDS = 0.02;
 const PIANO_GAIN_MULTIPLIER = 2.5;
 const PIANO_RELEASE_SECONDS = 0.1;
 
+/**
+ * Thrown when Web Audio cannot be used at all: no `AudioContext` in this
+ * browser, or the context could not be created (for example no audio output
+ * device). Playback reports it; editing, analysis, import and export never
+ * depend on audio and keep working.
+ */
+export class AudioUnavailableError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "AudioUnavailableError";
+  }
+}
+
+export const AUDIO_UNAVAILABLE_MESSAGE =
+  "Audio playback is unavailable on this machine (no usable audio output). Editing, analysis, import and export still work.";
+
 interface ActiveNode {
   source: AudioScheduledSourceNode;
   gain: GainNode;
@@ -32,7 +48,18 @@ export class PlaybackEngine {
 
   private getAudioContext(): AudioContext {
     if (!this.audioContext) {
-      this.audioContext = new AudioContext();
+      const AudioContextConstructor =
+        typeof window !== "undefined" ? window.AudioContext : undefined;
+      if (typeof AudioContextConstructor !== "function") {
+        throw new AudioUnavailableError("Web Audio is not available in this browser.");
+      }
+      try {
+        this.audioContext = new AudioContextConstructor();
+      } catch (cause) {
+        throw new AudioUnavailableError(
+          cause instanceof Error ? cause.message : "The audio context could not be created.",
+        );
+      }
     }
     return this.audioContext;
   }
@@ -45,11 +72,13 @@ export class PlaybackEngine {
    * Resolves once `instrument` is ready to play. Chiptune is always ready;
    * piano fetches and decodes the sample set on first call (cached after).
    */
-  prepare(instrument: Instrument): Promise<void> {
+  async prepare(instrument: Instrument): Promise<void> {
     if (instrument !== "piano") {
-      return Promise.resolve();
+      return;
     }
-    return this.pianoSampler.load(this.getAudioContext());
+    // `async` so an unavailable audio device surfaces as a rejection the
+    // caller already handles, never as a synchronous throw.
+    await this.pianoSampler.load(this.getAudioContext());
   }
 
   // Piano notes share a compressor before the destination: sampled chords
@@ -71,7 +100,9 @@ export class PlaybackEngine {
     // Play button's click); without an explicit resume(), playback would
     // silently produce no sound rather than erroring.
     if (context.state === "suspended") {
-      void context.resume();
+      context.resume().catch(() => {
+        // A context that cannot resume simply stays silent; nothing to undo.
+      });
     }
     const now = context.currentTime;
     // If the samples somehow aren't loaded (prepare() failed — e.g. a
@@ -173,7 +204,7 @@ export class PlaybackEngine {
 
   dispose(): void {
     this.stop();
-    void this.audioContext?.close();
+    this.audioContext?.close().catch(() => {});
     this.audioContext = null;
     this.pianoBus = null;
   }

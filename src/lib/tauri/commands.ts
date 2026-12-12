@@ -1,4 +1,4 @@
-import { invoke } from "@tauri-apps/api/core";
+import { invokeBackend } from "../../platform/backend";
 import type { AssignmentProvenance } from "../../domain/midi/assignmentProvenance";
 import type { MidiProject, SeparationStrategy } from "../../domain/midi/midiProject";
 import type {
@@ -205,7 +205,7 @@ function toCommandError(error: unknown): AppCommandError {
 
 export async function getBackendStatus(): Promise<BackendStatus> {
   try {
-    return await invoke<BackendStatus>(COMMANDS.backendStatus);
+    return await invokeBackend<BackendStatus>(COMMANDS.backendStatus);
   } catch (error) {
     throw toCommandError(error);
   }
@@ -213,7 +213,7 @@ export async function getBackendStatus(): Promise<BackendStatus> {
 
 export async function importMidi(path: string): Promise<AssignmentOperationResult> {
   try {
-    return await invoke<AssignmentOperationResult>(COMMANDS.importMidi, { path });
+    return await invokeBackend<AssignmentOperationResult>(COMMANDS.importMidi, { path });
   } catch (error) {
     throw toCommandError(error);
   }
@@ -223,7 +223,9 @@ export async function compareExternalMidi(
   request: CrossImportComparisonRequest,
 ): Promise<CrossImportComparisonResponse> {
   try {
-    return await invoke<CrossImportComparisonResponse>(COMMANDS.compareExternalMidi, { request });
+    return await invokeBackend<CrossImportComparisonResponse>(COMMANDS.compareExternalMidi, {
+      request,
+    });
   } catch (error) {
     throw toCommandError(error);
   }
@@ -231,7 +233,7 @@ export async function compareExternalMidi(
 
 export async function exportMidi(path: string, project: MidiProject): Promise<ExportMidiResult> {
   try {
-    return await invoke<ExportMidiResult>(COMMANDS.exportMidi, { path, project });
+    return await invokeBackend<ExportMidiResult>(COMMANDS.exportMidi, { path, project });
   } catch (error) {
     throw toCommandError(error);
   }
@@ -245,7 +247,7 @@ export async function reassignVoices(
   mode: AssignmentMode,
 ): Promise<AssignmentOperationResult> {
   try {
-    return await invoke<AssignmentOperationResult>(COMMANDS.reassignVoices, {
+    return await invokeBackend<AssignmentOperationResult>(COMMANDS.reassignVoices, {
       project,
       locked,
       maxVoiceCount: maxVoiceCount ?? null,
@@ -261,7 +263,7 @@ export async function evaluateAssignment(
   request: AssignmentEvaluationRequest,
 ): Promise<AssignmentMetricReport> {
   try {
-    return await invoke<AssignmentMetricReport>(COMMANDS.evaluateAssignment, { request });
+    return await invokeBackend<AssignmentMetricReport>(COMMANDS.evaluateAssignment, { request });
   } catch (error) {
     throw toCommandError(error);
   }
@@ -302,7 +304,7 @@ export interface RecoveredSession {
 
 export async function saveSession(path: string, contents: string): Promise<SaveSessionResult> {
   try {
-    return await invoke<SaveSessionResult>(COMMANDS.saveSession, { path, contents });
+    return await invokeBackend<SaveSessionResult>(COMMANDS.saveSession, { path, contents });
   } catch (error) {
     throw toCommandError(error);
   }
@@ -310,7 +312,7 @@ export async function saveSession(path: string, contents: string): Promise<SaveS
 
 export async function loadSession(path: string): Promise<string> {
   try {
-    return await invoke<string>(COMMANDS.loadSession, { path });
+    return await invokeBackend<string>(COMMANDS.loadSession, { path });
   } catch (error) {
     throw toCommandError(error);
   }
@@ -321,7 +323,7 @@ export async function writeSessionRecovery(
   contents: string,
 ): Promise<void> {
   try {
-    await invoke<void>(COMMANDS.writeSessionRecovery, { sessionPath, contents });
+    await invokeBackend<void>(COMMANDS.writeSessionRecovery, { sessionPath, contents });
   } catch (error) {
     throw toCommandError(error);
   }
@@ -329,7 +331,7 @@ export async function writeSessionRecovery(
 
 export async function readSessionRecovery(): Promise<RecoveredSession | null> {
   try {
-    return await invoke<RecoveredSession | null>(COMMANDS.readSessionRecovery);
+    return await invokeBackend<RecoveredSession | null>(COMMANDS.readSessionRecovery);
   } catch (error) {
     throw toCommandError(error);
   }
@@ -337,7 +339,7 @@ export async function readSessionRecovery(): Promise<RecoveredSession | null> {
 
 export async function clearSessionRecovery(): Promise<void> {
   try {
-    await invoke<void>(COMMANDS.clearSessionRecovery);
+    await invokeBackend<void>(COMMANDS.clearSessionRecovery);
   } catch (error) {
     throw toCommandError(error);
   }
@@ -345,7 +347,7 @@ export async function clearSessionRecovery(): Promise<void> {
 
 export async function listRecentSessions(): Promise<RecentSession[]> {
   try {
-    return await invoke<RecentSession[]>(COMMANDS.listRecentSessions);
+    return await invokeBackend<RecentSession[]>(COMMANDS.listRecentSessions);
   } catch (error) {
     throw toCommandError(error);
   }
@@ -353,7 +355,7 @@ export async function listRecentSessions(): Promise<RecentSession[]> {
 
 export async function recordRecentSession(path: string): Promise<RecentSession[]> {
   try {
-    return await invoke<RecentSession[]>(COMMANDS.recordRecentSession, { path });
+    return await invokeBackend<RecentSession[]>(COMMANDS.recordRecentSession, { path });
   } catch (error) {
     throw toCommandError(error);
   }
@@ -361,7 +363,7 @@ export async function recordRecentSession(path: string): Promise<RecentSession[]
 
 export async function forgetRecentSession(path: string): Promise<RecentSession[]> {
   try {
-    return await invoke<RecentSession[]>(COMMANDS.forgetRecentSession, { path });
+    return await invokeBackend<RecentSession[]>(COMMANDS.forgetRecentSession, { path });
   } catch (error) {
     throw toCommandError(error);
   }

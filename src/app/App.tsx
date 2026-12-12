@@ -57,6 +57,8 @@ import { MidiImportButton } from "../features/midi-import/MidiImportButton";
 import { selectAndImportMidi } from "../features/midi-import/importMidi";
 import { selectExternalComparisonMidi } from "../features/midi-import/selectExternalComparisonMidi";
 import { listenForMidiFileDrop } from "../features/midi-import/dropImport";
+import { confirmAction } from "../platform/dialogs";
+import { isBrowserRuntime } from "../platform/runtime";
 import { MidiExportButton } from "../features/midi-export/MidiExportButton";
 import { selectAndExportMidi } from "../features/midi-export/exportMidi";
 import {
@@ -1448,6 +1450,7 @@ export default function App() {
         }
         void handleOpenSessionPath(path);
       },
+      onError: (uploadError) => setError(toAppCommandError(uploadError)),
     }).then((unlistenFn) => {
       if (cancelled) {
         unlistenFn();
@@ -1529,17 +1532,12 @@ export default function App() {
     if (!hasUnsavedChangesRef.current) {
       return true;
     }
-    try {
-      const { confirm } = await import("@tauri-apps/plugin-dialog");
-      return await confirm(`This session has unsaved changes. ${action} without saving?`, {
-        title: "Unsaved changes",
-        kind: "warning",
-      });
-    } catch {
-      // Outside a Tauri window there is no dialog to show; never silently
-      // discard work just because the prompt is unavailable.
-      return false;
-    }
+    // Native: Tauri's warning dialog; browser mode: window.confirm. If no
+    // prompt can be shown, this resolves false rather than discarding work.
+    return confirmAction(
+      `This session has unsaved changes. ${action} without saving?`,
+      "Unsaved changes",
+    );
   }
 
   /** Clears the recovery file and its bookkeeping after work is durably saved. */
@@ -1886,6 +1884,17 @@ export default function App() {
   // Native close guard. The window is the only way to lose unsaved work
   // silently, so a dirty session asks before the app goes away.
   useEffect(() => {
+    if (isBrowserRuntime()) {
+      // Browser mode: the tab closing or reloading is the equivalent risk.
+      const warnBeforeUnload = (event: BeforeUnloadEvent) => {
+        if (hasUnsavedChangesRef.current) {
+          event.preventDefault();
+        }
+      };
+      window.addEventListener("beforeunload", warnBeforeUnload);
+      return () => window.removeEventListener("beforeunload", warnBeforeUnload);
+    }
+
     let cancelled = false;
     let unlisten: (() => void) | undefined;
 
@@ -1895,10 +1904,9 @@ export default function App() {
           if (!hasUnsavedChangesRef.current) {
             return;
           }
-          const { confirm } = await import("@tauri-apps/plugin-dialog");
-          const shouldClose = await confirm(
+          const shouldClose = await confirmAction(
             "This session has unsaved changes. Close without saving?",
-            { title: "Unsaved changes", kind: "warning" },
+            "Unsaved changes",
           );
           if (!shouldClose) {
             event.preventDefault();

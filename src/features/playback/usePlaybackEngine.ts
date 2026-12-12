@@ -6,7 +6,7 @@ import {
   tickToSeconds,
   type TempoMap,
 } from "../../domain/midi/tempoMap";
-import { PlaybackEngine, type Instrument } from "./playbackEngine";
+import { AUDIO_UNAVAILABLE_MESSAGE, PlaybackEngine, type Instrument } from "./playbackEngine";
 import {
   buildAuditionNotes,
   buildScheduledNotes,
@@ -129,8 +129,16 @@ export function usePlaybackEngine(
       scope: source.scope,
       presentationKeyByVoiceId: source.presentationKeyByVoiceId,
     });
+    try {
+      engine.play(scheduledNotes, instrument);
+    } catch {
+      // No usable audio output. Report it next to the transport and stay
+      // stopped; nothing else in the editor depends on audio.
+      setBlockedReason(AUDIO_UNAVAILABLE_MESSAGE);
+      setIsPlaying(false);
+      return;
+    }
     setBlockedReason(null);
-    engine.play(scheduledNotes, instrument);
 
     playStartedAtTickRef.current = tick;
     playStartedAtAudioTimeRef.current = engine.getCurrentTime();
@@ -203,10 +211,14 @@ export function usePlaybackEngine(
     if (isPlaying || notes.length === 0) {
       return;
     }
-    getEngine().play(
-      buildAuditionNotes(notes, source?.presentationKeyByVoiceId ?? new Map()),
-      instrument,
-    );
+    try {
+      getEngine().play(
+        buildAuditionNotes(notes, source?.presentationKeyByVoiceId ?? new Map()),
+        instrument,
+      );
+    } catch {
+      // Audition is a convenience: with no audio output it is silently skipped.
+    }
   }
 
   useEffect(() => {

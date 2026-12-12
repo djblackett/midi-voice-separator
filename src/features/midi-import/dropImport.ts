@@ -1,5 +1,7 @@
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import type { UnlistenFn } from "@tauri-apps/api/event";
+import { uploadFileToWorkspace } from "../../platform/files";
+import { isBrowserRuntime } from "../../platform/runtime";
 
 export interface FileDropHandlers {
   /** Called whenever a drag carrying files enters/moves over the window, or leaves/completes it. */
@@ -8,6 +10,8 @@ export interface FileDropHandlers {
   onDrop: (path: string) => void;
   /** Called with the first dropped `.cvsproj` path, when no MIDI file was dropped. */
   onDropSession?: (path: string) => void;
+  /** Called if a browser-mode drop could not be uploaded to the local server. */
+  onError?: (error: unknown) => void;
 }
 
 function isMidiPath(path: string): boolean {
@@ -49,6 +53,12 @@ export function resolveDroppedPath(
  * surface an error for one either.
  */
 export function listenForMidiFileDrop(handlers: FileDropHandlers): Promise<UnlistenFn> {
+  return isBrowserRuntime()
+    ? listenForBrowserFileDrop(handlers)
+    : listenForNativeFileDrop(handlers);
+}
+
+function listenForNativeFileDrop(handlers: FileDropHandlers): Promise<UnlistenFn> {
   return getCurrentWebview().onDragDropEvent((event) => {
     switch (event.payload.type) {
       case "enter":
@@ -69,5 +79,71 @@ export function listenForMidiFileDrop(handlers: FileDropHandlers): Promise<Unlis
         handlers.onDragActive(false);
         break;
     }
+  });
+}
+
+function carriesFiles(event: DragEvent): boolean {
+  return Array.from(event.dataTransfer?.types ?? []).includes("Files");
+}
+
+/**
+ * Browser-mode equivalent: ordinary HTML5 drag-and-drop over the window. The
+ * browser yields `File` objects rather than paths, so the chosen file is
+ * uploaded to the local server first and the handlers receive its workspace
+ * path, exactly as they receive a filesystem path in the native app.
+ */
+function listenForBrowserFileDrop(handlers: FileDropHandlers): Promise<UnlistenFn> {
+  // dragenter/dragleave fire for every child element crossed; count them so
+  // the overlay only clears when the drag really leaves the window.
+  let depth = 0;
+
+  const onDragEnter = (event: DragEvent) => {
+    if (!carriesFiles(event)) return;
+    event.preventDefault();
+    depth += 1;
+    handlers.onDragActive(true);
+  };
+  const onDragOver = (event: DragEvent) => {
+    if (!carriesFiles(event)) return;
+    // Required, or the browser opens the dropped file itself.
+    event.preventDefault();
+  };
+  const onDragLeave = (event: DragEvent) => {
+    if (!carriesFiles(event)) return;
+    depth = Math.max(0, depth - 1);
+    if (depth === 0) handlers.onDragActive(false);
+  };
+  const onDrop = (event: DragEvent) => {
+    if (!carriesFiles(event)) return;
+    event.preventDefault();
+    depth = 0;
+    handlers.onDragActive(false);
+
+    const files = Array.from(event.dataTransfer?.files ?? []);
+    const dropped = resolveDroppedPath(files.map((file) => file.name));
+    const file = dropped ? files.find((candidate) => candidate.name === dropped.path) : undefined;
+    if (!dropped || !file) return;
+
+    void uploadFileToWorkspace(file)
+      .then((path) => {
+        if (dropped.kind === "midi") {
+          handlers.onDrop(path);
+        } else {
+          handlers.onDropSession?.(path);
+        }
+      })
+      .catch((error: unknown) => handlers.onError?.(error));
+  };
+
+  window.addEventListener("dragenter", onDragEnter);
+  window.addEventListener("dragover", onDragOver);
+  window.addEventListener("dragleave", onDragLeave);
+  window.addEventListener("drop", onDrop);
+
+  return Promise.resolve(() => {
+    window.removeEventListener("dragenter", onDragEnter);
+    window.removeEventListener("dragover", onDragOver);
+    window.removeEventListener("dragleave", onDragLeave);
+    window.removeEventListener("drop", onDrop);
   });
 }

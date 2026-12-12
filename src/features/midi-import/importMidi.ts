@@ -1,16 +1,15 @@
-import { open } from "@tauri-apps/plugin-dialog";
 import { importMidi, type AssignmentOperationResult } from "../../lib/tauri/commands";
+import { pickFile, type FileFilter } from "../../platform/files";
+
+export const MIDI_FILE_FILTERS: readonly FileFilter[] = [
+  {
+    name: "MIDI files",
+    extensions: ["mid", "midi"],
+  },
+];
 
 export async function selectAndImportMidi(): Promise<AssignmentOperationResult | null> {
-  const selectedPath = await open({
-    multiple: false,
-    filters: [
-      {
-        name: "MIDI files",
-        extensions: ["mid", "midi"],
-      },
-    ],
-  });
+  const selectedPath = await pickFile(MIDI_FILE_FILTERS);
 
   if (selectedPath === null) {
     return null;

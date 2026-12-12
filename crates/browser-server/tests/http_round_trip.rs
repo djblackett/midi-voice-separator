@@ -178,10 +178,7 @@ fn import_rerun_export_download_and_reimport_through_http() {
     let reuploaded = upload(&server, "reimported.mid", &download.body);
     let (status, reimported) = invoke(&server, "import_midi", json!({ "path": reuploaded }));
     assert_eq!(status, 200, "{reimported}");
-    assert_eq!(
-        reimported["provenance"]["kind"],
-        "appExportedVoiceTracks"
-    );
+    assert_eq!(reimported["provenance"]["kind"], "appExportedVoiceTracks");
     assert_eq!(
         reimported["project"]["notes"].as_array().unwrap().len(),
         note_count
