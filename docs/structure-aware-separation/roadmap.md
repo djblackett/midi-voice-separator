@@ -2,7 +2,8 @@
 
 [Proposal](README.md) · [Baseline](baseline.md) · [Evaluation protocol](evaluation.md)
 
-**Status** — [M0 freeze and M1 synthetic pilot](results.md) are available.
+**Status** — [M0 freeze and M1 synthetic pilot](results.md) and
+[M2 timeline and successor measurements](timeline.md) are available.
 The independent work and annotation pilot remains open. The numbers below are provisional decision thresholds.
 Use a pilot to estimate variance and feasibility, justify any
 revisions in writing, then freeze the gates before confirmatory testing. A failed research

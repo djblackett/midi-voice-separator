@@ -9,6 +9,7 @@ pub mod model;
 pub mod parser;
 #[allow(dead_code)]
 pub(crate) mod round_trip_verification;
+pub mod timeline;
 pub mod voice_assignment;
 
 pub use model::{AssignmentOperationResultDto, ExportMidiResultDto, MidiProjectDto};

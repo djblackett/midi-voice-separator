@@ -2701,3 +2701,12 @@ two views. The collapsed duplicate unison is diagnostic only. See the
 [report](../structure-aware-separation/results.md) for commands, timings,
 scores and limitations. No production logic changed. Independent pieces and
 musician annotations remain outstanding. Next measure M2 successor coverage.
+
+## 2026-12-19 — M2 musical timeline and successor graph
+
+Added the independent Rust timeline, interval and occupancy indices, bounded
+successor retrieval and offline release measurements. Degree seven kept all
+498 scorable M1 links. One additional collapsed long-rest leap was absent before
+pruning. See the [M2 report](../structure-aware-separation/timeline.md) for
+the full curve, workload limits and reproduction commands. Existing assignments
+and host paths remain unchanged. Next test M3 rhythm and recurring figures.

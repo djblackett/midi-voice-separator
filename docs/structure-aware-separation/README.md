@@ -1,6 +1,7 @@
 # Musical structure as evidence for voice separation
 
 **Architecture proposal · 2026-12-19** · [M0 baseline and M1 synthetic results](results.md)
+· [M2 timeline and successor coverage](timeline.md)
 
 Musical structure analysis has independent value for inspection and composition.
 Keep its observations and hypotheses in host-independent Rust, usable by a DAW

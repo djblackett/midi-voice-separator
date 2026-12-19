@@ -12,6 +12,9 @@ use std::{
     time::Instant,
 };
 
+#[path = "separation_lab/graph.rs"]
+mod graph;
+
 type Event = (u32, u32, u8, u8, u8);
 
 fn blind(events: Vec<Event>) -> MidiProjectDto {
@@ -192,8 +195,11 @@ fn freeze() {
 }
 
 fn main() {
-    if std::env::args().nth(1).as_deref() == Some("freeze") {
-        return freeze();
+    match std::env::args().nth(1).as_deref() {
+        Some("graph") => return graph::blind_trials(),
+        Some("profile") => return graph::profile(),
+        Some("freeze") => return freeze(),
+        _ => {}
     }
     for line in io::stdin().lock().lines() {
         measure(

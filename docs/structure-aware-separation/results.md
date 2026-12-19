@@ -163,6 +163,5 @@ alternative readings and rationale before revealing predictions. Report disagree
 before adjudication and retain both originals. Collect structural labels separately.
 No such ratings have been collected here.
 
-Next build M2's host-independent Rust observation index and measure successor
-recall versus edge budget. Retain a useful standalone musical timeline even if
-assignment accuracy never improves. Keep UI, editor and solver state outside it.
+The [M2 timeline report](timeline.md) measures successor coverage on these
+same references before and after pruning, separately from assignment quality.
