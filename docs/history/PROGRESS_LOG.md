@@ -2814,3 +2814,25 @@ browser tests. Stopped test servers after the last tests during Windows
 teardown. Native format, check, Clippy and Cargo test passed with zero native
 test cases. No native WebDriver or listening pass. Used archived C observations.
 No changes to production behavior, original research packages or reserved data.
+
+## 2026-12-19 · T2 timing-consistent separation
+
+From `e9548d0`, added offline conflict branching in `path_cover/joint.rs`,
+shared flow scan accounting, a joint option in `cover_lab`, Rust oracle
+cases and the [paired Python study](../../evaluation/cover/README.md#t2-joint-study).
+[Results and M5C brief](../structure-aware-separation/t2.md) cover 30,500
+proven optima. The one-node bounded12 control leaves 40 open gaps.
+On mild, timing removes 34 invalid covers but adds 28 breaks for virtually
+unchanged membership. Keep the comparator offline. Next investigate
+return retrieval, dormant identity and consistent splices.
+
+Windows `npm run verify` passed with 253 Rust and 1,033 frontend tests.
+Checks included 900 tiny joint and 900 additive oracle comparisons,
+43 Python tests, M0–M4 evaluations, archived A/A2 and T0 row digest checks,
+regenerated M5A and T1 aggregates, C audio audit, M5B replay and dense profiles.
+The real browser suite passed 13/13. Mock split-lane navigation timed out
+in the first run (247/248). All 248 passed on a two-worker rerun with
+a 60-second timeout. Stopped the test servers during Windows teardown.
+Native format, Clippy, check and Cargo tests passed with zero native tests.
+No native WebDriver or listening pass, fresh Basic Pitch inference,
+reserved families or changes to production workflows.

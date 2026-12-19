@@ -2,8 +2,10 @@
 //! A graph is an input, never a side effect of solving.
 mod flow;
 mod graphs;
+mod joint;
 mod timing;
 pub use graphs::{Candidate, Horizon, Origin, Score};
+pub use joint::{Search, Status, MAX_NODES};
 pub use timing::{Conflict, Timing};
 
 use crate::midi::{
@@ -35,7 +37,7 @@ pub struct Settings {
     pub forbidden: Vec<Pair>,
     pub work_limit: usize,
     /// Require equal observed attacks to take the same physical onset.
-    /// Like path timing, this is diagnostic unless using the tiny joint solver.
+    /// Diagnostic for solve, mandatory for joint and tiny_joint.
     pub synchronize: bool,
 }
 
@@ -68,7 +70,7 @@ pub enum Error {
     Input(&'static str),
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Cover {
     pub paths: Vec<Vec<usize>>,
     pub objective: i128,
@@ -181,16 +183,18 @@ impl<'a> Experiment<'a> {
     /// fail the separate timing audit. Never returns a partial matching.
     pub fn solve(&self, edges: &[Link], s: &Settings) -> Result<Cover, Error> {
         let p = self.prepare(edges, s)?;
-        let (next, work) = flow::solve(
+        let budget = s.work_limit.min(MAX_WORK);
+        let mut remaining = budget;
+        let next = flow::solve(
             p.forced.len(),
             &p.free,
             &p.forced,
             s.birth,
             p.min,
             p.max,
-            s.work_limit,
+            &mut remaining,
         )?;
-        self.finish(&p.sorted, &next, s, work)
+        self.finish(&p.sorted, &next, s, budget - remaining)
     }
 
     fn finish(

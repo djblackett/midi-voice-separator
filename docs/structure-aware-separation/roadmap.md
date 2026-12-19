@@ -7,6 +7,9 @@
 [M3 diagnostic figure recognition](figures.md) and
 [M4 diagnostic harmonic analysis](harmony.md) are available alongside the
 [M4.5 laboratory](analysis-lab.md) and [M1.5/M5A development results](real-music.md).
+[T0/T1 timing](timing.md), [M5B additive covers](path-cover.md) and
+[T2 timing-consistent covers](t2.md) are complete offline. Next study
+diverse feasible alternatives and identity across rests in M5C.
 Target coherent melodic streams and functional parts from general polyphony, particularly
 transcription MIDI. Preserve alternatives where observations underdetermine identity.
 See the [audio and part evaluation plan](transcription.md).
@@ -162,26 +165,25 @@ and 34 of 160 bounded results are relaxed. Clean strict degree 12 retrieves
   membership, exchanges, fragmentation and resources. Use exact optimization as
   a control and complementary proposal generator.
 
-### T2 · Integrate experimentally and compare robust separation
+### T2 · Timing-consistent separation
 
-Retain snap then trim (76.24% mild conditional F1) and the permissive
-half-duration control (77.10%). Test whole-cover timing constraints beyond
-eight events and protect held notes. Separate flat charges from calibrated
-timing costs and continuous feasibility from a discrete rhythmic reading.
-
-Use the same offline comparator on clean, perturbed and transcribed observations.
-Cross retrieval with penalty and rhythmic interpretation ablations, snap and
-trim controls. Separate missing edges, selected edges and infeasible paths.
-Require paired membership and link results, count and fragmentation diagnostics,
-and new rights-cleared audio evidence before generalizing. Keep the production
-hosts and the Analysis Laboratory independent of the experiment.
+[Completed offline](t2.md) on 1,220 trials and 25 configurations. Conflict
+branching proved every joint optimum within budget. On mild it removes
+34 invalid bounded12 covers but adds 28 breaks. Membership changes by
++0.0015 percentage points. Conditional / full F1 reach 72.56 / 56.40,
+below snap then trim at 76.24 / 59.34. Keep the continuous consistency
+check as a feasibility constraint. Preserve preprocessing and permissive
+controls. Calibration, discrete rhythm and independent rights-cleared
+observations remain open. No production or Analysis Laboratory changes.
 
 ### M5C · Generate diverse alternatives and preserve identity
 
-Use M5B's required and forbidden links for constrained subproblems.
-On 105 of 498 clean scores, reducing the birth price from 64 to 32 improved
-F1 while losing membership. Vary re-entry retrieval and rest cost separately,
-retain identity across splices and include timing feasibility in the pool audit.
+Follow the [T2 design brief](t2.md#m5c-design-brief). Clean strict12 lacks
+1,389 of 1,973 long returns and prices all 584 retrieved above birth.
+Duration-relative rest recovers 299 but raises exchanges from 2,567 to
+2,910. Vary return routes and prices independently. Carry dormant identity
+through splices and test consistent anchor permutations with M5B pins,
+T2 timing constraints and bounded alternative generation.
 
 The original complete-output experiment cannot reach +1 point on the old collapsed
 sample. Even hindsight gained only +0.17. Expand with bounded k-best covers, alternative

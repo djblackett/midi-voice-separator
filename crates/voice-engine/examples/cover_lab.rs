@@ -2,7 +2,7 @@
 //! Each line requests one graph with several explicitly priced runs.
 use chiptune_voice_engine::{
     midi::timeline::{observations::Policy, Event, Timeline},
-    path_cover::{Error, Experiment, Horizon, Score, Settings, MAX_NOTES},
+    path_cover::{Cover, Error, Experiment, Horizon, Score, Settings, MAX_NOTES},
 };
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -21,6 +21,40 @@ struct Query {
     // gap price per quarter, birth in semitones, overlap in 1/480 semitone,
     // optional inclusive count interval
     runs: Vec<Run>,
+    joint: Option<Joint>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Joint {
+    nodes: usize,
+    features: Vec<Feature>,
+}
+
+#[derive(Deserialize)]
+enum Feature {
+    Base,
+    RelativeOverlap,
+    DurationChange,
+    FixedRest,
+    RelativeRest,
+}
+
+fn describe(cover: &Cover, ids: &[usize]) -> Value {
+    let paths: Vec<Vec<_>> = cover
+        .paths
+        .iter()
+        .map(|p| p.iter().map(|&j| ids[j]).collect())
+        .collect();
+    let conflicts: Vec<_> = cover
+        .timing
+        .paths
+        .iter()
+        .map(|c| format!("{c:?}"))
+        .collect();
+    json!({"paths":paths,"objective":cover.objective,"work":cover.work,
+        "relaxed":cover.timing.relaxed(),"conflicts":conflicts,
+        "shared":cover.timing.shared.as_ref().map(|c|format!("{c:?}"))})
 }
 
 fn run(q: Query) -> Result<Value, Error> {
@@ -50,7 +84,7 @@ fn run(q: Query) -> Result<Value, Error> {
     let policy = match q.graph.as_str() {
         "A" | "strict7" | "strict12" => Policy::Strict,
         "soft" | "half12" => Policy::HalfDuration,
-        "bounded12" | "bounded16" | "matched" => Policy::Bounded,
+        "bounded12" | "bounded16" | "matched" | "bounded12-half" => Policy::Bounded,
         "absolute12" => Policy::Absolute,
         "beat12" => Policy::Beat,
         _ => return Err(Error::Input("unknown graph")),
@@ -84,13 +118,25 @@ fn run(q: Query) -> Result<Value, Error> {
         }
         _ => lab.successors(12, Some(12))?,
     };
+    // Identical pool and prices, changing only the timing constraints.
+    let lab = if q.graph == "bounded12-half" {
+        Experiment::new(&t, &[], Policy::HalfDuration)?
+    } else {
+        lab
+    };
+    if q.joint
+        .as_ref()
+        .is_some_and(|j| j.features.len() != q.runs.len())
+    {
+        return Err(Error::Input("feature count"));
+    }
     let graph_ns = clock.elapsed().as_nanos();
     let mut rows = vec![vec![]; ids.len()];
     for e in &candidates {
         rows[ids[e.from]].push(ids[e.to])
     }
     let mut runs = vec![];
-    for (gap_per_quarter, birth, flat_overlap, chains) in q.runs {
+    for (index, (gap_per_quarter, birth, flat_overlap, chains)) in q.runs.into_iter().enumerate() {
         let clock = Instant::now();
         let mut settings = Settings::new(birth.checked_mul(480).ok_or(Error::Overflow)?);
         settings.chains = chains;
@@ -101,8 +147,47 @@ fn run(q: Query) -> Result<Value, Error> {
         };
         let edges = candidates
             .iter()
-            .map(|e| e.price(480, score))
+            .map(|e| {
+                let mut link = e.price(480, score)?;
+                if let Some(j) = &q.joint {
+                    let (a, b) = (&t.events()[e.from], &t.events()[e.to]);
+                    let d = i128::from(a.end - a.start);
+                    let other = i128::from(b.end - b.start);
+                    let gap = i128::from(e.gap_ticks);
+                    let extra = match j.features[index] {
+                        Feature::Base => 0,
+                        Feature::RelativeOverlap => {
+                            960 * i128::from(a.end.saturating_sub(b.start)) / d.max(1)
+                        }
+                        Feature::DurationChange => 960 * (d - other).abs() / d.max(other).max(1),
+                        Feature::FixedRest => {
+                            if gap > 0 {
+                                3840
+                            } else {
+                                0
+                            }
+                        }
+                        Feature::RelativeRest => (3840 * gap / d.max(1)).min(11520),
+                    };
+                    link.cost = i64::try_from(i128::from(link.cost) + extra)
+                        .map_err(|_| Error::Overflow)?;
+                }
+                Ok(link)
+            })
             .collect::<Result<Vec<_>, _>>()?;
+        if let Some(j) = &q.joint {
+            let result = lab.joint(&edges, &settings, j.nodes)?;
+            let ns = clock.elapsed().as_nanos();
+            runs.push(json!({
+                "additive":describe(&result.additive,&ids),
+                "repair":result.repair.as_ref().map(|c|describe(c,&ids)),
+                "best":result.best.as_ref().map(|c|describe(c,&ids)),
+                "status":format!("{:?}",result.status),"lower":result.lower,
+                "scans":result.scans,"nodes":result.nodes,"limited":result.limited,
+                "cuts":result.cuts,"witness":result.witness,"ns":ns
+            }));
+            continue;
+        }
         let result = lab.solve(&edges, &settings);
         let ns = clock.elapsed().as_nanos();
         let cover = match result {
@@ -112,22 +197,9 @@ fn run(q: Query) -> Result<Value, Error> {
                 continue;
             }
         };
-        let paths: Vec<Vec<_>> = cover
-            .paths
-            .iter()
-            .map(|p| p.iter().map(|&j| ids[j]).collect())
-            .collect();
-        let conflicts: Vec<_> = cover
-            .timing
-            .paths
-            .iter()
-            .map(|c| format!("{c:?}"))
-            .collect();
-        runs.push(
-            json!({"paths":paths,"objective":cover.objective,"ns":ns,"work":cover.work,
-            "relaxed":cover.timing.relaxed(),"conflicts":conflicts,
-            "shared":cover.timing.shared.map(|c|format!("{c:?}"))}),
-        );
+        let mut value = describe(&cover, &ids);
+        value["ns"] = json!(ns);
+        runs.push(value);
     }
     // Conflict indices use M2 order. Paths and rows use input indices.
     Ok(json!({"canonical":ids,"rows":rows,"graph_ns":graph_ns,"runs":runs}))

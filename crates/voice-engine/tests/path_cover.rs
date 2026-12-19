@@ -4,7 +4,8 @@ use chiptune_voice_engine::{
         Event, Timeline,
     },
     path_cover::{
-        Conflict, Error, Experiment, Horizon, Link, Score, Settings, MAX_LINKS, MAX_NOTES,
+        Conflict, Error, Experiment, Horizon, Link, Score, Settings, Status, MAX_LINKS, MAX_NODES,
+        MAX_NOTES,
     },
 };
 
@@ -206,8 +207,34 @@ fn timing_is_a_separate_constraint() {
         }]
     );
     assert_eq!(lab.tiny_joint(&e, &s).unwrap().objective, 21);
+    let search = lab.joint(&e, &s, 1).unwrap();
+    assert_eq!(search.status, Status::Feasible);
+    assert_eq!(search.lower, Some(13));
+    assert_eq!(search.best.unwrap().objective, 21);
+    assert_eq!(search.witness, [(1, 2), (0, 1)]);
+    assert_eq!(lab.joint(&e, &s, 0), Err(Error::Input("node limit")));
+    let mut capped = s.clone();
+    capped.work_limit = c.work;
+    let result = lab.joint(&e, &capped, MAX_NODES).unwrap();
+    assert_eq!(result.scans, c.work);
+    assert_eq!(result.status, Status::Feasible);
+    capped.work_limit -= 1;
+    assert_eq!(lab.joint(&e, &capped, 1), Err(Error::WorkBudget));
+    let mut one = s.clone();
+    one.chains = Some((1, 1));
+    assert_eq!(lab.joint(&e, &one, 1).unwrap().status, Status::Unresolved);
+    assert_eq!(
+        lab.joint(&e, &one, MAX_NODES).unwrap().status,
+        Status::Infeasible
+    );
+    let exact = lab.joint(&e, &s, MAX_NODES).unwrap();
+    assert_eq!(exact.status, Status::Optimal);
+    assert_eq!(exact.lower, Some(21));
     s.required = vec![(0, 1), (1, 2)];
     assert_eq!(lab.tiny_joint(&e, &s), Err(Error::Infeasible));
+    let pinned = lab.joint(&e, &s, 1).unwrap();
+    assert_eq!(pinned.status, Status::Infeasible);
+    assert!(pinned.best.is_none() && pinned.lower.is_none());
     let strict = Experiment::new(&t, &[], Policy::Strict).unwrap();
     assert_eq!(
         strict.solve(&e, &s).unwrap().timing.paths,
@@ -231,6 +258,119 @@ fn timing_is_a_separate_constraint() {
         })
     );
     assert_eq!(lab.tiny_joint(&e, &s).unwrap().objective, 31);
+    let search = lab.joint(&e, &s, MAX_NODES).unwrap();
+    assert_eq!(search.witness, [(2, 3), (0, 1)]);
+    assert_eq!(search.status, Status::Optimal);
+    assert_eq!(search.best.unwrap().objective, 31);
+}
+
+#[test]
+fn repeated_shared_delays_and_suboptimal_repair() {
+    let t = timeline(&[
+        (0, 200, 60),
+        (112, 312, 61),
+        (112, 312, 62),
+        (224, 424, 63),
+        (224, 424, 64),
+        (336, 536, 65),
+        (600, 700, 66),
+    ]);
+    let lab = Experiment::new(&t, &[], Policy::Bounded).unwrap();
+    let e = [link(0, 1, 1), link(2, 3, 2), link(4, 5, 3), link(0, 6, 2)];
+    let mut s = Settings::new(10);
+    s.synchronize = true;
+    let r = lab.joint(&e, &s, MAX_NODES).unwrap();
+    assert_eq!(r.witness, [(4, 5), (2, 3), (0, 1)]);
+    assert_eq!(r.status, Status::Optimal);
+    let optimum = lab.tiny_joint(&e, &s).unwrap().objective;
+    assert_eq!(r.lower, Some(optimum));
+    assert!(r.repair.unwrap().objective > optimum);
+    let limited = lab.joint(&e, &s, 2).unwrap();
+    assert_eq!(limited.status, Status::Feasible);
+    assert!(limited.lower.unwrap() < optimum);
+    assert!(limited.best.unwrap().objective > optimum);
+    assert!(limited.limited);
+}
+
+#[test]
+fn incompatible_edges_can_be_excluded_or_prove_infeasibility() {
+    let t = timeline(&[(0, 200, 60), (50, 150, 61), (200, 300, 62)]);
+    let lab = Experiment::new(&t, &[], Policy::Bounded).unwrap();
+    let edges = [link(0, 1, -5), link(1, 2, 1), link(0, 2, 0)];
+    let mut s = Settings::new(8);
+    let r = lab.joint(&edges, &s, MAX_NODES).unwrap();
+    assert_eq!(r.witness, [(0, 1)]);
+    assert_eq!(r.status, Status::Optimal);
+    assert_eq!(r.lower, Some(lab.tiny_joint(&edges, &s).unwrap().objective));
+    s.required = vec![(0, 1)];
+    let r = lab.joint(&edges, &s, MAX_NODES).unwrap();
+    assert_eq!(r.witness, [(0, 1)]);
+    assert_eq!(r.status, Status::Infeasible);
+    assert!(r.best.is_none());
+    assert_eq!(r.nodes, 1);
+}
+
+#[test]
+fn joint_matches_exhaustive_partitions_with_pins_and_bounds() {
+    let mut seed = 127u64;
+    let mut draw = |k| {
+        seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1);
+        (seed >> 32) as usize % k
+    };
+    let mut conflicts = 0;
+    for n in 0usize..=8 {
+        for trial in 0..100 {
+            let notes: Vec<_> = (0..n)
+                .map(|i| {
+                    let start = if trial % 2 == 0 { i } else { i.div_ceil(2) } as u64 * 105;
+                    (start, start + 200, 60 + i as u8)
+                })
+                .collect();
+            let t = timeline(&notes);
+            let lab = Experiment::new(&t, &[], Policy::Bounded).unwrap();
+            let mut s = Settings::new(draw(10) as i64 - 1);
+            s.synchronize = trial % 3 != 0;
+            if trial % 4 == 0 {
+                let (x, y) = (draw(n + 1), draw(n + 1));
+                s.chains = Some((x.min(y), x.max(y)));
+            }
+            let mut edges = vec![];
+            for i in 0..n {
+                for j in i + 1..n {
+                    if notes[i].0 == notes[j].0 || draw(4) == 0 {
+                        continue;
+                    }
+                    edges.push(link(i, j, draw(11) as i64 - 5));
+                    match draw(24) {
+                        0 => s.required.push((i, j)),
+                        1 => s.forbidden.push((i, j)),
+                        _ => (),
+                    }
+                }
+            }
+            let expected = lab.tiny_joint(&edges, &s);
+            let result = lab.joint(&edges, &s, MAX_NODES);
+            edges.reverse();
+            assert_eq!(result, lab.joint(&edges, &s, MAX_NODES));
+            match (result, expected) {
+                (Err(Error::Infeasible), Err(Error::Infeasible)) => (),
+                (Ok(r), Err(Error::Infeasible)) => assert_eq!(r.status, Status::Infeasible),
+                (Ok(r), Ok(oracle)) => {
+                    conflicts += usize::from(r.additive.timing.relaxed());
+                    assert_eq!(r.status, Status::Optimal);
+                    assert_eq!(r.lower, Some(oracle.objective));
+                    let c = r.best.unwrap();
+                    assert!(!c.timing.relaxed());
+                    assert_eq!(c.objective, oracle.objective);
+                    let limited = lab.joint(&edges, &s, 1).unwrap();
+                    assert!(limited.lower.unwrap() <= oracle.objective);
+                    assert!(limited.best.is_none_or(|b| b.objective >= oracle.objective));
+                }
+                other => panic!("{other:?}"),
+            }
+        }
+    }
+    assert!(conflicts > 10);
 }
 
 #[test]

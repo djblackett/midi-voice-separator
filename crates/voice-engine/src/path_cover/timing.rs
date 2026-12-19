@@ -1,7 +1,7 @@
 use super::{Error, Experiment};
 use crate::midi::timeline::observations::{Class, Time};
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Conflict {
     Incompatible(usize, usize),
     /// The selected prefix from this root through this note is impossible.
@@ -18,7 +18,7 @@ pub enum Conflict {
     },
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Timing {
     /// First failure per inconsistent chain. Other chains are feasible.
     pub paths: Vec<Conflict>,

@@ -13,8 +13,9 @@ from graph import peak_kib
 from freeze import LAB as FREEZE
 
 
-def profile(notes, graph):
-    payload = json.dumps(dict(notes=notes, graph=graph, runs=[BASE]))+"\n"
+def profile(notes, graph, joint=False):
+    options = {"joint": dict(nodes=64, features=["Base"])} if joint else {}
+    payload = json.dumps(dict(notes=notes, graph=graph, runs=[BASE], **options))+"\n"
     times = []
     with subprocess.Popen([LAB], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as lab:
         for i in range(31):
@@ -35,7 +36,12 @@ def profile(notes, graph):
         assert lab.wait() == 0
     p95 = [sorted(series)[ceil(.95*30)-1] for series in zip(*times[1:])]
     print(graph, "cold ns", times[0], "warm p95 ns", p95, "peak KiB", peak,
-          "output bytes", len(line), "scans", first["work"], "relaxed", first["relaxed"])
+          "output bytes", len(line), "scans", first.get("scans", first.get("work")),
+          "relaxed", first.get("additive", first)["relaxed"])
+    if joint:
+        print(first["status"], "nodes", first["nodes"], "cuts", first["cuts"],
+              "root", first["additive"]["objective"], "lower", first["lower"],
+              "best", first["best"]["objective"] if first["best"] else None)
 
 
 if __name__ == "__main__":
@@ -46,4 +52,4 @@ if __name__ == "__main__":
         if name.startswith("boss"):
             print(name, len(events))
             for graph in ("strict12", "bounded12"):
-                profile(events, graph)
+                profile(events, graph, "--joint" in sys.argv)

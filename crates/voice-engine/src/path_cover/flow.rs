@@ -1,6 +1,6 @@
 //! Sparse incremental min-cost flow. Each new left vertex supplies one unit.
 //! Reduced costs are nonnegative on the active residual network.
-use super::{Error, Link, MAX_WORK};
+use super::{Error, Link};
 use std::{cmp::Reverse, collections::BinaryHeap};
 
 const SINK: usize = 0;
@@ -22,7 +22,6 @@ struct Network {
     via: Vec<(usize, usize)>,
     queue: BinaryHeap<Reverse<(i128, usize)>>,
     touched: Vec<usize>,
-    work: usize,
 }
 
 impl Network {
@@ -54,7 +53,7 @@ impl Network {
         });
     }
 
-    fn augment(&mut self, source: usize, limit: usize) -> Result<(), Error> {
+    fn augment(&mut self, source: usize, remaining: &mut usize) -> Result<(), Error> {
         // The new row has no incoming residual arcs. Price it just tightly
         // enough to admit negative original costs without Bellman-Ford.
         let mut price = i128::MIN;
@@ -77,10 +76,10 @@ impl Network {
             if d != self.distance[u] {
                 continue;
             }
-            self.work += self.rows[u].len();
-            if self.work > limit {
-                return Err(Error::WorkBudget);
-            }
+            // Charge even unsuccessful subproblems to the same search budget.
+            *remaining = remaining
+                .checked_sub(self.rows[u].len())
+                .ok_or(Error::WorkBudget)?;
             for (index, arc) in self.rows[u].iter().enumerate() {
                 if arc.capacity == 0 {
                     continue;
@@ -128,8 +127,8 @@ pub(super) fn solve(
     birth: i64,
     min: usize,
     max: usize,
-    budget: usize,
-) -> Result<(Vec<Option<usize>>, usize), Error> {
+    remaining: &mut usize,
+) -> Result<Vec<Option<usize>>, Error> {
     let size = FIRST + 2 * n;
     let mut net = Network {
         rows: (0..size).map(|_| Vec::new()).collect(),
@@ -138,7 +137,6 @@ pub(super) fn solve(
         via: vec![(0, 0); size],
         queue: BinaryHeap::new(),
         touched: vec![],
-        work: 0,
     };
     // Bypass redundant hubs to avoid scanning their high-degree reverse rows.
     let pinned = forced.iter().flatten().count();
@@ -170,7 +168,7 @@ pub(super) fn solve(
     let mut next = forced.to_vec();
     for (i, slot) in next.iter().enumerate() {
         if slot.is_none() {
-            net.augment(FIRST + i, budget.min(MAX_WORK))?
+            net.augment(FIRST + i, remaining)?
         }
     }
     // All supplies are now active. No negative reduced residual arc implies
@@ -187,5 +185,5 @@ pub(super) fn solve(
             }
         }
     }
-    Ok((next, net.work))
+    Ok(next)
 }
