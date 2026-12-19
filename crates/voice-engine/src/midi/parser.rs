@@ -686,6 +686,45 @@ mod tests {
     }
 
     #[test]
+    fn conductor_tempo_changes_preserve_beat_relative_analysis() {
+        use crate::midi::{figures, harmony, timeline::Timeline};
+        let tempo = |delta, value| {
+            event(
+                delta,
+                TrackEventKind::Meta(MetaMessage::Tempo(u24::new(value))),
+            )
+        };
+        let melody = [60, 64, 67]
+            .repeat(5)
+            .into_iter()
+            .flat_map(|pitch| [note_on(0, 0, pitch, 88), note_off(240, 0, pitch)])
+            .collect::<Vec<_>>();
+        let steady = parse_tracks(vec![vec![tempo(0, 500_000)], melody.clone()]);
+        let mapped = parse_tracks(vec![
+            vec![tempo(0, 500_000), tempo(840, 750_000), tempo(1920, 400_000)],
+            melody,
+        ]);
+        let changes: Vec<_> = mapped
+            .tempo_changes
+            .iter()
+            .map(|c| (c.tick, c.microseconds_per_quarter))
+            .collect();
+        assert_eq!(changes, [(0, 500_000), (840, 750_000), (2760, 400_000)]);
+        assert_eq!(
+            (mapped.notes[3].start_tick, mapped.notes[3].end_tick),
+            (720, 960)
+        );
+        let a = Timeline::project("test", &steady).unwrap();
+        let b = Timeline::project("test", &mapped).unwrap();
+        assert_eq!(b.quarters(2760 - 840), (4, 1));
+        assert_eq!(a.events(), b.events());
+        let patterns = figures::recognize(&a);
+        assert!(!patterns.figures.is_empty());
+        assert_eq!(patterns, figures::recognize(&b));
+        assert_eq!(harmony::analyze(&a).unwrap(), harmony::analyze(&b).unwrap());
+    }
+
+    #[test]
     fn extracts_time_signatures() {
         let project = parse_tracks(vec![vec![event(
             0,

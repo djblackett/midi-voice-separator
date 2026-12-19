@@ -198,8 +198,31 @@ fn freeze() {
     }
 }
 
+// One frozen, assignment-free analysis per score. Avoid the microcase modes'
+// exhaustive candidate traces and multiple ablations on full-length works.
+fn evidence() {
+    use chiptune_voice_engine::midi::{figures, harmony, timeline::Timeline};
+    for line in io::stdin().lock().lines() {
+        let input: Vec<Event> = serde_json::from_str(&line.unwrap()).unwrap();
+        assert!(input.len() <= 4096);
+        let timeline = Timeline::project("blind", &blind(input)).unwrap();
+        let events: Vec<_> = timeline
+            .events()
+            .iter()
+            .map(|e| (e.start, e.end, e.pitch, e.channel, e.velocity))
+            .collect();
+        let figures = figures::recognize(&timeline);
+        let resolutions = harmony::analyze(&timeline).map(|h| h.resolutions);
+        println!(
+            "{}",
+            json!({"events":events, "figures":figures.figures, "resolutions":resolutions})
+        );
+    }
+}
+
 fn main() {
     match std::env::args().nth(1).as_deref() {
+        Some("evidence") => return evidence(),
         Some("harmony") => return harmony::blind_trials(false),
         Some("harmony-oracle") => return harmony::blind_trials(true),
         Some("harmony-profile") => return harmony::profile(),

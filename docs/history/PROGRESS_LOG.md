@@ -2750,3 +2750,23 @@ runs per dense fixture measured p95 of 164 ms (1,231 notes) and 264 ms (3,770
 notes). Maximum response was 443,652 bytes. The [laboratory guide](../structure-aware-separation/analysis-lab.md)
 records the environment and remaining resource measurements. Native-window and
 audio acceptance remain manual.
+
+## 2026-12-19 · M1.5 real scores and first M5A contested-link experiments
+
+From `5848df6`, adapted the supplied A/A2 scripts into
+[`evaluation/real`](../../evaluation/real/README.md) and added a blind evidence mode
+to the Rust example and an import/analysis tempo-map regression. No production
+change. The [results](../structure-aware-separation/real-music.md) and
+[revised roadmap](../structure-aware-separation/roadmap.md) prioritize audio-derived
+MIDI and functional parts. All 996 A views matched apart from clocks. A2 matched
+byte-for-byte. Repeated extraction and new study outputs were deterministic.
+The original twelve-output oracle gained only 0.17 points on the old split.
+Membership losses still block promotion. Next is the M5B Rust comparator.
+
+On Windows, `npm run verify`, M0 freeze, synthetic benchmark, 22 synthetic and
+nine new evaluation tests, both Playwright suites (248 mocked, 13 real), native
+format/check/Clippy passed. Stopped the test servers after their last tests when
+Windows teardown stalled. No native-window or listening pass. The supplied snapshot
+remains local and unmodified. Redistribution rights do not cover all encodings.
+The [transcription study](../structure-aware-separation/transcription.md) and
+independent human evaluation remain future work.

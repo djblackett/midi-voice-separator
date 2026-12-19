@@ -5,6 +5,11 @@
 · [M3 figure recognition and evaluation](figures.md)
 · [M4 harmonic paths and resolutions](harmony.md)
 
+**Current research objective.** Recover coherent voices and functional musical parts
+from general polyphony, especially audio-derived MIDI. Chiptune remains supported.
+The [revised roadmap](roadmap.md), [real-score results](real-music.md) and
+[transcription protocol](transcription.md) supersede the original milestone order.
+
 Musical structure analysis has independent value for inspection and composition.
 Keep its observations and hypotheses in host-independent Rust, usable by a DAW
 without a separator session, voice assignments or editor state. Evaluate each
@@ -224,7 +229,7 @@ rename a user's voice, change its export role or require a fixed number of melod
 
 ## How evidence changes search
 
-### First experiment with frozen evidence
+### Frozen scoring design for M5D, subject to the M5C headroom gate
 
 Keep the existing algorithms intact. In a separate engine experiment, run several complete
 assignments on identical content, locks, cap and scope. Deduplicate equal partitions after

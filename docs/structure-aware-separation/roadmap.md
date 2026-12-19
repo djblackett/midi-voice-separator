@@ -5,7 +5,11 @@
 **Status** — [M0 freeze and M1 synthetic pilot](results.md),
 [M2 timeline and successor measurements](timeline.md),
 [M3 diagnostic figure recognition](figures.md) and
-[M4 diagnostic harmonic analysis](harmony.md) are available.
+[M4 diagnostic harmonic analysis](harmony.md) are available alongside the
+[M4.5 laboratory](analysis-lab.md) and [M1.5/M5A development results](real-music.md).
+Target coherent melodic streams and functional parts from general polyphony, particularly
+transcription MIDI. Preserve alternatives where observations underdetermine identity.
+See the [audio and part evaluation plan](transcription.md).
 The independent work and annotation pilot remains open. The numbers below are provisional decision thresholds.
 Use a pilot to estimate variance and feasibility, justify any
 revisions in writing, then freeze the gates before confirmatory testing. A failed research
@@ -14,22 +18,16 @@ gate is a useful result. Ship no new default on that basis.
 ## Order of work
 
 ```text
-M0 baseline ───► M1 corpus and metrics
-            └──► M2 observations and graph
-
-M1 + M2 ───────► M3 figures and M4 harmony
-M2 + M3 + M4 ──► M4.5 analysis laboratory
-M3 or M4 ──────► M5 frozen selection ──► M7 search if needed
-M3 + M4 ───────► M6 roles
-M4 + M5 ───────► M8 feedback if justified
-
-Validated proposal ──► M9 preview ──► M10 apply after confirmation
+M0 freeze → M1 synthetic controls → M1.5 real development and sealed reserve
+M2 observations → M3 figures + M4 harmony → M4.5 read-only laboratory
+M1.5 + M2–M4 → M5A contested links → M5B exact comparator → M5C diverse covers
+Measured feasible headroom + useful evidence → M5D frozen scoring
+M6 functional parts → M7 integrated search where justified → M8 optional feedback
+Independent confirmation → M9 preview → M10 opt-in application
 ```
 
-M3 and M4 can proceed independently. M5 can start with either successful branch.
-M6–M8 are optional research branches. M9 and M10 must not depend on joint inference.
-The first useful deliverable is a reproducible report showing where the existing solvers
-lose the correct links and whether another existing mode already supplies them.
+M6 can study labels and representations alongside M5. Neither joint inference nor a
+new default is a prerequisite for preview. Preserve M0–M4.5 as independent controls.
 
 ### M0 · Freeze current behaviour — engineering
 
@@ -52,6 +50,15 @@ lose the correct links and whether another existing mode already supplies them.
   and expected scores on renaming, splitting, merging, swapping, empty, duplicate and masked
   cases. Require independent annotations on the ambiguity pilot. If usable real sources or
   raters are scarce, publish synthetic findings as such and defer external validity claims.
+
+### M1.5 · Establish independent musical material
+
+Keep M1 for isolation. Repeat A/A2, audit rendering and exclusions, freeze sources and
+related-work groups and report links, membership, exchanges, fragmentation and counts
+together. Retire the old split. [The score benchmark](real-music.md) establishes
+feasibility on notated parts. Add paired render/transcription and real transcription
+studies with independent alignments, supplied beat maps and multiple acceptable readings.
+Retain known-channel material as a secondary regression stratum.
 
 ### M2 · Build a voice-independent index — engineering with a search experiment, after M0
 
@@ -108,18 +115,65 @@ qualify any detector for use in separation. M5 and every research threshold rema
 - Verify real browser integration with dense compositions and failure/retry cases.
   Any observations collected locally remain diagnostic until independently reviewed.
 
-### M5 · Rerank complete assignments — first separation experiment, after M1, M2 and M3 or M4
+### M5A · Do frozen structures distinguish contested predecessors?
 
-- Compare the same candidate pool with and without frozen evidence. Use one common base
-  cost. Report whole-piece oracle headroom, lost candidates, proposed links and signed
-  explanations. Include a PPQ-only and an order-only control.
-- On validation, seek ≥ 1 percentage point macro link F1 over the strongest preselected
-  control with no new violations. Require exact control output when disabled and complete
-  trace reconciliation on sampled differences. Low oracle headroom motivates M7. Good
-  headroom with poor selection motivates scoring research. No advantage even with annotated
-  structures argues against more harmonic complexity.
+Test each M3 family, M4 links and complete triples, register history and combinations
+on blinded Global/Contig disagreements. Control pitch, timing, shared observations,
+shuffled evidence, abstention and the stronger fixed side on matched support. Compare
+individual decisions and windows. Preserve neither-correct, unison, crossing, boundary,
+re-entry and misleading cases. Require incremental value across independent families
+and the M3/M4 detector gates before production influence. The first
+[development probes](real-music.md) justify studying selective cues only.
 
-### M6 · Determine whether roles add information — research, after M3 and M4
+### M5B · Implement a Rust exact comparator next
+
+- Keep the Python A comparator for parity. Add an offline host-independent Rust
+  minimum-cost path cover over compatible forward links with one predecessor and
+  successor at most. Compare the A horizon with M2 degree sweeps including re-entry.
+  Use checked integers, canonical ties, explicit infeasibility and work limits.
+- Minimize additive link cost plus a price per chain. Sweep birth prices and feasible
+  count bounds separately. Use observed overlap lower bounds and no reference counts
+  in inference. Allow dynamic births and ends. Enforce pins, scope and drum policy
+  before editor use. Verify against enumeration up to eight events and compare costs
+  with the Python optimum on common graphs. Ties may change partitions.
+- Measure regret only under identical feasible sets and objectives. Global includes
+  state-dependent terms. Its raw score cannot serve as this comparator. Report F1,
+  membership, exchanges, fragmentation and resources. Use exact optimization as
+  a control and complementary proposal generator.
+
+### M5C · Generate alternatives and preserve identity
+
+The original complete-output experiment cannot reach +1 point on the old collapsed
+sample. Even hindsight gained only +0.17. Expand with bounded k-best covers, alternative
+retrieval budgets and births, and compatible segment switches. Protect long-lived
+chains at splice boundaries, test identity anchors across rests and retain the controls.
+Compare at matched work including a structure-free generator. Count distinct partitions,
+union recall, feasible choices, missing links and both whole-output ceilings separately.
+
+Before M5D require ≥2 points of **feasible** family-macro F1 headroom over the strongest
+fixed control on the intended validation stratum while retaining membership within one
+point of its own strong control. Check the same outputs against both gates. Reject
+excess fragmentation and part loss. Improve retrieval and identity constraints first
+if this fails. The current union recall and link-maximizing oracles do not establish
+this joint headroom.
+
+### M5D · Score a fixed expanded pool
+
+Compare a common base score with and without frozen evidence, including shuffled,
+PPQ-only, order-only, equal-search and oracle-structure controls. Separate gains
+from more search. A frozen pair bonus is additive. Triples, figure completion, voice
+interactions and role spans require contextual scoring. Avoid counting the same motif
+at every edge. Require exact disabled parity, reconciled traces, ≥1 point validation
+family-macro link F1 over the best preselected equal-work control, membership
+non-inferiority, no meaningful part regression and no new violations. Require independent
+musical evaluation and the stronger confirmation gates below before promotion.
+
+### M6 · Infer roles and represent functional parts
+
+Compare time-varying associations of streams with parts, chord groups with internal
+voice links and overlapping role spans. Keep observed events, inferred structures,
+candidate chains, part readings and confirmed edits distinct. Use the
+[part criteria](transcription.md) for chords, handoffs and uncertain identities.
 
 - Test path-local role scores first on reference paths, then on proposed chains. Compare with
   skyline, lowest-note and register-only baselines. Include exchanged roles and coequal parts.
@@ -127,7 +181,7 @@ qualify any detector for use in separation. M5 and every research threshold rema
   F1 on validation at matched search cost. Reject role coupling if gains vanish when pitch
   rank, channel and repeated rhythm are controlled. Roles can remain optional diagnostics.
 
-### M7 · Expand the search only where needed — algorithm research, after M5
+### M7 · Integrate higher-order search where M5C/D reveals losses
 
 - Compare contextual Greedy, pre-pruning Global and boundary alternatives for Contig only
   where measured misses justify them. Test additional paid births separately. Include tiny
@@ -138,7 +192,7 @@ qualify any detector for use in separation. M5 and every research threshold rema
   validation link F1 over an equal-work context-free search. Reject birth changes that trade
   fewer merges for worse global membership or increased count error.
 
-### M8 · Test feedback against the best frozen model — optional research, after M4 and M5
+### M8 · Test feedback against the best frozen model — optional research, after M4 and M5D
 
 - Start only if structure errors explain residual assignment errors and held-out development
   examples show that correct links could disambiguate those structures. Use M6 or M7 only
@@ -149,7 +203,7 @@ qualify any detector for use in separation. M5 and every research threshold rema
   alternatives on validation. Require no increase in high-support error at matched coverage.
   If unstable, keep the frozen model. Confirm only the selected configuration on sealed data.
 
-### M9 · Read-only preview — integration and UI, after a successful M5 or later candidate
+### M9 · Read-only preview — integration and UI, after a successful M5D or later candidate
 
 - First expose a feature-gated, on-demand preview. Return compact alternatives, decision
   traces, tick ranges and disagreement counts. Reuse the second-opinion presentation and
@@ -183,7 +237,7 @@ worthwhile gain for a recovery claim is **2 absolute percentage points** of fami
 consecutive-link F1 over the fixed strong baseline, with a paired 95% interval excluding
 zero. Also report the default and all preset results. Require a lower confidence bound above
 −1 point for global membership change and above −2 points for link F1 on predeclared
-critical strata (clean channels, collapsed chips and counterpoint). Underpowered strata are
+critical strata (real transcriptions, mapped performances, chordal parts, counterpoint and secondary channel controls). Underpowered strata are
 inconclusive. Require zero new avoidable overlaps, lock violations, scope leaks or lost events.
 Review all severe regressions even if the mean passes.
 

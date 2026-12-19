@@ -2,6 +2,8 @@
 
 [Proposal](README.md) · [Baseline](baseline.md) · [Roadmap](roadmap.md)
 
+The [real-score study](real-music.md) implements M1.5 and the first M5A probes.
+Use the [transcription and part protocol](transcription.md) for the primary objective.
 The [synthetic development pilot](results.md) implements part of this protocol.
 The [M4 report](harmony.md) applies the structural metrics to original synthetic passages.
 Freeze the version, split, metrics, exclusions and thresholds before opening a test set.
@@ -27,7 +29,7 @@ monophonic recovery domain, report their frequency and retain them for the edito
    a repeated pattern, or a crossing. Include genuine nulls where structure adds no information.
    Use multiple independent generators or hand-authored examples to avoid rewarding the
    detector for reproducing its own grammar.
-2. **Known-source pieces.** Collect original or redistribution-cleared chip arrangements with
+2. **Known-source pieces.** Collect original or redistribution-cleared general arrangements with
    independently authored monophonic parts and verify against the source representation. Audit
    shared channels, within-part overlap, percussion, ornamentation, missing releases and ties.
    Tag tracker channels, score voices and instrument stems separately. A track name or the
