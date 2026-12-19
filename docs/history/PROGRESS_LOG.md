@@ -2678,3 +2678,17 @@ That run found one real portability bug: `.editorconfig` said `end_of_line = crl
 `.gitattributes` checks text out as LF. Prettier honours `.editorconfig`, so `format:check`
 failed on every LF checkout and had only passed on a Windows working copy that still held CRLF
 files. `.editorconfig` now says `lf`.
+
+### 2026-12-19 — Structure-aware separation investigation
+
+The [architecture proposal](../structure-aware-separation/README.md) records the current
+separator, editor and comparison contracts at `82daed4`. It proposes testing whether musical
+evidence improves continuation choices, with separate measures for source recovery and
+acceptable alternative readings. The accompanying evaluation protocol and roadmap define
+research gates before any optional preview or application. No implementation, fixture,
+dependency or default changed.
+
+On Windows, `cargo test --workspace --locked --offline --quiet` passed 196 tests and
+`npm test -- --reporter=dot` passed 1,033 tests against the existing application. The proposed
+experiments, browser and native suites, and manual acceptance were outside this documentation
+pass.
