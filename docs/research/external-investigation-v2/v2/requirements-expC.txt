@@ -1,0 +1,4 @@
+# Transcription environment (experiment C step 1). Python 3.11 (Basic Pitch does not install on 3.13).
+basic-pitch[onnx]==0.4.0
+setuptools<70   # resampy still imports pkg_resources
+# Full frozen list: requirements-expC.lock.txt

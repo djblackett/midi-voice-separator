@@ -1,0 +1,10 @@
+dataset	url	audio	voice_truth	size	licence_as_read
+Bach10	https://labsites.rochester.edu/air/datasets/Bach10%20Dataset_v1.0.pdf	real ensemble, separate parts	per-instrument part	10 chorales	free after form; no licence named
+MusicNet	https://zenodo.org/records/5120004	330 recordings	instrument labels, ~4% label error	330	CC BY 4.0
+ASAP	https://www.github.com/fosfrancesco/asap-dataset	519 via MAESTRO	score XML voices (untested)	236 scores / 1067 perf	CC BY-NC-SA 4.0
+(n)ASAP	https://github.com/sildater/parangonar	via MAESTRO	note-level score-performance alignment	as ASAP	to verify
+MAESTRO v3	https://magenta.tensorflow.org/datasets/maestro	198.7 h piano	none	1276 perf	CC BY-NC-SA 4.0
+MAPS	https://adasp.telecom-paris.fr/resources/2010-07-08-maps-database	piano	none	to verify	to verify
+POP909	https://www.github.com/music-x-lab/POP909-Dataset	none	roles MELODY/BRIDGE/PIANO	909 songs	MIT
+FiloBass	https://arxiv.org/abs/2311.02023	jazz bass stems	single bass line	48	to verify
+music21 corpus	pip package music21==10.5.2 (bundled corpus)	none	notated parts	498 used	public-domain compositions
