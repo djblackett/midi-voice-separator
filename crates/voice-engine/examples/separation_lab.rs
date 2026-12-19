@@ -16,6 +16,8 @@ use std::{
 mod figures;
 #[path = "separation_lab/graph.rs"]
 mod graph;
+#[path = "separation_lab/harmony.rs"]
+mod harmony;
 
 type Event = (u32, u32, u8, u8, u8);
 
@@ -198,6 +200,9 @@ fn freeze() {
 
 fn main() {
     match std::env::args().nth(1).as_deref() {
+        Some("harmony") => return harmony::blind_trials(false),
+        Some("harmony-oracle") => return harmony::blind_trials(true),
+        Some("harmony-profile") => return harmony::profile(),
         Some("figures") => return figures::blind_trials(),
         Some("figure-profile") => return figures::profile(),
         Some("graph") => return graph::blind_trials(),

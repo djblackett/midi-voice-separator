@@ -3,6 +3,7 @@
 [Proposal](README.md) · [Baseline](baseline.md) · [Roadmap](roadmap.md)
 
 The [synthetic development pilot](results.md) implements part of this protocol.
+The [M4 report](harmony.md) applies the structural metrics to original synthetic passages.
 Freeze the version, split, metrics, exclusions and thresholds before opening a test set.
 
 ## Two questions, two verdicts

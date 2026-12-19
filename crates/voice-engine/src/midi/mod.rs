@@ -6,6 +6,7 @@ pub(crate) mod content_matching;
 pub(crate) mod export_validation;
 pub mod exporter;
 pub mod figures;
+pub mod harmony;
 pub mod model;
 pub mod parser;
 #[allow(dead_code)]

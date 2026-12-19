@@ -2720,3 +2720,14 @@ measurements and failures. Pooled occurrence precision was 88/90 and recall
 88/98. Precision fell to 9/11 when collapse removed routing information. The
 M2 long-rest leap still fails before pruning. M0 outputs stayed frozen. Keep
 the analysis diagnostic and continue with M4 and independent annotation.
+
+## 2026-12-19 — M4 harmonic analysis
+
+Added a Rust timeline analysis for variable chord spans, bass alternatives,
+local centres, function and resolution links. The [M4 report](../structure-aware-separation/harmony.md)
+records 50 original synthetic passages, ablations, complete readings, failures
+and release resources. Variable spans gained 25.57 points of family-macro
+boundary F1 over quarter templates. Context kept 16 of 24 reference links
+across two views with no scored false positives. The remote change and two
+contested links per view remain unresolved. No host or assignment changes.
+Continue independent annotation and measure M5 oracle headroom offline.

@@ -14,6 +14,11 @@ synthetic M3 events and figure annotations distributed with this source. The
 [figure benchmark](../docs/structure-aware-separation/figures.md) uses the same
 in-memory encoding. No outside music, recordings or personal metadata were used.
 
+[`evaluation/harmony_cases.py`](../evaluation/harmony_cases.py) contains 50 original
+synthetic M4 scores and annotations created for this repository and distributed
+with its source. The [harmony benchmark](../docs/structure-aware-separation/harmony.md)
+uses the same in-memory encoding without external scores, recordings or metadata.
+
 `two-note-smoke.mid` is a tiny, hand-authored Standard MIDI File for manual smoke testing.
 It is format 0, PPQ 480, with one track, a 120 BPM tempo event, a 4/4 time signature, and
 two quarter-note events:
