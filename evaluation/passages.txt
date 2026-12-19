@@ -1,0 +1,34 @@
+# v1 | development only | original synthetic | 480 PPQ | 4/4 | step 120 | velocity 88
+# family name | source parts separated by / | optional alternate labels in part-major attack order
+01 canon | 60 62 65 64 67 65 69 67 / . . 55 57 60 59 62 60 64 62
+01 stretto | 60 62 65 64 67 65 69 67 / . 55 57 60 59 62 60 64 62
+02 crossing | 60 62 65 69 / 69 67 64 60 | aabbbbaa
+02 reflection | 60 62 64 60 / 69 67 65 69 | aabbbbaa
+03 unison | 60 64 67 69 / 68 64 61 59 | aabbbbaa
+03 near-unison | 60 64 67 69 / 68 65 61 59 | aabbbbaa
+04 quartal | 48 50 53 51 48 / 53 55 58 56 53 / 58 60 63 61 58
+04 pedal-planing | 48 _ _ _ _ / 53 55 58 56 53 / 58 60 63 61 58
+05 enclosure | 65 63 64 67 / 60 _ 62 64
+05 diatonic | 65 62 64 67 / 60 _ 62 64
+06 ostinato | 48 . 55 48 . 55 48 . 55 48 . 55 / 69 _ 67 _ 64 _ 62 _ 60 _ 59 _
+06 pickup | . 48 . 55 48 . 55 48 . 55 48 . 55 / . 69 _ 67 _ 64 _ 62 _ 60 _ 59 _
+07 suspension | 48 _ _ _ 43 _ _ _ / . . 72 _ _ _ 71 _ / . . . . 69 _ / . . . . 62 _ _ _ | aabccd
+07 release | 48 _ _ _ 43 _ _ _ / . . 72 _ . . 71 _ / . . . . 69 _ / . . . . 62 _ _ _ | aabccd
+08 cycle | 60 67 72 60 67 72 60 67 72 | abcabcabc
+08 broken-cycle | 60 67 72 60 67 74 60 67 72 | abcabcabc
+09 trill | 60 62 60 62 60 62 60 62 | abababab
+09 alternating | 48 . 48 . 48 . 48 / . 72 . 72 . 72 . 72 | aaaaaaaa
+10 echo | 60 62 65 67 69 / . . 60 62 65 67 69
+10 stolen | 60 62 65:1 67:1 69:1 / . . 60:0 62:0 65:0 67:0 69:0
+11 tails | 60 _ _ 65 _ _ / . . 62 _ _ 67
+11 detached | 60 _ . 65 _ / . . 62 _ . 67
+12 reentry | 72 71 . . . . . . . . . . . . . . . . . . 60 59 / 48 _ 50 _ 52 _ 53 _ 55 _ 57 _ 59 _ 60 _ 62 _ 64 _ 65 67 | aabbbbbbbbbbbbaa
+12 short-rest | 72 71 . . 60 59 / 48 _ 50 _ 65 67 | aabbbbaa
+13 expansion | 60 62 64 65 67 69 71 72 / . . 67 69 71 72 / . . . 48 _ _ 50 52
+13 contraction | 60 62 64 65 67 69 71 72 / . . 67 69 71 72 / 48 _ 50 52
+14 swing | 60 _ 64 62 _ 65 64 _ 67 / 55 . . 57 . . 59 . .
+14 straight | 60 64 _ 62 65 _ 64 67 _ / 55 . . 57 . . 59 . .
+15 diminished | 60 63 66 69 / 63 66 69 72 / 66 69 72 75 / 69 72 75 78
+15 static | 60 60 60 60 / 63 63 63 63 / 66 66 66 66 / 69 69 69 69
+16 solo | 55 62 67 . 69 _ 67 65 64
+16 handoff | 55 62 67 / . . . . 69 _ 67 65 64 | aaaaaaa

@@ -2,8 +2,8 @@
 
 [Proposal](README.md) · [Baseline](baseline.md) · [Roadmap](roadmap.md)
 
-This is a proposed protocol. There is no labelled benchmark or measured accuracy gain in this
-change. Freeze the version, split, metrics, exclusions and thresholds before opening a test set.
+The [synthetic development pilot](results.md) implements part of this protocol.
+Freeze the version, split, metrics, exclusions and thresholds before opening a test set.
 
 ## Two questions, two verdicts
 

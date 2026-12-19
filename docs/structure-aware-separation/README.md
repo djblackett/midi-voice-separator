@@ -1,6 +1,12 @@
 # Musical structure as evidence for voice separation
 
-**Architecture proposal · 2026-12-19 · Planning only**
+**Architecture proposal · 2026-12-19** · [M0 baseline and M1 synthetic results](results.md)
+
+Musical structure analysis has independent value for inspection and composition.
+Keep its observations and hypotheses in host-independent Rust, usable by a DAW
+without a separator session, voice assignments or editor state. Evaluate each
+analysis on its own musical task. A separation gain is a separate gate for using
+that evidence in assignment.
 
 [Repository investigation](baseline.md) · [Corpus and evaluation](evaluation.md) · [Implementation roadmap](roadmap.md)
 

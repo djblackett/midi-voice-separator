@@ -2692,3 +2692,12 @@ On Windows, `cargo test --workspace --locked --offline --quiet` passed 196 tests
 `npm test -- --reporter=dot` passed 1,033 tests against the existing application. The proposed
 experiments, browser and native suites, and manual acceptance were outside this documentation
 pass.
+
+## 2026-12-19 — Structure-aware separation M0 and synthetic M1
+
+Added the offline Rust separation_lab example and evaluation/ controls. Froze
+nine inputs across all twelve reruns and measured 32 synthetic passages in
+two views. The collapsed duplicate unison is diagnostic only. See the
+[report](../structure-aware-separation/results.md) for commands, timings,
+scores and limitations. No production logic changed. Independent pieces and
+musician annotations remain outstanding. Next measure M2 successor coverage.

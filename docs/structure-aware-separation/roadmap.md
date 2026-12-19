@@ -2,7 +2,8 @@
 
 [Proposal](README.md) · [Baseline](baseline.md) · [Evaluation protocol](evaluation.md)
 
-**Status — proposed experiments only.** The numbers below are provisional decision thresholds.
+**Status** — [M0 freeze and M1 synthetic pilot](results.md) are available.
+The independent work and annotation pilot remains open. The numbers below are provisional decision thresholds.
 Use a pilot to estimate variance and feasibility, justify any
 revisions in writing, then freeze the gates before confirmatory testing. A failed research
 gate is a useful result. Ship no new default on that basis.
@@ -49,6 +50,10 @@ lose the correct links and whether another existing mode already supplies them.
   raters are scarce, publish synthetic findings as such and defer external validity claims.
 
 ### M2 · Build a voice-independent index — engineering with a search experiment, after M0
+
+Keep the musical timeline useful on its own to other Rust hosts, including a DAW.
+Take observations independently of assignment and UI state. Measure structural
+quality separately from the value of any downstream separation experiment.
 
 - Build a pure Rust observation projection, event sweep and sparse successor graph. Use M1 for
   the recall gate. Include long rests, crossing, order changes after repair and dense ties.
