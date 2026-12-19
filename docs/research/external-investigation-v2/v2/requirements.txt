@@ -1,0 +1,6 @@
+# Main analysis environment (experiments A, A2, B, B2, C step 2). Python 3.13.
+music21==10.5.2
+numpy==2.5.3
+scipy==1.18.1
+matplotlib==3.11.2
+networkx==3.7
