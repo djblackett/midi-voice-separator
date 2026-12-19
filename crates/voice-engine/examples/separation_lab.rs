@@ -95,6 +95,12 @@ fn measure(
     let mut outputs = vec![];
     for mode in [Greedy, Global, Contig] {
         for strategy in [Balanced, ChannelPriority, RegisterPriority, StrictChannel] {
+            // V2 only scored these four. Skip unrelated work on long sweeps.
+            if std::env::args().nth(1).as_deref() == Some("robust")
+                && !(strategy == Balanced || (mode == Contig && strategy == StrictChannel))
+            {
+                continue;
+            }
             let input = project.clone();
             let start = Instant::now();
             let result = reassign_voices(input, locks.clone(), cap, strategy, mode).unwrap();

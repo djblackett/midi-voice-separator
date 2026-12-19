@@ -2770,3 +2770,27 @@ Windows teardown stalled. No native-window or listening pass. The supplied snaps
 remains local and unmodified. Redistribution rights do not cover all encodings.
 The [transcription study](../structure-aware-separation/transcription.md) and
 independent human evaluation remain future work.
+
+## 2026-12-19 · T0 transcription replay and T1 timing hypotheses
+
+From `2b29016`, added the [offline replay](../../evaluation/robustness/README.md),
+a Rust observation view over M2 and the timing lab example.
+[Findings and aggregate tables](../structure-aware-separation/timing.md)
+record all 80,160 historical rows, including 2,256 round-trip failures,
+and 279 graph aggregates repeated identically apart from timing.
+Bounded additions recover almost every 25 ms bleed link but miss the
+combined mild and preprocessing comparison gates. Use explicit graphs
+in M5B and test whole-path feasibility. Production and strict M2 stay intact.
+
+Windows checks passed for Rust formatting, Clippy and 244 tests, frontend
+lint, formatting, 1,033 unit tests and build, M0 freeze, M1–M4 evaluations,
+A/A2 result digests, a fresh M5A study and all six reports, and 36 Python
+tests. Native formatting, check, Clippy and Cargo test passed with no
+native test cases. Native window and listening remain unverified.
+The real browser suite passed 13/13 on rerun after a setup timeout and
+a stale server port. Windows server cleanup required intervention.
+The parallel mock run stalled. In the single-worker run the changed-note
+overlay and split-lane navigation timed out and both passed individual
+retries. The original research package stays local. Synthesized the C
+waveforms and replayed the archived transcriptions. Python 3.11 and Basic
+Pitch were unavailable for fresh inference. No Melodyne or reserved data used.

@@ -2,6 +2,7 @@
 //! Channel 10 contributes timing but no tonal evidence or melodic links.
 use super::model::{MidiProjectDto, TimeSignatureDto};
 use std::{collections::BTreeMap, ops::Range};
+pub mod observations;
 pub mod successors;
 
 pub const MAX_EVENTS: usize = 100_000;

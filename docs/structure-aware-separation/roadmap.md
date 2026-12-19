@@ -20,7 +20,8 @@ gate is a useful result. Ship no new default on that basis.
 ```text
 M0 freeze → M1 synthetic controls → M1.5 real development and sealed reserve
 M2 observations → M3 figures + M4 harmony → M4.5 read-only laboratory
-M1.5 + M2–M4 → M5A contested links → M5B exact comparator → M5C diverse covers
+M1.5 + M2–M4 → M5A contested links → T0 robustness benchmark → T1 timing hypotheses
+M5B exact comparator on supplied graphs → T2 robust separation comparisons → M5C diverse covers
 Measured feasible headroom + useful evidence → M5D frozen scoring
 M6 functional parts → M7 integrated search where justified → M8 optional feedback
 Independent confirmation → M9 preview → M10 opt-in application
@@ -125,14 +126,27 @@ re-entry and misleading cases. Require incremental value across independent fami
 and the M3/M4 detector gates before production influence. The first
 [development probes](real-music.md) justify studying selective cues only.
 
-### M5B · Implement a Rust exact comparator next
+### T0 and T1 · Test transcription robustness before optimizing
+
+Keep the [V2 replay and retrieval controls](timing.md) separate from clean M1.
+Preserve the [preliminary gates](timing-gates.md), untouched observations, the
+strict graph and alternative timing readings. The bounded policy misses several
+targets. Keep the controls and report ambiguity and path infeasibility.
+
+### M5B · Implement a Rust exact comparator on explicitly supplied graphs
+
+- Accept strict M2, the historical horizon and experimental tolerant adjacency
+  explicitly. Report the graph, objective, budget and tie policy. The exact
+  additive optimum is a relaxation when timing choices conflict. Check the
+  whole path and report violations separately. Observed simultaneous polyphony
+  bounds strict covers only.
 
 - Keep the Python A comparator for parity. Add an offline host-independent Rust
   minimum-cost path cover over compatible forward links with one predecessor and
   successor at most. Compare the A horizon with M2 degree sweeps including re-entry.
   Use checked integers, canonical ties, explicit infeasibility and work limits.
 - Minimize additive link cost plus a price per chain. Sweep birth prices and feasible
-  count bounds separately. Use observed overlap lower bounds and no reference counts
+  count bounds separately. Use applicable lower bounds and no reference counts
   in inference. Allow dynamic births and ends. Enforce pins, scope and drum policy
   before editor use. Verify against enumeration up to eight events and compare costs
   with the Python optimum on common graphs. Ties may change partitions.
@@ -141,7 +155,16 @@ and the M3/M4 detector gates before production influence. The first
   membership, exchanges, fragmentation and resources. Use exact optimization as
   a control and complementary proposal generator.
 
-### M5C · Generate alternatives and preserve identity
+### T2 · Integrate experimentally and compare robust separation
+
+Use the same offline comparator on clean, perturbed and transcribed observations.
+Cross retrieval with penalty and rhythmic interpretation ablations, snap and
+trim controls. Separate missing edges, selected edges and infeasible paths.
+Require paired membership and link results, count and fragmentation diagnostics,
+and new rights-cleared audio evidence before generalizing. Keep the production
+hosts and the Analysis Laboratory independent of the experiment.
+
+### M5C · Generate diverse alternatives and preserve identity
 
 The original complete-output experiment cannot reach +1 point on the old collapsed
 sample. Even hindsight gained only +0.17. Expand with bounded k-best covers, alternative
