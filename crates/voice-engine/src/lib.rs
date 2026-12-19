@@ -6,6 +6,7 @@
 //! over a localhost HTTP endpoint. Both hosts therefore run exactly the same
 //! parsing, separation, comparison, export and verification code.
 
+pub mod analysis;
 pub mod error;
 pub mod midi;
 pub mod operations;

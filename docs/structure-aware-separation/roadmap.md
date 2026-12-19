@@ -18,6 +18,7 @@ M0 baseline ───► M1 corpus and metrics
             └──► M2 observations and graph
 
 M1 + M2 ───────► M3 figures and M4 harmony
+M2 + M3 + M4 ──► M4.5 analysis laboratory
 M3 or M4 ──────► M5 frozen selection ──► M7 search if needed
 M3 + M4 ───────► M6 roles
 M4 + M5 ───────► M8 feedback if justified
@@ -92,6 +93,20 @@ quality separately from the value of any downstream separation experiment.
 - On paired null cases require no forced tonal decision on silence and no assignment bonus
   from unsupported harmony. If annotations disagree heavily, report agreement bounds and
   restrict use to supported distinctions. Do not block M3 on a failed M4.
+
+### M4.5 · Musical Analysis Laboratory — experimental inspection, after M2–M4
+
+Expose the existing diagnostic engines through an opt-in, read-only piano-roll workspace.
+Use the [laboratory](analysis-lab.md) to inspect detected structures, musical evidence,
+rival hypotheses, rejected examples and unresolved passages. The laboratory does not
+qualify any detector for use in separation. M5 and every research threshold remain in force.
+
+- Require host parity, a content-bound immutable snapshot, stale-result rejection,
+  bounded execution and compact transport with explicit unavailability and trimming.
+- Keep layer controls and a contextual inspector optional. Synchronize with the editor
+  viewport, selected notes and playback position without changing the document or history.
+- Verify real browser integration with dense compositions and failure/retry cases.
+  Any observations collected locally remain diagnostic until independently reviewed.
 
 ### M5 · Rerank complete assignments — first separation experiment, after M1, M2 and M3 or M4
 

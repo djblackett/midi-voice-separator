@@ -3,6 +3,7 @@
 //! Argument and result types are the serializable DTOs the frontend already
 //! uses, so a host only has to deserialize arguments and serialize results.
 
+pub mod analysis;
 pub mod midi;
 pub mod session;
 

@@ -1,3 +1,5 @@
+import { AnalysisLabPanel } from "../features/analysis-lab/AnalysisLabPanel";
+import { useAnalysisLab } from "../features/analysis-lab/useAnalysisLab";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { MidiNote, MidiProject } from "../domain/midi/midiProject";
 import { emptyNoteEdits } from "../domain/midi/noteEdits";
@@ -507,6 +509,12 @@ export default function App() {
   const displayedProject = useMemo(
     () => materializeEditorProject({ project, noteEdits, voiceOverrides, voiceOrder, voiceLabels }),
     [project, noteEdits, voiceOverrides, voiceOrder, voiceLabels],
+  );
+  const [analysisLabOpen, setAnalysisLabOpen] = useState(false);
+  const analysisLab = useAnalysisLab(
+    displayedProject,
+    editorBranch.branchId + ":" + editorDocument.documentId,
+    analysisLabOpen,
   );
   const crossImportTarget = useMemo(
     () =>
@@ -2583,6 +2591,7 @@ export default function App() {
               (editable ? " · editing" : "")}
         </div>
         <PianoRoll
+          analysisOverlay={editable && side === editorActiveSide ? analysisLab.overlay : null}
           project={paneProjection.project}
           presentationKeyByVoiceId={paneProjection.presentationKeyByVoiceId}
           selectedNoteIds={isReferencePane ? EMPTY_NOTE_IDS : selectedNoteIds}
@@ -3567,6 +3576,14 @@ export default function App() {
       >
         {displayedProject ? (
           <section className="piano-roll-toolbar">
+            <button
+              type="button"
+              className="secondary-button"
+              aria-pressed={analysisLabOpen}
+              onClick={() => setAnalysisLabOpen((open) => !open)}
+            >
+              Analysis Laboratory
+            </button>
             {compareState?.kind === "editableSnapshot" ? (
               <div className="compare-toolbar-group" aria-label="A/B compare preview controls">
                 <div className="compare-view-toggle" role="group" aria-label="Compare view">
@@ -4412,6 +4429,21 @@ export default function App() {
           </section>
         ) : null}
 
+        {analysisLabOpen && displayedProject ? (
+          <AnalysisLabPanel
+            key={
+              editorBranch.branchId +
+              ":" +
+              editorDocument.documentId +
+              ":" +
+              (analysisLab.model?.input.key ?? "pending")
+            }
+            lab={analysisLab}
+            selectedNotes={selectedNoteIds}
+            tick={playback.currentTick}
+            selectNotes={setSelectedNoteIds}
+          />
+        ) : null}
         <section className="editor-grid">
           {isSplitLayout && (comparisonProjection.sideB || comparisonProjection.reference) ? (
             <div
@@ -4431,6 +4463,12 @@ export default function App() {
             </div>
           ) : (
             <PianoRoll
+              analysisOverlay={
+                singleComparisonPane.kind === "editable" &&
+                singleComparisonPane.side === editorActiveSide
+                  ? analysisLab.overlay
+                  : null
+              }
               project={pianoRollProject}
               presentationKeyByVoiceId={singleComparisonPane.presentationKeyByVoiceId}
               selectedNoteIds={

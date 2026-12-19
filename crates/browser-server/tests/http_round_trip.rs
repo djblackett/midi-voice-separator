@@ -295,3 +295,227 @@ fn unknown_commands_are_404() {
     let (status, _) = invoke(&server, "no_such_command", json!({}));
     assert_eq!(status, 404);
 }
+
+fn snapshot_of(project: &Value) -> Value {
+    let notes = project["notes"].as_array().unwrap();
+    let column =
+        |name: &str| -> Vec<Value> { notes.iter().map(|note| note[name].clone()).collect() };
+    json!({
+        "ppq": project["ppq"],
+        "startTicks": column("startTick"),
+        "endTicks": column("endTick"),
+        "pitches": column("pitch"),
+        "velocities": column("velocity"),
+        "channels": column("channel"),
+        "tracks": column("sourceTrackIndex"),
+        "timeSignatures": project["timeSignatures"],
+    })
+}
+
+#[test]
+fn musical_analysis_runs_read_only_through_http_with_compact_results() {
+    let server = start_server();
+    let uploaded = upload(
+        &server,
+        "dense.mid",
+        &fixture("boss-battle-6-separate-tracks.mid"),
+    );
+    let (_, imported) = invoke(&server, "import_midi", json!({ "path": uploaded }));
+    let project = imported["project"].clone();
+    let snapshot = snapshot_of(&project);
+    let notes = project["notes"].as_array().unwrap().len();
+    let workspace_files_before = list_files(&server.root);
+
+    let request = json!({
+        "requestId": "http-1",
+        "snapshotKey": "dense-a",
+        "snapshot": snapshot,
+        "layers": { "harmony": true, "figures": true },
+    });
+    let (status, report) = invoke(&server, "analyze_music", json!({ "request": request }));
+    assert_eq!(status, 200, "{report}");
+    assert_eq!(report["requestId"], "http-1");
+    assert_eq!(report["snapshotKey"], "dense-a");
+    assert_eq!(report["noteCount"], notes);
+    assert_eq!(report["supportScale"], "ordinal-diagnostic-v1");
+    assert_eq!(report["harmony"]["status"], "complete");
+    assert_eq!(report["figures"]["status"], "complete");
+    let segments = report["harmony"]["value"]["segments"].as_array().unwrap();
+    assert!(!segments.is_empty());
+    let bytes = serde_json::to_vec(&report).unwrap().len();
+    assert!(bytes <= 4 * 1024 * 1024, "{bytes} bytes");
+    // No voice, label or assignment state is part of the transport.
+    let text = report.to_string();
+    for forbidden in ["voiceId", "assignment", "confidence"] {
+        assert!(
+            !text.contains(forbidden),
+            "{forbidden} leaked into the report"
+        );
+    }
+
+    // The same snapshot answers identically (apart from timing).
+    let (_, again) = invoke(&server, "analyze_music", json!({ "request": request }));
+    let mut a = report.clone();
+    let mut b = again;
+    a["stats"] = Value::Null;
+    b["stats"] = Value::Null;
+    assert_eq!(a, b);
+
+    // Witness lookup for the first chord span.
+    let first = &segments[0];
+    let (status, detail) = invoke(
+        &server,
+        "inspect_music_structure",
+        json!({ "request": {
+            "requestId": "http-2",
+            "snapshotKey": "dense-a",
+            "snapshot": snapshot,
+            "queries": [{
+                "start": first["start"],
+                "end": first["end"],
+                "masks": [first["selected"]["support"]],
+            }],
+        }}),
+    );
+    assert_eq!(status, 200, "{detail}");
+    assert_eq!(detail["snapshotKey"], "dense-a");
+    assert!(detail["results"][0][0]["total"].as_u64().is_some());
+
+    // Analysis neither wrote files nor changed what a re-import returns.
+    assert_eq!(list_files(&server.root), workspace_files_before);
+    let (_, reimported) = invoke(&server, "import_midi", json!({ "path": uploaded }));
+    assert_eq!(reimported["project"]["notes"], project["notes"]);
+}
+
+fn list_files(root: &std::path::Path) -> Vec<String> {
+    fn walk(directory: &std::path::Path, out: &mut Vec<String>) {
+        if let Ok(entries) = std::fs::read_dir(directory) {
+            for entry in entries.flatten() {
+                let path = entry.path();
+                if path.is_dir() {
+                    walk(&path, out);
+                } else {
+                    out.push(path.display().to_string());
+                }
+            }
+        }
+    }
+    let mut files = vec![];
+    walk(root, &mut files);
+    files.sort();
+    files
+}
+
+#[test]
+fn musical_analysis_failures_are_structured_and_do_not_wedge_the_engine() {
+    let server = start_server();
+    let empty = json!({
+        "ppq": 480, "startTicks": [], "endTicks": [], "pitches": [],
+        "velocities": [], "channels": [], "tracks": [],
+    });
+
+    let malformed = json!({
+        "requestId": "bad", "snapshotKey": "k",
+        "snapshot": { "ppq": 480, "startTicks": [0], "endTicks": [10], "pitches": [60],
+                      "velocities": [], "channels": [0], "tracks": [0] },
+        "layers": { "harmony": true, "figures": true },
+    });
+    let (status, error) = invoke(&server, "analyze_music", json!({ "request": malformed }));
+    assert_eq!(status, 422);
+    assert_eq!(error["code"], "INVALID_ANALYSIS_REQUEST");
+
+    let (status, error) = invoke(&server, "analyze_music", json!({ "request": 7 }));
+    assert_eq!(status, 422, "{error}");
+    assert_eq!(error["code"], "INVALID_REQUEST");
+
+    // A run that cannot finish in its allowance is reported, never half-returned.
+    let count = 9_000usize;
+    let big = json!({
+        "ppq": 480,
+        "startTicks": (0..count).map(|i| (i / 12) * 1920 + (i % 12) * 160).collect::<Vec<_>>(),
+        "endTicks": (0..count).map(|i| (i / 12) * 1920 + (i % 12) * 160 + 480).collect::<Vec<_>>(),
+        "pitches": (0..count).map(|i| 40 + (i % 12) * 5 % 40).collect::<Vec<_>>(),
+        "velocities": vec![90; count],
+        "channels": (0..count).map(|i| i % 3).collect::<Vec<_>>(),
+        "tracks": vec![0; count],
+    });
+    let (status, error) = invoke(
+        &server,
+        "analyze_music",
+        json!({ "request": {
+            "requestId": "slow", "snapshotKey": "k", "snapshot": big,
+            "layers": { "harmony": true, "figures": true }, "deadlineMs": 50,
+        }}),
+    );
+    assert_eq!(status, 422, "{error}");
+    assert_eq!(error["code"], "ANALYSIS_TIMEOUT");
+
+    // Cancelling something that is not running is harmless.
+    let (status, cancelled) = invoke(
+        &server,
+        "cancel_music_analysis",
+        json!({ "requestId": "nothing-here" }),
+    );
+    assert_eq!(status, 200);
+    assert_eq!(cancelled, json!(false));
+
+    // The engine recovers once the abandoned run finishes.
+    let started = std::time::Instant::now();
+    loop {
+        let (status, body) = invoke(
+            &server,
+            "analyze_music",
+            json!({ "request": {
+                "requestId": "after", "snapshotKey": "k", "snapshot": empty,
+                "layers": { "harmony": true, "figures": true },
+            }}),
+        );
+        if status == 200 {
+            assert_eq!(body["noteCount"], 0);
+            break;
+        }
+        assert_eq!(body["code"], "ANALYSIS_BUSY", "{body}");
+        assert!(started.elapsed() < std::time::Duration::from_secs(120));
+        thread::sleep(std::time::Duration::from_millis(50));
+    }
+}
+
+#[test]
+fn analysis_reports_are_written_inside_the_workspace_and_downloadable() {
+    let server = start_server();
+    let contents = json!({
+        "kind": "chiptune-voice-separator.analysis-report",
+        "schemaVersion": 1,
+        "observations": [],
+    })
+    .to_string();
+    let (status, saved) = invoke(
+        &server,
+        "save_analysis_report",
+        json!({ "path": "exports/test-report/lab-report.json", "contents": contents }),
+    );
+    assert_eq!(status, 200, "{saved}");
+    assert_eq!(saved["path"], "exports/test-report/lab-report.json");
+    assert_eq!(saved["byteLength"], contents.len());
+    let download = local(
+        &server,
+        "GET",
+        "/api/files/exports/test-report/lab-report.json",
+        b"",
+    );
+    assert_eq!(download.status, 200);
+    assert_eq!(String::from_utf8(download.body).unwrap(), contents);
+
+    for (path, body) in [
+        ("../escape.json", contents.as_str()),
+        ("exports/x/report.txt", contents.as_str()),
+        ("exports/x/report.json", "{\"kind\":\"other\"}"),
+    ] {
+        let (status, error) = invoke(
+            &server,
+            "save_analysis_report",
+            json!({ "path": path, "contents": body }),
+        );
+        assert_eq!(status, 422, "{path}: {error}");
+    }
+}

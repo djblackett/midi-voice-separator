@@ -7,6 +7,12 @@ import type {
   CrossImportMatchForConsumers,
 } from "../../domain/midi/noteCorrespondence";
 import type {
+  AnalyzeMusicRequest,
+  InspectMusicRequest,
+  MusicInspection,
+  MusicReport,
+} from "../../features/analysis-lab/analysisTypes";
+import type {
   AssignmentEvaluationRequest,
   AssignmentMetricReport,
 } from "../../domain/midi/assignmentMetric";
@@ -18,6 +24,10 @@ const COMMANDS = {
   exportMidi: "export_midi",
   reassignVoices: "reassign_voices",
   evaluateAssignment: "evaluate_assignment",
+  analyzeMusic: "analyze_music",
+  inspectMusicStructure: "inspect_music_structure",
+  cancelMusicAnalysis: "cancel_music_analysis",
+  saveAnalysisReport: "save_analysis_report",
   saveSession: "save_session",
   loadSession: "load_session",
   writeSessionRecovery: "write_session_recovery",
@@ -364,6 +374,55 @@ export async function recordRecentSession(path: string): Promise<RecentSession[]
 export async function forgetRecentSession(path: string): Promise<RecentSession[]> {
   try {
     return await invokeBackend<RecentSession[]>(COMMANDS.forgetRecentSession, { path });
+  } catch (error) {
+    throw toCommandError(error);
+  }
+}
+
+// Musical analysis laboratory (M4.5). These are read-only: they take an
+// immutable snapshot and never touch the document, its history or its session.
+
+export async function analyzeMusic(request: AnalyzeMusicRequest): Promise<MusicReport> {
+  try {
+    return await invokeBackend<MusicReport>(COMMANDS.analyzeMusic, { request });
+  } catch (error) {
+    throw toCommandError(error);
+  }
+}
+
+export async function inspectMusicStructure(
+  request: InspectMusicRequest,
+): Promise<MusicInspection> {
+  try {
+    return await invokeBackend<MusicInspection>(COMMANDS.inspectMusicStructure, { request });
+  } catch (error) {
+    throw toCommandError(error);
+  }
+}
+
+/** Best effort: resolves whether the engine still had that request running. */
+export async function cancelMusicAnalysis(requestId: string): Promise<boolean> {
+  try {
+    return await invokeBackend<boolean>(COMMANDS.cancelMusicAnalysis, { requestId });
+  } catch {
+    return false;
+  }
+}
+
+export interface SaveAnalysisReportResult {
+  readonly path: string;
+  readonly byteLength: number;
+}
+
+export async function saveAnalysisReport(
+  path: string,
+  contents: string,
+): Promise<SaveAnalysisReportResult> {
+  try {
+    return await invokeBackend<SaveAnalysisReportResult>(COMMANDS.saveAnalysisReport, {
+      path,
+      contents,
+    });
   } catch (error) {
     throw toCommandError(error);
   }

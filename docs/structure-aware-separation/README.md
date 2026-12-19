@@ -369,5 +369,5 @@ The links are reading material only. No runtime lookup or external corpus is req
 | Channel stealing, octave doubling, echo, sampled drums on melodic channels | One track or channel always means one role                           | Degrade channel evidence experimentally, retain routing contracts and expose conflicts.               |
 | Legato tails, missing note-offs, bends and quantization                    | MIDI key-down intervals perfectly represent heard pitch and duration | Report representational limits. Never shorten notes or synthesize pitches to make inference feasible. |
 
-The [roadmap](roadmap.md) gives resource limits, integration rules and explicit points at which
+The experimental [Musical Analysis Laboratory](analysis-lab.md) exposes the M2–M4 diagnostics for interactive inspection. The [roadmap](roadmap.md) gives resource limits, integration rules and explicit points at which
 to stop. The [evaluation protocol](evaluation.md) defines what would count as improvement.

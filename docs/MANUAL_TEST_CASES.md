@@ -557,3 +557,19 @@ the unit, mocked-IPC Playwright (`npm run test:e2e`) and real browser-mode
 checklist above on sparse and dense real files, including audition by ear (on a machine with an
 audio device). The Feature 8 and Feature 9 sections likewise still need manual acceptance. Record
 results here when done.
+
+## M4.5 Musical Analysis Laboratory — manual acceptance
+
+- Open the laboratory on sparse and dense imported compositions. Run all layers and
+  individually toggle them. Check zoom, pan, resize, pitch/voice-lane views and playback
+  alignment. At overview zoom, check that dense markers remain usable after zooming in.
+- Inspect a chord with competing readings, a modulation, a transposed motif, an ostinato,
+  a resolution and an uncertain or withheld structure. Verify witness highlights, note
+  selection, alternative readings and plain-language score limitations.
+- Listen to relevant passages with audio available. Compare the observed MIDI with what a
+  listener hears, including disputed cases. Record observations as provisional.
+- Start analysis, repair a note, cancel, switch comparison sides or import another file.
+  Confirm late results cannot appear on the new material. Verify re-running works and
+  selection, voice assignments, save status, undo and export remain normal.
+- Open the laboratory in the real native window, check UI responsiveness during analysis,
+  then save and inspect a local report with a user observation.

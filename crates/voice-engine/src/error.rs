@@ -20,6 +20,16 @@ pub enum AppErrorCode {
     SessionStorageUnavailable,
     /// A host rejected a malformed request (browser-mode server only).
     InvalidRequest,
+    /// A musical-analysis request was malformed or exceeded a documented limit.
+    InvalidAnalysisRequest,
+    /// The engine already runs its maximum number of analyses; retry later.
+    AnalysisBusy,
+    /// The analysis did not finish inside its wall-clock allowance.
+    AnalysisTimeout,
+    /// The analysis was cancelled by the caller before it finished.
+    AnalysisCancelled,
+    /// The analysis stopped unexpectedly. No partial result is returned.
+    AnalysisFailed,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -194,6 +204,43 @@ impl AppError {
 }
 
 impl AppError {
+    pub fn invalid_analysis_request(message: impl Into<String>) -> Self {
+        Self {
+            code: AppErrorCode::InvalidAnalysisRequest,
+            message: message.into(),
+        }
+    }
+
+    pub fn analysis_busy() -> Self {
+        Self {
+            code: AppErrorCode::AnalysisBusy,
+            message: "The engine is already running its maximum number of musical analyses. Try again in a moment."
+                .to_string(),
+        }
+    }
+
+    pub fn analysis_timeout() -> Self {
+        Self {
+            code: AppErrorCode::AnalysisTimeout,
+            message: "The musical analysis did not finish in time and was abandoned. No partial result is shown."
+                .to_string(),
+        }
+    }
+
+    pub fn analysis_cancelled() -> Self {
+        Self {
+            code: AppErrorCode::AnalysisCancelled,
+            message: "The musical analysis was cancelled.".to_string(),
+        }
+    }
+
+    pub fn analysis_failed() -> Self {
+        Self {
+            code: AppErrorCode::AnalysisFailed,
+            message: "The musical analysis stopped unexpectedly. No result is shown.".to_string(),
+        }
+    }
+
     pub fn invalid_request(message: impl Into<String>) -> Self {
         Self {
             code: AppErrorCode::InvalidRequest,

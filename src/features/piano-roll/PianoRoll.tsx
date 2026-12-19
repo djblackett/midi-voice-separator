@@ -1,3 +1,6 @@
+import { drawAnalysisEvidence } from "../analysis-lab/drawAnalysisEvidence";
+import { AnalysisRibbon, LAB_ROW_HEIGHT } from "../analysis-lab/AnalysisRibbon";
+import type { LabOverlay } from "../analysis-lab/useAnalysisLab";
 import {
   useCallback,
   useEffect,
@@ -129,6 +132,7 @@ export interface LinkedLaneRevealRequest {
 }
 
 interface PianoRollProps {
+  analysisOverlay?: LabOverlay | null;
   project: MidiProject | null;
   selectedNoteIds: ReadonlySet<string>;
   onSelectionChange: (next: ReadonlySet<string>) => void;
@@ -213,6 +217,7 @@ interface PianoRollProps {
 const EMPTY_LOCKED_NOTE_IDS: ReadonlySet<string> = new Set();
 
 export function PianoRoll({
+  analysisOverlay = null,
   project,
   selectedNoteIds,
   onSelectionChange,
@@ -395,9 +400,10 @@ export function PianoRoll({
   const onBrushRadiusChangeRef = useRef(onBrushRadiusChange);
   onBrushRadiusChangeRef.current = onBrushRadiusChange;
 
+  const labHeight = (analysisOverlay?.layers.size ?? 0) * LAB_ROW_HEIGHT;
   const canvasSize = useMemo(
-    () => ({ width: size.width, height: Math.max(1, size.height - TIME_RULER_HEIGHT) }),
-    [size],
+    () => ({ width: size.width, height: Math.max(1, size.height - TIME_RULER_HEIGHT - labHeight) }),
+    [size, labHeight],
   );
   const laneViewportContext = useMemo<LaneViewportContext>(
     () => ({
@@ -809,7 +815,25 @@ export function PianoRoll({
     );
   }, [contextMenu, selectedNoteIds, interactionProject]);
 
+  const analysisNoteMap = useMemo(
+    () => (analysisOverlay ? new Map((project?.notes ?? []).map((note) => [note.id, note])) : null),
+    [analysisOverlay !== null, project],
+  );
+
   function drawCurrentView(context: CanvasRenderingContext2D) {
+    const evidence = () => {
+      if (analysisOverlay && analysisNoteMap) {
+        drawAnalysisEvidence(
+          context,
+          analysisOverlay,
+          analysisNoteMap,
+          viewport,
+          viewGeometry,
+          soloVoiceId,
+          onlyChangedNotes ? changedNoteIds : null,
+        );
+      }
+    };
     if (viewMode === "voice-lanes") {
       drawVoiceLanes(
         context,
@@ -828,6 +852,7 @@ export function PianoRoll({
         conflictNoteIds,
         presentationKeyByVoiceId,
       );
+      evidence();
       return;
     }
 
@@ -851,6 +876,7 @@ export function PianoRoll({
       showArpeggioFigures ? arpeggioFigures : [],
       voiceThreadSegments,
     );
+    evidence();
   }
   function redrawCanvas() {
     const canvas = canvasRef.current;
@@ -1240,6 +1266,8 @@ export function PianoRoll({
     // one ships an overlay that renders only when something else happens
     // to trigger a repaint.
     voiceThreadSegments,
+    analysisOverlay,
+    analysisNoteMap,
   ]);
 
   function pointFromEvent(event: ReactPointerEvent<HTMLCanvasElement>) {
@@ -2043,6 +2071,14 @@ export function PianoRoll({
         onPointerUp={finishRulerGesture}
         onPointerCancel={handleRulerPointerCancel}
       />{" "}
+      {analysisOverlay ? (
+        <AnalysisRibbon
+          overlay={analysisOverlay}
+          viewport={viewport}
+          gutter={viewGeometry.gutterWidth}
+          tick={currentPlaybackTick}
+        />
+      ) : null}
       <canvas
         ref={canvasRef}
         aria-label={noteCanvasLabel}
@@ -2061,6 +2097,11 @@ export function PianoRoll({
       {viewMode === "voice-lanes" && project && project.voices.length > 0 ? (
         <input
           className="voice-lane-scroll-control"
+          style={
+            labHeight
+              ? { top: 34 + labHeight, height: `calc(100% - ${44 + labHeight}px)` }
+              : undefined
+          }
           type="range"
           min={0}
           max={resolvedLaneViewport.maxScrollTopPx}
@@ -2078,7 +2119,7 @@ export function PianoRoll({
       {hoveredNote && project ? (
         <div
           className="piano-roll-tooltip"
-          style={{ left: hoveredNote.point.x + 14, top: hoveredNote.point.y + 14 }}
+          style={{ left: hoveredNote.point.x + 14, top: hoveredNote.point.y + 14 + labHeight }}
         >
           {formatNoteTooltip(hoveredNote.note, project.voices)}
         </div>
@@ -2102,7 +2143,7 @@ export function PianoRoll({
               // Reserves the menu's own height so it can't open off the
               // bottom of the roll. Two more select items than the 180
               // this was tuned for, at ~29px each.
-              top: Math.min(contextMenu.y + 8, Math.max(0, size.height - 240)),
+              top: Math.min(contextMenu.y + 8 + labHeight, Math.max(0, size.height - 240)),
             }}
           >
             {contextNote ? (

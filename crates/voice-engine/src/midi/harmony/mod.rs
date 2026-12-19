@@ -8,7 +8,7 @@ mod evidence;
 mod resolution;
 mod tonal;
 
-pub use chords::{Bass, Candidate, Chord, ChordPath, Quality, Segment};
+pub use chords::{witnesses_in, Bass, Candidate, Chord, ChordPath, Quality, Segment};
 pub use evidence::Observation;
 pub use resolution::{Motion, Resolution};
 pub use tonal::{Centre, Function, Key, KeyFit, Mode, Modulation};

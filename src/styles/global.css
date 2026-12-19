@@ -2500,3 +2500,136 @@ kbd {
   font-size: 13px;
   color: #64748b;
 }
+.lab-controls,
+.lab-context,
+.lab-observation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.editor-workspace-fullscreen:has(.analysis-lab-panel) {
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+.analysis-lab-panel {
+  background: #182338;
+  border: 1px solid #435774;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 12px;
+  max-height: 32vh;
+  overflow: auto;
+}
+.analysis-lab-panel p {
+  margin: 5px 0;
+}
+.lab-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.lab-experimental,
+.lab-caveat,
+.lab-status {
+  color: #b9c9df;
+}
+.lab-inspector {
+  margin: 7px 0;
+  border-top: 1px solid #435774;
+  padding-top: 6px;
+}
+.lab-inspector header {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.lab-inspector-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 8px 16px;
+}
+.lab-inspector-grid h4 {
+  margin: 4px 0;
+  color: #a7d5ff;
+}
+.lab-inspector-grid dl,
+.lab-inspector-grid ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lab-inspector-grid dt {
+  color: #b9c9df;
+}
+.lab-inspector-grid dd {
+  margin: 0 0 4px;
+}
+.lab-ribbon {
+  background: #172237;
+  position: relative;
+}
+.lab-ribbon-row {
+  position: relative;
+  border-bottom: 1px solid #48566b;
+  box-sizing: border-box;
+}
+.lab-ribbon-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  padding: 2px;
+  font-size: 9px;
+  color: #e2e8f0;
+  overflow: hidden;
+}
+.lab-ribbon-track {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+.lab-mark {
+  position: absolute;
+  top: 1px;
+  height: 19px;
+  padding: 0 2px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+  border: 1px solid #7899bc;
+  border-radius: 2px;
+  background: #2e4d75;
+  color: #f8fafc;
+  font-size: 10px;
+  text-align: left;
+}
+.lab-ribbon-row[data-layer="keys"] .lab-mark {
+  background: #285f61;
+}
+.lab-ribbon-row[data-layer="motifs"] .lab-mark {
+  background: #644f89;
+}
+.lab-ribbon-row[data-layer="ostinatos"] .lab-mark {
+  background: #566233;
+}
+.lab-ribbon-row[data-layer="resolutions"] .lab-mark {
+  background: #665238;
+}
+.lab-ribbon-row[data-layer="uncertain"] .lab-mark {
+  background: #82532c;
+  border-style: dashed;
+}
+.lab-mark[aria-pressed="true"] {
+  z-index: 2;
+  outline: 2px solid #fff;
+}
+.lab-playhead {
+  position: absolute;
+  width: 2px;
+  height: 100%;
+  background: #fff;
+  pointer-events: none;
+  z-index: 3;
+}

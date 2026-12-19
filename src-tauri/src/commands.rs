@@ -8,6 +8,7 @@
 use std::{collections::HashMap, path::PathBuf};
 
 use chiptune_voice_engine::{
+    analysis::{AnalyzeMusicRequestDto, InspectMusicRequestDto, InspectionDto, MusicReportDto},
     error::AppError,
     midi::{
         assignment_metric::{AssignmentEvaluationRequestDto, AssignmentMetricReportDto},
@@ -19,6 +20,7 @@ use chiptune_voice_engine::{
     },
     operations::{
         self,
+        analysis::SaveAnalysisReportResultDto,
         session::{RecentSessionDto, RecoveredSessionDto, SaveSessionResultDto},
         BackendStatus,
     },
@@ -63,6 +65,42 @@ pub fn reassign_voices(
     mode: AssignmentMode,
 ) -> Result<AssignmentOperationResultDto, AppError> {
     operations::midi::reassign_voices(project, locked, max_voice_count, strategy, mode)
+}
+
+// The musical-analysis commands are `async` for the same reason as the session
+// commands below: a synchronous Tauri command would run a multi-second analysis
+// on the main thread and freeze the webview. The engine bounds the work itself
+// (admission limit, deadline, cancellation); see `chiptune_voice_engine::analysis::control`.
+
+#[tauri::command]
+pub async fn analyze_music(request: AnalyzeMusicRequestDto) -> Result<MusicReportDto, AppError> {
+    tauri::async_runtime::spawn_blocking(move || operations::analysis::analyze_music(request))
+        .await
+        .map_err(|_| AppError::analysis_failed())?
+}
+
+#[tauri::command]
+pub async fn inspect_music_structure(
+    request: InspectMusicRequestDto,
+) -> Result<InspectionDto, AppError> {
+    tauri::async_runtime::spawn_blocking(move || {
+        operations::analysis::inspect_music_structure(request)
+    })
+    .await
+    .map_err(|_| AppError::analysis_failed())?
+}
+
+#[tauri::command]
+pub async fn cancel_music_analysis(request_id: String) -> Result<bool, AppError> {
+    Ok(operations::analysis::cancel_music_analysis(&request_id))
+}
+
+#[tauri::command]
+pub async fn save_analysis_report(
+    path: String,
+    contents: String,
+) -> Result<SaveAnalysisReportResultDto, AppError> {
+    operations::analysis::save_analysis_report(&path, &contents)
 }
 
 // Session commands are `async` on purpose. Tauri runs synchronous commands on

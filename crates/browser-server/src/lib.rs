@@ -247,7 +247,7 @@ fn to_json<T: serde::Serialize>(value: Result<T, AppError>) -> Result<Option<Val
 /// shell calls (`src-tauri/src/commands.rs`). Path arguments are workspace
 /// paths and are resolved before the engine sees them.
 fn dispatch(command: &str, args: &Value, workspace: &Workspace) -> Result<Option<Value>, AppError> {
-    use operations::{midi, session};
+    use operations::{analysis, midi, session};
 
     match command {
         "backend_status" => to_json(Ok(operations::backend_status())),
@@ -273,6 +273,21 @@ fn dispatch(command: &str, args: &Value, workspace: &Workspace) -> Result<Option
             arg(args, "mode")?,
         )),
         "evaluate_assignment" => to_json(midi::evaluate_assignment(arg(args, "request")?)),
+        "analyze_music" => to_json(analysis::analyze_music(arg(args, "request")?)),
+        "inspect_music_structure" => {
+            to_json(analysis::inspect_music_structure(arg(args, "request")?))
+        }
+        "cancel_music_analysis" => to_json(Ok(analysis::cancel_music_analysis(&arg::<String>(
+            args,
+            "requestId",
+        )?))),
+        "save_analysis_report" => {
+            let path = workspace.resolve_for_write(&arg::<String>(args, "path")?)?;
+            to_json(analysis::save_analysis_report(
+                &path,
+                &arg::<String>(args, "contents")?,
+            ))
+        }
         "save_session" => {
             let path = workspace.resolve_for_write(&arg::<String>(args, "path")?)?;
             to_json(session::save_session(

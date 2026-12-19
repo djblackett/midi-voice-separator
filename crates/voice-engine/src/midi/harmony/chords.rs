@@ -113,21 +113,29 @@ impl Segment {
     /// and sounding ticks, including doublings. Query on demand so a long
     /// sustain need not be copied into each of thousands of candidate spans.
     pub fn witnesses(&self, t: &Timeline, mask: u16) -> Vec<(usize, u64)> {
-        let events = t.events();
-        let after = events.partition_point(|e| e.start <= self.start);
-        let stop = events.partition_point(|e| e.start < self.end);
-        t.active(self.start)
-            .into_iter()
-            .chain(after..stop)
-            .filter_map(|i| {
-                let e = &events[i];
-                if e.channel == 9 || e.start == e.end || mask & (1 << (e.pitch % 12)) == 0 {
-                    return None;
-                }
-                Some((i, e.end.min(self.end) - e.start.max(self.start)))
-            })
-            .collect()
+        witnesses_in(t, self.start, self.end, mask)
     }
+}
+
+/// The witnesses of a pitch-class mask over any half-open tick span of one
+/// timeline: canonical event indices with their overlap in ticks. This is what
+/// [`Segment::witnesses`] calls; a host that holds only a span and a mask (for
+/// example one it received over a transport) can ask the same question.
+pub fn witnesses_in(t: &Timeline, start: u64, end: u64, mask: u16) -> Vec<(usize, u64)> {
+    let events = t.events();
+    let after = events.partition_point(|e| e.start <= start);
+    let stop = events.partition_point(|e| e.start < end);
+    t.active(start)
+        .into_iter()
+        .chain(after..stop)
+        .filter_map(|i| {
+            let e = &events[i];
+            if e.channel == 9 || e.start == e.end || mask & (1 << (e.pitch % 12)) == 0 {
+                return None;
+            }
+            Some((i, e.end.min(end) - e.start.max(start)))
+        })
+        .collect()
 }
 
 #[derive(Debug, Serialize, PartialEq, Eq)]

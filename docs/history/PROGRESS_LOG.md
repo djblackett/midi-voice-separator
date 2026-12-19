@@ -2731,3 +2731,22 @@ boundary F1 over quarter templates. Context kept 16 of 24 reference links
 across two views with no scored false positives. The remote change and two
 contested links per view remain unresolved. No host or assignment changes.
 Continue independent annotation and measure M5 oracle headroom offline.
+
+## 2026-12-19 — M4.5 Musical Analysis Laboratory
+
+Added an opt-in timeline workspace over the shared M2–M4 Rust engines. Compact
+snapshot requests and bounded background workers support both hosts. The timeline
+and contextual inspector expose musical observations, interpretations, competing
+readings, note witnesses, withheld evidence and diagnostic support scores. Local
+JSON example reports preserve the distinction between hypotheses and observations.
+See the [laboratory guide](../structure-aware-separation/analysis-lab.md).
+M5 research and independent annotation gates remain open.
+
+Verification: root frontend/Rust gates, 248 mocked-IPC and 13 real-browser tests,
+22 evaluation tests and native format/check/Clippy passed on Windows. The real
+browser suite verified dense scores, stale results, failure recovery, evidence and
+report download while preserving a saved editing session. Thirty warm direct HTTP
+runs per dense fixture measured p95 of 164 ms (1,231 notes) and 264 ms (3,770
+notes). Maximum response was 443,652 bytes. The [laboratory guide](../structure-aware-separation/analysis-lab.md)
+records the environment and remaining resource measurements. Native-window and
+audio acceptance remain manual.
