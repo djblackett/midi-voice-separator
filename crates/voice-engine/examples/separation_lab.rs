@@ -12,6 +12,8 @@ use std::{
     time::Instant,
 };
 
+#[path = "separation_lab/figures.rs"]
+mod figures;
 #[path = "separation_lab/graph.rs"]
 mod graph;
 
@@ -196,6 +198,8 @@ fn freeze() {
 
 fn main() {
     match std::env::args().nth(1).as_deref() {
+        Some("figures") => return figures::blind_trials(),
+        Some("figure-profile") => return figures::profile(),
         Some("graph") => return graph::blind_trials(),
         Some("profile") => return graph::profile(),
         Some("freeze") => return freeze(),

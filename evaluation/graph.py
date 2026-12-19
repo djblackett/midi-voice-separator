@@ -93,8 +93,8 @@ def peak_kib(pid):
     return None
 
 
-def profile(name):
-    with subprocess.Popen([LAB, "profile", name], stdin=subprocess.PIPE,
+def profile(name, command="profile"):
+    with subprocess.Popen([LAB, command, name], stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE) as child:
         data = json.loads(child.stdout.readline())
         data["peak_kib"] = peak_kib(child.pid)
@@ -102,7 +102,8 @@ def profile(name):
         assert child.wait() == 0
     cold, *warm = data["micros"]
     data.update(cold=cold, p95=sorted(warm)[ceil(.95 * len(warm)) - 1])
-    assert data["edges"] <= 12 * data["notes"] and data["probes"] <= 44 * data["notes"]
+    if command == "profile":
+        assert data["edges"] <= 12 * data["notes"] and data["probes"] <= 44 * data["notes"]
     return data
 
 

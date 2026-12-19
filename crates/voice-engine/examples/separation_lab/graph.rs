@@ -35,7 +35,7 @@ pub fn blind_trials() {
 }
 
 // Construct large inputs directly to isolate graph costs from SMF import/assignment.
-fn workload(name: &str) -> MidiProjectDto {
+pub(super) fn workload(name: &str) -> MidiProjectDto {
     if matches!(
         name,
         "boss-battle-6-combined" | "boss-battle-6-separate-tracks"

@@ -2,6 +2,7 @@
 
 **Architecture proposal · 2026-12-19** · [M0 baseline and M1 synthetic results](results.md)
 · [M2 timeline and successor coverage](timeline.md)
+· [M3 figure recognition and evaluation](figures.md)
 
 Musical structure analysis has independent value for inspection and composition.
 Keep its observations and hypotheses in host-independent Rust, usable by a DAW

@@ -9,6 +9,11 @@ No third-party score, recording, MIDI metadata or human annotation was imported.
 The [offline harness](../docs/structure-aware-separation/results.md) creates
 single-track note events and end-of-track in memory. No binary fixtures are stored.
 
+[`evaluation/figure_cases.py`](../evaluation/figure_cases.py) contains original
+synthetic M3 events and figure annotations distributed with this source. The
+[figure benchmark](../docs/structure-aware-separation/figures.md) uses the same
+in-memory encoding. No outside music, recordings or personal metadata were used.
+
 `two-note-smoke.mid` is a tiny, hand-authored Standard MIDI File for manual smoke testing.
 It is format 0, PPQ 480, with one track, a 120 BPM tempo event, a 4/4 time signature, and
 two quarter-note events:

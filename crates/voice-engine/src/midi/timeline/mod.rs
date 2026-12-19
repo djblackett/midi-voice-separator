@@ -220,6 +220,9 @@ impl Timeline {
     pub fn document(&self) -> &str {
         &self.document
     }
+    pub fn ppq(&self) -> u16 {
+        self.ppq
+    }
     pub fn events(&self) -> &[Event] {
         &self.events
     }

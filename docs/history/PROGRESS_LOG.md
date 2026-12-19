@@ -2710,3 +2710,13 @@ successor retrieval and offline release measurements. Degree seven kept all
 pruning. See the [M2 report](../structure-aware-separation/timeline.md) for
 the full curve, workload limits and reproduction commands. Existing assignments
 and host paths remain unchanged. Next test M3 rhythm and recurring figures.
+
+## 2026-12-19 — M3 musical figures
+
+Added a host-independent Rust figure detector over the M2 graph and a blinded
+development benchmark using the existing editor controls. The [M3 report](../structure-aware-separation/figures.md)
+records the 44 synthetic passages, 118 spacing probes, exact note maps, resource
+measurements and failures. Pooled occurrence precision was 88/90 and recall
+88/98. Precision fell to 9/11 when collapse removed routing information. The
+M2 long-rest leap still fails before pruning. M0 outputs stayed frozen. Keep
+the analysis diagnostic and continue with M4 and independent annotation.
