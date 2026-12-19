@@ -2794,3 +2794,23 @@ overlay and split-lane navigation timed out and both passed individual
 retries. The original research package stays local. Synthesized the C
 waveforms and replayed the archived transcriptions. Python 3.11 and Basic
 Pitch were unavailable for fresh inference. No Melodyne or reserved data used.
+
+## 2026-12-19 · M5B exact path-cover comparison
+
+From `b5d729d`, added the offline Rust `path_cover` module, `cover_lab`
+example, independent partition oracle and [paired evaluation](../../evaluation/cover/README.md).
+[Results](../structure-aware-separation/path-cover.md) cover 1,220 trials
+and 18 settings, including strict M2, T1 additions and preprocessing controls.
+All 900 tiny cases matched enumeration. Historical A and soft objectives
+matched SciPy. At identical candidate counts, mild F1 rose from 36.13% to
+72.42% but membership reached only 18.91% and 34/160 covers failed joint
+timing. Keep those relaxed results visible. T2 needs scalable timing
+constraints and M5C needs long-rest and crossing identity controls.
+
+Windows validation passed `npm run verify` (250 Rust and 1,033 frontend
+tests), 40 Python tests, M0 freeze, M1–M4 evaluations, A/A2 and T0 digest
+checks, regenerated M5A and T1 tables excluding clocks, 248 mock and 13 real
+browser tests. Stopped test servers after the last tests during Windows
+teardown. Native format, check, Clippy and Cargo test passed with zero native
+test cases. No native WebDriver or listening pass. Used archived C observations.
+No changes to production behavior, original research packages or reserved data.

@@ -10,3 +10,4 @@ pub mod analysis;
 pub mod error;
 pub mod midi;
 pub mod operations;
+pub mod path_cover;

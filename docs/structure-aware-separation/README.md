@@ -5,6 +5,7 @@
 · [M3 figure recognition and evaluation](figures.md)
 · [M4 harmonic paths and resolutions](harmony.md)
 · [T0/T1 transcription robustness and timing evidence](timing.md)
+· [M5B exact path cover](path-cover.md)
 
 **Current research objective.** Recover coherent voices and functional musical parts
 from general polyphony, especially audio-derived MIDI. Chiptune remains supported.

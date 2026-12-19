@@ -133,7 +133,14 @@ Preserve the [preliminary gates](timing-gates.md), untouched observations, the
 strict graph and alternative timing readings. The bounded policy misses several
 targets. Keep the controls and report ambiguity and path infeasibility.
 
-### M5B · Implement a Rust exact comparator on explicitly supplied graphs
+### M5B · Rust exact comparator on explicitly supplied graphs
+
+[Implemented and measured](path-cover.md) on 1,220 development trials.
+At identical per-note candidate counts, mild conditional F1 rises from 36.13%
+strict to 72.42% bounded. Full F1 reaches 56.27%, membership only 18.91%,
+and 34 of 160 bounded results are relaxed. Clean strict degree 12 retrieves
+98.94% of common reference links but rejects 15,930 and selects none of
+584 available long-rest returns. The additive comparator remains offline.
 
 - Accept strict M2, the historical horizon and experimental tolerant adjacency
   explicitly. Report the graph, objective, budget and tie policy. The exact
@@ -157,6 +164,11 @@ targets. Keep the controls and report ambiguity and path infeasibility.
 
 ### T2 · Integrate experimentally and compare robust separation
 
+Retain snap then trim (76.24% mild conditional F1) and the permissive
+half-duration control (77.10%). Test whole-cover timing constraints beyond
+eight events and protect held notes. Separate flat charges from calibrated
+timing costs and continuous feasibility from a discrete rhythmic reading.
+
 Use the same offline comparator on clean, perturbed and transcribed observations.
 Cross retrieval with penalty and rhythmic interpretation ablations, snap and
 trim controls. Separate missing edges, selected edges and infeasible paths.
@@ -165,6 +177,11 @@ and new rights-cleared audio evidence before generalizing. Keep the production
 hosts and the Analysis Laboratory independent of the experiment.
 
 ### M5C · Generate diverse alternatives and preserve identity
+
+Use M5B's required and forbidden links for constrained subproblems.
+On 105 of 498 clean scores, reducing the birth price from 64 to 32 improved
+F1 while losing membership. Vary re-entry retrieval and rest cost separately,
+retain identity across splices and include timing feasibility in the pool audit.
 
 The original complete-output experiment cannot reach +1 point on the old collapsed
 sample. Even hindsight gained only +0.17. Expand with bounded k-best covers, alternative
