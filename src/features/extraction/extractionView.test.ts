@@ -11,6 +11,7 @@ import { materialProject, transcriptionMaterial } from "./extractionTestMaterial
 import type { LISTENING_MODES } from "./extractionView";
 import {
   applySelectionGesture,
+  audibleNoteGroups,
   resolvePlaybackNotes,
   resolveRollContents,
   silencedLanes,
@@ -89,6 +90,33 @@ describe("resolvePlaybackNotes", () => {
     expect(play("selection", new Set(), new Set([highIds[0]])).map((note) => note.id)).toEqual([
       highIds[0],
     ]);
+  });
+});
+
+describe("audibleNoteGroups", () => {
+  const groupsAfterExtracting = (silenced: ReadonlySet<string>) => {
+    const moved = partition.unassigned[0].id;
+    const nextState = applyExtractionCommand(
+      state,
+      { kind: "assignNotes", noteIds: [moved], trackId: "track-1" },
+      () => true,
+    );
+    const next = partitionNotes(project.notes, nextState, partition);
+    return [partition, next].map((current) =>
+      audibleNoteGroups("mix", project.notes, current, state.tracks, null, silenced),
+    );
+  };
+
+  it("does not change when a note moves between audible lanes", () => {
+    const [before, after] = groupsAfterExtracting(new Set());
+    expect(after).toHaveLength(1);
+    expect(after[0]).toBe(before[0]);
+  });
+
+  it("changes when a note moves into or out of a silenced lane", () => {
+    const [before, after] = groupsAfterExtracting(new Set(["track-1"]));
+    expect(after[0]).not.toBe(before[0]);
+    expect(after[1]).toBe(before[1]);
   });
 });
 

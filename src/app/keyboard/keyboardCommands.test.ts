@@ -233,6 +233,8 @@ describe("the command registry as a catalogue", () => {
       context({ hasProject: false, activeSideEditable: false }),
       context(),
       context({ comparisonOpen: true, repairMode: true, hasRepairSelection: true }),
+      context({ extractionOpen: true }),
+      context({ extractionOpen: true, hasProject: false }),
     ];
     for (const scenario of contexts) {
       for (const descriptor of KEYBOARD_COMMANDS) {
@@ -247,8 +249,45 @@ describe("the command registry as a catalogue", () => {
           }),
           scenario,
         );
-        expect(resolved).toBe(available ? descriptor.id : null);
+        // The two workspaces may reuse a key, so an unavailable command's chord
+        // can run the other workspace's command, but never the command itself.
+        if (available) {
+          expect(resolved).toBe(descriptor.id);
+        } else {
+          expect(resolved).not.toBe(descriptor.id);
+        }
       }
     }
+  });
+});
+
+describe("workspace separation", () => {
+  const sharedGroups = ["Help", "Session", "Editing"];
+
+  it("never runs a separation-editor command while part extraction is open", () => {
+    const open = context({
+      extractionOpen: true,
+      comparisonOpen: true,
+      repairMode: true,
+      hasRepairSelection: true,
+    });
+    for (const descriptor of KEYBOARD_COMMANDS) {
+      const isForeign =
+        descriptor.group !== "Part extraction" && !sharedGroups.includes(descriptor.group);
+      expect(describeCommandAvailability(descriptor.id, open).available).toBe(!isForeign);
+    }
+  });
+
+  it("gives the number, Escape and arrow keys their meaning in the open workspace", () => {
+    const open = context({ extractionOpen: true });
+    expect(resolveKeyboardCommand(key({ key: "3" }), context())).toBe("assignVoice3");
+    expect(resolveKeyboardCommand(key({ key: "3" }), open)).toBe("pickDestination3");
+    expect(resolveKeyboardCommand(key({ key: "Escape" }), open)).toBe("leaveSelectionOrRapid");
+    expect(resolveKeyboardCommand(key({ key: "ArrowLeft" }), open)).toBe("stepNoteEarlier");
+    expect(resolveKeyboardCommand(key({ key: "ArrowLeft", shiftKey: true }), open)).toBe(
+      "extendNoteEarlier",
+    );
+    expect(resolveKeyboardCommand(key({ key: "z", ctrlKey: true }), open)).toBe("undo");
+    expect(resolveKeyboardCommand(key({ key: "x" }), context())).toBeNull();
   });
 });

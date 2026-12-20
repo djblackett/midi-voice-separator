@@ -1,0 +1,432 @@
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
+import type { MidiNote } from "../../domain/midi/midiProject";
+import {
+  MAX_TRACK_NAME_LENGTH,
+  TRACK_COLORS,
+  type DestinationTrack,
+} from "../../domain/midi/partExtraction";
+import { drawLane, drawOverview, drawRuler } from "./drawExtraction";
+import type { NoteLayer } from "./extractionView";
+import { pixelToTick, type MusicalGrid, type TimelineWindow } from "./timeline";
+import { useCanvas, useWheel } from "./useCanvas";
+
+const LANE_HEIGHT = 46;
+const RULER_HEIGHT = 28;
+const OVERVIEW_HEIGHT = 26;
+
+interface LaneCanvasProps {
+  readonly width: number;
+  readonly grid: MusicalGrid;
+  readonly window: TimelineWindow;
+  readonly notes: readonly MidiNote[];
+  readonly color: string;
+}
+
+/** Memoised per lane: one extraction redraws only the two lanes it touched. */
+const LaneCanvas = memo(function LaneCanvas(props: LaneCanvasProps) {
+  const { width, grid, window, notes, color } = props;
+  const draw = useCallback(
+    (context: CanvasRenderingContext2D) =>
+      drawLane(context, width, LANE_HEIGHT, grid, window, notes, color),
+    [width, grid, window, notes, color],
+  );
+  const ref = useCanvas(width, LANE_HEIGHT, draw);
+  return <canvas ref={ref} style={{ width, height: LANE_HEIGHT }} aria-hidden="true" />;
+});
+
+interface TimeStripProps {
+  readonly width: number;
+  readonly grid: MusicalGrid;
+  readonly window: TimelineWindow;
+}
+
+const Ruler = memo(function Ruler(
+  props: TimeStripProps & { readonly onSeek: (tick: number) => void },
+) {
+  const { width, grid, window, onSeek } = props;
+  const draw = useCallback(
+    (context: CanvasRenderingContext2D) => drawRuler(context, width, RULER_HEIGHT, grid, window),
+    [width, grid, window],
+  );
+  const ref = useCanvas(width, RULER_HEIGHT, draw);
+  return (
+    <canvas
+      ref={ref}
+      className="extraction-ruler"
+      style={{ width, height: RULER_HEIGHT }}
+      role="img"
+      aria-label="Bar ruler. Click to move the playhead."
+      onPointerDown={(event) => {
+        const x = event.clientX - event.currentTarget.getBoundingClientRect().left;
+        onSeek(Math.max(0, pixelToTick(x, window, width)));
+      }}
+    />
+  );
+});
+
+interface OverviewProps extends TimeStripProps {
+  readonly layers: readonly NoteLayer[];
+  readonly lowestPitch: number;
+  readonly highestPitch: number;
+  readonly onCenter: (tick: number) => void;
+}
+
+const Overview = memo(function Overview(props: OverviewProps) {
+  const { width, grid, window, layers, lowestPitch, highestPitch, onCenter } = props;
+  const draw = useCallback(
+    (context: CanvasRenderingContext2D) =>
+      drawOverview(
+        context,
+        width,
+        OVERVIEW_HEIGHT,
+        grid,
+        window,
+        layers,
+        lowestPitch,
+        highestPitch,
+      ),
+    [width, grid, window, layers, lowestPitch, highestPitch],
+  );
+  const ref = useCanvas(width, OVERVIEW_HEIGHT, draw);
+  // Grabbing the box moves it from where it was taken, not to the pointer.
+  const grabOffset = useRef(0);
+  const tickAt = (event: React.PointerEvent) =>
+    ((event.clientX - event.currentTarget.getBoundingClientRect().left) / Math.max(1, width)) *
+    grid.endTick;
+  return (
+    <canvas
+      ref={ref}
+      className="extraction-overview"
+      style={{ width, height: OVERVIEW_HEIGHT }}
+      role="img"
+      aria-label="Whole piece. Drag to scroll the timeline."
+      onPointerDown={(event) => {
+        const tick = tickAt(event);
+        const centre = window.startTick + window.spanTicks / 2;
+        const inside = Math.abs(tick - centre) <= window.spanTicks / 2;
+        grabOffset.current = inside ? tick - centre : 0;
+        event.currentTarget.setPointerCapture(event.pointerId);
+        onCenter(tick - grabOffset.current);
+      }}
+      onPointerMove={(event) => {
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+          onCenter(tickAt(event) - grabOffset.current);
+        }
+      }}
+    />
+  );
+});
+
+function TrackName({
+  track,
+  onRename,
+}: {
+  readonly track: DestinationTrack;
+  readonly onRename: (name: string) => void;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  if (draft === null) {
+    return (
+      <span
+        className="extraction-track-name"
+        title={`${track.name} — double-click to rename`}
+        onDoubleClick={() => setDraft(track.name)}
+      >
+        {track.name}
+        <button
+          type="button"
+          className="extraction-rename"
+          aria-label={`Rename ${track.name}`}
+          title="Rename"
+          onClick={(event) => {
+            event.stopPropagation();
+            setDraft(track.name);
+          }}
+        >
+          ✎
+        </button>
+      </span>
+    );
+  }
+  const finish = (save: boolean) => {
+    if (save) {
+      onRename(draft);
+    }
+    setDraft(null);
+  };
+  return (
+    <input
+      className="extraction-track-name-input"
+      aria-label={`New name for ${track.name}`}
+      value={draft}
+      maxLength={MAX_TRACK_NAME_LENGTH}
+      autoFocus
+      onFocus={(event) => event.currentTarget.select()}
+      onClick={(event) => event.stopPropagation()}
+      onChange={(event) => setDraft(event.target.value)}
+      onBlur={() => finish(true)}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") {
+          finish(true);
+        } else if (event.key === "Escape") {
+          finish(false);
+        }
+      }}
+    />
+  );
+}
+
+export interface ArrangementPaneProps {
+  readonly scrollRef: RefObject<HTMLDivElement | null>;
+  readonly laneWidth: number;
+  readonly grid: MusicalGrid;
+  readonly window: TimelineWindow;
+  readonly unassigned: NoteLayer;
+  readonly trackLayers: readonly NoteLayer[];
+  readonly tracks: readonly DestinationTrack[];
+  readonly activeTrackId: string | null;
+  readonly silenced: ReadonlySet<string>;
+  readonly muted: ReadonlySet<string>;
+  readonly soloed: ReadonlySet<string>;
+  readonly hasSelection: boolean;
+  readonly lowestPitch: number;
+  readonly highestPitch: number;
+  readonly timeControls: ReactNode;
+  readonly onSeek: (tick: number) => void;
+  readonly onCenter: (tick: number) => void;
+  readonly onWheel: (event: WheelEvent) => void;
+  readonly onActivate: (trackId: string) => void;
+  readonly onToggleMute: (laneId: string) => void;
+  readonly onToggleSolo: (laneId: string) => void;
+  readonly onRename: (trackId: string, name: string) => void;
+  readonly onRecolor: (trackId: string, color: string) => void;
+  readonly onMove: (trackId: string, direction: -1 | 1) => void;
+  readonly onDelete: (trackId: string) => void;
+  readonly onSendSelection: (trackId: string | null) => void;
+}
+
+/** Track headers and note previews, under one ruler and overview. */
+export const ArrangementPane = memo(function ArrangementPane(props: ArrangementPaneProps) {
+  const { laneWidth, grid, window: view, unassigned, trackLayers, tracks, scrollRef } = props;
+  const [palette, setPalette] = useState<{ trackId: string; x: number; y: number } | null>(null);
+  const paneRef = useRef<HTMLDivElement>(null);
+  useWheel(paneRef, props.onWheel);
+
+  const { activeTrackId } = props;
+  useEffect(() => {
+    scrollRef.current
+      ?.querySelector<HTMLElement>(`[data-lane-id="${activeTrackId}"]`)
+      ?.scrollIntoView({ block: "nearest" });
+  }, [activeTrackId, tracks.length, scrollRef]);
+
+  const laneButtons = (laneId: string, name: string) => (
+    <>
+      <button
+        type="button"
+        className="extraction-lane-button mute"
+        aria-label={`Mute ${name}`}
+        aria-pressed={props.muted.has(laneId)}
+        title="Mute in the tracks mix"
+        onClick={() => props.onToggleMute(laneId)}
+      >
+        M
+      </button>
+      <button
+        type="button"
+        className="extraction-lane-button solo"
+        aria-label={`Solo ${name}`}
+        aria-pressed={props.soloed.has(laneId)}
+        title="Solo in the tracks mix"
+        onClick={() => props.onToggleSolo(laneId)}
+      >
+        S
+      </button>
+    </>
+  );
+
+  const laneClass = (laneId: string, extra = "") =>
+    [
+      "extraction-lane",
+      extra,
+      laneId === activeTrackId ? "active" : "",
+      props.silenced.has(laneId) ? "silenced" : "",
+    ].join(" ");
+
+  return (
+    <div className="extraction-arrangement" ref={paneRef}>
+      <div className="extraction-strip">
+        <div className="extraction-strip-head">{props.timeControls}</div>
+        <div>
+          <Overview
+            width={laneWidth}
+            grid={grid}
+            window={view}
+            layers={[unassigned, ...trackLayers]}
+            lowestPitch={props.lowestPitch}
+            highestPitch={props.highestPitch}
+            onCenter={props.onCenter}
+          />
+          <Ruler width={laneWidth} grid={grid} window={view} onSeek={props.onSeek} />
+        </div>
+      </div>
+      <div className="extraction-lanes" ref={scrollRef} role="list" aria-label="Tracks">
+        <div
+          className={laneClass(unassigned.laneId, "unassigned")}
+          role="listitem"
+          aria-label={`Unassigned, ${unassigned.notes.length} notes`}
+          data-lane-id={unassigned.laneId}
+        >
+          <div className="extraction-lane-head">
+            <div className="extraction-lane-title">
+              <span className="extraction-swatch" style={{ background: unassigned.color }} />
+              <span className="extraction-track-name">Unassigned</span>
+              <span className="extraction-count">{unassigned.notes.length.toLocaleString()}</span>
+            </div>
+            <div className="extraction-lane-actions">
+              {laneButtons(unassigned.laneId, "Unassigned")}
+              <button
+                type="button"
+                className="extraction-lane-button"
+                aria-label="Return selection to Unassigned"
+                title="Return the selected notes here"
+                disabled={!props.hasSelection}
+                onClick={() => props.onSendSelection(null)}
+              >
+                ⤵
+              </button>
+            </div>
+          </div>
+          <LaneCanvas
+            width={laneWidth}
+            grid={grid}
+            window={view}
+            notes={unassigned.notes}
+            color={unassigned.color}
+          />
+        </div>
+        {tracks.map((track, index) => (
+          <div
+            key={track.id}
+            className={laneClass(track.id)}
+            style={{ "--track-color": track.color } as React.CSSProperties}
+            role="listitem"
+            aria-label={`${track.name}, ${trackLayers[index].notes.length} notes`}
+            aria-current={track.id === activeTrackId ? "true" : undefined}
+            data-lane-id={track.id}
+            onClick={() => props.onActivate(track.id)}
+          >
+            <div className="extraction-lane-head">
+              <div className="extraction-lane-title">
+                <button
+                  type="button"
+                  className="extraction-swatch"
+                  style={{ background: track.color }}
+                  aria-label={`Colour of ${track.name}`}
+                  title="Change colour"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    const bounds = event.currentTarget.getBoundingClientRect();
+                    setPalette({ trackId: track.id, x: bounds.left, y: bounds.bottom + 4 });
+                  }}
+                />
+                <TrackName track={track} onRename={(name) => props.onRename(track.id, name)} />
+                <span className="extraction-count">
+                  {trackLayers[index].notes.length.toLocaleString()}
+                </span>
+              </div>
+              {/* These act on their own track without changing the destination. */}
+              <div className="extraction-lane-actions" onClick={(event) => event.stopPropagation()}>
+                {laneButtons(track.id, track.name)}
+                <button
+                  type="button"
+                  className="extraction-lane-button"
+                  aria-label={`Move selection to ${track.name}`}
+                  title="Move the selected notes here"
+                  disabled={!props.hasSelection}
+                  onClick={() => props.onSendSelection(track.id)}
+                >
+                  ⤵
+                </button>
+                <span className="extraction-lane-spacer" />
+                <button
+                  type="button"
+                  className="extraction-lane-button"
+                  aria-label={`Move ${track.name} up`}
+                  title="Move up"
+                  disabled={index === 0}
+                  onClick={() => props.onMove(track.id, -1)}
+                >
+                  ↑
+                </button>
+                <button
+                  type="button"
+                  className="extraction-lane-button"
+                  aria-label={`Move ${track.name} down`}
+                  title="Move down"
+                  disabled={index === tracks.length - 1}
+                  onClick={() => props.onMove(track.id, 1)}
+                >
+                  ↓
+                </button>
+                <button
+                  type="button"
+                  className="extraction-lane-button delete"
+                  aria-label={`Delete ${track.name}`}
+                  title="Delete; its notes return to Unassigned"
+                  onClick={() => props.onDelete(track.id)}
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+            <LaneCanvas
+              width={laneWidth}
+              grid={grid}
+              window={view}
+              notes={trackLayers[index].notes}
+              color={track.color}
+            />
+          </div>
+        ))}
+        {tracks.length === 0 ? (
+          <p className="extraction-empty">
+            No destination tracks yet. Press <kbd>N</kbd> to create one, select notes below, then
+            press <kbd>X</kbd> to move them there.
+          </p>
+        ) : null}
+      </div>
+      {palette ? (
+        <div className="extraction-palette-backdrop" onPointerDown={() => setPalette(null)}>
+          <div
+            className="extraction-palette"
+            role="group"
+            aria-label="Track colours"
+            style={{ left: palette.x, top: palette.y }}
+            onPointerDown={(event) => event.stopPropagation()}
+          >
+            {TRACK_COLORS.map((color) => (
+              <button
+                key={color}
+                type="button"
+                style={{ background: color }}
+                aria-label={`Colour ${color}`}
+                onClick={() => {
+                  props.onRecolor(palette.trackId, color);
+                  setPalette(null);
+                }}
+              />
+            ))}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+});

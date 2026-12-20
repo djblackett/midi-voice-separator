@@ -137,6 +137,41 @@ export function resolvePlaybackNotes(
   }
 }
 
+/**
+ * The note groups that decide what is heard, for telling whether playback has to
+ * be rescheduled. Moving a note between two audible lanes changes only its
+ * timbre, so an unsilenced mix is the one group of all notes: extracting while
+ * listening never interrupts the music, and a moved note takes its new timbre
+ * the next time playback starts.
+ */
+export function audibleNoteGroups(
+  mode: ListeningMode,
+  allNotes: readonly MidiNote[],
+  partition: PartitionedNotes,
+  tracks: readonly DestinationTrack[],
+  activeTrackId: string | null,
+  silenced: ReadonlySet<string>,
+): readonly (readonly MidiNote[])[] {
+  switch (mode) {
+    case "original":
+    case "selection":
+      return [allNotes];
+    case "unassigned":
+      return [partition.unassigned];
+    case "active":
+      return activeTrackId === null ? [] : [notesOfTrack(partition, activeTrackId)];
+    case "mix":
+      return silenced.size === 0
+        ? [allNotes]
+        : [
+            ...(silenced.has(UNASSIGNED_LANE_ID) ? [] : [partition.unassigned]),
+            ...tracks
+              .filter((track) => !silenced.has(track.id))
+              .map((track) => notesOfTrack(partition, track.id)),
+          ];
+  }
+}
+
 export type StepDirection = "earlier" | "later" | "higher" | "lower";
 
 function compareNotes(left: MidiNote, right: MidiNote): number {

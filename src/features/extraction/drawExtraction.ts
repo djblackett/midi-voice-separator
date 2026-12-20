@@ -1,0 +1,279 @@
+import { formatPitchName, type MidiNote } from "../../domain/midi/midiProject";
+import { PIANO_VIEW_GUTTER_WIDTH } from "../piano-roll/viewGeometry";
+import type { RollContents } from "./extractionView";
+import { tickToPixel, visibleGridLines, type MusicalGrid, type TimelineWindow } from "./timeline";
+
+export const ROLL_GUTTER = PIANO_VIEW_GUTTER_WIDTH;
+
+const BACKGROUND = "#0b1120";
+const BLACK_KEY_ROW = "#0e1628";
+const LANE_BACKGROUND = "#0d1526";
+const BAR_LINE = "#33415c";
+const BEAT_LINE = "#1b2740";
+const TEXT = "#94a3b8";
+const SELECTED_FILL = "#f8fafc";
+const BLACK_KEYS = new Set([1, 3, 6, 8, 10]);
+const FONT = "10px ui-sans-serif, system-ui, sans-serif";
+
+function isVisible(note: MidiNote, window: TimelineWindow): boolean {
+  return note.endTick >= window.startTick && note.startTick <= window.startTick + window.spanTicks;
+}
+
+function drawGridLines(
+  context: CanvasRenderingContext2D,
+  grid: MusicalGrid,
+  window: TimelineWindow,
+  left: number,
+  width: number,
+  height: number,
+): void {
+  for (const line of visibleGridLines(grid, window, width)) {
+    context.fillStyle = line.kind === "bar" ? BAR_LINE : BEAT_LINE;
+    context.fillRect(Math.round(left + tickToPixel(line.tick, window, width)), 0, 1, height);
+  }
+}
+
+export interface RollDrawing {
+  readonly width: number;
+  readonly height: number;
+  readonly grid: MusicalGrid;
+  readonly window: TimelineWindow;
+  readonly lowestPitch: number;
+  readonly highestPitch: number;
+  readonly contents: RollContents;
+  readonly selectedNoteIds: ReadonlySet<string>;
+}
+
+/** Same rectangles as the shared piano geometry, which hit testing uses. */
+export function drawRoll(context: CanvasRenderingContext2D, drawing: RollDrawing): void {
+  const { width, height, grid, window, lowestPitch, highestPitch, contents } = drawing;
+  const rollWidth = Math.max(1, width - ROLL_GUTTER);
+  const rowHeight = height / (highestPitch - lowestPitch + 1);
+
+  context.fillStyle = BACKGROUND;
+  context.fillRect(0, 0, width, height);
+  context.fillStyle = BLACK_KEY_ROW;
+  for (let pitch = lowestPitch; pitch <= highestPitch; pitch += 1) {
+    if (BLACK_KEYS.has(pitch % 12)) {
+      context.fillRect(ROLL_GUTTER, (highestPitch - pitch) * rowHeight, rollWidth, rowHeight);
+    }
+  }
+  drawGridLines(context, grid, window, ROLL_GUTTER, rollWidth, height);
+
+  context.save();
+  context.beginPath();
+  context.rect(ROLL_GUTTER, 0, rollWidth, height);
+  context.clip();
+  context.font = FONT;
+  context.textBaseline = "middle";
+
+  const noteHeight = Math.max(2, rowHeight - 2);
+  const drawNote = (note: MidiNote, outline: boolean, label: boolean) => {
+    const left = ROLL_GUTTER + tickToPixel(note.startTick, window, rollWidth);
+    const right = ROLL_GUTTER + tickToPixel(note.endTick, window, rollWidth);
+    const top = (highestPitch - note.pitch) * rowHeight + 1;
+    const noteWidth = Math.max(2, right - left);
+    context.fillRect(left, top, noteWidth, noteHeight);
+    // A darker leading edge keeps repeated and overlapping notes countable.
+    if (outline && noteWidth > 5) {
+      context.save();
+      context.fillStyle = "rgba(2, 6, 23, 0.55)";
+      context.fillRect(left, top, 1.5, noteHeight);
+      if (label) {
+        context.fillText(
+          formatPitchName(note.pitch),
+          Math.max(left, ROLL_GUTTER) + 4,
+          top + noteHeight / 2,
+        );
+      }
+      context.restore();
+    }
+  };
+
+  context.globalAlpha = 0.27;
+  for (const layer of contents.ghosts) {
+    context.fillStyle = layer.color;
+    for (const note of layer.notes) {
+      if (isVisible(note, window)) {
+        drawNote(note, false, false);
+      }
+    }
+  }
+
+  context.globalAlpha = 1;
+  const pixelsPerTick = rollWidth / window.spanTicks;
+  const canLabel = noteHeight >= 11;
+  const selected: MidiNote[] = [];
+  for (const layer of contents.layers) {
+    context.fillStyle = layer.color;
+    for (const note of layer.notes) {
+      if (!isVisible(note, window)) {
+        continue;
+      }
+      if (drawing.selectedNoteIds.has(note.id)) {
+        selected.push(note);
+      } else {
+        drawNote(note, true, canLabel && note.durationTicks * pixelsPerTick > 30);
+      }
+    }
+  }
+  // Selected notes last, so one can never hide under an unselected unison.
+  for (const note of selected) {
+    const left = ROLL_GUTTER + tickToPixel(note.startTick, window, rollWidth);
+    const noteWidth = Math.max(2, note.durationTicks * pixelsPerTick);
+    const top = (highestPitch - note.pitch) * rowHeight + 1;
+    context.fillStyle = "#f97316";
+    context.fillRect(left - 2, top - 2, noteWidth + 4, noteHeight + 4);
+    context.fillStyle = SELECTED_FILL;
+    drawNote(note, true, canLabel && noteWidth > 30);
+  }
+  context.restore();
+
+  context.fillStyle = "#111a2e";
+  context.fillRect(0, 0, ROLL_GUTTER, height);
+  context.font = FONT;
+  context.textBaseline = "middle";
+  context.textAlign = "right";
+  const labelEverySemitone = rowHeight >= 12;
+  for (let pitch = lowestPitch; pitch <= highestPitch; pitch += 1) {
+    const top = (highestPitch - pitch) * rowHeight;
+    if (pitch % 12 === 0) {
+      context.fillStyle = BAR_LINE;
+      context.fillRect(0, Math.round(top + rowHeight), ROLL_GUTTER, 1);
+    }
+    if (pitch % 12 === 0 || labelEverySemitone) {
+      context.fillStyle = pitch % 12 === 0 ? "#e2e8f0" : TEXT;
+      context.fillText(formatPitchName(pitch), ROLL_GUTTER - 8, top + rowHeight / 2);
+    }
+  }
+  context.textAlign = "left";
+  context.fillStyle = BAR_LINE;
+  context.fillRect(ROLL_GUTTER - 1, 0, 1, height);
+}
+
+/** Previews use the part's own register, so a narrow bass line still has a shape. */
+function previewPitchRange(notes: readonly MidiNote[]): { low: number; high: number } {
+  let low = 127;
+  let high = 0;
+  for (const note of notes) {
+    low = Math.min(low, note.pitch);
+    high = Math.max(high, note.pitch);
+  }
+  const padding = Math.max(1, Math.ceil((24 - (high - low)) / 2));
+  return { low: low - padding, high: high + padding };
+}
+
+export function drawLane(
+  context: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  grid: MusicalGrid,
+  window: TimelineWindow,
+  notes: readonly MidiNote[],
+  color: string,
+): void {
+  context.fillStyle = LANE_BACKGROUND;
+  context.fillRect(0, 0, width, height);
+  drawGridLines(context, grid, window, 0, width, height);
+  if (notes.length === 0) {
+    return;
+  }
+  const { low, high } = previewPitchRange(notes);
+  const inset = 3;
+  const rowHeight = (height - inset * 2) / (high - low + 1);
+  const noteHeight = Math.max(2, rowHeight);
+  context.fillStyle = color;
+  for (const note of notes) {
+    if (isVisible(note, window)) {
+      const left = tickToPixel(note.startTick, window, width);
+      const right = tickToPixel(note.endTick, window, width);
+      context.fillRect(
+        left,
+        inset + (high - note.pitch) * rowHeight,
+        Math.max(1, right - left - 0.5),
+        noteHeight,
+      );
+    }
+  }
+}
+
+export function drawRuler(
+  context: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  grid: MusicalGrid,
+  window: TimelineWindow,
+): void {
+  context.fillStyle = "#111a2e";
+  context.fillRect(0, 0, width, height);
+  context.font = FONT;
+  context.textBaseline = "middle";
+  const middle = height / 2;
+  for (const line of visibleGridLines(grid, window, width)) {
+    const x = Math.round(tickToPixel(line.tick, window, width));
+    const tall = line.label !== null;
+    context.fillStyle = line.kind === "bar" ? "#64748b" : BAR_LINE;
+    context.fillRect(x, tall ? middle : height - 5, 1, tall ? middle : 5);
+    if (line.label !== null) {
+      context.fillStyle = "#cbd5e1";
+      context.fillText(line.label, x + 4, middle + height / 4);
+    }
+  }
+
+  // Meter and tempo changes sit above the bar numbers, at their exact ticks.
+  let clearFrom = 0;
+  const visible = grid.marks.filter(
+    (mark) => mark.tick >= window.startTick && mark.tick <= window.startTick + window.spanTicks,
+  );
+  for (let index = 0; index < visible.length; index += 1) {
+    const { tick } = visible[index];
+    let label = visible[index].label;
+    while (visible[index + 1]?.tick === tick) {
+      index += 1;
+      label += `  ${visible[index].label}`;
+    }
+    const x = tickToPixel(tick, window, width);
+    if (x < clearFrom) {
+      continue;
+    }
+    context.fillStyle = "#fbbf24";
+    context.fillText(label, x + 4, height / 4);
+    clearFrom = x + context.measureText(label).width + 10;
+  }
+}
+
+/** The whole piece with the visible range picked out; doubles as the scrollbar. */
+export function drawOverview(
+  context: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  grid: MusicalGrid,
+  window: TimelineWindow,
+  layers: readonly { readonly color: string; readonly notes: readonly MidiNote[] }[],
+  lowestPitch: number,
+  highestPitch: number,
+): void {
+  const whole = { startTick: 0, spanTicks: grid.endTick };
+  const rowHeight = (height - 4) / (highestPitch - lowestPitch + 1);
+  context.fillStyle = "#070c18";
+  context.fillRect(0, 0, width, height);
+  for (const layer of layers) {
+    context.fillStyle = layer.color;
+    for (const note of layer.notes) {
+      context.fillRect(
+        tickToPixel(note.startTick, whole, width),
+        2 + (highestPitch - note.pitch) * rowHeight,
+        Math.max(0.75, (note.durationTicks / grid.endTick) * width),
+        Math.max(1, rowHeight),
+      );
+    }
+  }
+  const left = tickToPixel(window.startTick, whole, width);
+  const boxWidth = Math.max(3, (window.spanTicks / grid.endTick) * width);
+  context.fillStyle = "rgba(7, 12, 24, 0.62)";
+  context.fillRect(0, 0, left, height);
+  context.fillRect(left + boxWidth, 0, width - left - boxWidth, height);
+  context.strokeStyle = "#e2e8f0";
+  context.lineWidth = 1;
+  context.strokeRect(left + 0.5, 0.5, boxWidth - 1, height - 1);
+}

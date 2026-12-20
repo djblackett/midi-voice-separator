@@ -45,7 +45,44 @@ export type KeyboardCommandId =
   | "repairResizeEarlier"
   | "repairResizeLater"
   | "repairDelete"
-  | "saveSession";
+  | "saveSession"
+  | ExtractionCommandId;
+
+/** Commands of the part-extraction workspace, run by the workspace itself. */
+export type ExtractionCommandId =
+  | "extractSelection"
+  | "returnToUnassigned"
+  | "toggleRapidExtraction"
+  | "cycleVisibility"
+  | "newDestinationTrack"
+  | "newTrackFromSelection"
+  | "previousDestination"
+  | "nextDestination"
+  | "pickDestination1"
+  | "pickDestination2"
+  | "pickDestination3"
+  | "pickDestination4"
+  | "pickDestination5"
+  | "pickDestination6"
+  | "pickDestination7"
+  | "pickDestination8"
+  | "pickDestination9"
+  | "muteDestination"
+  | "soloDestination"
+  | "toggleExtractionPlayback"
+  | "selectAllVisible"
+  | "stepNoteEarlier"
+  | "stepNoteLater"
+  | "stepNoteHigher"
+  | "stepNoteLower"
+  | "extendNoteEarlier"
+  | "extendNoteLater"
+  | "extendNoteHigher"
+  | "extendNoteLower"
+  | "zoomTimeIn"
+  | "zoomTimeOut"
+  | "zoomTimeFit"
+  | "leaveSelectionOrRapid";
 
 /** A modifier of `undefined` means "don't care"; `true`/`false` must match. */
 export interface KeyChord {
@@ -77,6 +114,8 @@ export interface KeyboardContext {
   readonly repairMode?: boolean;
   /** Repair bindings require an authorized selected note. */
   readonly hasRepairSelection?: boolean;
+  /** The part-extraction workspace is open in place of the separation editor. */
+  readonly extractionOpen?: boolean;
 }
 
 /**
@@ -93,6 +132,7 @@ export const KEYBOARD_COMMAND_GROUPS = [
   "Note repair",
   "View",
   "Comparison",
+  "Part extraction",
 ] as const;
 
 export type KeyboardCommandGroup = (typeof KEYBOARD_COMMAND_GROUPS)[number];
@@ -230,6 +270,104 @@ const assignVoiceSpecs: CommandSpec[] = Array.from({ length: 9 }, (_, index) => 
   cheatsheetChord: index === 0 ? "1 ... 9" : undefined,
   hiddenInCheatsheet: index > 0,
 }));
+
+function extractionSpec(
+  id: ExtractionCommandId,
+  key: string,
+  label: string,
+  options: {
+    readonly shift?: boolean;
+    readonly ctrlOrMeta?: boolean;
+    readonly mutating?: boolean;
+    readonly repeatable?: boolean;
+  } = {},
+): CommandSpec {
+  return {
+    id,
+    chord: { key, ctrlOrMeta: options.ctrlOrMeta ?? false, alt: false, shift: options.shift },
+    label,
+    group: "Part extraction",
+    requiresProject: true,
+    requiresEditable: options.mutating ?? false,
+    mutating: options.mutating ?? false,
+    repeatable: options.repeatable,
+  };
+}
+
+const extractionSpecs: readonly CommandSpec[] = [
+  extractionSpec("extractSelection", "x", "Extract selection to the active destination", {
+    mutating: true,
+  }),
+  extractionSpec("returnToUnassigned", "u", "Return selection to unassigned", { mutating: true }),
+  extractionSpec("toggleRapidExtraction", "r", "Toggle rapid extraction"),
+  extractionSpec("cycleVisibility", "v", "Next visibility mode"),
+  extractionSpec("newDestinationTrack", "n", "New destination track", {
+    shift: false,
+    mutating: true,
+  }),
+  extractionSpec("newTrackFromSelection", "n", "New destination track from selection", {
+    shift: true,
+    mutating: true,
+  }),
+  extractionSpec("previousDestination", "[", "Previous destination track", { repeatable: true }),
+  extractionSpec("nextDestination", "]", "Next destination track", { repeatable: true }),
+  ...Array.from(
+    { length: 9 },
+    (_, index): CommandSpec => ({
+      ...extractionSpec(
+        `pickDestination${index + 1}` as ExtractionCommandId,
+        String(index + 1),
+        `Make track ${index + 1} the destination`,
+      ),
+      cheatsheetLabel: index === 0 ? "Make a track the destination" : undefined,
+      cheatsheetChord: index === 0 ? "1 ... 9" : undefined,
+      hiddenInCheatsheet: index > 0,
+    }),
+  ),
+  extractionSpec("muteDestination", "m", "Mute the destination track"),
+  extractionSpec("soloDestination", "s", "Solo the destination track"),
+  extractionSpec("toggleExtractionPlayback", " ", "Play or pause"),
+  extractionSpec("selectAllVisible", "a", "Select every selectable note shown", {
+    ctrlOrMeta: true,
+  }),
+  extractionSpec("stepNoteEarlier", "ArrowLeft", "Select the previous note", {
+    shift: false,
+    repeatable: true,
+  }),
+  extractionSpec("stepNoteLater", "ArrowRight", "Select the next note", {
+    shift: false,
+    repeatable: true,
+  }),
+  extractionSpec("stepNoteHigher", "ArrowUp", "Select the next higher sounding note", {
+    shift: false,
+    repeatable: true,
+  }),
+  extractionSpec("stepNoteLower", "ArrowDown", "Select the next lower sounding note", {
+    shift: false,
+    repeatable: true,
+  }),
+  extractionSpec("extendNoteEarlier", "ArrowLeft", "Extend selection to the previous note", {
+    shift: true,
+    repeatable: true,
+  }),
+  extractionSpec("extendNoteLater", "ArrowRight", "Extend selection to the next note", {
+    shift: true,
+    repeatable: true,
+  }),
+  extractionSpec("extendNoteHigher", "ArrowUp", "Extend selection to a higher sounding note", {
+    shift: true,
+    repeatable: true,
+  }),
+  extractionSpec("extendNoteLower", "ArrowDown", "Extend selection to a lower sounding note", {
+    shift: true,
+    repeatable: true,
+  }),
+  extractionSpec("zoomTimeIn", "=", "Zoom in on time", { repeatable: true }),
+  extractionSpec("zoomTimeIn", "+", "Zoom in on time", { repeatable: true }),
+  extractionSpec("zoomTimeOut", "-", "Zoom out on time", { repeatable: true }),
+  extractionSpec("zoomTimeFit", "0", "Show the whole piece"),
+  extractionSpec("leaveSelectionOrRapid", "Escape", "Clear selection, or leave rapid extraction"),
+];
 
 // Declared in priority order; the first matching, permitted spec wins.
 const COMMAND_SPECS: readonly CommandSpec[] = [
@@ -457,7 +595,25 @@ const COMMAND_SPECS: readonly CommandSpec[] = [
   },
   ...assignVoiceSpecs,
   ...repairSpecs,
+  ...extractionSpecs,
 ];
+
+const EXTRACTION_COMMAND_IDS: ReadonlySet<string> = new Set(extractionSpecs.map(({ id }) => id));
+
+export function isExtractionCommand(id: KeyboardCommandId): id is ExtractionCommandId {
+  return EXTRACTION_COMMAND_IDS.has(id);
+}
+
+const SHARED_GROUPS: ReadonlySet<KeyboardCommandGroup> = new Set(["Help", "Session", "Editing"]);
+
+/**
+ * The two workspaces are never open together, so they may give one key two
+ * meanings. Deciding by group means a new command cannot leak into the other
+ * workspace by omission.
+ */
+function belongsToOpenWorkspace(spec: CommandSpec, extractionOpen: boolean): boolean {
+  return SHARED_GROUPS.has(spec.group) || (spec.group === "Part extraction") === extractionOpen;
+}
 
 function matchesModifier(required: boolean | undefined, actual: boolean): boolean {
   return required === undefined || required === actual;
@@ -489,7 +645,11 @@ export function resolveKeyboardCommand(
   if (context.focusInEditableField) {
     return null;
   }
-  const spec = COMMAND_SPECS.find((candidate) => chordMatches(event, candidate.chord));
+  const spec = COMMAND_SPECS.find(
+    (candidate) =>
+      belongsToOpenWorkspace(candidate, context.extractionOpen ?? false) &&
+      chordMatches(event, candidate.chord),
+  );
   if (!spec) {
     return null;
   }
@@ -515,6 +675,11 @@ export type CommandAvailabilityContext = Omit<KeyboardContext, "focusInEditableF
 
 /** Why a command cannot run right now, or `null` when it can. */
 function permissionFailure(spec: CommandSpec, context: CommandAvailabilityContext): string | null {
+  if (!belongsToOpenWorkspace(spec, context.extractionOpen ?? false)) {
+    return context.extractionOpen
+      ? "Only in the separation editor"
+      : "Only in the part-extraction workspace";
+  }
   if (spec.requiresRepairMode && !context.repairMode) {
     return "Only in note repair mode";
   }

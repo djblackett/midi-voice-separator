@@ -1,0 +1,561 @@
+/* Part-extraction workspace. Fills the window exactly: panes scroll, the page
+   does not, so the ruler, tracks and piano roll stay on one time axis. */
+
+.extraction-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  font-size: 12px;
+  /* A drag that misses the roll must not select the labels around it. */
+  user-select: none;
+}
+
+.extraction-shell :is(input, .extraction-alert) {
+  user-select: text;
+}
+
+.extraction-header,
+.extraction-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  padding: 6px 10px;
+  background: #111827;
+  border-bottom: 1px solid #1f2937;
+}
+
+.extraction-header h1 {
+  margin: 0 4px;
+  font-size: 14px;
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 28ch;
+}
+
+.extraction-header-actions,
+.extraction-export {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.extraction-shell button,
+.extraction-shell select {
+  border: 1px solid #3b4a63;
+  border-radius: 4px;
+  background: #1f2937;
+  color: #e5e7eb;
+  font: inherit;
+  font-weight: 600;
+  padding: 4px 9px;
+  cursor: pointer;
+}
+
+.extraction-shell button:hover:not(:disabled) {
+  border-color: #94a3b8;
+}
+
+.extraction-shell button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.extraction-shell :is(button, select, input, [tabindex]):focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 1px;
+}
+
+.extraction-shell kbd {
+  padding: 0 4px;
+  border: 1px solid #475569;
+  border-radius: 3px;
+  background: #0b1120;
+  color: #cbd5e1;
+  font: inherit;
+  font-size: 10px;
+}
+
+.extraction-alerts:not(:empty) {
+  display: grid;
+}
+
+.extraction-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 5px 10px;
+  border-left: 4px solid #34d399;
+  background: #0f172a;
+  color: #cbd5e1;
+}
+
+.extraction-alert p {
+  margin: 0;
+}
+
+.extraction-alert.warning {
+  border-color: #fbbf24;
+}
+
+.extraction-alert.danger {
+  border-color: #fb7185;
+}
+
+.extraction-workspace {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.extraction-divider {
+  width: 1px;
+  align-self: stretch;
+  background: #334155;
+}
+
+.extraction-swatch {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.extraction-destination {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 220px;
+  padding: 3px 9px;
+  border: 1px solid var(--destination);
+  border-radius: 4px;
+  background: #0b1120;
+}
+
+.extraction-destination strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.extraction-destination-label {
+  color: #94a3b8;
+}
+
+/* Rapid extraction commits on every gesture, so it must be impossible to miss:
+   the button, the toolbar and the roll itself all change. */
+.extraction-workspace.rapid .extraction-toolbar {
+  background: color-mix(in srgb, var(--destination) 24%, #111827);
+}
+
+.extraction-shell .extraction-rapid[aria-pressed="true"] {
+  border-color: var(--destination);
+  background: var(--destination);
+  color: #0b1120;
+}
+
+.extraction-segments {
+  display: flex;
+}
+
+.extraction-shell .extraction-segments button {
+  border-radius: 0;
+  margin-left: -1px;
+}
+
+.extraction-shell .extraction-segments button:first-child {
+  border-radius: 4px 0 0 4px;
+  margin-left: 0;
+}
+
+.extraction-shell .extraction-segments button:last-child {
+  border-radius: 0 4px 4px 0;
+}
+
+.extraction-shell .extraction-segments button[aria-pressed="true"] {
+  position: relative;
+  border-color: #38bdf8;
+  background: #0c4a6e;
+}
+
+.extraction-position {
+  min-width: 118px;
+  color: #94a3b8;
+  font-variant-numeric: tabular-nums;
+}
+
+.extraction-position strong {
+  display: inline-block;
+  min-width: 4.5ch;
+  color: #f8fafc;
+}
+
+.extraction-export label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #cbd5e1;
+}
+
+.extraction-export-warning {
+  flex-basis: 100%;
+  margin: 0;
+  color: #fbbf24;
+  text-align: right;
+}
+
+.extraction-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  overflow: hidden;
+}
+
+.extraction-arrangement {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: #0b1120;
+}
+
+.extraction-strip {
+  display: flex;
+  flex: none;
+  border-bottom: 1px solid #334155;
+}
+
+.extraction-strip canvas {
+  display: block;
+}
+
+.extraction-strip-head {
+  flex: none;
+  width: 232px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 10px;
+  border-right: 1px solid #334155;
+  background: #111a2e;
+  color: #94a3b8;
+}
+
+.extraction-strip-head span,
+.extraction-pitch-controls span {
+  margin-right: auto;
+}
+
+.extraction-ruler {
+  cursor: pointer;
+}
+
+.extraction-overview {
+  cursor: grab;
+  touch-action: none;
+}
+
+.extraction-overview:active {
+  cursor: grabbing;
+}
+
+.extraction-lanes {
+  flex: 1;
+  min-height: 0;
+  /* Always present, so adding a track cannot change the time axis. */
+  overflow-y: scroll;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #475569 #0b1120;
+}
+
+.extraction-lane {
+  --track-color: #93a7c4;
+  display: flex;
+  height: 47px;
+  border-bottom: 1px solid #1f2937;
+  cursor: pointer;
+}
+
+.extraction-lane.unassigned {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-bottom-color: #475569;
+  cursor: default;
+}
+
+.extraction-lane canvas {
+  display: block;
+}
+
+.extraction-lane.silenced canvas {
+  opacity: 0.3;
+}
+
+.extraction-lane-head {
+  flex: none;
+  width: 232px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 8px 0 10px;
+  border-left: 4px solid transparent;
+  border-right: 1px solid #334155;
+  background: #111a2e;
+}
+
+.extraction-lane.active .extraction-lane-head {
+  border-left-color: var(--track-color);
+  background: color-mix(in srgb, var(--track-color) 26%, #111a2e);
+}
+
+.extraction-lane-title,
+.extraction-lane-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.extraction-lane-title button.extraction-swatch {
+  padding: 0;
+  border: 1px solid rgb(2 6 23 / 0.6);
+}
+
+.extraction-track-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 650;
+  color: #f1f5f9;
+}
+
+.extraction-shell .extraction-rename {
+  padding: 0 4px;
+  border-color: transparent;
+  background: none;
+  color: #94a3b8;
+  opacity: 0;
+}
+
+.extraction-lane:hover .extraction-rename,
+.extraction-rename:focus-visible {
+  opacity: 1;
+}
+
+.extraction-track-name-input {
+  flex: 1;
+  min-width: 0;
+  height: 18px;
+  padding: 0 4px;
+  border: 1px solid #38bdf8;
+  border-radius: 3px;
+  background: #0b1120;
+  color: #f8fafc;
+  font: inherit;
+}
+
+.extraction-count {
+  color: #94a3b8;
+  font-variant-numeric: tabular-nums;
+}
+
+.extraction-shell .extraction-lane-button {
+  min-width: 20px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 3px;
+  font-size: 10px;
+  line-height: 1;
+}
+
+.extraction-shell .extraction-lane-button.mute[aria-pressed="true"] {
+  border-color: #fb7185;
+  background: #9f1239;
+}
+
+.extraction-shell .extraction-lane-button.solo[aria-pressed="true"] {
+  border-color: #fbbf24;
+  background: #fbbf24;
+  color: #1c1917;
+}
+
+.extraction-shell .extraction-lane-button.delete:hover {
+  border-color: #fb7185;
+  color: #fda4af;
+}
+
+.extraction-lane-spacer {
+  flex: 1;
+}
+
+.extraction-empty {
+  margin: 0;
+  padding: 14px 18px 14px 250px;
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+.extraction-palette-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+}
+
+.extraction-palette {
+  position: fixed;
+  display: grid;
+  grid-template-columns: repeat(6, 22px);
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  background: #111827;
+}
+
+.extraction-shell .extraction-palette button {
+  height: 22px;
+  padding: 0;
+}
+
+.extraction-splitter {
+  background: #1f2937;
+  border-block: 1px solid #334155;
+  cursor: row-resize;
+  touch-action: none;
+}
+
+.extraction-splitter:hover,
+.extraction-splitter:focus-visible {
+  background: #38bdf8;
+}
+
+.extraction-roll-pane {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.extraction-tools {
+  flex: none;
+  width: 176px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  overflow-y: auto;
+  border-right: 1px solid #334155;
+  background: #111a2e;
+}
+
+.extraction-selection {
+  margin: 0;
+  color: #94a3b8;
+}
+
+.extraction-selection strong {
+  color: #f8fafc;
+}
+
+.extraction-shell .extraction-commit:not(:disabled) {
+  border-color: var(--destination);
+  background: color-mix(in srgb, var(--destination) 35%, #111827);
+}
+
+.extraction-commit span {
+  overflow-wrap: anywhere;
+}
+
+.extraction-pitch-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: auto;
+  color: #94a3b8;
+}
+
+.extraction-roll {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+}
+
+.extraction-roll-canvas {
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.extraction-roll.rapid::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 3px solid var(--destination);
+  pointer-events: none;
+}
+
+.extraction-marquee {
+  position: absolute;
+  border: 1px solid #f8fafc;
+  background: rgb(248 250 252 / 0.14);
+  pointer-events: none;
+}
+
+.extraction-roll.rapid .extraction-marquee {
+  border-color: var(--destination);
+  background: color-mix(in srgb, var(--destination) 25%, transparent);
+}
+
+.extraction-roll-empty {
+  position: absolute;
+  top: 40%;
+  left: 232px;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.extraction-playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background: #f8fafc;
+  box-shadow: 0 0 0 0.5px rgb(2 6 23 / 0.8);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.extraction-status {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 25px;
+  padding: 5px 10px;
+  border-top: 1px solid #1f2937;
+  background: #111827;
+  color: #cbd5e1;
+  font-variant-numeric: tabular-nums;
+}
+
+.extraction-hover {
+  flex: 1;
+  color: #94a3b8;
+  text-align: right;
+}

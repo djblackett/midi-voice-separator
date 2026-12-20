@@ -81,6 +81,11 @@ export function normalizeTrackName(name: string): string {
   return name.replace(/\s+/g, " ").trim().slice(0, MAX_TRACK_NAME_LENGTH);
 }
 
+/** The id the next `createTrack` command will use. */
+export function nextTrackId(state: ExtractionState): string {
+  return `track-${state.nextTrackNumber}`;
+}
+
 export function findTrack(state: ExtractionState, trackId: string | null): DestinationTrack | null {
   return state.tracks.find((track) => track.id === trackId) ?? null;
 }
@@ -118,7 +123,7 @@ export function applyExtractionCommand(
 ): ExtractionState {
   switch (command.kind) {
     case "createTrack": {
-      const id = `track-${state.nextTrackNumber}`;
+      const id = nextTrackId(state);
       const track: DestinationTrack = {
         id,
         name: normalizeTrackName(command.name ?? "") || `Track ${state.nextTrackNumber}`,

@@ -2,6 +2,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./app/App";
 import "./styles/global.css";
+import "./styles/extraction.css";
 
 async function startApplication() {
   // The WDIO bridge is initialized only for the dedicated native E2E build

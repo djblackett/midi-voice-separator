@@ -1,0 +1,1007 @@
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
+import type { ExtractionCommandId } from "../../app/keyboard/keyboardCommands";
+import { formatPitchName, type MidiNote, type MidiProject } from "../../domain/midi/midiProject";
+import { ownerOf } from "../../domain/midi/noteOwnership";
+import {
+  findTrack,
+  nextTrackId,
+  notesOfTrack,
+  partitionNotes,
+  type ExtractionCommand,
+  type ExtractionState,
+  type PartitionedNotes,
+} from "../../domain/midi/partExtraction";
+import { buildTempoMap, tickToSeconds } from "../../domain/midi/tempoMap";
+import { yToPitch } from "../piano-roll/coordinates";
+import {
+  defaultPitchViewportWindow,
+  panPitchBy,
+  panPitchToReveal,
+  visiblePitchRange,
+  zoomPitchAt,
+  type PitchRange,
+} from "../piano-roll/pitchViewportWindow";
+import { formatPlaybackTime } from "../playback/formatPlaybackTime";
+import type { Instrument } from "../playback/playbackEngine";
+import { FULL_VOICE_MIX, type PlaybackScope } from "../playback/scheduledNotes";
+import { usePlaybackEngine, type PlaybackSource } from "../playback/usePlaybackEngine";
+import { ArrangementPane } from "./ArrangementPane";
+import { ROLL_GUTTER } from "./drawExtraction";
+import { ExtractionRoll } from "./ExtractionRoll";
+import {
+  UNASSIGNED_LANE_ID,
+  VISIBILITY_MODES,
+  type ExtractionWorkspaceSettings,
+} from "./extractionSettings";
+import {
+  applySelectionGesture,
+  audibleNoteGroups,
+  LISTENING_MODES,
+  resolvePlaybackNotes,
+  resolveRollContents,
+  silencedLanes,
+  stepNote,
+  UNASSIGNED_COLOR,
+  type ListeningMode,
+  type SelectionGesture,
+  type StepDirection,
+} from "./extractionView";
+import {
+  buildMusicalGrid,
+  clampWindow,
+  formatMusicalPosition,
+  openingWindow,
+  revealInWindow,
+  tickToPixel,
+  zoomWindow,
+  type TimelineWindow,
+} from "./timeline";
+import { useElementSize } from "./useCanvas";
+
+/** Track headers above; the roll's tool panel plus its pitch gutter below. */
+const HEAD_WIDTH = 232;
+const WHEEL_ZOOM = 1.2;
+const BUTTON_ZOOM = 1.6;
+const MIN_ARRANGEMENT = 110;
+const MIN_ROLL = 150;
+
+const EVERYTHING: PlaybackScope = { type: "all" };
+const NO_PRESENTATION_KEYS: ReadonlyMap<string, string> = new Map();
+const NO_IDS: ReadonlySet<string> = new Set();
+
+interface ExtractionWorkspaceProps {
+  readonly project: MidiProject;
+  readonly extraction: ExtractionState;
+  readonly settings: ExtractionWorkspaceSettings;
+  readonly onSettingsChange: (change: Partial<ExtractionWorkspaceSettings>) => void;
+  readonly dispatch: (command: ExtractionCommand) => void;
+  readonly instrument: Instrument;
+  readonly onInstrumentChange: (instrument: Instrument) => void;
+  readonly isExporting: boolean;
+  readonly onExport: () => void;
+  /** The app's keyboard handler and palette run commands through this. */
+  readonly commandRef: RefObject<((command: ExtractionCommandId) => void) | null>;
+}
+
+function plural(count: number, noun: string): string {
+  return `${count.toLocaleString()} ${noun}${count === 1 ? "" : "s"}`;
+}
+
+function idsOf(notes: readonly MidiNote[]): string[] {
+  return notes.map((note) => note.id);
+}
+
+/** A stable number per object, so playback can tell when a note group changed. */
+function useIdentityKeys(): (value: object) => number {
+  const keys = useRef(new WeakMap<object, number>());
+  const next = useRef(1);
+  return useCallback((value) => {
+    const known = keys.current.get(value);
+    if (known !== undefined) {
+      return known;
+    }
+    keys.current.set(value, next.current);
+    return next.current++;
+  }, []);
+}
+
+export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
+  const { project, extraction, settings, onSettingsChange, dispatch, commandRef } = props;
+  const { tracks } = extraction;
+  const { ppq } = project;
+  const activeTrack = findTrack(extraction, settings.activeTrackId);
+  const activeTrackId = activeTrack?.id ?? null;
+
+  const previousPartition = useRef<PartitionedNotes | null>(null);
+  const partition = useMemo(
+    () => partitionNotes(project.notes, extraction, previousPartition.current),
+    [project.notes, extraction],
+  );
+  previousPartition.current = partition;
+
+  const grid = useMemo(
+    () =>
+      buildMusicalGrid({
+        ppq,
+        timeSignatures: project.timeSignatures,
+        tempoChanges: project.tempoChanges,
+        durationTicks: project.durationTicks,
+      }),
+    [ppq, project.timeSignatures, project.tempoChanges, project.durationTicks],
+  );
+  const tempoMap = useMemo(
+    () => buildTempoMap(project.tempoChanges, ppq),
+    [project.tempoChanges, ppq],
+  );
+  // From every note, so changing what is shown never moves the pitch axis.
+  const fullPitchSpan = useMemo<PitchRange>(() => {
+    let lowest = 127;
+    let highest = 0;
+    for (const { pitch } of project.notes) {
+      lowest = Math.min(lowest, pitch);
+      highest = Math.max(highest, pitch);
+    }
+    return lowest > highest
+      ? { lowestPitch: 48, highestPitch: 72 }
+      : { lowestPitch: Math.max(0, lowest - 2), highestPitch: Math.min(127, highest + 2) };
+  }, [project.notes]);
+
+  // --- View state: local, because none of it is the musician's work. ---
+  const [timeWindow, setTimeWindow] = useState<TimelineWindow>(() => openingWindow(grid));
+  const view = useMemo(
+    () => clampWindow(timeWindow, grid.endTick, ppq),
+    [timeWindow, grid.endTick, ppq],
+  );
+  const [pitchWindow, setPitchWindow] = useState(defaultPitchViewportWindow);
+  const { lowestPitch, highestPitch } = visiblePitchRange(fullPitchSpan, pitchWindow);
+  const [selection, setSelection] = useState(NO_IDS);
+  const [anchorId, setAnchorId] = useState<string | null>(null);
+  const [rapidRequested, setRapidRequested] = useState(false);
+  const rapid = rapidRequested && activeTrack !== null;
+  const [status, setStatus] = useState("");
+  const [listening, setListening] = useState<ListeningMode>("mix");
+  const [soloed, setSoloed] = useState(NO_IDS);
+  const gestureActive = useRef(false);
+  const hoverRef = useRef<HTMLSpanElement>(null);
+
+  const contents = useMemo(
+    () => resolveRollContents(settings.visibility, partition, tracks, activeTrackId),
+    [settings.visibility, partition, tracks, activeTrackId],
+  );
+  // A selected note that stops being selectable is no longer selected, whether
+  // it was extracted, hidden by the visibility mode or removed by undo.
+  const selectedNotes = useMemo(
+    () =>
+      selection.size === 0 ? [] : contents.selectable.filter((note) => selection.has(note.id)),
+    [contents, selection],
+  );
+  const selectedNoteIds = useMemo(
+    () => (selectedNotes.length === 0 ? NO_IDS : new Set(idsOf(selectedNotes))),
+    [selectedNotes],
+  );
+
+  // --- Playback ---
+  const muted = useMemo(() => new Set(settings.mutedLaneIds), [settings.mutedLaneIds]);
+  const silenced = useMemo(
+    () => silencedLanes([UNASSIGNED_LANE_ID, ...tracks.map(({ id }) => id)], muted, soloed),
+    [tracks, muted, soloed],
+  );
+  const keyOf = useIdentityKeys();
+  const playbackSource = useMemo<PlaybackSource>(() => {
+    // The transport reschedules its notes only when `sourceId` changes, so it
+    // must change exactly when the set of sounding notes does.
+    const groups = audibleNoteGroups(
+      listening,
+      project.notes,
+      partition,
+      tracks,
+      activeTrackId,
+      silenced,
+    );
+    const keys = listening === "selection" ? [selectedNoteIds] : groups;
+    return {
+      sourceId: [listening, ...keys.map(keyOf)].join(":"),
+      lineageId: project.fileName,
+      notes: resolvePlaybackNotes(
+        listening,
+        project.notes,
+        partition,
+        tracks,
+        activeTrackId,
+        selectedNoteIds,
+        silenced,
+      ),
+      ppq,
+      tempoChanges: project.tempoChanges,
+      durationTicks: project.durationTicks,
+      mix: FULL_VOICE_MIX,
+      scope: EVERYTHING,
+      presentationKeyByVoiceId: NO_PRESENTATION_KEYS,
+      loop: null,
+    };
+  }, [listening, project, partition, tracks, activeTrackId, selectedNoteIds, silenced, ppq, keyOf]);
+  const playback = usePlaybackEngine(playbackSource, props.instrument);
+  const { currentTick, isPlaying } = playback;
+  // `play` starts from the transport's current tick, which a seek only sets on
+  // the next render.
+  const playAfterSeek = useRef(false);
+  useEffect(() => {
+    if (playAfterSeek.current) {
+      playAfterSeek.current = false;
+      playback.play();
+    }
+  });
+
+  function togglePlayback() {
+    if (isPlaying) {
+      playback.pause();
+      return;
+    }
+    if (playbackSource.notes.length === 0) {
+      setStatus(
+        listening === "selection"
+          ? "Select some notes to hear them"
+          : listening === "active" && activeTrack === null
+            ? "Choose a destination track to hear it"
+            : "Nothing to play in this listening mode",
+      );
+      return;
+    }
+    if (listening === "selection") {
+      // The playhead is usually elsewhere, so a selection plays from its start.
+      playback.seek(
+        selectedNotes.reduce((start, note) => Math.min(start, note.startTick), Infinity),
+      );
+      playAfterSeek.current = true;
+      setStatus("");
+      return;
+    }
+    playback.play();
+  }
+
+  // Turn the page only as the playhead crosses the right edge: never while the
+  // user drags, and not after they have scrolled elsewhere to keep working.
+  const lastTick = useRef(0);
+  useEffect(() => {
+    const previous = lastTick.current;
+    lastTick.current = currentTick;
+    const end = view.startTick + view.spanTicks;
+    if (isPlaying && !gestureActive.current && previous <= end && currentTick > end) {
+      setTimeWindow({ ...view, startTick: currentTick - view.spanTicks * 0.05 });
+    }
+  }, [currentTick, isPlaying, view]);
+
+  // --- Layout ---
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const lanesRef = useRef<HTMLDivElement>(null);
+  const rollRef = useRef<HTMLDivElement>(null);
+  const body = useElementSize(bodyRef);
+  const lanes = useElementSize(lanesRef);
+  const rollPane = useElementSize(rollRef);
+  // One content width for every row. The lanes' scrollbar takes space from
+  // their client width, and the roll leaves the same space empty.
+  const timeWidth = Math.max(1, lanes.width - HEAD_WIDTH);
+  const [draftHeight, setDraftHeight] = useState<number | null>(null);
+  const clampHeight = (height: number) =>
+    Math.max(MIN_ARRANGEMENT, Math.min(body.height - MIN_ROLL, height));
+  const arrangementHeight = clampHeight(draftHeight ?? settings.arrangementHeight);
+
+  // --- Navigation ---
+  const updateTime = useCallback(
+    (change: (current: TimelineWindow) => TimelineWindow) =>
+      setTimeWindow((current) =>
+        clampWindow(change(clampWindow(current, grid.endTick, ppq)), grid.endTick, ppq),
+      ),
+    [grid.endTick, ppq],
+  );
+  const zoomTime = useCallback(
+    (factor: number, anchorTick?: number) =>
+      updateTime((current) =>
+        zoomWindow(
+          current,
+          factor,
+          anchorTick ?? current.startTick + current.spanTicks / 2,
+          grid.endTick,
+          ppq,
+        ),
+      ),
+    [updateTime, grid.endTick, ppq],
+  );
+  const centreTime = useCallback(
+    (tick: number) =>
+      updateTime((current) => ({ ...current, startTick: tick - current.spanTicks / 2 })),
+    [updateTime],
+  );
+  const fitTime = useCallback(
+    () => setTimeWindow({ startTick: 0, spanTicks: grid.endTick }),
+    [grid.endTick],
+  );
+
+  function panTime(pixels: number) {
+    updateTime((current) => ({
+      ...current,
+      startTick: current.startTick + (pixels / timeWidth) * current.spanTicks,
+    }));
+  }
+
+  function zoomTimeAtPointer(event: WheelEvent, left: number) {
+    const x = Math.max(0, event.clientX - left);
+    zoomTime(
+      event.deltaY < 0 ? WHEEL_ZOOM : 1 / WHEEL_ZOOM,
+      view.startTick + (x / timeWidth) * view.spanTicks,
+    );
+  }
+
+  function onArrangementWheel(event: WheelEvent) {
+    const { left } = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    if (event.ctrlKey || event.metaKey) {
+      event.preventDefault();
+      zoomTimeAtPointer(event, left + HEAD_WIDTH);
+    } else if (event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
+      event.preventDefault();
+      panTime(event.deltaX !== 0 ? event.deltaX : event.deltaY);
+    }
+    // A plain wheel scrolls the track list natively.
+  }
+
+  function onRollWheel(event: WheelEvent, gutter: number) {
+    event.preventDefault();
+    const bounds = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const delta = event.deltaY !== 0 ? event.deltaY : event.deltaX;
+    const zooming = event.ctrlKey || event.metaKey;
+    if (zooming && event.shiftKey) {
+      const anchorPitch = yToPitch(event.clientY - bounds.top, {
+        width: bounds.width,
+        height: bounds.height,
+        startTick: 0,
+        endTick: 1,
+        lowestPitch,
+        highestPitch,
+      });
+      setPitchWindow((current) =>
+        zoomPitchAt(current, fullPitchSpan, delta < 0 ? WHEEL_ZOOM : 1 / WHEEL_ZOOM, anchorPitch),
+      );
+    } else if (zooming) {
+      zoomTimeAtPointer(event, bounds.left + gutter);
+    } else if (event.shiftKey) {
+      const semitones = -(delta / bounds.height) * (highestPitch - lowestPitch + 1);
+      setPitchWindow((current) =>
+        panPitchBy(
+          { ...current, panPitch: visiblePitchRange(fullPitchSpan, current).lowestPitch },
+          // Whole semitones: a smaller step would round away to nothing.
+          semitones < 0 ? Math.floor(semitones) : Math.ceil(semitones),
+        ),
+      );
+    } else {
+      panTime(event.deltaX !== 0 ? event.deltaX : event.deltaY);
+    }
+  }
+
+  function zoomPitch(factor: number) {
+    setPitchWindow((current) =>
+      zoomPitchAt(current, fullPitchSpan, factor, (lowestPitch + highestPitch) / 2),
+    );
+  }
+
+  // --- Extraction ---
+  function assign(noteIds: readonly string[], trackId: string | null) {
+    const name = trackId === null ? "Unassigned" : findTrack(extraction, trackId)?.name;
+    if (name === undefined) {
+      return;
+    }
+    const changed = noteIds.filter((id) => ownerOf(extraction.ownership, id) !== trackId);
+    if (changed.length === 0) {
+      setStatus(noteIds.length === 0 ? "Select some notes first" : `Already in ${name}`);
+      return;
+    }
+    dispatch({ kind: "assignNotes", noteIds: changed, trackId });
+    setSelection(NO_IDS);
+    setStatus(`Moved ${plural(changed.length, "note")} to ${name}`);
+  }
+
+  function extractSelection() {
+    if (activeTrack === null) {
+      setStatus("Choose a destination track first, or press N to create one");
+    } else {
+      assign(idsOf(selectedNotes), activeTrack.id);
+    }
+  }
+
+  function createTrack(fromSelection: boolean) {
+    if (fromSelection && selectedNotes.length === 0) {
+      setStatus("Select some notes first");
+      return;
+    }
+    dispatch({ kind: "createTrack", noteIds: fromSelection ? idsOf(selectedNotes) : [] });
+    onSettingsChange({ activeTrackId: nextTrackId(extraction) });
+    setSelection(NO_IDS);
+    setStatus(
+      fromSelection
+        ? `Created a track with ${plural(selectedNotes.length, "note")}`
+        : "Created a track; it is now the destination",
+    );
+  }
+
+  function toggleRapid() {
+    if (activeTrack === null) {
+      setStatus("Rapid extraction needs a destination track; press N to create one");
+      return;
+    }
+    setRapidRequested(!rapid);
+    setSelection(NO_IDS);
+    setStatus(
+      rapid
+        ? "Rapid extraction off"
+        : `Rapid extraction on: every gesture moves notes to ${activeTrack.name}`,
+    );
+  }
+
+  function onGesture(gesture: SelectionGesture) {
+    if (rapid && activeTrack) {
+      const free = gesture.noteIds.filter((id) => ownerOf(extraction.ownership, id) === null);
+      const taken = gesture.noteIds.length - free.length;
+      if (free.length > 0) {
+        dispatch({ kind: "assignNotes", noteIds: free, trackId: activeTrack.id });
+        setStatus(
+          `Moved ${plural(free.length, "note")} to ${activeTrack.name}` +
+            (taken > 0 ? `; ${taken} already extracted left in place` : ""),
+        );
+      } else if (taken > 0) {
+        setStatus("Already extracted: rapid extraction takes only unassigned notes");
+      }
+      return;
+    }
+    setSelection(applySelectionGesture(selectedNoteIds, gesture));
+    setAnchorId(gesture.noteIds[0] ?? null);
+    setStatus("");
+    if (gesture.noteIds.length === 1 && gesture.mode !== "remove") {
+      playback.audition(contents.selectable.filter(({ id }) => id === gesture.noteIds[0]));
+    }
+  }
+
+  function selectStep(direction: StepDirection, extend: boolean) {
+    if (rapid) {
+      setStatus("Leave rapid extraction to select notes");
+      return;
+    }
+    const anchor =
+      anchorId !== null && selectedNoteIds.has(anchorId)
+        ? anchorId
+        : (selectedNotes[0]?.id ?? null);
+    const note = stepNote(contents.selectable, anchor, direction, view.startTick);
+    if (!note) {
+      return;
+    }
+    setSelection(new Set(extend ? [...selectedNoteIds, note.id] : [note.id]));
+    setAnchorId(note.id);
+    setTimeWindow(revealInWindow(view, note.startTick, note.endTick, grid.endTick, ppq));
+    if (note.pitch < lowestPitch || note.pitch > highestPitch) {
+      setPitchWindow((current) =>
+        panPitchToReveal(current, fullPitchSpan, {
+          lowestPitch: note.pitch,
+          highestPitch: note.pitch,
+        }),
+      );
+    }
+    playback.audition([note]);
+  }
+
+  function activate(trackId: string) {
+    const track = findTrack(extraction, trackId);
+    if (track && trackId !== activeTrackId) {
+      onSettingsChange({ activeTrackId: trackId });
+      setStatus(`Destination: ${track.name}`);
+    }
+  }
+
+  function stepDestination(offset: -1 | 1) {
+    if (tracks.length === 0) {
+      return;
+    }
+    const index = tracks.findIndex(({ id }) => id === activeTrackId);
+    const start = index < 0 && offset < 0 ? 0 : index;
+    activate(tracks[(start + offset + tracks.length) % tracks.length].id);
+  }
+
+  function toggleMute(laneId: string) {
+    const known = settings.mutedLaneIds.filter(
+      (id) => id === UNASSIGNED_LANE_ID || findTrack(extraction, id) !== null,
+    );
+    onSettingsChange({
+      mutedLaneIds: known.includes(laneId)
+        ? known.filter((id) => id !== laneId)
+        : [...known, laneId],
+    });
+    // Mute and solo shape the mix, so using one means wanting to hear it.
+    setListening("mix");
+  }
+
+  function toggleSolo(laneId: string) {
+    setSoloed((current) => applySelectionGesture(current, { noteIds: [laneId], mode: "toggle" }));
+    setListening("mix");
+  }
+
+  function deleteTrack(trackId: string) {
+    const track = findTrack(extraction, trackId);
+    if (!track) {
+      return;
+    }
+    const count = notesOfTrack(partition, trackId).length;
+    dispatch({ kind: "deleteTrack", trackId });
+    // Otherwise a solo on a track that is gone would silence everything.
+    setSoloed((current) => applySelectionGesture(current, { noteIds: [trackId], mode: "remove" }));
+    setStatus(
+      `Deleted ${track.name}` +
+        (count > 0 ? `; ${plural(count, "note")} returned to Unassigned` : ""),
+    );
+  }
+
+  function runCommand(command: ExtractionCommandId): void {
+    switch (command) {
+      case "extractSelection":
+        return extractSelection();
+      case "returnToUnassigned":
+        return assign(idsOf(selectedNotes), null);
+      case "toggleRapidExtraction":
+        return toggleRapid();
+      case "cycleVisibility": {
+        const index = VISIBILITY_MODES.findIndex(({ id }) => id === settings.visibility);
+        const next = VISIBILITY_MODES[(index + 1) % VISIBILITY_MODES.length];
+        onSettingsChange({ visibility: next.id });
+        return setStatus(`Showing: ${next.label}`);
+      }
+      case "newDestinationTrack":
+        return createTrack(false);
+      case "newTrackFromSelection":
+        return createTrack(true);
+      case "previousDestination":
+        return stepDestination(-1);
+      case "nextDestination":
+        return stepDestination(1);
+      case "muteDestination":
+        return activeTrackId === null ? undefined : toggleMute(activeTrackId);
+      case "soloDestination":
+        return activeTrackId === null ? undefined : toggleSolo(activeTrackId);
+      case "toggleExtractionPlayback":
+        return togglePlayback();
+      case "selectAllVisible":
+        // Rapid mode moves notes only through a gesture on the roll.
+        return rapid
+          ? setStatus("Leave rapid extraction to select notes")
+          : setSelection(new Set(idsOf(contents.selectable)));
+      case "stepNoteEarlier":
+        return selectStep("earlier", false);
+      case "stepNoteLater":
+        return selectStep("later", false);
+      case "stepNoteHigher":
+        return selectStep("higher", false);
+      case "stepNoteLower":
+        return selectStep("lower", false);
+      case "extendNoteEarlier":
+        return selectStep("earlier", true);
+      case "extendNoteLater":
+        return selectStep("later", true);
+      case "extendNoteHigher":
+        return selectStep("higher", true);
+      case "extendNoteLower":
+        return selectStep("lower", true);
+      case "zoomTimeIn":
+        return zoomTime(BUTTON_ZOOM);
+      case "zoomTimeOut":
+        return zoomTime(1 / BUTTON_ZOOM);
+      case "zoomTimeFit":
+        return fitTime();
+      case "leaveSelectionOrRapid":
+        if (selectedNotes.length > 0) {
+          setSelection(NO_IDS);
+        } else if (rapid) {
+          toggleRapid();
+        }
+        return;
+      default: {
+        const track = tracks[Number(command.slice("pickDestination".length)) - 1];
+        return track ? activate(track.id) : undefined;
+      }
+    }
+  }
+
+  function describeHover(note: MidiNote | null) {
+    if (!hoverRef.current) {
+      return;
+    }
+    hoverRef.current.textContent =
+      note === null
+        ? ""
+        : [
+            formatPitchName(note.pitch),
+            `bar ${formatMusicalPosition(grid, note.startTick)}`,
+            `${(note.durationTicks / ppq).toFixed(2)} quarter notes`,
+            `velocity ${note.velocity}`,
+            `channel ${note.channel + 1}`,
+            findTrack(extraction, ownerOf(extraction.ownership, note.id))?.name ?? "Unassigned",
+          ].join(" · ");
+  }
+
+  // The panes are memoised and playback re-renders this component many times a
+  // second, so they get handlers with a fixed identity that always run the code
+  // of the latest render.
+  const latest = useRef({
+    runCommand,
+    onGesture,
+    onRollWheel,
+    onArrangementWheel,
+    toggleMute,
+    toggleSolo,
+    deleteTrack,
+    activate,
+    describeHover,
+    sendSelection: (trackId: string | null) => assign(idsOf(selectedNotes), trackId),
+    seek: playback.seek,
+  });
+  latest.current = {
+    runCommand,
+    onGesture,
+    onRollWheel,
+    onArrangementWheel,
+    toggleMute,
+    toggleSolo,
+    deleteTrack,
+    activate,
+    describeHover,
+    sendSelection: (trackId) => assign(idsOf(selectedNotes), trackId),
+    seek: playback.seek,
+  };
+  const stable = useMemo(
+    () => ({
+      onGesture: (gesture: SelectionGesture) => latest.current.onGesture(gesture),
+      onRollWheel: (event: WheelEvent, gutter: number) => latest.current.onRollWheel(event, gutter),
+      onArrangementWheel: (event: WheelEvent) => latest.current.onArrangementWheel(event),
+      onHover: (note: MidiNote | null) => latest.current.describeHover(note),
+      onGestureActive: (active: boolean) => {
+        gestureActive.current = active;
+      },
+      onSeek: (tick: number) => latest.current.seek(tick),
+      onActivate: (trackId: string) => latest.current.activate(trackId),
+      onToggleMute: (laneId: string) => latest.current.toggleMute(laneId),
+      onToggleSolo: (laneId: string) => latest.current.toggleSolo(laneId),
+      onDelete: (trackId: string) => latest.current.deleteTrack(trackId),
+      onSendSelection: (trackId: string | null) => latest.current.sendSelection(trackId),
+    }),
+    [],
+  );
+  const trackEdits = useMemo(
+    () => ({
+      onRename: (trackId: string, name: string) => dispatch({ kind: "renameTrack", trackId, name }),
+      onRecolor: (trackId: string, color: string) =>
+        dispatch({ kind: "recolorTrack", trackId, color }),
+      onMove: (trackId: string, direction: -1 | 1) =>
+        dispatch({ kind: "moveTrack", trackId, direction }),
+    }),
+    [dispatch],
+  );
+
+  useEffect(() => {
+    commandRef.current = (command) => latest.current.runCommand(command);
+    return () => {
+      commandRef.current = null;
+    };
+  }, [commandRef]);
+
+  const unassignedLayer = useMemo(
+    () => ({
+      laneId: UNASSIGNED_LANE_ID,
+      color: UNASSIGNED_COLOR,
+      notes: partition.unassigned,
+    }),
+    [partition.unassigned],
+  );
+  const trackLayers = useMemo(
+    () =>
+      tracks.map((track) => ({
+        laneId: track.id,
+        color: track.color,
+        notes: notesOfTrack(partition, track.id),
+      })),
+    [tracks, partition],
+  );
+  const timeControls = useMemo<ReactNode>(
+    () => (
+      <>
+        <span>Time</span>
+        <button
+          type="button"
+          aria-label="Zoom out on time"
+          title="Zoom out (-)"
+          onClick={() => zoomTime(1 / BUTTON_ZOOM)}
+        >
+          −
+        </button>
+        <button
+          type="button"
+          aria-label="Zoom in on time"
+          title="Zoom in (=)"
+          onClick={() => zoomTime(BUTTON_ZOOM)}
+        >
+          +
+        </button>
+        <button type="button" title="Show the whole piece (0)" onClick={fitTime}>
+          Fit
+        </button>
+      </>
+    ),
+    [zoomTime, fitTime],
+  );
+
+  const playheadX = tickToPixel(currentTick, view, timeWidth);
+  const extractedCount = project.notes.length - partition.unassigned.length;
+  const extractedPercent =
+    project.notes.length === 0 ? 0 : Math.floor((extractedCount / project.notes.length) * 100);
+
+  return (
+    <section
+      className={rapid ? "extraction-workspace rapid" : "extraction-workspace"}
+      style={{ "--destination": activeTrack?.color ?? "#475569" } as React.CSSProperties}
+      aria-label="Part extraction workspace"
+    >
+      <div className="extraction-toolbar">
+        <button
+          type="button"
+          className="extraction-rapid"
+          aria-pressed={rapid}
+          title="Every completed click or marquee moves unassigned notes to the destination (R)"
+          onClick={toggleRapid}
+        >
+          {rapid ? "Rapid extraction on" : "Rapid extraction"}
+        </button>
+        <div className="extraction-destination" data-testid="destination">
+          <span className="extraction-destination-label">Destination</span>
+          <span className="extraction-swatch" style={{ background: "var(--destination)" }} />
+          <strong>{activeTrack?.name ?? "none"}</strong>
+        </div>
+        <button type="button" title="New destination track (N)" onClick={() => createTrack(false)}>
+          + Track
+        </button>
+        <span className="extraction-divider" />
+        <div className="extraction-segments" role="group" aria-label="Visible notes">
+          {VISIBILITY_MODES.map((mode) => (
+            <button
+              key={mode.id}
+              type="button"
+              aria-pressed={settings.visibility === mode.id}
+              title={`${mode.hint} (V cycles)`}
+              onClick={() => onSettingsChange({ visibility: mode.id })}
+            >
+              {mode.label}
+            </button>
+          ))}
+        </div>
+        <span className="extraction-divider" />
+        <button type="button" title="Play or pause (Space)" onClick={togglePlayback}>
+          {isPlaying ? "Pause" : "Play"}
+        </button>
+        <button type="button" title="Stop and return to the start" onClick={playback.stop}>
+          Stop
+        </button>
+        <select
+          aria-label="Listen to"
+          value={listening}
+          onChange={(event) => setListening(event.target.value as ListeningMode)}
+        >
+          {LISTENING_MODES.map((mode) => (
+            <option key={mode.id} value={mode.id}>
+              {mode.label}
+            </option>
+          ))}
+        </select>
+        <select
+          aria-label="Playback sound"
+          value={props.instrument}
+          onChange={(event) => props.onInstrumentChange(event.target.value as Instrument)}
+        >
+          <option value="chiptune">Chiptune</option>
+          <option value="piano">Piano</option>
+        </select>
+        <span className="extraction-position" data-testid="position">
+          <strong>{formatMusicalPosition(grid, currentTick)}</strong>{" "}
+          {formatPlaybackTime(tickToSeconds(tempoMap, currentTick))} /{" "}
+          {formatPlaybackTime(tickToSeconds(tempoMap, project.durationTicks))}
+        </span>
+        <span className="extraction-export">
+          <label>
+            <input
+              type="checkbox"
+              checked={settings.exportUnassigned}
+              onChange={(event) => onSettingsChange({ exportUnassigned: event.target.checked })}
+            />
+            Include unassigned
+          </label>
+          <button
+            type="button"
+            disabled={
+              props.isExporting ||
+              project.notes.length === 0 ||
+              (!settings.exportUnassigned && extractedCount === 0)
+            }
+            onClick={props.onExport}
+          >
+            {props.isExporting ? "Exporting…" : "Export parts"}
+          </button>
+        </span>
+        {!settings.exportUnassigned && partition.unassigned.length > 0 ? (
+          <p className="extraction-export-warning">
+            Export will leave out {plural(partition.unassigned.length, "unassigned note")}.
+          </p>
+        ) : null}
+      </div>
+
+      <div
+        className="extraction-body"
+        ref={bodyRef}
+        style={{ gridTemplateRows: `${arrangementHeight}px 8px minmax(0, 1fr)` }}
+      >
+        <ArrangementPane
+          scrollRef={lanesRef}
+          laneWidth={timeWidth}
+          grid={grid}
+          window={view}
+          unassigned={unassignedLayer}
+          trackLayers={trackLayers}
+          tracks={tracks}
+          activeTrackId={activeTrackId}
+          silenced={silenced}
+          muted={muted}
+          soloed={soloed}
+          hasSelection={selectedNotes.length > 0}
+          lowestPitch={fullPitchSpan.lowestPitch}
+          highestPitch={fullPitchSpan.highestPitch}
+          timeControls={timeControls}
+          onSeek={stable.onSeek}
+          onCenter={centreTime}
+          onWheel={stable.onArrangementWheel}
+          onActivate={stable.onActivate}
+          onToggleMute={stable.onToggleMute}
+          onToggleSolo={stable.onToggleSolo}
+          onRename={trackEdits.onRename}
+          onRecolor={trackEdits.onRecolor}
+          onMove={trackEdits.onMove}
+          onDelete={stable.onDelete}
+          onSendSelection={stable.onSendSelection}
+        />
+        <div
+          className="extraction-splitter"
+          role="separator"
+          aria-orientation="horizontal"
+          aria-label="Resize the arrangement and piano roll"
+          aria-valuenow={Math.round(arrangementHeight)}
+          aria-valuemin={MIN_ARRANGEMENT}
+          aria-valuemax={Math.max(MIN_ARRANGEMENT, body.height - MIN_ROLL)}
+          tabIndex={0}
+          onPointerDown={(event) => {
+            event.currentTarget.setPointerCapture(event.pointerId);
+            setDraftHeight(arrangementHeight);
+          }}
+          onPointerMove={(event) => {
+            if (draftHeight !== null) {
+              setDraftHeight(event.clientY - (bodyRef.current?.getBoundingClientRect().top ?? 0));
+            }
+          }}
+          onLostPointerCapture={() => {
+            onSettingsChange({ arrangementHeight });
+            setDraftHeight(null);
+          }}
+          onKeyDown={(event) => {
+            const change = event.key === "ArrowUp" ? -24 : event.key === "ArrowDown" ? 24 : 0;
+            if (change !== 0) {
+              event.preventDefault();
+              event.stopPropagation();
+              onSettingsChange({ arrangementHeight: clampHeight(arrangementHeight + change) });
+            }
+          }}
+        />
+        <div className="extraction-roll-pane" ref={rollRef}>
+          <aside className="extraction-tools" aria-label="Selection">
+            <p className="extraction-selection" data-testid="selection">
+              <strong>{plural(selectedNotes.length, "note")}</strong> selected
+            </p>
+            <button
+              type="button"
+              className="extraction-commit"
+              disabled={selectedNotes.length === 0 || activeTrack === null}
+              title="Move the selected notes to the destination (X)"
+              onClick={extractSelection}
+            >
+              <span>Extract to {activeTrack?.name ?? "…"}</span> <kbd>X</kbd>
+            </button>
+            <button
+              type="button"
+              disabled={selectedNotes.length === 0}
+              title="Create a destination track from the selected notes (Shift+N)"
+              onClick={() => createTrack(true)}
+            >
+              New track from selection
+            </button>
+            <button
+              type="button"
+              disabled={selectedNotes.length === 0}
+              title="Return the selected notes to the unassigned collection (U)"
+              onClick={() => runCommand("returnToUnassigned")}
+            >
+              Return to unassigned <kbd>U</kbd>
+            </button>
+            <div className="extraction-pitch-controls">
+              <span>Pitch</span>
+              <button
+                type="button"
+                aria-label="Zoom out on pitch"
+                onClick={() => zoomPitch(1 / BUTTON_ZOOM)}
+              >
+                −
+              </button>
+              <button
+                type="button"
+                aria-label="Zoom in on pitch"
+                onClick={() => zoomPitch(BUTTON_ZOOM)}
+              >
+                +
+              </button>
+              <button type="button" onClick={() => setPitchWindow(defaultPitchViewportWindow())}>
+                Fit
+              </button>
+            </div>
+          </aside>
+          <ExtractionRoll
+            width={timeWidth + ROLL_GUTTER}
+            height={rollPane.height}
+            ppq={ppq}
+            grid={grid}
+            window={view}
+            lowestPitch={lowestPitch}
+            highestPitch={highestPitch}
+            contents={contents}
+            selectedNoteIds={selectedNoteIds}
+            rapid={rapid}
+            onGesture={stable.onGesture}
+            onWheel={stable.onRollWheel}
+            onHover={stable.onHover}
+            onGestureActive={stable.onGestureActive}
+          />
+          {contents.selectable.length === 0 ? (
+            <p className="extraction-roll-empty">
+              {settings.visibility === "active"
+                ? activeTrack
+                  ? `${activeTrack.name} has no notes yet.`
+                  : "Choose a destination track to inspect it."
+                : project.notes.length === 0
+                  ? "This file has no notes."
+                  : "Every note has been extracted."}
+            </p>
+          ) : null}
+        </div>
+        {playheadX >= 0 && playheadX <= timeWidth ? (
+          <div
+            className="extraction-playhead"
+            data-testid="playhead"
+            style={{ transform: `translateX(${HEAD_WIDTH + playheadX}px)` }}
+          />
+        ) : null}
+      </div>
+
+      <footer className="extraction-status">
+        <span role="status">{playback.blockedReason ?? status}</span>
+        <span ref={hoverRef} className="extraction-hover" />
+        <span data-testid="progress">
+          {extractedCount.toLocaleString()} of {project.notes.length.toLocaleString()} notes
+          extracted ({extractedPercent}%)
+        </span>
+      </footer>
+    </section>
+  );
+}

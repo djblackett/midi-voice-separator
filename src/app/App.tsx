@@ -1,9 +1,13 @@
 import { AnalysisLabPanel } from "../features/analysis-lab/AnalysisLabPanel";
 import { useAnalysisLab } from "../features/analysis-lab/useAnalysisLab";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { MidiNote, MidiProject } from "../domain/midi/midiProject";
 import { emptyNoteEdits } from "../domain/midi/noteEdits";
-import { EMPTY_EXTRACTION } from "../domain/midi/partExtraction";
+import {
+  buildPartsExport,
+  EMPTY_EXTRACTION,
+  type ExtractionCommand,
+} from "../domain/midi/partExtraction";
 import {
   formatMidiChannel,
   formatMidiWarningLocation,
@@ -203,8 +207,10 @@ import {
 import { resolveLinkedLaneTarget } from "./editor/laneViewportLink";
 import { projectVoiceMixAcrossSides } from "./editor/voiceMixProjection";
 import {
+  isExtractionCommand,
   resolveKeyboardCommand,
   type CommandAvailabilityContext,
+  type ExtractionCommandId,
   type KeyboardCommandId,
 } from "./keyboard/keyboardCommands";
 import { CommandPalette } from "../features/shortcuts/CommandPalette";
@@ -269,6 +275,7 @@ import {
   DEFAULT_EXTRACTION_WORKSPACE,
   type ExtractionWorkspaceSettings,
 } from "../features/extraction/extractionSettings";
+import { ExtractionWorkspace } from "../features/extraction/ExtractionWorkspace";
 import { usePlaybackEngine, type PlaybackSource } from "../features/playback/usePlaybackEngine";
 import {
   toLoopRegion,
@@ -430,6 +437,14 @@ export default function App() {
   const [extractionWorkspace, setExtractionWorkspace] = useState<ExtractionWorkspaceSettings>(
     DEFAULT_EXTRACTION_WORKSPACE,
   );
+  const changeExtractionWorkspace = useCallback(
+    (change: Partial<ExtractionWorkspaceSettings>) =>
+      setExtractionWorkspace((current) => ({ ...current, ...change })),
+    [],
+  );
+  /** Remounts the workspace, and so its selection and zoom, for another file. */
+  const [extractionWorkspaceKey, setExtractionWorkspaceKey] = useState(0);
+  const extractionCommandRef = useRef<((command: ExtractionCommandId) => void) | null>(null);
   const [namedSnapshots, setNamedSnapshots] = useState<NamedSnapshot[]>([]);
   const [snapshotNameDraft, setSnapshotNameDraft] = useState("");
   const [diffTargetId, setDiffTargetId] = useState("");
@@ -517,6 +532,16 @@ export default function App() {
   const displayedProject = useMemo(
     () => materializeEditorProject({ project, noteEdits, voiceOverrides, voiceOrder, voiceLabels }),
     [project, noteEdits, voiceOverrides, voiceOrder, voiceLabels],
+  );
+  // A comparison edits two documents side by side; extraction works on one.
+  const isExtractionOpen =
+    extractionWorkspace.isOpen && displayedProject !== null && compareState === null;
+  const dispatchExtraction = useCallback(
+    (command: ExtractionCommand) => {
+      dispatchEditorCommand({ kind: "extraction", command });
+      setExportResult(null);
+    },
+    [dispatchEditorCommand],
   );
   const [analysisLabOpen, setAnalysisLabOpen] = useState(false);
   const analysisLab = useAnalysisLab(
@@ -1185,8 +1210,10 @@ export default function App() {
       comparisonOpen: compareState !== null,
       repairMode: interactionMode === "repair" && pianoRollViewMode === "piano",
       hasRepairSelection: selectedNoteIds.size > 0,
+      extractionOpen: isExtractionOpen,
     }),
     [
+      isExtractionOpen,
       displayedProject,
       isCompareReadOnly,
       isReassigning,
@@ -1217,6 +1244,11 @@ export default function App() {
       // cancel the default is required here.
       event: { preventDefault: () => void },
     ) {
+      if (isExtractionCommand(command)) {
+        event.preventDefault();
+        extractionCommandRef.current?.(command);
+        return;
+      }
       switch (command) {
         case "toggleShortcutHelp":
           event.preventDefault();
@@ -1408,6 +1440,10 @@ export default function App() {
         target instanceof HTMLTextAreaElement ||
         target instanceof HTMLSelectElement ||
         (target instanceof HTMLElement && target.isContentEditable);
+      // Space presses a focused button; it must not also start playback.
+      if (event.key === " " && target instanceof HTMLButtonElement) {
+        return;
+      }
       const command = resolveKeyboardCommand(event, {
         focusInEditableField,
         ...commandAvailabilityContext,
@@ -1615,6 +1651,7 @@ export default function App() {
     setLoopRegion(session.preferences.loopRegion);
     setIsLoopEnabled(session.preferences.loopEnabled && session.preferences.loopRegion !== null);
     setExtractionWorkspace(session.preferences.extractionWorkspace);
+    setExtractionWorkspaceKey((key) => key + 1);
 
     setSelectedNoteIds(new Set());
     setSkippedReviewNoteIds(new Set());
@@ -1775,6 +1812,8 @@ export default function App() {
     setSoloVoiceId(null);
     setMonitorOverride(null);
     setInteractionMode("select");
+    changeExtractionWorkspace({ activeTrackId: null, mutedLaneIds: [] });
+    setExtractionWorkspaceKey((key) => key + 1);
     setPitchMarkers(buildDefaultPitchMarkers(importedProject.notes));
     // Cleared for the same reason the markers are rebuilt: a cascade
     // describes one piece's channels, registers and bars, and its target
@@ -1990,10 +2029,18 @@ export default function App() {
     }
   }
 
-  async function handleExport() {
+  async function handleExport(contents: "voices" | "parts" = "voices") {
     if (!displayedProject) {
       return;
     }
+    const exported =
+      contents === "parts"
+        ? buildPartsExport(
+            displayedProject,
+            editorDocument.extraction,
+            extractionWorkspace.exportUnassigned,
+          ).project
+        : displayedProject;
 
     const exportTarget = currentEditorRevision();
 
@@ -2002,7 +2049,7 @@ export default function App() {
     setExportResult(null);
 
     try {
-      const result = await selectAndExportMidi(displayedProject);
+      const result = await selectAndExportMidi(exported, contents);
       if (result && isExportVerificationCurrent(exportTarget, currentEditorRevision())) {
         setExportResult(createExportVerificationState(exportTarget, result));
       }
@@ -3494,6 +3541,128 @@ export default function App() {
     setSelectedNoteIds(new Set(noteIdsForVoice(displayedProject.notes, voiceId)));
   }
 
+  const keyboardOverlays = (
+    <>
+      {isShortcutHelpOpen ? (
+        <ShortcutCheatsheet
+          context={commandAvailabilityContext}
+          mac={IS_MAC_PLATFORM}
+          onClose={() => setIsShortcutHelpOpen(false)}
+        />
+      ) : null}
+      {isCommandPaletteOpen ? (
+        <CommandPalette
+          context={commandAvailabilityContext}
+          mac={IS_MAC_PLATFORM}
+          onRun={(command) => runKeyboardCommandRef.current(command)}
+          onClose={() => setIsCommandPaletteOpen(false)}
+        />
+      ) : null}
+    </>
+  );
+  const dropOverlay = isDragOver ? (
+    <div className="drop-overlay" role="status" aria-live="polite">
+      <p>Drop a .mid to import, or a .cvsproj to open a saved session</p>
+    </div>
+  ) : null;
+
+  if (isExtractionOpen) {
+    const sessionBusy = isSavingSession || isOpeningSession || isImporting || isExporting;
+    return (
+      <main className="extraction-shell">
+        {dropOverlay}
+        <header className="extraction-header">
+          <button type="button" onClick={() => changeExtractionWorkspace({ isOpen: false })}>
+            ← Separation editor
+          </button>
+          <h1>{displayedProject.fileName}</h1>
+          <span className={hasUnsavedChanges ? "session-name unsaved" : "session-name"}>
+            {sessionLabel}
+          </span>
+          {sessionStatus ? <span className="session-status">{sessionStatus}</span> : null}
+          <span className="extraction-header-actions">
+            <button
+              type="button"
+              title="Undo (Ctrl+Z)"
+              disabled={history.past.length === 0}
+              onClick={handleUndo}
+            >
+              Undo
+            </button>
+            <button
+              type="button"
+              title="Redo (Ctrl+Shift+Z)"
+              disabled={history.future.length === 0}
+              onClick={handleRedo}
+            >
+              Redo
+            </button>
+            <button type="button" disabled={sessionBusy} onClick={() => void handleImport()}>
+              Import MIDI
+            </button>
+            <button type="button" disabled={sessionBusy} onClick={() => void handleOpenSession()}>
+              Open session
+            </button>
+            <button type="button" disabled={sessionBusy} onClick={() => void handleSaveSession()}>
+              Save session
+            </button>
+            <button
+              type="button"
+              disabled={sessionBusy}
+              onClick={() => void handleSaveSession(true)}
+            >
+              Save as...
+            </button>
+            <button type="button" onClick={() => setIsShortcutHelpOpen(true)}>
+              Shortcuts
+            </button>
+          </span>
+        </header>
+        <div className="extraction-alerts">
+          {[error, exportError, sessionError].map((problem) =>
+            problem ? (
+              <p key={problem.code} className="extraction-alert danger" role="alert">
+                <strong>{problem.code}</strong> {problem.message}
+              </p>
+            ) : null,
+          )}
+          {visibleExportResult && exportVerificationPresentation ? (
+            <div
+              className={`extraction-alert ${exportVerificationPresentation.tone}`}
+              role="status"
+              aria-label="Export result"
+            >
+              <p>
+                <strong>
+                  Exported {visibleExportResult.noteCount.toLocaleString()} notes in{" "}
+                  {visibleExportResult.trackCount} tracks.
+                </strong>{" "}
+                {exportVerificationPresentation.heading}. {exportVerificationPresentation.metadata}
+              </p>
+              <button type="button" onClick={() => setExportResult(null)}>
+                Dismiss
+              </button>
+            </div>
+          ) : null}
+        </div>
+        <ExtractionWorkspace
+          key={extractionWorkspaceKey}
+          project={displayedProject}
+          extraction={editorDocument.extraction}
+          settings={extractionWorkspace}
+          onSettingsChange={changeExtractionWorkspace}
+          dispatch={dispatchExtraction}
+          instrument={instrument}
+          onInstrumentChange={setInstrument}
+          isExporting={isExporting}
+          onExport={() => void handleExport("parts")}
+          commandRef={extractionCommandRef}
+        />
+        {keyboardOverlays}
+      </main>
+    );
+  }
+
   return (
     <main
       className="app-shell"
@@ -3503,11 +3672,7 @@ export default function App() {
           target instanceof Element && target.closest("[data-reference-pane='true']") !== null;
       }}
     >
-      {isDragOver ? (
-        <div className="drop-overlay" role="status" aria-live="polite">
-          <p>Drop a .mid to import, or a .cvsproj to open a saved session</p>
-        </div>
-      ) : null}
+      {dropOverlay}
 
       <header className="app-header">
         <div>
@@ -3603,6 +3768,22 @@ export default function App() {
               onClick={() => setAnalysisLabOpen((open) => !open)}
             >
               Analysis Laboratory
+            </button>
+            <button
+              type="button"
+              className="secondary-button"
+              disabled={compareState !== null || isReassigning}
+              title={
+                compareState !== null
+                  ? "Close the comparison first"
+                  : "Move notes into parts you define, keeping their exact timing"
+              }
+              onClick={() => {
+                playback.stop();
+                changeExtractionWorkspace({ isOpen: true });
+              }}
+            >
+              Part extraction
             </button>
             {compareState?.kind === "editableSnapshot" ? (
               <div className="compare-toolbar-group" aria-label="A/B compare preview controls">
@@ -6221,21 +6402,7 @@ export default function App() {
 
       <footer className="metrics-bar">{formatProjectSummary(displayedProject)}</footer>
 
-      {isShortcutHelpOpen ? (
-        <ShortcutCheatsheet
-          context={commandAvailabilityContext}
-          mac={IS_MAC_PLATFORM}
-          onClose={() => setIsShortcutHelpOpen(false)}
-        />
-      ) : null}
-      {isCommandPaletteOpen ? (
-        <CommandPalette
-          context={commandAvailabilityContext}
-          mac={IS_MAC_PLATFORM}
-          onRun={(command) => runKeyboardCommandRef.current(command)}
-          onClose={() => setIsCommandPaletteOpen(false)}
-        />
-      ) : null}
+      {keyboardOverlays}
     </main>
   );
 }

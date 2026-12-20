@@ -42,7 +42,7 @@ export interface PlaybackControls {
 export interface PlaybackSource {
   readonly sourceId: string;
   readonly lineageId: string;
-  readonly notes: MidiProject["notes"];
+  readonly notes: readonly MidiNote[];
   readonly ppq: number;
   readonly tempoChanges: MidiProject["tempoChanges"];
   readonly durationTicks: number;

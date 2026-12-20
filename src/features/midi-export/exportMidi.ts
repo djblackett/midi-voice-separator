@@ -2,13 +2,16 @@ import type { MidiProject } from "../../domain/midi/midiProject";
 import { exportMidi, type ExportMidiResult } from "../../lib/tauri/commands";
 import { chooseSaveTarget, deliverSavedFile } from "../../platform/files";
 
-function defaultExportName(fileName: string): string {
-  return fileName.replace(/\.(mid|midi)$/i, "") + "-voices.mid";
+function defaultExportName(fileName: string, contents: string): string {
+  return `${fileName.replace(/\.(mid|midi)$/i, "")}-${contents}.mid`;
 }
 
-export async function selectAndExportMidi(project: MidiProject): Promise<ExportMidiResult | null> {
+export async function selectAndExportMidi(
+  project: MidiProject,
+  contents: "voices" | "parts" = "voices",
+): Promise<ExportMidiResult | null> {
   const selectedPath = await chooseSaveTarget(
-    defaultExportName(project.fileName),
+    defaultExportName(project.fileName, contents),
     [
       {
         name: "MIDI files",

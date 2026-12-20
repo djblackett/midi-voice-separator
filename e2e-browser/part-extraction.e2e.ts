@@ -1,0 +1,351 @@
+import { readFile } from "node:fs/promises";
+import type { Page } from "@playwright/test";
+import {
+  encodeMaterial,
+  noteFacts,
+  parseMidiFile,
+  transcriptionMaterial,
+} from "../src/features/extraction/extractionTestMaterial";
+import { chooseFile, expect, fixturePath, importFixture, test } from "./fixtures";
+
+// The part-extraction workspace against the real engine, with no mocks. Exports
+// are checked with an independent MIDI reader, not with the app's own importer.
+//
+// The scene is original generated music shaped like an audio transcription: six
+// parts in one channel, with onset jitter, release bleed, a meter change and
+// three tempos. Bass is every note up to pitch 50 and melody every note from 79.
+const FILE = "extraction-transcription.mid";
+const material = transcriptionMaterial();
+const bass = material.notes.filter((note) => note.pitch <= 50);
+const melody = material.notes.filter((note) => note.pitch >= 79);
+const total = material.notes.length;
+const roll = (page: Page) => page.getByRole("img", { name: "Extraction piano roll" });
+const lane = (page: Page, name: string) =>
+  page.getByRole("listitem", { name: new RegExp(`^${name}, `) });
+const status = (page: Page) => page.locator(".extraction-status [role=status]");
+
+async function openWorkspace(page: Page) {
+  await page.goto("/");
+  await importFixture(page, FILE);
+  await page.getByRole("button", { name: "Part extraction" }).click();
+  await expect(lane(page, "Unassigned")).toHaveAccessibleName(`Unassigned, ${total} notes`);
+}
+
+/** Screen positions from the viewport the roll itself reports. */
+async function rollGeometry(page: Page) {
+  const box = (await roll(page).boundingBox())!;
+  const data = await roll(page).evaluate((element) => ({ ...(element as HTMLElement).dataset }));
+  const [start, end, lowest, highest, gutter] = [
+    data.startTick,
+    data.endTick,
+    data.lowestPitch,
+    data.highestPitch,
+    data.gutter,
+  ].map(Number);
+  return {
+    start,
+    end,
+    highest,
+    lowest,
+    contentLeft: box.x + gutter,
+    contentWidth: box.width - gutter,
+    x: (tick: number) => box.x + gutter + ((tick - start) / (end - start)) * (box.width - gutter),
+    y: (pitch: number) => box.y + ((highest - pitch + 0.5) / (highest - lowest + 1)) * box.height,
+  };
+}
+
+/** Drags over whole pitch rows, between two fractions of the visible time. */
+async function dragPitches(
+  page: Page,
+  fromPitch: number,
+  toPitch: number,
+  from = 0,
+  to = 1,
+  release = true,
+) {
+  const view = await rollGeometry(page);
+  const at = (fraction: number) => view.contentLeft + 1 + fraction * (view.contentWidth - 2);
+  await page.mouse.move(at(from), view.y(fromPitch));
+  await page.mouse.down();
+  await page.mouse.move(at((from + to) / 2), view.y(toPitch));
+  await page.mouse.move(at(to), view.y(toPitch));
+  if (release) {
+    await page.mouse.up();
+  }
+}
+
+test("extracts parts from a dense import, saves, reopens, exports and reimports", async ({
+  page,
+}, testInfo) => {
+  await openWorkspace(page);
+  await page.keyboard.press("0");
+
+  // Select, then extract explicitly.
+  await page.keyboard.press("n");
+  await page.getByRole("button", { name: "Rename Track 1" }).click();
+  await page.keyboard.type("Bass");
+  await page.keyboard.press("Enter");
+  await dragPitches(page, 50, 34);
+  await expect(page.getByTestId("selection")).toHaveText(`${bass.length} notes selected`);
+  await expect(page.getByTestId("progress")).toContainText("0 of");
+  await page.keyboard.press("x");
+  await expect(lane(page, "Bass")).toHaveAccessibleName(`Bass, ${bass.length} notes`);
+  await expect(lane(page, "Unassigned")).toHaveAccessibleName(
+    `Unassigned, ${total - bass.length} notes`,
+  );
+
+  // Rapid extraction: four gestures, four undo steps.
+  await page.keyboard.press("n");
+  await page.getByRole("button", { name: "Rename Track 2" }).click();
+  await page.keyboard.type("Melody");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("r");
+  await expect(page.getByRole("button", { name: "Rapid extraction on" })).toBeVisible();
+  await expect(page.getByTestId("destination")).toContainText("Melody");
+  for (let part = 0; part < 4; part += 1) {
+    await dragPitches(page, 79, 90, part / 4, (part + 1) / 4);
+  }
+  const allMelody = `Melody, ${melody.length} notes`;
+  await expect(lane(page, "Melody")).toHaveAccessibleName(allMelody);
+  for (let part = 0; part < 4; part += 1) {
+    await page.keyboard.press("Control+z");
+  }
+  await expect(lane(page, "Melody")).toHaveAccessibleName("Melody, 0 notes");
+  await expect(lane(page, "Bass")).toHaveAccessibleName(`Bass, ${bass.length} notes`);
+  for (let part = 0; part < 4; part += 1) {
+    await page.keyboard.press("Control+Shift+Z");
+  }
+  await expect(lane(page, "Melody")).toHaveAccessibleName(allMelody);
+  await page.keyboard.press("r");
+
+  // Ghosts are context, not targets; the complete view selects and transfers.
+  await page.keyboard.press("=");
+  const before = await rollGeometry(page);
+  await dragPitches(page, 50, 34);
+  await expect(page.getByTestId("selection")).toHaveText("0 notes selected");
+  await page.getByRole("button", { name: "All tracks" }).click();
+  expect(await rollGeometry(page)).toMatchObject({
+    start: before.start,
+    end: before.end,
+    lowest: before.lowest,
+    highest: before.highest,
+  });
+  await dragPitches(page, 50, 34);
+  await expect(page.getByTestId("selection")).not.toHaveText("0 notes selected");
+  await page.keyboard.press("x");
+  await expect(lane(page, "Bass")).not.toHaveAccessibleName(`Bass, ${bass.length} notes`);
+  await page.keyboard.press("Control+z");
+  await expect(lane(page, "Bass")).toHaveAccessibleName(`Bass, ${bass.length} notes`);
+
+  // Save, change something, and reopen the saved file.
+  const savedDownload = page.waitForEvent("download");
+  await page.keyboard.press("Control+s");
+  const saved = await (await savedDownload).path();
+  await page.getByRole("button", { name: "Delete Bass" }).click();
+  await expect(status(page)).toContainText(`${bass.length} notes returned to Unassigned`);
+  page.on("dialog", (dialog) => void dialog.accept());
+  await chooseFile(page, () => page.getByRole("button", { name: "Open session" }).click(), saved);
+  await expect(lane(page, "Bass")).toHaveAccessibleName(`Bass, ${bass.length} notes`);
+  await expect(lane(page, "Melody")).toHaveAccessibleName(allMelody);
+  await expect(page.getByRole("button", { name: "All tracks" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+
+  // Export, and compare against the file that was imported.
+  const exportDownload = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export parts" }).click();
+  const exported = await exportDownload;
+  expect(exported.suggestedFilename()).toBe("extraction-transcription-parts.mid");
+  // The importer requires the extension, which Playwright's own path lacks.
+  const exportedPath = testInfo.outputPath(exported.suggestedFilename());
+  await exported.saveAs(exportedPath);
+  await expect(page.getByRole("status", { name: "Export result" })).toContainText(
+    `Exported ${total.toLocaleString("en-US")} notes`,
+  );
+  const written = parseMidiFile(await readFile(exportedPath));
+  const original = parseMidiFile(await readFile(fixturePath(FILE)));
+  const noteTracks = written.tracks.filter((track) => track.notes.length > 0);
+  expect(noteTracks.slice(0, 3).map((track) => track.name)).toEqual([
+    "Bass",
+    "Melody",
+    "Unassigned",
+  ]);
+  expect(noteFacts(noteTracks[0].notes)).toEqual(noteFacts(bass));
+  expect(noteFacts(noteTracks[1].notes)).toEqual(noteFacts(melody));
+  expect(noteFacts(noteTracks.flatMap((track) => track.notes))).toEqual(
+    noteFacts(original.tracks.flatMap((track) => track.notes)),
+  );
+  expect(written.ppq).toBe(original.ppq);
+  expect(written.tempoChanges).toEqual(original.tempoChanges);
+  expect(written.timeSignatures).toEqual(original.timeSignatures);
+
+  // The exported file opens as the same parts.
+  await chooseFile(
+    page,
+    () => page.getByRole("button", { name: "Import MIDI" }).click(),
+    exportedPath,
+  );
+  await expect(lane(page, "Unassigned")).toHaveAccessibleName(`Unassigned, ${total} notes`);
+  await page.getByRole("button", { name: "Separation editor" }).click();
+  await expect(page.getByLabel("Select notes in Bass", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Select notes in Melody", { exact: true })).toBeVisible();
+});
+
+test("leaves unassigned notes out of an export only when told to, and says so", async ({
+  page,
+}) => {
+  await openWorkspace(page);
+  await page.keyboard.press("0");
+  await dragPitches(page, 50, 34);
+  await page.keyboard.press("Shift+N");
+  await page.getByLabel("Include unassigned").uncheck();
+  await expect(page.getByText(/Export will leave out/)).toContainText(
+    (total - bass.length).toLocaleString("en-US"),
+  );
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export parts" }).click();
+  const written = parseMidiFile(await readFile(await (await download).path()));
+  expect(noteFacts(written.tracks.flatMap((track) => track.notes))).toEqual(noteFacts(bass));
+});
+
+test("a cancelled gesture changes nothing, and selections can be refined", async ({ page }) => {
+  await openWorkspace(page);
+  await page.keyboard.press("0");
+  await page.keyboard.press("n");
+  const undo = page.getByRole("button", { name: "Undo" });
+  await page.keyboard.press("Control+z");
+  await expect(undo).toBeDisabled();
+  await page.keyboard.press("Control+Shift+Z");
+
+  // Escape during a rapid drag abandons it and keeps rapid extraction on.
+  await page.keyboard.press("r");
+  await dragPitches(page, 79, 90, 0, 1, false);
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await expect(page.getByTestId("progress")).toContainText("0 of");
+  await expect(page.getByRole("button", { name: "Rapid extraction on" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Rapid extraction", exact: true })).toBeVisible();
+
+  // Add a second region, then take part of the first away.
+  await dragPitches(page, 79, 90);
+  await page.keyboard.down("Shift");
+  await dragPitches(page, 50, 34);
+  await page.keyboard.up("Shift");
+  await expect(page.getByTestId("selection")).toHaveText(
+    `${(melody.length + bass.length).toLocaleString("en-US")} notes selected`,
+  );
+  await page.keyboard.down("Alt");
+  await dragPitches(page, 79, 90);
+  await page.keyboard.up("Alt");
+  await expect(page.getByTestId("selection")).toHaveText(`${bass.length} notes selected`);
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("selection")).toHaveText("0 notes selected");
+
+  // The whole task without a pointer.
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Shift+ArrowRight");
+  await page.keyboard.press("Shift+ArrowRight");
+  await page.keyboard.press("x");
+  await expect(lane(page, "Track 1")).toHaveAccessibleName("Track 1, 3 notes");
+});
+
+test("ruler, tracks, roll and playhead share one time axis", async ({ page }) => {
+  await openWorkspace(page);
+  const ruler = page.getByRole("img", { name: /Bar ruler/ });
+
+  const expectAligned = async () => {
+    const view = await rollGeometry(page);
+    const rulerBox = (await ruler.boundingBox())!;
+    const laneBox = (await lane(page, "Unassigned").locator("canvas").boundingBox())!;
+    for (const box of [rulerBox, laneBox]) {
+      expect(box.x).toBeCloseTo(view.contentLeft, 0);
+      expect(box.width).toBeCloseTo(view.contentWidth, 0);
+    }
+    return view;
+  };
+
+  await expectAligned();
+  for (let index = 0; index < 12; index += 1) {
+    await page.keyboard.press("n");
+  }
+  const first = await expectAligned();
+
+  // Zooming over the tracks zooms the roll, about the pointer.
+  const anchorX = first.contentLeft + first.contentWidth * 0.25;
+  const tickAt = (view: typeof first) =>
+    view.start + ((anchorX - view.contentLeft) / view.contentWidth) * (view.end - view.start);
+  await page.mouse.move(anchorX, (await ruler.boundingBox())!.y + 5);
+  await page.keyboard.down("Control");
+  await page.mouse.wheel(0, -100);
+  await page.mouse.wheel(0, -100);
+  await page.keyboard.up("Control");
+  await expect.poll(async () => (await rollGeometry(page)).end).toBeLessThan(first.end);
+  const zoomed = await expectAligned();
+  expect(Math.abs(tickAt(zoomed) - tickAt(first))).toBeLessThan(2);
+
+  // Scrolling the roll moves the shared window; the playhead lands on its tick.
+  await page.mouse.move(anchorX, zoomed.y(60));
+  await page.mouse.wheel(0, 300);
+  await expect.poll(async () => (await rollGeometry(page)).start).toBeGreaterThan(zoomed.start);
+  const scrolled = await expectAligned();
+  const rulerBox = (await ruler.boundingBox())!;
+  await ruler.click({ position: { x: rulerBox.width / 2, y: 20 } });
+  const playhead = (await page.getByTestId("playhead").boundingBox())!;
+  expect(playhead.x).toBeCloseTo(scrolled.contentLeft + scrolled.contentWidth / 2, 0);
+
+  await page.setViewportSize({ width: 900, height: 600 });
+  await expectAligned();
+});
+
+test("extracting while listening neither doubles nor interrupts notes", async ({ page }) => {
+  await page.addInitScript(() => {
+    const started: number[] = [];
+    let sounding = 0;
+    Object.assign(window, { audioLog: { started, sounding: () => sounding } });
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (when) {
+      started.push(this.frequency.value);
+      sounding += 1;
+      this.addEventListener("ended", () => (sounding -= 1));
+      start.call(this, when);
+    };
+  });
+  const log = () =>
+    page.evaluate(() => {
+      const { audioLog } = window as unknown as {
+        audioLog: { started: number[]; sounding: () => number };
+      };
+      return { started: audioLog.started.length, sounding: audioLog.sounding() };
+    });
+
+  await openWorkspace(page);
+  await page.keyboard.press("0");
+  await page.keyboard.press("n");
+  await page.keyboard.press("Space");
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  await expect(page.getByTestId("position")).not.toContainText("0:00 /");
+  expect((await log()).started).toBe(total);
+
+  // Moving notes between audible lanes schedules nothing again.
+  await page.keyboard.press("r");
+  await dragPitches(page, 50, 34);
+  await expect(lane(page, "Track 1")).toHaveAccessibleName(`Track 1, ${bass.length} notes`);
+  expect((await log()).started).toBe(total);
+
+  // Soloing it replaces the schedule with that track's remaining notes.
+  await page.getByRole("button", { name: "Solo Track 1" }).click();
+  await expect.poll(async () => (await log()).started).toBeGreaterThan(total);
+  const soloed = (await log()).started - total;
+  expect(soloed).toBeLessThanOrEqual(bass.length);
+  await expect.poll(async () => (await log()).sounding).toBeLessThanOrEqual(soloed);
+
+  await page.getByRole("button", { name: "Stop" }).click();
+  await expect.poll(async () => (await log()).sounding).toBe(0);
+});
+
+test("the committed fixture is exactly what its generator writes", async () => {
+  const committed = await readFile(fixturePath(FILE));
+  expect(Buffer.compare(committed, Buffer.from(encodeMaterial(material)))).toBe(0);
+});
