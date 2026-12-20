@@ -1,0 +1,22 @@
+| spec | variant | method | band | queries | positives | recall any | precision any | R@P90 | R@P95 | false positives |
+| --- | --- | --- | --- | --: | --: | --: | --: | --: | --: | --: |
+| clean | - | M1-exact | motif<=20 | 8 | 54 | 18.5 | 100.0 | 18.5 | 18.5 | 0 |
+| clean | - | M1-exact | section>80 | 14 | 24 | 75.0 | 100.0 | 75.0 | 75.0 | 0 |
+| clean | - | M1-exact | theme<=80 | 5 | 24 | 54.2 | 100.0 | 54.2 | 54.2 | 0 |
+| clean | - | M2-transposed | motif<=20 | 8 | 54 | 42.6 | 100.0 | 42.6 | 42.6 | 0 |
+| clean | - | M2-transposed | section>80 | 14 | 24 | 75.0 | 100.0 | 75.0 | 75.0 | 0 |
+| clean | - | M2-transposed | theme<=80 | 5 | 24 | 70.8 | 100.0 | 70.8 | 70.8 | 0 |
+| clean | - | M3-tolerant | motif<=20 | 8 | 54 | 79.6 | 46.7 | 68.5 | 61.1 | 49 |
+| clean | - | M3-tolerant | section>80 | 14 | 24 | 100.0 | 82.8 | 95.8 | 95.8 | 5 |
+| clean | - | M3-tolerant | theme<=80 | 5 | 24 | 100.0 | 100.0 | 100.0 | 100.0 | 0 |
+| clean | - | M4-align | motif<=20 | 8 | 54 | 88.9 | 53.9 | 74.1 | 74.1 | 41 |
+| clean | - | M4-align | theme<=80 | 3 | 14 | 92.9 | 100.0 | 92.9 | 92.9 | 0 |
+| clean | - | M5-hybrid | motif<=20 | 8 | 54 | 79.6 | 46.2 | 68.5 | 64.8 | 50 |
+| clean | - | M5-hybrid | section>80 | 14 | 24 | 100.0 | 82.8 | 95.8 | 95.8 | 5 |
+| clean | - | M5-hybrid | theme<=80 | 5 | 24 | 100.0 | 100.0 | 100.0 | 100.0 | 0 |
+| clean | - | M5c-hybrid-calibrated | motif<=20 | 8 | 54 | 63.0 | 94.4 | 63.0 | 61.1 | 2 |
+| clean | - | M5c-hybrid-calibrated | section>80 | 14 | 24 | 100.0 | 82.8 | 95.8 | 95.8 | 5 |
+| clean | - | M5c-hybrid-calibrated | theme<=80 | 5 | 24 | 100.0 | 100.0 | 100.0 | 100.0 | 0 |
+| clean | - | M5s-hybrid-scale | motif<=20 | 8 | 54 | 79.6 | 35.8 | 68.5 | 68.5 | 77 |
+| clean | - | M5s-hybrid-scale | section>80 | 14 | 24 | 100.0 | 82.8 | 95.8 | 95.8 | 5 |
+| clean | - | M5s-hybrid-scale | theme<=80 | 5 | 24 | 100.0 | 100.0 | 100.0 | 100.0 | 0 |

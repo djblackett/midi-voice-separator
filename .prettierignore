@@ -12,6 +12,10 @@ native-e2e/package-lock.json
 browser-data
 playwright-report
 test-results
-# Preserve the supplied historical research snapshot byte-for-byte.
+# Preserve archived research formatting and result checksums.
 docs/research/external-investigation-v1/
 docs/research/external-investigation-v2/
+docs/research/external-investigation-v3/
+docs/research/external-investigation-v4/
+docs/research/symbolic-music-engine-research/
+docs/research/transcription-refinement-research/

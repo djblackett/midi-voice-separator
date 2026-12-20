@@ -1,0 +1,362 @@
+[
+ {
+  "key": [
+   "clean",
+   "-",
+   "M1-exact",
+   "motif<=20"
+  ],
+  "queries": 8,
+  "positives": 54,
+  "recall_any": 0.18518518518518517,
+  "precision_any": 1.0,
+  "R@P90": 0.18518518518518517,
+  "R@P95": 0.18518518518518517,
+  "maxF1": 0.3125,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 10
+ },
+ {
+  "key": [
+   "clean",
+   "-",
+   "M1-exact",
+   "section>80"
+  ],
+  "queries": 14,
+  "positives": 24,
+  "recall_any": 0.75,
+  "precision_any": 1.0,
+  "R@P90": 0.75,
+  "R@P95": 0.75,
+  "maxF1": 0.8571428571428571,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 18
+ },
+ {
+  "key": [
+   "clean",
+   "-",
+   "M1-exact",
+   "theme<=80"
+  ],
+  "queries": 5,
+  "positives": 24,
+  "recall_any": 0.5416666666666666,
+  "precision_any": 1.0,
+  "R@P90": 0.5416666666666666,
+  "R@P95": 0.5416666666666666,
+  "maxF1": 0.7027027027027027,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 13
+ },
+ {
+  "key": [
+   "clean",
+   "-",
+   "M2-transposed",
+   "motif<=20"
+  ],
+  "queries": 8,
+  "positives": 54,
+  "recall_any": 0.42592592592592593,
+  "precision_any": 1.0,
+  "R@P90": 0.42592592592592593,
+  "R@P95": 0.42592592592592593,
+  "maxF1": 0.5974025974025974,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 23
+ },
+ {
+  "key": [
+   "clean",
+   "-",
+   "M2-transposed",
+   "section>80"
+  ],
+  "queries": 14,
+  "positives": 24,
+  "recall_any": 0.75,
+  "precision_any": 1.0,
+  "R@P90": 0.75,
+  "R@P95": 0.75,
+  "maxF1": 0.8571428571428571,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 18
+ },
+ {
+  "key": [
+   "clean",
+   "-",
+   "M2-transposed",
+   "theme<=80"
+  ],
+  "queries": 5,
+  "positives": 24,
+  "recall_any": 0.7083333333333334,
+  "precision_any": 1.0,
+  "R@P90": 0.7083333333333334,
+  "R@P95": 0.7083333333333334,
+  "maxF1": 0.8292682926829268,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 17
+ },
+ {
+  "key": [
+   "clean",
+   "-",
+   "M3-tolerant",
+   "motif<=20"
+  ],
+  "queries": 8,
+  "positives": 54,
+  "recall_any": 0.7962962962962963,
+  "precision_any": 0.4673913043478261,
+  "R@P90": 0.6851851851851852,
+  "R@P95": 0.6111111111111112,
+  "maxF1": 0.7956989247311828,
+  "FP/min": 2.8613138686131387,
+  "fp": 49,
+  "tp": 43
+ },
+ {
+  "key": [
+   "clean",
+   "-",
+   "M3-tolerant",
+   "section>80"
+  ],
+  "queries": 14,
+  "positives": 24,
+  "recall_any": 1.0,
+  "precision_any": 0.8275862068965517,
+  "R@P90": 0.9583333333333334,
+  "R@P95": 0.9583333333333334,
+  "maxF1": 0.9787234042553191,
+  "FP/min": 0.08350730688935282,
+  "fp": 5,
+  "tp": 24
+ },
+ {
+  "key": [
+   "clean",
+   "-",
+   "M3-tolerant",
+   "theme<=80"
+  ],
+  "queries": 5,
+  "positives": 24,
+  "recall_any": 1.0,
+  "precision_any": 1.0,
+  "R@P90": 1.0,
+  "R@P95": 1.0,
+  "maxF1": 1.0,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 24
+ },
+ {
+  "key": [
+   "clean",
+   "-",
+   "M4-align",
+   "motif<=20"
+  ],
+  "queries": 8,
+  "positives": 54,
+  "recall_any": 0.8888888888888888,
+  "precision_any": 0.5393258426966292,
+  "R@P90": 0.7407407407407407,
+  "R@P95": 0.7407407407407407,
+  "maxF1": 0.851063829787234,
+  "FP/min": 2.394160583941606,
+  "fp": 41,
+  "tp": 48
+ },
+ {
+  "key": [
+   "clean",
+   "-",
+   "M4-align",
+   "theme<=80"
+  ],
+  "queries": 3,
+  "positives": 14,
+  "recall_any": 0.9285714285714286,
+  "precision_any": 1.0,
+  "R@P90": 0.9285714285714286,
+  "R@P95": 0.9285714285714286,
+  "maxF1": 0.962962962962963,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 13
+ },
+ {
+  "key": [
+   "clean",
+   "-",
+   "M5-hybrid",
+   "motif<=20"
+  ],
+  "queries": 8,
+  "positives": 54,
+  "recall_any": 0.7962962962962963,
+  "precision_any": 0.46236559139784944,
+  "R@P90": 0.6851851851851852,
+  "R@P95": 0.6481481481481481,
+  "maxF1": 0.7872340425531915,
+  "FP/min": 2.9197080291970803,
+  "fp": 50,
+  "tp": 43
+ },
+ {
+  "key": [
+   "clean",
+   "-",
+   "M5-hybrid",
+   "section>80"
+  ],
+  "queries": 14,
+  "positives": 24,
+  "recall_any": 1.0,
+  "precision_any": 0.8275862068965517,
+  "R@P90": 0.9583333333333334,
+  "R@P95": 0.9583333333333334,
+  "maxF1": 0.9787234042553191,
+  "FP/min": 0.08350730688935282,
+  "fp": 5,
+  "tp": 24
+ },
+ {
+  "key": [
+   "clean",
+   "-",
+   "M5-hybrid",
+   "theme<=80"
+  ],
+  "queries": 5,
+  "positives": 24,
+  "recall_any": 1.0,
+  "precision_any": 1.0,
+  "R@P90": 1.0,
+  "R@P95": 1.0,
+  "maxF1": 1.0,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 24
+ },
+ {
+  "key": [
+   "clean",
+   "-",
+   "M5c-hybrid-calibrated",
+   "motif<=20"
+  ],
+  "queries": 8,
+  "positives": 54,
+  "recall_any": 0.6296296296296297,
+  "precision_any": 0.9444444444444444,
+  "R@P90": 0.6296296296296297,
+  "R@P95": 0.6111111111111112,
+  "maxF1": 0.7586206896551725,
+  "FP/min": 0.11678832116788321,
+  "fp": 2,
+  "tp": 34
+ },
+ {
+  "key": [
+   "clean",
+   "-",
+   "M5c-hybrid-calibrated",
+   "section>80"
+  ],
+  "queries": 14,
+  "positives": 24,
+  "recall_any": 1.0,
+  "precision_any": 0.8275862068965517,
+  "R@P90": 0.9583333333333334,
+  "R@P95": 0.9583333333333334,
+  "maxF1": 0.9787234042553191,
+  "FP/min": 0.08350730688935282,
+  "fp": 5,
+  "tp": 24
+ },
+ {
+  "key": [
+   "clean",
+   "-",
+   "M5c-hybrid-calibrated",
+   "theme<=80"
+  ],
+  "queries": 5,
+  "positives": 24,
+  "recall_any": 1.0,
+  "precision_any": 1.0,
+  "R@P90": 1.0,
+  "R@P95": 1.0,
+  "maxF1": 1.0,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 24
+ },
+ {
+  "key": [
+   "clean",
+   "-",
+   "M5s-hybrid-scale",
+   "motif<=20"
+  ],
+  "queries": 8,
+  "positives": 54,
+  "recall_any": 0.7962962962962963,
+  "precision_any": 0.35833333333333334,
+  "R@P90": 0.6851851851851852,
+  "R@P95": 0.6851851851851852,
+  "maxF1": 0.8043478260869565,
+  "FP/min": 4.4963503649635035,
+  "fp": 77,
+  "tp": 43
+ },
+ {
+  "key": [
+   "clean",
+   "-",
+   "M5s-hybrid-scale",
+   "section>80"
+  ],
+  "queries": 14,
+  "positives": 24,
+  "recall_any": 1.0,
+  "precision_any": 0.8275862068965517,
+  "R@P90": 0.9583333333333334,
+  "R@P95": 0.9583333333333334,
+  "maxF1": 0.9787234042553191,
+  "FP/min": 0.08350730688935282,
+  "fp": 5,
+  "tp": 24
+ },
+ {
+  "key": [
+   "clean",
+   "-",
+   "M5s-hybrid-scale",
+   "theme<=80"
+  ],
+  "queries": 5,
+  "positives": 24,
+  "recall_any": 1.0,
+  "precision_any": 1.0,
+  "R@P90": 1.0,
+  "R@P95": 1.0,
+  "maxF1": 1.0,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 24
+ }
+]

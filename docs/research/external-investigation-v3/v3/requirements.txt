@@ -1,0 +1,4 @@
+numpy==2.5.3
+scipy==1.18.1
+music21==10.5.2  # only to regenerate V1 pieces.jsonl for P1/P2
+# Q4 transcription: see ../v2/requirements-expC.txt (basic-pitch[onnx]==0.4.0, Python 3.11)
