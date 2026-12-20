@@ -4,6 +4,8 @@ Implemented on the E1 extraction workspace. Start with a known set of musical no
 review other occurrences in the complete MIDI timeline, and extract each occurrence
 you confirm into a destination track.
 
+In W1, pattern search opens in a separately resizable dock beside the arrangement and piano roll. Selecting a result still navigates to its musical passage; opening, closing and resizing the dock preserve the current tick and pitch window. See the [reconstruction workspace guide](reconstruction-workspace.md).
+
 ## Workflow
 
 1. Open **Part extraction** and select 3–64 pitched notes using click, Shift-click

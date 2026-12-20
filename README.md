@@ -290,7 +290,7 @@ See the [product vision](docs/product-vision.md) for the originating workflow an
   hand. Create destination tracks, select notes in the roll and move them across, or use rapid
   extraction to do both in one gesture. Notes keep their exact position, pitch, length and
   velocity, each belongs to at most one track, and everything can be undone, saved and exported
-  with one MIDI track per part. See the [part extraction guide](docs/part-extraction.md).
+  with one MIDI track per part. See the [part extraction guide](docs/part-extraction.md) and [W1 reconstruction workspace](docs/reconstruction-workspace.md).
 - Musician-seeded pattern discovery helps find exact, transposed and rhythmically related
   phrases throughout the imported MIDI. Inspect and audition ranked note correspondences,
   then confirm individual occurrences on a destination track. See the
@@ -415,6 +415,7 @@ To use a system Chrome/Chromium with Playwright instead of Playwright's cached b
 - `e2e/`, `e2e-browser/`, `native-e2e/`: mocked-IPC, real browser-mode and native test suites.
 - `fixtures/`: MIDI test fixtures with provenance; `public/samples/`: bundled piano samples.
 - `docs/part-extraction.md`: the part extraction workspace, for users and developers.
+- `docs/reconstruction-workspace.md`: W1 workspace design, navigation, validation and W2 integration seams.
 - `docs/pattern-discovery.md`: E2 search controls, correspondence evidence, benchmarks and limits.
 - `docs/MANUAL_TEST_CASES.md`: manual acceptance checklist. `docs/history/`: completed plans
   and the implementation log.

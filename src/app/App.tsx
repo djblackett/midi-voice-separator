@@ -275,7 +275,10 @@ import {
   DEFAULT_EXTRACTION_WORKSPACE,
   type ExtractionWorkspaceSettings,
 } from "../features/extraction/extractionSettings";
-import { ExtractionWorkspace } from "../features/extraction/ExtractionWorkspace";
+import {
+  ExtractionWorkspace,
+  type ReconstructionViewport,
+} from "../features/extraction/ExtractionWorkspace";
 import { usePlaybackEngine, type PlaybackSource } from "../features/playback/usePlaybackEngine";
 import {
   toLoopRegion,
@@ -444,6 +447,7 @@ export default function App() {
   );
   /** Remounts the workspace, and so its selection and zoom, for another file. */
   const [extractionWorkspaceKey, setExtractionWorkspaceKey] = useState(0);
+  const extractionViewportRef = useRef<ReconstructionViewport | null>(null);
   const extractionCommandRef = useRef<((command: ExtractionCommandId) => void) | null>(null);
   const [namedSnapshots, setNamedSnapshots] = useState<NamedSnapshot[]>([]);
   const [snapshotNameDraft, setSnapshotNameDraft] = useState("");
@@ -3576,7 +3580,8 @@ export default function App() {
           <button type="button" onClick={() => changeExtractionWorkspace({ isOpen: false })}>
             ← Separation editor
           </button>
-          <h1>{displayedProject.fileName}</h1>
+          <span className="reconstruction-workspace-label">Reconstruction</span>
+          <h1 title={displayedProject.fileName}>{displayedProject.fileName}</h1>
           <span className={hasUnsavedChanges ? "session-name unsaved" : "session-name"}>
             {sessionLabel}
           </span>
@@ -3648,6 +3653,8 @@ export default function App() {
         </div>
         <ExtractionWorkspace
           key={extractionWorkspaceKey}
+          viewportKey={extractionWorkspaceKey}
+          viewportRef={extractionViewportRef}
           project={displayedProject}
           extraction={editorDocument.extraction}
           settings={extractionWorkspace}
@@ -3764,15 +3771,7 @@ export default function App() {
           <section className="piano-roll-toolbar">
             <button
               type="button"
-              className="secondary-button"
-              aria-pressed={analysisLabOpen}
-              onClick={() => setAnalysisLabOpen((open) => !open)}
-            >
-              Analysis Laboratory
-            </button>
-            <button
-              type="button"
-              className="secondary-button"
+              className="primary-button"
               disabled={compareState !== null || isReassigning}
               title={
                 compareState !== null
@@ -3785,6 +3784,14 @@ export default function App() {
               }}
             >
               Part extraction
+            </button>
+            <button
+              type="button"
+              className="secondary-button"
+              aria-pressed={analysisLabOpen}
+              onClick={() => setAnalysisLabOpen((open) => !open)}
+            >
+              Analysis Laboratory
             </button>
             {compareState?.kind === "editableSnapshot" ? (
               <div className="compare-toolbar-group" aria-label="A/B compare preview controls">

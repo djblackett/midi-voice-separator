@@ -17,10 +17,12 @@ Extraction changes who owns a note, never when it plays. A note you extract leav
 unassigned material and appears on your track at the same tick, pitch, length and velocity.
 
 1. Import a MIDI file, then press **Part extraction** in the toolbar. Every note starts out
-   unassigned. The tracks are listed above, the large piano roll is below, and both follow the
-   same time ruler. Drag the divider between them to give either more room.
-2. Create a track with **N** and name it. The highlighted track is the _destination_: it is
-   where extracted notes go.
+   unassigned. The reconstruction workspace has persistent project actions and transport above
+   the arrangement, with a common time ruler and a large piano roll. Drag the horizontal divider
+   between them to give either more room, or use **Fit tracks** to reclaim unused arrangement space. See the [workspace design and W1 guide](reconstruction-workspace.md).
+2. Create a track with **N** or **+ Track** and name it. The highlighted track and **Destination**
+   picker identify where extracted notes go. Choose another destination by clicking its lane,
+   selecting it in the picker or using the destination shortcuts.
 3. Select notes in the roll by clicking, dragging a box, or adding to a selection with Shift.
    Press **X** to extract them.
 4. Repeat for the next part. **Ctrl+Z** undoes one whole gesture at a time.
@@ -66,7 +68,7 @@ the next time playback starts.
 
 ### Finding related musical patterns
 
-Select 3–64 pitched notes and choose **Find similar**. To use an already extracted
+Select 3–64 pitched notes and choose **Find similar** beside the selection actions. Results open in a resizable side dock. Close it to recover the entire timeline width. To use an already extracted
 phrase, select it in **Active track** or **All tracks**. The search covers the whole
 musical timeline. Choose a result to navigate to it, see its corresponding notes
 in teal and inspect its pitch, timing and length differences.
@@ -93,20 +95,23 @@ automatic voices as before and ignores your tracks.
 
 Press **?** in the workspace for this list, or **Ctrl+K** to search it.
 
-| Key                  | Action                                                 |
-| -------------------- | ------------------------------------------------------ |
-| X / U                | Extract to the destination / return to unassigned      |
-| R                    | Rapid extraction on or off                             |
-| V                    | Next view                                              |
-| N / Shift+N          | New track / new track from the selection               |
-| [ and ], or 1–9      | Choose the destination                                 |
-| M / S                | Mute / solo the destination                            |
-| Space                | Play or pause                                          |
-| Ctrl+A               | Select every selectable note (not in rapid extraction) |
-| Arrows, Shift+arrows | Step to a neighbouring note / extend the selection     |
-| + / - / 0            | Zoom in / zoom out / show the whole piece              |
-| Escape               | Cancel a drag, clear the selection, then leave rapid   |
-| Ctrl+Z, Ctrl+Shift+Z | Undo, redo                                             |
+| Key                         | Action                                                 |
+| --------------------------- | ------------------------------------------------------ |
+| X / U                       | Extract to the destination / return to unassigned      |
+| R                           | Rapid extraction on or off                             |
+| V                           | Next view                                              |
+| N / Shift+N                 | New track / new track from the selection               |
+| [ and ], or 1–9             | Choose the destination                                 |
+| M / S                       | Mute / solo the destination                            |
+| Space                       | Play or pause                                          |
+| Ctrl+A                      | Select every selectable note (not in rapid extraction) |
+| Arrows, Shift+arrows        | Step to a neighbouring note / extend the selection     |
+| + / - / 0                   | Zoom in / zoom out / show the whole piece              |
+| Page Up / Page Down         | Pan the time window backward / forward by 80%          |
+| Home                        | Center the time window on the playhead                 |
+| Arrows on a focused divider | Resize arrangement or pattern dock in 24px steps       |
+| Escape                      | Cancel a drag, clear the selection, then leave rapid   |
+| Ctrl+Z, Ctrl+Shift+Z        | Undo, redo                                             |
 
 | Mouse on the roll             | Action                                              |
 | ----------------------------- | --------------------------------------------------- |
@@ -117,7 +122,7 @@ Press **?** in the workspace for this list, or **Ctrl+K** to search it.
 | Wheel / Shift+wheel           | Scroll time / pitch                                 |
 | Ctrl+wheel / Ctrl+Shift+wheel | Zoom time / pitch                                   |
 
-Click the ruler to move the playhead. Over the track list, the plain wheel scrolls the tracks.
+Click the ruler to move the playhead. Drag the box in the whole-piece overview to navigate while retaining zoom, or use the page buttons and **Go to playhead**. Over the track list, the plain wheel scrolls the tracks. Hold a marquee near either horizontal edge of the piano roll to extend it while scrolling. Release once to select or rapidly extract the entire swept passage. Escape cancels the gesture without changing ownership. Time and pitch zoom plus the stopped playhead are retained when visiting the separation editor during the same import. Opening or resizing the pattern dock preserves the musical window. Selecting a match intentionally reveals its passage.
 
 ## What is kept, and what is not
 
@@ -141,8 +146,7 @@ Playback inside the app does not apply controllers.
 MIDI track, because a note-off does not say which note it ends. Such a note goes to an extra
 track named "(overlap 1)" next to its part, so neither length changes.
 
-**Sessions** save your tracks, note ownership, view, mutes and destination. Solos, the
-selection, rapid mode and undo history are not saved.
+**Sessions** save your tracks, note ownership, visibility mode, arrangement height, mutes and destination. Solos, selection, rapid mode, the time/pitch viewport and undo history are transient. Reopening a session starts at the opening musical passage.
 
 ## How it is built
 

@@ -13,7 +13,7 @@ const BEAT_LINE = "#1b2740";
 const TEXT = "#94a3b8";
 const SELECTED_FILL = "#f8fafc";
 const BLACK_KEYS = new Set([1, 3, 6, 8, 10]);
-const FONT = "10px ui-sans-serif, system-ui, sans-serif";
+const FONT = "11px ui-sans-serif, system-ui, sans-serif";
 
 function isVisible(note: MidiNote, window: TimelineWindow): boolean {
   return note.endTick >= window.startTick && note.startTick <= window.startTick + window.spanTicks;
@@ -95,7 +95,7 @@ export function drawRoll(context: CanvasRenderingContext2D, drawing: RollDrawing
   for (const layer of contents.ghosts) {
     context.fillStyle = layer.color;
     for (const note of layer.notes) {
-      if (isVisible(note, window)) {
+      if (isVisible(note, window) && note.pitch >= lowestPitch && note.pitch <= highestPitch) {
         drawNote(note, false, false);
       }
     }
@@ -108,7 +108,7 @@ export function drawRoll(context: CanvasRenderingContext2D, drawing: RollDrawing
   for (const layer of contents.layers) {
     context.fillStyle = layer.color;
     for (const note of layer.notes) {
-      if (!isVisible(note, window)) {
+      if (!isVisible(note, window) || note.pitch < lowestPitch || note.pitch > highestPitch) {
         continue;
       }
       if (drawing.selectedNoteIds.has(note.id)) {
@@ -150,14 +150,25 @@ export function drawRoll(context: CanvasRenderingContext2D, drawing: RollDrawing
   const labelEverySemitone = rowHeight >= 12;
   for (let pitch = lowestPitch; pitch <= highestPitch; pitch += 1) {
     const top = (highestPitch - pitch) * rowHeight;
+    const blackKey = BLACK_KEYS.has(pitch % 12);
+    context.fillStyle = blackKey ? "#172235" : "#3b4b61";
+    context.fillRect(0, top, ROLL_GUTTER, rowHeight - 0.5);
+    if (blackKey) {
+      context.fillStyle = "#0b1120";
+      context.fillRect(0, top, ROLL_GUTTER * 0.45, rowHeight - 0.5);
+    }
     if (pitch % 12 === 0) {
       context.fillStyle = BAR_LINE;
       context.fillRect(0, Math.round(top + rowHeight), ROLL_GUTTER, 1);
     }
-    if (pitch % 12 === 0 || labelEverySemitone) {
-      context.fillStyle = pitch % 12 === 0 ? "#e2e8f0" : TEXT;
-      context.fillText(formatPitchName(pitch), ROLL_GUTTER - 8, top + rowHeight / 2);
-    }
+  }
+  // Paint labels after every key background so octave names remain readable
+  // even when one semitone is only a few pixels high.
+  for (let pitch = lowestPitch; pitch <= highestPitch; pitch += 1) {
+    if (pitch % 12 !== 0 && !labelEverySemitone) continue;
+    const y = Math.max(6, Math.min(height - 6, (highestPitch - pitch + 0.5) * rowHeight));
+    context.fillStyle = pitch % 12 === 0 ? "#e2e8f0" : TEXT;
+    context.fillText(formatPitchName(pitch), ROLL_GUTTER - 8, y);
   }
   context.textAlign = "left";
   context.fillStyle = BAR_LINE;
@@ -255,13 +266,12 @@ export function drawRuler(
   }
 }
 
-/** The whole piece with the visible range picked out; doubles as the scrollbar. */
+/** Static whole-piece image. The viewport indicator is drawn independently. */
 export function drawOverview(
   context: CanvasRenderingContext2D,
   width: number,
   height: number,
   grid: MusicalGrid,
-  window: TimelineWindow,
   layers: readonly { readonly color: string; readonly notes: readonly MidiNote[] }[],
   lowestPitch: number,
   highestPitch: number,
@@ -281,12 +291,4 @@ export function drawOverview(
       );
     }
   }
-  const left = tickToPixel(window.startTick, whole, width);
-  const boxWidth = Math.max(3, (window.spanTicks / grid.endTick) * width);
-  context.fillStyle = "rgba(7, 12, 24, 0.62)";
-  context.fillRect(0, 0, left, height);
-  context.fillRect(left + boxWidth, 0, width - left - boxWidth, height);
-  context.strokeStyle = "#e2e8f0";
-  context.lineWidth = 1;
-  context.strokeRect(left + 0.5, 0.5, boxWidth - 1, height - 1);
 }

@@ -54,6 +54,9 @@ export function PatternPanel(props: PatternPanelProps) {
     <section className="pattern-panel" aria-label="Pattern search">
       <div className="pattern-panel-header">
         <strong>Pattern search · {props.seedCount} seed notes</strong>
+        <button type="button" onClick={props.onClose}>
+          Close search
+        </button>
         <select
           aria-label="Pattern variation"
           disabled={props.searching}
@@ -73,9 +76,6 @@ export function PatternPanel(props: PatternPanelProps) {
         </button>
         <button type="button" onClick={() => props.onSeed(true)} disabled={!proposal}>
           Audition seed
-        </button>
-        <button type="button" onClick={props.onClose}>
-          Close search
         </button>
       </div>
       {props.searching ? <p role="status">Searching the full MIDI timeline…</p> : null}

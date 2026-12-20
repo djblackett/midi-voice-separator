@@ -82,6 +82,9 @@ export type ExtractionCommandId =
   | "zoomTimeIn"
   | "zoomTimeOut"
   | "zoomTimeFit"
+  | "previousTimelinePage"
+  | "nextTimelinePage"
+  | "revealPlayhead"
   | "leaveSelectionOrRapid";
 
 /** A modifier of `undefined` means "don't care"; `true`/`false` must match. */
@@ -366,6 +369,9 @@ const extractionSpecs: readonly CommandSpec[] = [
   extractionSpec("zoomTimeIn", "+", "Zoom in on time", { repeatable: true }),
   extractionSpec("zoomTimeOut", "-", "Zoom out on time", { repeatable: true }),
   extractionSpec("zoomTimeFit", "0", "Show the whole piece"),
+  extractionSpec("previousTimelinePage", "PageUp", "Previous timeline page", { repeatable: true }),
+  extractionSpec("nextTimelinePage", "PageDown", "Next timeline page", { repeatable: true }),
+  extractionSpec("revealPlayhead", "Home", "Center the timeline on the playhead"),
   extractionSpec("leaveSelectionOrRapid", "Escape", "Clear selection, or leave rapid extraction"),
 ];
 

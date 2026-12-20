@@ -31,6 +31,7 @@ interface ExtractionRollProps {
   readonly rapid: boolean;
   readonly onGesture: (gesture: SelectionGesture) => void;
   readonly onWheel: (event: WheelEvent, gutter: number) => void;
+  readonly onPanTime: (pixels: number) => void;
   readonly onHover: (note: MidiNote | null) => void;
   readonly onGestureActive: (active: boolean) => void;
 }
@@ -47,6 +48,7 @@ interface Drag {
   x: number;
   y: number;
   isMarquee: boolean;
+  lastMoveAt: number;
 }
 
 export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRollProps) {
@@ -76,13 +78,13 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
   const canvasRef = useCanvas(width, height, draw);
   useWheel(canvasRef, (event) => props.onWheel(event, ROLL_GUTTER));
 
-  function geometry() {
+  function geometry(window = latest.current.window, width = latest.current.width) {
     const current = latest.current;
     return createPianoViewGeometry(null, {
-      width: current.width,
+      width,
       height: current.height,
-      startTick: current.window.startTick,
-      endTick: current.window.startTick + current.window.spanTicks,
+      startTick: window.startTick,
+      endTick: window.startTick + window.spanTicks,
       lowestPitch: current.lowestPitch,
       highestPitch: current.highestPitch,
     });
@@ -110,6 +112,26 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
       x1: Math.max(ROLL_GUTTER, Math.min(current.width, state.x)),
       y1: Math.max(0, Math.min(current.height, state.y)),
     };
+  }
+
+  /** Use an expanded virtual viewport when panning has moved the origin offscreen.
+   * The hit test retains the original pixel scale and includes the swept notes. */
+  function marqueeNotes(state: Drag) {
+    const current = latest.current;
+    const rect = marqueeRect(state);
+    const offset = Math.max(0, ROLL_GUTTER - rect.x0);
+    const span = current.window.spanTicks;
+    const pixelsPerTick = (current.width - ROLL_GUTTER) / span;
+    const extraTicks = offset / pixelsPerTick;
+    const expanded = {
+      startTick: current.window.startTick - extraTicks,
+      spanTicks: span + extraTicks,
+    };
+    return hitTestNotesInRect(
+      { ...rect, x0: rect.x0 + offset, x1: rect.x1 + offset },
+      current.contents.selectable,
+      geometry(expanded, current.width + offset),
+    );
   }
 
   function paintMarquee() {
@@ -146,6 +168,24 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
 
   // Scrolling or zooming during a drag moves the origin on screen.
   useEffect(paintMarquee, [view, lowestPitch, highestPitch, width, height]);
+
+  // Panning beyond the canvas edge extends a single musical marquee. Keep the
+  // origin in ticks, and stop immediately on release, cancel or unmount.
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      const state = drag.current;
+      if (!state?.isMarquee || performance.now() - state.lastMoveAt < 180) return;
+      const current = latest.current;
+      const edge = 12;
+      const overflow =
+        state.x < ROLL_GUTTER + edge
+          ? state.x - ROLL_GUTTER - edge
+          : Math.max(0, state.x - current.width + edge);
+      if (overflow !== 0)
+        current.onPanTime(Math.sign(overflow) * Math.min(60, 8 + Math.abs(overflow) / 3));
+    }, 50);
+    return () => window.clearInterval(timer);
+  }, []);
 
   // Escape abandons the gesture before any other Escape binding sees the key.
   useEffect(() => {
@@ -199,6 +239,7 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
             x,
             y,
             isMarquee: false,
+            lastMoveAt: performance.now(),
           };
           event.currentTarget.setPointerCapture(event.pointerId);
           props.onGestureActive(true);
@@ -215,6 +256,7 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
           }
           state.x = x;
           state.y = y;
+          state.lastMoveAt = performance.now();
           state.isMarquee = hasCrossedMarqueeThreshold(
             { x: state.originX, y: state.originY },
             { x, y },
@@ -232,8 +274,7 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
             return;
           }
           if (state.isMarquee) {
-            const { selectable } = latest.current.contents;
-            const notes = hitTestNotesInRect(marqueeRect(state), selectable, geometry());
+            const notes = marqueeNotes(state);
             props.onGesture({ noteIds: notes.map((note) => note.id), mode: state.marqueeMode });
             return;
           }

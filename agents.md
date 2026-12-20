@@ -298,9 +298,12 @@ Keep the project working under those constraints:
 - `src/domain/midi/partExtraction.ts`, `noteOwnership.ts`: musician-confirmed destination tracks, a
   layer beside voices that holds track metadata and note ids only. Never store note content or
   unconfirmed suggestions in it. Read `docs/part-extraction.md` before changing it.
-- `src/features/extraction/`: the part extraction workspace. `timeline.ts` (shared time axis and
-  bar grid) and `extractionView.ts` (visibility, playback choice, selection) are pure. The
-  `.tsx` files and `drawExtraction.ts` are its canvases, separate from `PianoRoll.tsx`.
+- `src/features/extraction/`: the reconstruction workspace. `timeline.ts` (shared time axis and
+  bar grid) and `extractionView.ts` (visibility, playback choice, selection) are pure.
+  `ReconstructionEditorControls.tsx` presents the contextual destination and selection actions.
+  `ExtractionWorkspace.tsx` coordinates the arrangement/roll, resizable pattern dock, transport,
+  and view state. `App.tsx` retains the current import's viewport and playhead over editor visits.
+  `ArrangementPane.tsx`, `ExtractionRoll.tsx` and `drawExtraction.ts` implement the canvases.
   `extractionTestMaterial.ts` generates test music and has an independent MIDI reader.
 - `crates/voice-engine/src/midi/patterns.rs`, `operations/patterns.rs`:
   musician-seeded point-set retrieval over the Rust timeline. Both hosts expose
@@ -353,13 +356,14 @@ split comparison, keyboard commands, voice-lane editing parity (Feature 6), cont
 matching (Feature 7), cross-import diffing (Feature 8), export round-trip verification
 (Feature 9), session persistence, the manual-assignment UX slices, and note repair (A1-E2).
 
-Interactive part extraction (E1) and musician-seeded pattern discovery (E2) are
-implemented. Their successors E3–E5 are proposed in
-`docs/structure-aware-separation/roadmap.md`.
+Interactive part extraction (E1), musician-seeded pattern discovery (E2), and W1 reconstruction
+workspace navigation/layout are implemented. The current priority is the W1–W6 manual-workflow
+programme in `docs/research/DEVELOPMENT-ROADMAP.md`. E3–E5 remain proposed and are paused while
+manual workflow maturity is prioritized. Start W2 from `docs/reconstruction-workspace.md`.
 
-Outstanding work is manual acceptance only, recorded in `docs/MANUAL_TEST_CASES.md`: the
+Outstanding acceptance for implemented milestones is manual, recorded in `docs/MANUAL_TEST_CASES.md`: the
 Feature 6 audio/ergonomics pass, Feature 8/9 native "D2" evidence, the note-repair manual
-pass, the part extraction pass, and E2 pattern discovery. These need a person (listening to audio, a real native window) and cannot be claimed from
+pass, the part extraction pass, E2 pattern discovery and W1 reconstruction workspace. These need a person (listening to audio, a real native window) and cannot be claimed from
 automation.
 
 Browser mode was added during the offline-portability preparation: the engine was split into

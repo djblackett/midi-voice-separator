@@ -52,7 +52,7 @@ export const DEFAULT_EXTRACTION_WORKSPACE: ExtractionWorkspaceSettings = {
   visibility: "context",
   activeTrackId: null,
   mutedLaneIds: [],
-  arrangementHeight: 220,
+  arrangementHeight: 256,
   exportUnassigned: true,
 };
 

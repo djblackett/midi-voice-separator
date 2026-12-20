@@ -115,12 +115,6 @@
   flex-direction: column;
 }
 
-.extraction-divider {
-  width: 1px;
-  align-self: stretch;
-  background: #334155;
-}
-
 .extraction-swatch {
   flex: none;
   width: 12px;
@@ -132,17 +126,11 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  max-width: 220px;
+  max-width: 260px;
   padding: 3px 9px;
   border: 1px solid var(--destination);
   border-radius: 4px;
   background: #0b1120;
-}
-
-.extraction-destination strong {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .extraction-destination-label {
@@ -151,7 +139,7 @@
 
 /* Rapid extraction commits on every gesture, so it must be impossible to miss:
    the button, the toolbar and the roll itself all change. */
-.extraction-workspace.rapid .extraction-toolbar {
+.extraction-workspace.rapid .reconstruction-edit-bar {
   background: color-mix(in srgb, var(--destination) 24%, #111827);
 }
 
@@ -226,12 +214,12 @@
 
 .pattern-panel {
   flex: 0 0 auto;
-  max-height: 32vh;
+  min-width: 0;
   min-height: 0;
   overflow: auto;
   padding: 8px 10px;
   background: #111a2e;
-  border-bottom: 1px solid #334155;
+  border-left: 1px solid #334155;
 }
 
 .pattern-panel-header,
@@ -249,9 +237,9 @@
 
 .pattern-panel-body {
   display: grid;
-  grid-template-columns: minmax(180px, 27%) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
-  max-height: 20vh;
+  max-height: none;
   min-height: 60px;
 }
 
@@ -259,7 +247,16 @@
 .pattern-details {
   margin: 0;
   padding: 0;
-  overflow: auto;
+  overflow: visible;
+}
+
+.pattern-results {
+  max-height: 185px;
+  overflow-y: auto;
+}
+
+.pattern-details {
+  overflow-x: auto;
 }
 
 .pattern-results li {
@@ -315,7 +312,7 @@
 
 .extraction-strip-head {
   flex: none;
-  width: 232px;
+  width: var(--track-head-width);
   display: flex;
   align-items: center;
   gap: 4px;
@@ -350,13 +347,14 @@
   overflow-y: scroll;
   overflow-x: hidden;
   scrollbar-width: thin;
+  scroll-padding-top: 39px;
   scrollbar-color: #475569 #0b1120;
 }
 
 .extraction-lane {
   --track-color: #93a7c4;
   display: flex;
-  height: 47px;
+  height: 39px;
   border-bottom: 1px solid #1f2937;
   cursor: pointer;
 }
@@ -379,11 +377,11 @@
 
 .extraction-lane-head {
   flex: none;
-  width: 232px;
+  width: var(--track-head-width);
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 4px;
+  gap: 2px;
   padding: 0 8px 0 10px;
   border-left: 4px solid transparent;
   border-right: 1px solid #334155;
@@ -423,7 +421,7 @@
   border-color: transparent;
   background: none;
   color: #94a3b8;
-  opacity: 0;
+  opacity: 0.65;
 }
 
 .extraction-lane:hover .extraction-rename,
@@ -479,7 +477,7 @@
 
 .extraction-empty {
   margin: 0;
-  padding: 14px 18px 14px 250px;
+  padding: 8px 18px 8px 210px;
   color: #cbd5e1;
   font-size: 13px;
 }
@@ -527,7 +525,7 @@
 
 .extraction-tools {
   flex: none;
-  width: 176px;
+  width: var(--roll-rail-width);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -559,7 +557,6 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  margin-top: auto;
   color: #94a3b8;
 }
 
@@ -598,7 +595,7 @@
 .extraction-roll-empty {
   position: absolute;
   top: 40%;
-  left: 232px;
+  left: var(--track-head-width);
   right: 0;
   margin: 0;
   text-align: center;
@@ -635,4 +632,246 @@
   flex: 1;
   color: #94a3b8;
   text-align: right;
+}
+
+/* Persistent transport and a docked, independent editor layout. The left edge of
+   every musical canvas is fixed by the track-header width and the piano gutter. */
+.reconstruction-workspace-label,
+.reconstruction-transport-label {
+  color: #93c5fd;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.extraction-header h1 {
+  max-width: 23ch;
+  font-size: 12px;
+}
+
+.extraction-header .session-name {
+  font-size: 11px;
+}
+.extraction-toolbar {
+  min-height: 38px;
+}
+.extraction-toolbar > button {
+  min-width: 58px;
+}
+.extraction-export {
+  gap: 10px;
+}
+.extraction-export-warning,
+.extraction-export-note {
+  text-align: left;
+}
+
+.reconstruction-main {
+  display: grid;
+  flex: 1 1 0;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.reconstruction-main.with-patterns {
+  grid-template-columns: minmax(0, 1fr) 6px var(--pattern-width);
+}
+
+.extraction-body {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.extraction-arrangement,
+.extraction-lanes {
+  min-width: 0;
+}
+.pattern-dock-splitter {
+  cursor: col-resize;
+  touch-action: none;
+  background: #273449;
+  border-inline: 1px solid #334155;
+}
+.pattern-dock-splitter:hover,
+.pattern-dock-splitter:focus-visible {
+  background: #38bdf8;
+}
+.reconstruction-editor {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.reconstruction-controls {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  flex: none;
+  background: #111a2e;
+  border-bottom: 1px solid #334155;
+}
+.reconstruction-edit-bar,
+.reconstruction-selection-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  flex: 0 1 auto;
+  min-width: 0;
+  gap: 4px;
+  padding: 5px 6px;
+}
+.reconstruction-selection-bar {
+  flex: 1 1 auto;
+  min-height: 34px;
+}
+.reconstruction-selection-bar .extraction-selection {
+  margin-right: 4px;
+}
+.reconstruction-selection-bar .extraction-commit {
+  order: -1;
+}
+.reconstruction-edit-bar .extraction-destination {
+  padding: 0 5px;
+}
+.extraction-destination select {
+  min-width: 0;
+  max-width: 15ch;
+  border: 0;
+  padding: 4px 3px;
+  background: transparent;
+}
+.extraction-destination select option {
+  background: #1f2937;
+}
+.reconstruction-edit-bar .extraction-rapid {
+  order: 1;
+}
+.extraction-roll-pane {
+  flex: 1 1 0;
+}
+.extraction-tools {
+  padding: 8px 7px;
+}
+.extraction-tools h2 {
+  font-size: 13px;
+  font-weight: 700;
+  margin: 0;
+  color: #f1f5f9;
+}
+.extraction-tools p {
+  margin: 0 0 6px;
+  color: #b6c3d7;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.extraction-tools .pattern-preview-hint {
+  color: #5eead4;
+}
+.extraction-tools:has(.pattern-preview-hint) > p:not(.pattern-preview-hint) {
+  display: none;
+}
+.pitch-range {
+  margin-top: auto;
+  color: #cbd5e1;
+  font-variant-numeric: tabular-nums;
+}
+.pitch-pan-controls {
+  display: flex;
+  gap: 4px;
+}
+.pitch-pan-controls button {
+  flex: 1;
+}
+.extraction-pitch-controls {
+  gap: 3px;
+}
+.extraction-pitch-controls button {
+  padding-inline: 5px;
+}
+.pattern-panel {
+  padding: 12px;
+  font-size: 12px;
+}
+.pattern-panel-header {
+  gap: 6px;
+}
+.pattern-panel-header strong {
+  flex: 1;
+}
+.pattern-panel-header select {
+  width: 100%;
+}
+.pattern-panel-header select {
+  min-width: 0;
+}
+.pattern-detail-actions {
+  position: sticky;
+  top: 0;
+  background: #111a2e;
+  padding-block: 5px;
+}
+.pattern-details table {
+  font-size: 11px;
+}
+.extraction-status {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.extraction-status [data-testid="progress"] {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.extraction-hover {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+@media (max-width: 1050px) {
+  .extraction-header-actions {
+    flex-wrap: wrap;
+  }
+}
+
+.reconstruction-edit-bar button,
+.reconstruction-selection-bar button {
+  padding-inline: 7px;
+}
+.extraction-lane:not(.active):not(:hover):not(:focus-within)
+  .extraction-lane-button:not(.mute):not(.solo) {
+  opacity: 0.45;
+}
+
+.extraction-overview {
+  position: relative;
+  overflow: hidden;
+}
+.extraction-overview-window {
+  position: absolute;
+  inset-block: 0;
+  box-shadow: 0 0 0 10000px rgb(7 12 24 / 0.62);
+  border: 1px solid #e2e8f0;
+  pointer-events: none;
+  min-width: 3px;
+}
+
+@media (max-height: 650px) {
+  .extraction-tools {
+    gap: 3px;
+    padding: 4px 6px;
+  }
+  .extraction-tools p:not(.pattern-preview-hint),
+  .extraction-tools .pitch-range {
+    display: none;
+  }
+  .extraction-tools button {
+    padding-block: 2px;
+  }
+  .extraction-pitch-controls {
+    margin-top: auto;
+  }
 }

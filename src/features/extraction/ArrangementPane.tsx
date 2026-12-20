@@ -2,6 +2,7 @@ import {
   memo,
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -18,9 +19,16 @@ import type { NoteLayer } from "./extractionView";
 import { pixelToTick, type MusicalGrid, type TimelineWindow } from "./timeline";
 import { useCanvas, useWheel } from "./useCanvas";
 
-const LANE_HEIGHT = 46;
-const RULER_HEIGHT = 28;
+const LANE_HEIGHT = 38;
+const LANE_BORDER = 1;
+const RULER_HEIGHT = 34;
 const OVERVIEW_HEIGHT = 26;
+
+export function fitArrangementHeight(trackCount: number): number {
+  return (
+    RULER_HEIGHT + OVERVIEW_HEIGHT + LANE_BORDER + (trackCount + 1) * (LANE_HEIGHT + LANE_BORDER)
+  );
+}
 
 interface LaneCanvasProps {
   readonly width: number;
@@ -83,17 +91,8 @@ const Overview = memo(function Overview(props: OverviewProps) {
   const { width, grid, window, layers, lowestPitch, highestPitch, onCenter } = props;
   const draw = useCallback(
     (context: CanvasRenderingContext2D) =>
-      drawOverview(
-        context,
-        width,
-        OVERVIEW_HEIGHT,
-        grid,
-        window,
-        layers,
-        lowestPitch,
-        highestPitch,
-      ),
-    [width, grid, window, layers, lowestPitch, highestPitch],
+      drawOverview(context, width, OVERVIEW_HEIGHT, grid, layers, lowestPitch, highestPitch),
+    [width, grid, layers, lowestPitch, highestPitch],
   );
   const ref = useCanvas(width, OVERVIEW_HEIGHT, draw);
   // Grabbing the box moves it from where it was taken, not to the pointer.
@@ -102,8 +101,7 @@ const Overview = memo(function Overview(props: OverviewProps) {
     ((event.clientX - event.currentTarget.getBoundingClientRect().left) / Math.max(1, width)) *
     grid.endTick;
   return (
-    <canvas
-      ref={ref}
+    <div
       className="extraction-overview"
       style={{ width, height: OVERVIEW_HEIGHT }}
       role="img"
@@ -121,7 +119,16 @@ const Overview = memo(function Overview(props: OverviewProps) {
           onCenter(tickAt(event) - grabOffset.current);
         }
       }}
-    />
+    >
+      <canvas ref={ref} style={{ width, height: OVERVIEW_HEIGHT }} aria-hidden="true" />
+      <div
+        className="extraction-overview-window"
+        style={{
+          left: `${(window.startTick / grid.endTick) * 100}%`,
+          width: `${(window.spanTicks / grid.endTick) * 100}%`,
+        }}
+      />
+    </div>
   );
 });
 
@@ -216,6 +223,7 @@ export interface ArrangementPaneProps {
 /** Track headers and note previews, under one ruler and overview. */
 export const ArrangementPane = memo(function ArrangementPane(props: ArrangementPaneProps) {
   const { laneWidth, grid, window: view, unassigned, trackLayers, tracks, scrollRef } = props;
+  const overviewLayers = useMemo(() => [unassigned, ...trackLayers], [unassigned, trackLayers]);
   const [palette, setPalette] = useState<{ trackId: string; x: number; y: number } | null>(null);
   const paneRef = useRef<HTMLDivElement>(null);
   useWheel(paneRef, props.onWheel);
@@ -224,7 +232,7 @@ export const ArrangementPane = memo(function ArrangementPane(props: ArrangementP
   useEffect(() => {
     scrollRef.current
       ?.querySelector<HTMLElement>(`[data-lane-id="${activeTrackId}"]`)
-      ?.scrollIntoView({ block: "nearest" });
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [activeTrackId, tracks.length, scrollRef]);
 
   const laneButtons = (laneId: string, name: string) => (
@@ -269,7 +277,7 @@ export const ArrangementPane = memo(function ArrangementPane(props: ArrangementP
             width={laneWidth}
             grid={grid}
             window={view}
-            layers={[unassigned, ...trackLayers]}
+            layers={overviewLayers}
             lowestPitch={props.lowestPitch}
             highestPitch={props.highestPitch}
             onCenter={props.onCenter}

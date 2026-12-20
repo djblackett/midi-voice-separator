@@ -111,6 +111,10 @@ test("searches from an extracted phrase, reviews, auditions, rejects and accepts
   ).toBe(true);
   expect(Number(await roll(page).getAttribute("data-start-tick"))).toBeGreaterThan(0);
   await expect(panel.getByRole("table").getByRole("row")).toHaveCount(7);
+  const rollBounds = (await roll(page).boundingBox())!;
+  const pitchButton = (await page.getByRole("button", { name: "Scroll pitch up" }).boundingBox())!;
+  expect(pitchButton.y + pitchButton.height).toBeLessThanOrEqual(rollBounds.y + rollBounds.height);
+  await page.screenshot({ path: testInfo.outputPath("w1-pattern-match.png") });
   await expect(lane(page, "Track 1")).toHaveAccessibleName("Track 1, 6 notes");
   await panel.getByRole("button", { name: "Audition seed" }).click();
   await expect(page.getByLabel("Listen to")).toHaveValue("pattern");

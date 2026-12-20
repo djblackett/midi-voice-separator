@@ -607,3 +607,13 @@ See the [pattern discovery guide](pattern-discovery.md).
   redo. Confirm a match claiming another track's notes remains blocked.
 - Repeat in the real native window. Verify audio and keyboard focus, cancellation,
   save/reopen, and export of the confirmed tracks.
+
+## W1 Reconstruction workspace — manual acceptance
+
+Pending musician and native-window acceptance. The automated browser regression exercises the same document commands and a real Rust backend; it does not observe the user’s experience or listen to the output. Use the [workspace guide](reconstruction-workspace.md) and repeat E1/E2 acceptance.
+
+- Import a dense real transcription. Create and name at least four destination tracks. Resize the window to 1280×720, 1440×900 and 1920×1080 (also a scaled desktop). Check the file/transport controls, track names and counts, pinned unassigned lane, aligned time ruler, piano keys and available editor height. Drag both dividers and resize them with their focused arrow keys.
+- Move to different passages with the overview, Page Up/Page Down, Go to playhead, time/pitch zoom and wheel. Choose different destinations using the picker, track list and keyboard. Change visibility and return from the separation editor. Verify the same musical region is retained, ownership is clear and hidden notes cannot unexpectedly become selected.
+- Select bass, chord accompaniment and melody across several passages. Correct deliberately wrong ownership, try rapid extraction at either time edge, cancel a drag, undo/redo and confirm the progress counts. Observe the number of gestures and where navigation interrupts the musical task.
+- Listen to the five scopes and switch mute/solo while listening. Check that extracted, selected and remaining notes are understandable without visual ambiguity. Review E2 matches in the dock, including overlapping ownership and evidence, resize it and accept only reviewed candidates.
+- Save, reopen and export parts; independently compare note content, track membership and controllers in a DAW. Record observed errors, task completion time, editing effort, fatigue, and useful changes for W2. Test native dialog focus independently from the browser workflow.

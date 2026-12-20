@@ -4,6 +4,7 @@ import {
   encodeMaterial,
   noteFacts,
   parseMidiFile,
+  stressMaterial,
   transcriptionMaterial,
 } from "../src/features/extraction/extractionTestMaterial";
 import { chooseFile, expect, fixturePath, importFixture, test } from "./fixtures";
@@ -380,4 +381,190 @@ test("extracting while listening neither doubles nor interrupts notes", async ({
 test("the committed fixture is exactly what its generator writes", async () => {
   const committed = await readFile(fixturePath(FILE));
   expect(Buffer.compare(committed, Buffer.from(encodeMaterial(material)))).toBe(0);
+});
+
+test("reconstruction keeps the musical viewport across destinations, dock, resize and editor visits", async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await openWorkspace(page);
+  await page.keyboard.press("n");
+  await page.keyboard.press("n");
+  await page.keyboard.press("PageDown");
+  await page.getByRole("button", { name: "Zoom in on pitch" }).click();
+  const before = await rollGeometry(page);
+  const axes = async () => {
+    const current = await rollGeometry(page);
+    return [current.start, current.end, current.lowest, current.highest];
+  };
+  const expected = await axes();
+  expect(before.start).toBeGreaterThan(0);
+  const destination = page.getByLabel("Destination track");
+  await destination.selectOption({ label: "Track 1" });
+  await destination.selectOption({ label: "Track 2" });
+  await page.getByRole("button", { name: "All tracks" }).click();
+  expect(await axes()).toEqual(expected);
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Shift+ArrowRight");
+  await page.keyboard.press("Shift+ArrowRight");
+  await expect(page.getByTestId("selection")).toHaveText("3 notes selected");
+  // Stepping may deliberately reveal a neighbouring note. Opening the dock must not pan.
+  const beforeDock = await axes();
+  await page.getByRole("button", { name: "Find similar" }).click();
+  const panel = page.getByRole("region", { name: "Pattern search" });
+  await expect(panel).toBeVisible();
+  expect(await axes()).toEqual(beforeDock);
+  const docked = (await roll(page).boundingBox())!;
+  const dockBounds = (await panel.boundingBox())!;
+  expect(docked.height).toBeGreaterThan(190);
+  expect(docked.x + docked.width).toBeLessThanOrEqual(dockBounds.x);
+  for (const button of await page
+    .getByRole("group", { name: "Selection actions" })
+    .getByRole("button")
+    .all()) {
+    const bounds = (await button.boundingBox())!;
+    expect(bounds.x + bounds.width).toBeLessThanOrEqual(dockBounds.x);
+  }
+  const dockSplitter = page.getByRole("separator", { name: "Resize pattern search" });
+  const dockHandle = (await dockSplitter.boundingBox())!;
+  await page.mouse.move(dockHandle.x + dockHandle.width / 2, dockHandle.y + 100);
+  await page.mouse.down();
+  await page.mouse.move(dockHandle.x - 20, dockHandle.y + 100, { steps: 4 });
+  await page.mouse.up();
+  const draggedWidth = (await panel.boundingBox())!.width;
+  expect(draggedWidth).toBeGreaterThan(dockBounds.width);
+  await dockSplitter.focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect.poll(async () => (await panel.boundingBox())!.width).toBeGreaterThan(draggedWidth);
+  expect(await axes()).toEqual(beforeDock);
+  const ruler = page.getByRole("img", { name: /Bar ruler/ });
+  const assertAligned = async () => {
+    const data = await rollGeometry(page);
+    const bounds = (await ruler.boundingBox())!;
+    expect(bounds.x).toBeCloseTo(data.contentLeft, 0);
+    expect(bounds.width).toBeCloseTo(data.contentWidth, 0);
+  };
+  await assertAligned();
+  await page.screenshot({ path: testInfo.outputPath("w1-pattern-dock-1280.png") });
+  await panel.getByRole("button", { name: "Close search" }).click();
+  expect(await axes()).toEqual(beforeDock);
+  const splitter = page.getByRole("separator", { name: /Resize the arrangement/ });
+  const beforeFit = (await roll(page).boundingBox())!.height;
+  await page.getByRole("button", { name: "Fit tracks" }).click();
+  await expect
+    .poll(async () => (await roll(page).boundingBox())!.height)
+    .toBeGreaterThan(beforeFit);
+  expect(await axes()).toEqual(beforeDock);
+  await splitter.focus();
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("ArrowUp");
+  for (const [width, height] of [
+    [1280, 720],
+    [1440, 900],
+    [1920, 1080],
+  ]) {
+    await page.setViewportSize({ width, height });
+    expect(await axes()).toEqual(beforeDock);
+    await assertAligned();
+    const box = (await roll(page).boundingBox())!;
+    expect(box.height).toBeGreaterThan(280);
+    expect(box.x + box.width).toBeLessThanOrEqual(width + 1);
+    expect(box.y + box.height).toBeLessThanOrEqual(height);
+    await page.screenshot({ path: testInfo.outputPath(`w1-workspace-${width}.png`) });
+  }
+  const rulerBounds = (await ruler.boundingBox())!;
+  await ruler.click({ position: { x: rulerBounds.width / 2, y: 24 } });
+  const playhead = await page.getByTestId("position").innerText();
+  await page.getByRole("button", { name: "Separation editor" }).click();
+  await page.getByRole("button", { name: "Part extraction" }).click();
+  expect(await axes()).toEqual(beforeDock);
+  await expect(page.getByTestId("position")).toHaveText(playhead);
+  await expect(destination).toHaveValue("track-2");
+});
+
+test("edge scrolling extends one undoable extraction across timeline pages", async ({ page }) => {
+  await openWorkspace(page);
+  await page.keyboard.press("n");
+  await page.keyboard.press("r");
+  const before = await rollGeometry(page);
+  const box = (await roll(page).boundingBox())!;
+  await page.mouse.move(before.contentLeft + 1, box.y + 1);
+  await page.mouse.down();
+  await page.mouse.move(before.contentLeft + before.contentWidth - 1, box.y + box.height - 1, {
+    steps: 8,
+  });
+  await expect.poll(async () => (await rollGeometry(page)).start).toBeGreaterThan(before.start);
+  await expect(lane(page, "Track 1")).toHaveAccessibleName("Track 1, 0 notes");
+  const scrolled = await rollGeometry(page);
+  await page.mouse.up();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export parts" }).click();
+  const output = parseMidiFile(await readFile(await (await download).path()));
+  const extracted = output.tracks.find((track) => track.name === "Track 1")!.notes;
+  expect(extracted.some((note) => note.startTick < scrolled.start)).toBe(true);
+  expect(extracted.some((note) => note.startTick >= before.end)).toBe(true);
+  await page.keyboard.press("Control+z");
+  await expect(lane(page, "Track 1")).toHaveAccessibleName("Track 1, 0 notes");
+});
+
+test("navigates and extracts in a 20,000-note reconstruction", async ({ page }, testInfo) => {
+  const path = testInfo.outputPath("dense-reconstruction.mid");
+  await writeFile(path, encodeMaterial(stressMaterial(20_000)));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await chooseFile(page, () => page.getByRole("button", { name: "Import MIDI" }).click(), path);
+  await page.getByRole("button", { name: "Part extraction" }).click();
+  await expect(lane(page, "Unassigned")).toHaveAccessibleName("Unassigned, 20000 notes");
+  const frame = () =>
+    page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
+  const times: number[] = [];
+  for (let i = 0; i < 8; i += 1) {
+    const before = await rollGeometry(page);
+    const started = performance.now();
+    await page.keyboard.press("PageDown");
+    await frame();
+    times.push(performance.now() - started);
+    expect((await rollGeometry(page)).start).toBeGreaterThan(before.start);
+  }
+  await page.keyboard.press("n");
+  await page.keyboard.press("r");
+  const started = performance.now();
+  await dragPitches(page, 94, 37, 0.2, 0.8);
+  await frame();
+  const extractionMs = performance.now() - started;
+  const trackName = await lane(page, "Track 1").getAttribute("aria-label");
+  expect(trackName).not.toBe("Track 1, 0 notes");
+  await page.keyboard.press("Control+z");
+  await expect(lane(page, "Track 1")).toHaveAccessibleName("Track 1, 0 notes");
+  console.log(
+    `20,000-note browser PageDown + two animation frames: ${times.map((ms) => ms.toFixed(0)).join(", ")} ms; rapid gesture + frames: ${extractionMs.toFixed(0)} ms`,
+  );
+});
+
+test("hidden selections and deleted destinations cannot reactivate editing intent", async ({
+  page,
+}) => {
+  await openWorkspace(page);
+  await page.keyboard.press("n");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("x");
+  await page.getByRole("button", { name: "Active track" }).click();
+  await page.keyboard.press("Control+a");
+  await expect(page.getByTestId("selection")).toHaveText("1 note selected");
+  await page.getByRole("button", { name: "Unassigned", exact: true }).click();
+  await expect(page.getByTestId("selection")).toHaveText("0 notes selected");
+  await page.getByRole("button", { name: "All tracks" }).click();
+  await expect(page.getByTestId("selection")).toHaveText("0 notes selected");
+  await page.keyboard.press("r");
+  await page.getByRole("button", { name: "Delete Track 1" }).click();
+  await page.keyboard.press("n");
+  await expect(page.getByRole("button", { name: "Rapid extraction", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
 });

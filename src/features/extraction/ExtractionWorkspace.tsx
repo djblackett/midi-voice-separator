@@ -36,15 +36,17 @@ import {
   visiblePitchRange,
   zoomPitchAt,
   type PitchRange,
+  type PitchViewportWindow,
 } from "../piano-roll/pitchViewportWindow";
 import { formatPlaybackTime } from "../playback/formatPlaybackTime";
 import type { Instrument } from "../playback/playbackEngine";
 import { FULL_VOICE_MIX, type PlaybackScope } from "../playback/scheduledNotes";
 import { usePlaybackEngine, type PlaybackSource } from "../playback/usePlaybackEngine";
-import { ArrangementPane } from "./ArrangementPane";
+import { ArrangementPane, fitArrangementHeight } from "./ArrangementPane";
 import { ROLL_GUTTER } from "./drawExtraction";
 import { ExtractionRoll } from "./ExtractionRoll";
 import { PatternPanel } from "./PatternPanel";
+import { ReconstructionEditorControls } from "./ReconstructionEditorControls";
 import {
   UNASSIGNED_LANE_ID,
   VISIBILITY_MODES,
@@ -76,11 +78,11 @@ import {
 import { useElementSize } from "./useCanvas";
 
 /** Track headers above; the roll's tool panel plus its pitch gutter below. */
-const HEAD_WIDTH = 232;
+const HEAD_WIDTH = 200;
 const WHEEL_ZOOM = 1.2;
 const BUTTON_ZOOM = 1.6;
-const MIN_ARRANGEMENT = 110;
-const MIN_ROLL = 150;
+const MIN_ARRANGEMENT = 128;
+const MIN_ROLL = 255;
 
 const EVERYTHING: PlaybackScope = { type: "all" };
 const NO_PRESENTATION_KEYS: ReadonlyMap<string, string> = new Map();
@@ -89,7 +91,16 @@ const NO_NOTES: readonly MidiNote[] = [];
 const NO_SEED: readonly string[] = [];
 const NO_NOTE_MAP: ReadonlyMap<string, MidiNote> = new Map();
 
+export interface ReconstructionViewport {
+  readonly key: number;
+  readonly time: TimelineWindow;
+  readonly pitch: PitchViewportWindow;
+  readonly playheadTick: number;
+}
+
 interface ExtractionWorkspaceProps {
+  readonly viewportKey: number;
+  readonly viewportRef: RefObject<ReconstructionViewport | null>;
   readonly project: MidiProject;
   readonly extraction: ExtractionState;
   readonly settings: ExtractionWorkspaceSettings;
@@ -167,17 +178,27 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   }, [project.notes]);
 
   // --- View state: local, because none of it is the musician's work. ---
-  const [timeWindow, setTimeWindow] = useState<TimelineWindow>(() => openingWindow(grid));
+  const savedViewport =
+    props.viewportRef.current?.key === props.viewportKey ? props.viewportRef.current : null;
+  const [timeWindow, setTimeWindow] = useState<TimelineWindow>(
+    () => savedViewport?.time ?? openingWindow(grid),
+  );
   const view = useMemo(
     () => clampWindow(timeWindow, grid.endTick, ppq),
     [timeWindow, grid.endTick, ppq],
   );
-  const [pitchWindow, setPitchWindow] = useState(defaultPitchViewportWindow);
+  const [pitchWindow, setPitchWindow] = useState(
+    () => savedViewport?.pitch ?? defaultPitchViewportWindow(),
+  );
+  const resumeTick = useRef(savedViewport?.playheadTick ?? null);
   const { lowestPitch, highestPitch } = visiblePitchRange(fullPitchSpan, pitchWindow);
   const [selection, setSelection] = useState(NO_IDS);
   const [anchorId, setAnchorId] = useState<string | null>(null);
   const [rapidRequested, setRapidRequested] = useState(false);
   const rapid = rapidRequested && activeTrack !== null;
+  useEffect(() => {
+    if (activeTrack === null && rapidRequested) setRapidRequested(false);
+  }, [activeTrack, rapidRequested]);
   const [status, setStatus] = useState("");
   const [listening, setListening] = useState<ListeningMode>("mix");
   const [soloed, setSoloed] = useState(NO_IDS);
@@ -199,6 +220,10 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     () => (selectedNotes.length === 0 ? NO_IDS : new Set(idsOf(selectedNotes))),
     [selectedNotes],
   );
+
+  useEffect(() => {
+    if (selection.size !== selectedNoteIds.size) setSelection(selectedNoteIds);
+  }, [selection, selectedNoteIds]);
 
   // Pattern proposals are transient and independent of selection and ownership.
   const [patternOpen, setPatternOpen] = useState(false);
@@ -312,6 +337,20 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   ]);
   const playback = usePlaybackEngine(playbackSource, props.instrument);
   const { currentTick, isPlaying } = playback;
+  useEffect(() => {
+    if (resumeTick.current !== null) {
+      playback.seek(resumeTick.current);
+      resumeTick.current = null;
+    }
+  }, [playback]);
+  useEffect(() => {
+    props.viewportRef.current = {
+      key: props.viewportKey,
+      time: timeWindow,
+      pitch: pitchWindow,
+      playheadTick: currentTick,
+    };
+  }, [props.viewportKey, props.viewportRef, timeWindow, pitchWindow, currentTick]);
   // `play` starts from the transport's current tick, which a seek only sets on
   // the next render.
   const playAfterSeek = useRef(false);
@@ -372,6 +411,12 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   }, [currentTick, isPlaying, view]);
 
   // --- Layout ---
+  const mainRef = useRef<HTMLDivElement>(null);
+  const main = useElementSize(mainRef);
+  const [patternWidth, setPatternWidth] = useState<number | null>(null);
+  const maxPatternWidth = Math.max(280, Math.min(560, main.width - 560));
+  const clampPatternWidth = (width: number) => Math.max(280, Math.min(maxPatternWidth, width));
+  const dockWidth = clampPatternWidth(patternWidth ?? main.width * 0.28);
   const bodyRef = useRef<HTMLDivElement>(null);
   const lanesRef = useRef<HTMLDivElement>(null);
   const rollRef = useRef<HTMLDivElement>(null);
@@ -383,15 +428,22 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   const timeWidth = Math.max(1, lanes.width - HEAD_WIDTH);
   const [draftHeight, setDraftHeight] = useState<number | null>(null);
   const clampHeight = (height: number) =>
-    Math.max(MIN_ARRANGEMENT, Math.min(body.height - MIN_ROLL, height));
+    Math.max(MIN_ARRANGEMENT, Math.min(body.height - MIN_ROLL - 8, height));
   const arrangementHeight = clampHeight(draftHeight ?? settings.arrangementHeight);
 
   // --- Navigation ---
   const updateTime = useCallback(
     (change: (current: TimelineWindow) => TimelineWindow) =>
-      setTimeWindow((current) =>
-        clampWindow(change(clampWindow(current, grid.endTick, ppq)), grid.endTick, ppq),
-      ),
+      setTimeWindow((current) => {
+        const next = clampWindow(
+          change(clampWindow(current, grid.endTick, ppq)),
+          grid.endTick,
+          ppq,
+        );
+        return next.startTick === current.startTick && next.spanTicks === current.spanTicks
+          ? current
+          : next;
+      }),
     [grid.endTick, ppq],
   );
   const zoomTime = useCallback(
@@ -716,6 +768,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   function activate(trackId: string) {
     const track = findTrack(extraction, trackId);
     if (track && trackId !== activeTrackId) {
+      if (settings.visibility === "active") setSelection(NO_IDS);
       onSettingsChange({ activeTrackId: trackId });
       setStatus(`Destination: ${track.name}`);
     }
@@ -818,6 +871,12 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
         return zoomTime(1 / BUTTON_ZOOM);
       case "zoomTimeFit":
         return fitTime();
+      case "previousTimelinePage":
+        return panTime(-timeWidth * 0.8);
+      case "nextTimelinePage":
+        return panTime(timeWidth * 0.8);
+      case "revealPlayhead":
+        return centreTime(currentTick);
       case "leaveSelectionOrRapid":
         if (selectedNotes.length > 0) {
           setSelection(NO_IDS);
@@ -856,6 +915,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     runCommand,
     onGesture,
     onRollWheel,
+    panTime,
     onArrangementWheel,
     toggleMute,
     toggleSolo,
@@ -869,6 +929,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     runCommand,
     onGesture,
     onRollWheel,
+    panTime,
     onArrangementWheel,
     toggleMute,
     toggleSolo,
@@ -882,6 +943,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     () => ({
       onGesture: (gesture: SelectionGesture) => latest.current.onGesture(gesture),
       onRollWheel: (event: WheelEvent, gutter: number) => latest.current.onRollWheel(event, gutter),
+      onPanTime: (pixels: number) => latest.current.panTime(pixels),
       onArrangementWheel: (event: WheelEvent) => latest.current.onArrangementWheel(event),
       onHover: (note: MidiNote | null) => latest.current.describeHover(note),
       onGestureActive: (active: boolean) => {
@@ -971,42 +1033,17 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   return (
     <section
       className={rapid ? "extraction-workspace rapid" : "extraction-workspace"}
-      style={{ "--destination": activeTrack?.color ?? "#475569" } as React.CSSProperties}
+      style={
+        {
+          "--destination": activeTrack?.color ?? "#475569",
+          "--track-head-width": `${HEAD_WIDTH}px`,
+          "--roll-rail-width": `${HEAD_WIDTH - ROLL_GUTTER}px`,
+        } as React.CSSProperties
+      }
       aria-label="Part extraction workspace"
     >
       <div className="extraction-toolbar">
-        <button
-          type="button"
-          className="extraction-rapid"
-          aria-pressed={rapid}
-          title="Every completed click or marquee moves unassigned notes to the destination (R)"
-          onClick={toggleRapid}
-        >
-          {rapid ? "Rapid extraction on" : "Rapid extraction"}
-        </button>
-        <div className="extraction-destination" data-testid="destination">
-          <span className="extraction-destination-label">Destination</span>
-          <span className="extraction-swatch" style={{ background: "var(--destination)" }} />
-          <strong>{activeTrack?.name ?? "none"}</strong>
-        </div>
-        <button type="button" title="New destination track (N)" onClick={() => createTrack(false)}>
-          + Track
-        </button>
-        <span className="extraction-divider" />
-        <div className="extraction-segments" role="group" aria-label="Visible notes">
-          {VISIBILITY_MODES.map((mode) => (
-            <button
-              key={mode.id}
-              type="button"
-              aria-pressed={settings.visibility === mode.id}
-              title={`${mode.hint} (V cycles)`}
-              onClick={() => onSettingsChange({ visibility: mode.id })}
-            >
-              {mode.label}
-            </button>
-          ))}
-        </div>
-        <span className="extraction-divider" />
+        <span className="reconstruction-transport-label">Transport</span>
         <button type="button" title="Play or pause (Space)" onClick={togglePlayback}>
           {isPlaying ? "Pause" : "Play"}
         </button>
@@ -1085,207 +1122,301 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
         ) : null}
       </div>
 
-      {patternOpen ? (
-        <PatternPanel
-          seedCount={patternSeed.length}
-          variation={variation}
-          proposal={currentProposal}
-          searching={searching}
-          error={
-            proposal && !currentProposal ? "The musical notes changed. Search again." : patternError
-          }
-          activeIndex={activeMatchIndex}
-          previewing={preview === "seed" ? "Seed" : preview === null ? null : "Match"}
-          rejected={rejectedMatches}
-          notesById={notesById}
-          grid={grid}
-          destinationName={activeTrack?.name ?? null}
-          writes={writeTargets}
-          onVariation={(mode) => {
-            setVariation(mode);
-            void runPatternSearch(patternSeed, mode);
-          }}
-          onSearch={() => void runPatternSearch(patternSeed, variation)}
-          onClose={closePatternSearch}
-          onSeed={(audition) => showPattern("seed", audition)}
-          onMatch={showPattern}
-          onReject={(index) => {
-            setRejectedMatches((previous) => new Set([...previous, index]));
-            setActiveMatchIndex(null);
-            setPreview(null);
-            stopExcerpt();
-          }}
-          onAccept={acceptPattern}
-        />
-      ) : null}
-
       <div
-        className="extraction-body"
-        ref={bodyRef}
-        style={{ gridTemplateRows: `${arrangementHeight}px 8px minmax(0, 1fr)` }}
+        className={patternOpen ? "reconstruction-main with-patterns" : "reconstruction-main"}
+        ref={mainRef}
+        style={{ "--pattern-width": `${dockWidth}px` } as React.CSSProperties}
       >
-        <ArrangementPane
-          scrollRef={lanesRef}
-          laneWidth={timeWidth}
-          grid={grid}
-          window={view}
-          unassigned={unassignedLayer}
-          trackLayers={trackLayers}
-          tracks={tracks}
-          activeTrackId={activeTrackId}
-          silenced={silenced}
-          muted={muted}
-          soloed={soloed}
-          hasSelection={selectedNotes.length > 0}
-          lowestPitch={fullPitchSpan.lowestPitch}
-          highestPitch={fullPitchSpan.highestPitch}
-          timeControls={timeControls}
-          onSeek={stable.onSeek}
-          onCenter={centreTime}
-          onWheel={stable.onArrangementWheel}
-          onActivate={stable.onActivate}
-          onToggleMute={stable.onToggleMute}
-          onToggleSolo={stable.onToggleSolo}
-          onRename={trackEdits.onRename}
-          onRecolor={trackEdits.onRecolor}
-          onMove={trackEdits.onMove}
-          onDelete={stable.onDelete}
-          onSendSelection={stable.onSendSelection}
-        />
         <div
-          className="extraction-splitter"
-          role="separator"
-          aria-orientation="horizontal"
-          aria-label="Resize the arrangement and piano roll"
-          aria-valuenow={Math.round(arrangementHeight)}
-          aria-valuemin={MIN_ARRANGEMENT}
-          aria-valuemax={Math.max(MIN_ARRANGEMENT, body.height - MIN_ROLL)}
-          tabIndex={0}
-          onPointerDown={(event) => {
-            event.currentTarget.setPointerCapture(event.pointerId);
-            setDraftHeight(arrangementHeight);
-          }}
-          onPointerMove={(event) => {
-            if (draftHeight !== null) {
-              setDraftHeight(event.clientY - (bodyRef.current?.getBoundingClientRect().top ?? 0));
-            }
-          }}
-          onLostPointerCapture={() => {
-            onSettingsChange({ arrangementHeight });
-            setDraftHeight(null);
-          }}
-          onKeyDown={(event) => {
-            const change = event.key === "ArrowUp" ? -24 : event.key === "ArrowDown" ? 24 : 0;
-            if (change !== 0) {
-              event.preventDefault();
-              event.stopPropagation();
-              onSettingsChange({ arrangementHeight: clampHeight(arrangementHeight + change) });
-            }
-          }}
-        />
-        <div className="extraction-roll-pane" ref={rollRef}>
-          <aside className="extraction-tools" aria-label="Selection">
-            <p className="extraction-selection" data-testid="selection">
-              <strong>{plural(selectedNotes.length, "note")}</strong> selected
-            </p>
-            <button
-              type="button"
-              disabled={rapid || searching || selectedNotes.length < 3 || selectedNotes.length > 64}
-              title="Search the entire piece using 3–64 selected pitched notes"
-              onClick={() => void runPatternSearch(idsOf(selectedNotes), variation)}
-            >
-              Find similar
-            </button>
-            <button
-              type="button"
-              className="extraction-commit"
-              disabled={selectedNotes.length === 0 || activeTrack === null}
-              title="Move the selected notes to the destination (X)"
-              onClick={extractSelection}
-            >
-              <span>Extract to {activeTrack?.name ?? "…"}</span> <kbd>X</kbd>
-            </button>
-            <button
-              type="button"
-              disabled={selectedNotes.length === 0}
-              title="Create a destination track from the selected notes (Shift+N)"
-              onClick={() => createTrack(true)}
-            >
-              New track from selection
-            </button>
-            <button
-              type="button"
-              disabled={selectedNotes.length === 0}
-              title="Return the selected notes to the unassigned collection (U)"
-              onClick={() => runCommand("returnToUnassigned")}
-            >
-              Return to unassigned <kbd>U</kbd>
-            </button>
-            <div className="extraction-pitch-controls">
-              <span>Pitch</span>
-              <button
-                type="button"
-                aria-label="Zoom out on pitch"
-                onClick={() => zoomPitch(1 / BUTTON_ZOOM)}
-              >
-                −
-              </button>
-              <button
-                type="button"
-                aria-label="Zoom in on pitch"
-                onClick={() => zoomPitch(BUTTON_ZOOM)}
-              >
-                +
-              </button>
-              <button type="button" onClick={() => setPitchWindow(defaultPitchViewportWindow())}>
-                Fit
-              </button>
-            </div>
-          </aside>
-          <ExtractionRoll
-            width={timeWidth + ROLL_GUTTER}
-            height={rollPane.height}
-            ppq={ppq}
+          className="extraction-body"
+          ref={bodyRef}
+          style={{ gridTemplateRows: `${arrangementHeight}px 8px minmax(0, 1fr)` }}
+        >
+          <ArrangementPane
+            scrollRef={lanesRef}
+            laneWidth={timeWidth}
             grid={grid}
             window={view}
-            lowestPitch={lowestPitch}
-            highestPitch={highestPitch}
-            contents={contents}
-            selectedNoteIds={selectedNoteIds}
-            previewNotes={previewNotes}
-            rapid={rapid}
-            onGesture={stable.onGesture}
-            onWheel={stable.onRollWheel}
-            onHover={stable.onHover}
-            onGestureActive={stable.onGestureActive}
+            unassigned={unassignedLayer}
+            trackLayers={trackLayers}
+            tracks={tracks}
+            activeTrackId={activeTrackId}
+            silenced={silenced}
+            muted={muted}
+            soloed={soloed}
+            hasSelection={selectedNotes.length > 0}
+            lowestPitch={fullPitchSpan.lowestPitch}
+            highestPitch={fullPitchSpan.highestPitch}
+            timeControls={timeControls}
+            onSeek={stable.onSeek}
+            onCenter={centreTime}
+            onWheel={stable.onArrangementWheel}
+            onActivate={stable.onActivate}
+            onToggleMute={stable.onToggleMute}
+            onToggleSolo={stable.onToggleSolo}
+            onRename={trackEdits.onRename}
+            onRecolor={trackEdits.onRecolor}
+            onMove={trackEdits.onMove}
+            onDelete={stable.onDelete}
+            onSendSelection={stable.onSendSelection}
           />
-          {contents.selectable.length === 0 && previewNotes.length === 0 ? (
-            <p className="extraction-roll-empty">
-              {settings.visibility === "active"
-                ? activeTrack
-                  ? `${activeTrack.name} has no notes yet.`
-                  : "Choose a destination track to inspect it."
-                : project.notes.length === 0
-                  ? "This file has no notes."
-                  : "Every note has been extracted."}
-            </p>
+          <div
+            className="extraction-splitter"
+            role="separator"
+            aria-orientation="horizontal"
+            aria-label="Resize the arrangement and piano roll"
+            aria-valuenow={Math.round(arrangementHeight)}
+            aria-valuemin={MIN_ARRANGEMENT}
+            aria-valuemax={Math.max(MIN_ARRANGEMENT, body.height - MIN_ROLL - 8)}
+            tabIndex={0}
+            onPointerDown={(event) => {
+              event.currentTarget.setPointerCapture(event.pointerId);
+              setDraftHeight(arrangementHeight);
+            }}
+            onPointerMove={(event) => {
+              if (draftHeight !== null) {
+                setDraftHeight(event.clientY - (bodyRef.current?.getBoundingClientRect().top ?? 0));
+              }
+            }}
+            onLostPointerCapture={() => {
+              onSettingsChange({ arrangementHeight });
+              setDraftHeight(null);
+            }}
+            onKeyDown={(event) => {
+              const change = event.key === "ArrowUp" ? -24 : event.key === "ArrowDown" ? 24 : 0;
+              if (change !== 0) {
+                event.preventDefault();
+                event.stopPropagation();
+                onSettingsChange({ arrangementHeight: clampHeight(arrangementHeight + change) });
+              }
+            }}
+          />
+          <div className="reconstruction-editor">
+            <ReconstructionEditorControls
+              tracks={tracks}
+              activeTrack={activeTrack}
+              visibility={settings.visibility}
+              rapid={rapid}
+              selectionCount={selectedNotes.length}
+              searching={searching}
+              activate={activate}
+              toggleRapid={toggleRapid}
+              createTrack={createTrack}
+              onVisibility={(visibility) => onSettingsChange({ visibility })}
+              onSearch={() => void runPatternSearch(idsOf(selectedNotes), variation)}
+              extractSelection={extractSelection}
+              onUnassign={() => runCommand("returnToUnassigned")}
+            />
+            <div className="extraction-roll-pane" ref={rollRef}>
+              <aside className="extraction-tools" aria-label="Pitch and time navigation">
+                <h2>Piano roll</h2>
+                <p>{VISIBILITY_MODES.find((mode) => mode.id === settings.visibility)?.hint}</p>
+                {previewNotes.length > 0 ? (
+                  <p className="pattern-preview-hint">
+                    Teal {preview === "seed" ? "seed" : "match"} preview · review in Pattern search.
+                  </p>
+                ) : null}
+                <button
+                  type="button"
+                  title="Fit the arrangement to its current tracks"
+                  onClick={() =>
+                    onSettingsChange({
+                      arrangementHeight: clampHeight(fitArrangementHeight(tracks.length)),
+                    })
+                  }
+                >
+                  Fit tracks
+                </button>
+                <button
+                  type="button"
+                  onClick={() => centreTime(currentTick)}
+                  title="Center the time window on the playhead (Home)"
+                >
+                  Go to playhead
+                </button>
+                <div className="pitch-pan-controls">
+                  <button
+                    type="button"
+                    aria-label="Previous timeline page"
+                    title="Previous timeline page (Page Up)"
+                    onClick={() => panTime(-timeWidth * 0.8)}
+                  >
+                    ‹
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next timeline page"
+                    title="Next timeline page (Page Down)"
+                    onClick={() => panTime(timeWidth * 0.8)}
+                  >
+                    ›
+                  </button>
+                </div>
+                <div className="pitch-range">
+                  {formatPitchName(lowestPitch)} – {formatPitchName(highestPitch)}
+                </div>
+                <div className="extraction-pitch-controls">
+                  <span>Pitch</span>
+                  <button
+                    type="button"
+                    aria-label="Zoom out on pitch"
+                    onClick={() => zoomPitch(1 / BUTTON_ZOOM)}
+                  >
+                    −
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Zoom in on pitch"
+                    onClick={() => zoomPitch(BUTTON_ZOOM)}
+                  >
+                    +
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPitchWindow(defaultPitchViewportWindow())}
+                  >
+                    Fit
+                  </button>
+                </div>
+                <div className="pitch-pan-controls">
+                  <button
+                    type="button"
+                    aria-label="Scroll pitch down"
+                    onClick={() =>
+                      setPitchWindow((current) =>
+                        panPitchBy({ ...current, panPitch: lowestPitch }, -6),
+                      )
+                    }
+                  >
+                    ↓
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Scroll pitch up"
+                    onClick={() =>
+                      setPitchWindow((current) =>
+                        panPitchBy({ ...current, panPitch: lowestPitch }, 6),
+                      )
+                    }
+                  >
+                    ↑
+                  </button>
+                </div>
+              </aside>
+              <ExtractionRoll
+                width={timeWidth + ROLL_GUTTER}
+                height={rollPane.height}
+                ppq={ppq}
+                grid={grid}
+                window={view}
+                lowestPitch={lowestPitch}
+                highestPitch={highestPitch}
+                contents={contents}
+                selectedNoteIds={selectedNoteIds}
+                previewNotes={previewNotes}
+                rapid={rapid}
+                onGesture={stable.onGesture}
+                onWheel={stable.onRollWheel}
+                onHover={stable.onHover}
+                onPanTime={stable.onPanTime}
+                onGestureActive={stable.onGestureActive}
+              />
+              {contents.selectable.length === 0 && previewNotes.length === 0 ? (
+                <p className="extraction-roll-empty">
+                  {settings.visibility === "active"
+                    ? activeTrack
+                      ? `${activeTrack.name} has no notes yet.`
+                      : "Choose a destination track to inspect it."
+                    : project.notes.length === 0
+                      ? "This file has no notes."
+                      : "Every note has been extracted."}
+                </p>
+              ) : null}
+            </div>
+          </div>
+          {playheadX >= 0 && playheadX <= timeWidth ? (
+            <div
+              className="extraction-playhead"
+              data-testid="playhead"
+              style={{ transform: `translateX(${HEAD_WIDTH + playheadX}px)` }}
+            />
           ) : null}
         </div>
-        {playheadX >= 0 && playheadX <= timeWidth ? (
-          <div
-            className="extraction-playhead"
-            data-testid="playhead"
-            style={{ transform: `translateX(${HEAD_WIDTH + playheadX}px)` }}
-          />
+
+        {patternOpen ? (
+          <>
+            <div
+              className="pattern-dock-splitter"
+              role="separator"
+              aria-orientation="vertical"
+              aria-label="Resize pattern search"
+              aria-valuemin={280}
+              aria-valuemax={Math.round(maxPatternWidth)}
+              aria-valuenow={Math.round(dockWidth)}
+              tabIndex={0}
+              onPointerDown={(event) => event.currentTarget.setPointerCapture(event.pointerId)}
+              onPointerMove={(event) => {
+                if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+                  setPatternWidth(
+                    clampPatternWidth(
+                      (mainRef.current?.getBoundingClientRect().right ?? event.clientX) -
+                        event.clientX,
+                    ),
+                  );
+                }
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  setPatternWidth(
+                    clampPatternWidth(dockWidth + (event.key === "ArrowLeft" ? 24 : -24)),
+                  );
+                }
+              }}
+            />
+            <PatternPanel
+              seedCount={patternSeed.length}
+              variation={variation}
+              proposal={currentProposal}
+              searching={searching}
+              error={
+                proposal && !currentProposal
+                  ? "The musical notes changed. Search again."
+                  : patternError
+              }
+              activeIndex={activeMatchIndex}
+              previewing={preview === "seed" ? "Seed" : preview === null ? null : "Match"}
+              rejected={rejectedMatches}
+              notesById={notesById}
+              grid={grid}
+              destinationName={activeTrack?.name ?? null}
+              writes={writeTargets}
+              onVariation={(mode) => {
+                setVariation(mode);
+                void runPatternSearch(patternSeed, mode);
+              }}
+              onSearch={() => void runPatternSearch(patternSeed, variation)}
+              onClose={closePatternSearch}
+              onSeed={(audition) => showPattern("seed", audition)}
+              onMatch={showPattern}
+              onReject={(index) => {
+                setRejectedMatches((previous) => new Set([...previous, index]));
+                setActiveMatchIndex(null);
+                setPreview(null);
+                stopExcerpt();
+              }}
+              onAccept={acceptPattern}
+            />
+          </>
         ) : null}
       </div>
-
       <footer className="extraction-status">
         <span role="status">{playback.blockedReason ?? status}</span>
         <span ref={hoverRef} className="extraction-hover" />
         <span data-testid="progress">
           {extractedCount.toLocaleString()} of {project.notes.length.toLocaleString()} notes
-          extracted ({extractedPercent}%)
+          extracted ({extractedPercent}%) · {partition.unassigned.length.toLocaleString()} remaining
         </span>
       </footer>
     </section>
