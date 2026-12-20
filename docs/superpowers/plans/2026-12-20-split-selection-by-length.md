@@ -30,10 +30,12 @@
 ### Task 1: Pure length-split module
 
 **Files:**
+
 - Create: `src/features/extraction/lengthSplit.ts`
 - Test: `src/features/extraction/lengthSplit.test.ts`
 
 **Interfaces:**
+
 - Produces:
   - `suggestLengthThreshold(notes: readonly MidiNote[]): number | null` returns `null` when fewer than 2 distinct `durationTicks`. Otherwise, sort the distinct durations ascending and find the adjacent pair `(a, b)` with the largest ratio `b / a` (use `max(a, 1)`). On a tie, pick the earliest pair. Return `b`.
   - `splitByLength(notes: readonly MidiNote[], thresholdTicks: number): { long: MidiNote[]; short: MidiNote[] }`, order preserved.
@@ -72,11 +74,13 @@ test("distinctDurations dedupes and sorts", () => {
 ### Task 2: Keyboard commands Keep short / Keep long
 
 **Files:**
+
 - Modify: `src/app/keyboard/keyboardCommands.ts` (add ids to `ExtractionCommandId`; add specs after `nextDestination`)
 - Modify: `src/features/extraction/ExtractionWorkspace.tsx` (`runCommand` cases)
 - Test: `src/app/keyboard/keyboardCommands.test.ts`
 
 **Interfaces:**
+
 - Consumes: `suggestLengthThreshold`, `splitByLength` (Task 1).
 - Produces: command ids `"keepShortNotes"` (key `","`, label `"Keep only the short notes of the selection"`) and `"keepLongNotes"` (key `"."`, label `"Keep only the long notes of the selection"`), neither mutating. Workspace helper `keepByLength(side: "long" | "short", thresholdTicks?: number): void`, defaulting to the suggested threshold.
 
@@ -93,6 +97,7 @@ test("distinctDurations dedupes and sorts", () => {
 ### Task 3: Split strip in the selection bar with roll preview
 
 **Files:**
+
 - Create: `src/features/extraction/LengthSplitStrip.tsx`
 - Modify: `src/features/extraction/ReconstructionEditorControls.tsx` (button + strip slot)
 - Modify: `src/features/extraction/ExtractionWorkspace.tsx` (state, props, threshold re-suggest effect)
@@ -100,6 +105,7 @@ test("distinctDurations dedupes and sorts", () => {
 - Modify: the CSS file holding `.reconstruction-selection-bar` (styling)
 
 **Interfaces:**
+
 - Consumes: Task 1 functions; `keepByLength` (Task 2).
 - Produces:
   - `LengthSplitStrip` props: `{ notes: readonly MidiNote[]; ppq: number; thresholdTicks: number; onThreshold(t: number): void; onKeep(side: "long" | "short"): void; onClose(): void }`.
@@ -107,10 +113,11 @@ test("distinctDurations dedupes and sorts", () => {
   - Drawing input `dimmedNoteIds: ReadonlySet<string>`, drawn with `globalAlpha = 0.35` in place of the selected-note style.
 
 Behaviour:
+
 - **Split by length** button (`aria-pressed`) sits after the selection count. It is disabled unless `suggestLengthThreshold(selectedNotes) !== null` and not rapid.
 - The strip is a `role="group" aria-label="Split selection by length"` containing:
   - a histogram: one bar per distinct duration, height ∝ count, bars ≥ threshold highlighted;
-  - a range input `aria-label="Length threshold"` stepping through `distinctDurations` indices (index *i* ⇒ threshold = durations[i], for i ≥ 1);
+  - a range input `aria-label="Length threshold"` stepping through `distinctDurations` indices (index _i_ ⇒ threshold = durations[i], for i ≥ 1);
   - a label `≥ {(threshold / ppq).toFixed(2)} beats` (`toFixed(2)` matches the existing note readout);
   - buttons `Keep long (N)` and `Keep short (M)`.
 - While open, `dimmedNoteIds` = the short side's ids (the view emphasises what Keep long keeps). When the strip is closed, the set is empty.
@@ -131,6 +138,7 @@ Behaviour:
 ### Task 4: Docs and full verification
 
 **Files:**
+
 - Modify: `docs/MANUAL_TEST_CASES.md` (manual case: the screenshot scenario, select chord+fill region → Keep long → New from selection; listen)
 - Modify: `docs/history/PROGRESS_LOG.md` (dated 2026-12-20 entry)
 - Modify: `AGENTS.md` Code Map (one line for `lengthSplit.ts`)

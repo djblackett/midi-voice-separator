@@ -2932,3 +2932,14 @@ historical evidence. Documentation only.
 
 Branched from product vision `211f985`, verifying ancestry through consolidation and E2. Introduced W1–W6 in the consolidated roadmap and paused new E-series automation. W1 compacts the persistent project/transport controls, brings destination and selection actions beside the roll, fits/resizes the arrangement, docks reviewed E2 results, and retains the same time/pitch window and playhead across editor visits. Added page navigation, horizontal marquee edge scrolling, hidden-selection and rapid-mode invalidation, and a static overview image with independent viewport overlay. Shared ownership, undo, sessions, both hosts and the Rust export path are reused. See the [workspace report](../reconstruction-workspace.md) and [manual acceptance](../MANUAL_TEST_CASES.md) for audit, controls, screenshots, performance, and W2 dependencies.
 Windows validation passed `npm run verify` (1,081 frontend tests, 268 Rust tests), 251/251 mocked-IPC Playwright, 13/13 targeted mock rerun, 26/26 real-browser cases, and native Rust format/check/Clippy. One intermediate browser run encountered a 404 during a concurrent `dist` rebuild; the subsequent fixed-build suite passed. Test server teardown required explicit process shutdown. Dense 20,000-note navigation measured 32–68 ms per Page Down plus two animation frames across four runs, with 133–174 ms for rapid gesture plus frames. The 10,012-note browser E2 search rendered its first result in 313–359 ms. Native-window and musician listening acceptance remain pending.
+
+## 2026-12-20 — Split selection by note length
+
+Added a selection aid to the reconstruction roll for channels that mix sustained chord tones
+with short fills. **Split by length** in the selection bar shows a histogram of the selection's
+note lengths with an adjustable long/short divider, seeded at the widest length ratio gap
+(`src/features/extraction/lengthSplit.ts`), and fades the notes that **Keep long** would drop.
+`.` and `,` keep the long or short side directly. It only changes the selection; ownership and
+history are untouched until the musician extracts. Design and plan:
+`docs/superpowers/specs/2026-12-20-split-selection-by-length-design.md`,
+`docs/superpowers/plans/2026-12-20-split-selection-by-length.md`. Musician acceptance pending.

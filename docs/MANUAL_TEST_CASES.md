@@ -574,6 +574,14 @@ results here when done.
 - Open the laboratory in the real native window, check UI responsiveness during analysis,
   then save and inspect a local report with a user observation.
 
+## Split selection by length — manual acceptance
+
+Pending musician acceptance.
+
+- In a passage where sustained chord tones and short fills share one channel, marquee-select the passage. Click **Split by length**; check the faded notes are the fills and the bright ones are the chords. Click **Keep long**, then **New from selection**; listen to the new track alone.
+- Reselect the remainder and press `,` (keep short) and `.` (keep long). Where the automatic divider is wrong, drag the **Length threshold** slider and confirm the faded/bright preview and the Keep counts follow it.
+- Confirm a selection whose notes all share one length disables **Split by length**, and that rapid extraction disables it.
+
 ## E1 Interactive part extraction — manual acceptance
 
 Not yet performed. Use a real transcription, such as a polyphonic Melodyne export. See the
