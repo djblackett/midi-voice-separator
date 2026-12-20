@@ -1,0 +1,117 @@
+{
+ "acoustic": {
+  "omitted": {
+   "n": 96,
+   "accepted": 0,
+   "rate": 0.0
+  },
+  "missing": {
+   "n": 96,
+   "accepted": 45,
+   "rate": 0.469
+  },
+  "other": {
+   "n": 2828,
+   "accepted": 20,
+   "rate": 0.007
+  }
+ },
+ "symbolic_evidence": {
+  "omitted": {
+   "n": 96,
+   "accepted": 0,
+   "rate": 0.0
+  },
+  "missing": {
+   "n": 96,
+   "accepted": 50,
+   "rate": 0.521
+  },
+  "other": {
+   "n": 2828,
+   "accepted": 64,
+   "rate": 0.023
+  }
+ },
+ "context_in_model": {
+  "omitted": {
+   "n": 96,
+   "accepted": 0,
+   "rate": 0.0
+  },
+  "missing": {
+   "n": 96,
+   "accepted": 50,
+   "rate": 0.521
+  },
+  "other": {
+   "n": 2828,
+   "accepted": 27,
+   "rate": 0.01
+  }
+ },
+ "symbolic_prior(search only)": {
+  "omitted": {
+   "n": 96,
+   "accepted": 0,
+   "rate": 0.0
+  },
+  "missing": {
+   "n": 96,
+   "accepted": 45,
+   "rate": 0.469
+  },
+  "other": {
+   "n": 2828,
+   "accepted": 20,
+   "rate": 0.007
+  }
+ },
+ "symbolic_alone": {
+  "omitted": {
+   "n": 96,
+   "accepted": 0,
+   "rate": 0.0
+  },
+  "missing": {
+   "n": 96,
+   "accepted": 29,
+   "rate": 0.302
+  },
+  "other": {
+   "n": 2828,
+   "accepted": 30,
+   "rate": 0.011
+  }
+ },
+ "mean_scores": {
+  "omitted": {
+   "p_acoustic+bp": 0.005,
+   "p_symbolic_only": 0.011,
+   "p_acoustic+bp+symbolic": 0.006,
+   "p_symbolic_evidence": 0.001
+  },
+  "missing": {
+   "p_acoustic+bp": 0.483,
+   "p_symbolic_only": 0.31,
+   "p_acoustic+bp+symbolic": 0.513,
+   "p_symbolic_evidence": 0.524
+  },
+  "other": {
+   "p_acoustic+bp": 0.059,
+   "p_symbolic_only": 0.107,
+   "p_acoustic+bp+symbolic": 0.058,
+   "p_symbolic_evidence": 0.068
+  }
+ },
+ "top3_per_window_with_acoustic_gate": {
+  "p_symbolic_only": {
+   "accepted": 40,
+   "true_missing": 35
+  },
+  "p_acoustic+bp": {
+   "accepted": 64,
+   "true_missing": 45
+  }
+ }
+}

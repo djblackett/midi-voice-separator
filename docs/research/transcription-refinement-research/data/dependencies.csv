@@ -1,0 +1,46 @@
+name,ecosystem,version_checked,release_date,licence,status_for_closed_commercial,function,platforms,hardware,integration_difficulty,known_limitations
+numpy,python,2.5.5 (1.26.4 used),2026-11-15,BSD-3-Clause,OK,numerics,all,CPU,low,set OPENBLAS_NUM_THREADS=1 when running several processes (60x slowdown seen here otherwise)
+scipy,python,1.18.1 (1.13.1 used),2026-08-21,BSD-3-Clause,OK,signal processing,all,CPU,low,
+librosa,python,1.1.0 (0.11.0 used),2026-12-14,ISC,OK,STFT/CQT/pYIN/onsets,all,CPU,low,1.x requires Python >=3.13
+nnAudio,python,0.3.4,2025-12-07,MIT,OK,GPU spectrograms (PyTorch),all,CPU/GPU,low,needs torch
+madmom,python,0.16.1,2018-11-14,BSD code + CC BY-NC-SA models,AVOID (models),onset/beat,all,CPU,medium,unmaintained since 2018; model licence non-commercial
+essentia,python/C++,2.1b6.dev1438,2026-05-19,AGPL-3.0-only,AVOID,audio features,all,CPU,medium,AGPL; commercial licence from UPF
+basic-pitch,python,0.4.0,2024-08-16,Apache-2.0,OK (confirm weights),neural note transcription + posteriors,all,CPU,low,needs numpy<2; tensorflow optional (ONNX works); weak on dense piano (F1 0.69 here)
+transkun,python,2.0.1,2024-09-28,MIT (weights bundled; trained on MAESTRO CC BY-NC-SA),UNCLEAR (weights),piano transcription,all,CPU/GPU,medium,needs torch<=2.5 (torch.jit.script removed in 2.16); ~12 s per 15 s excerpt on CPU here
+piano-transcription-inference,python,0.0.6,2025-01-26,MIT (weights on Zenodo; not checked),UNCLEAR (weights),piano transcription with pedals,all,CPU/GPU,medium,weights host unreachable in this environment
+mir_eval,python,0.8.2,2025-02-25,MIT,OK,metrics,all,CPU,low,
+pretty_midi,python,0.2.11.post0,2026-07-28,MIT,OK,MIDI,all,CPU,low,
+partitura,python,1.9.1,2026-12-07,Apache-2.0,OK,score/performance MIDI,all,CPU,low,
+music21,python,10.5.2,2026-10-28,BSD-3-Clause,OK,symbolic analysis,all,CPU,low,
+synctoolbox,python,1.4.2,2026-05-20,MIT,OK,audio-score DTW with onset features,all,CPU,low,
+libfmp,python,1.3.0,2026-03-16,MIT,OK,teaching implementations (NMF/DTW),all,CPU,low,
+demucs,python,4.1.0,2026-07-11,MIT code (weights not checked),UNCLEAR (weights),source separation,all,CPU/GPU,medium,heavy on CPU
+pyrubberband,python,0.4.0,2024-09-30,ISC wrapper of Rubber Band (GPL-2+ or commercial),CONDITIONAL,time stretch,all,CPU,low,commercial use needs Breakfast Quay licence (licence page unreachable here)
+torchcrepe,python,0.0.24,2025-05-16,MIT,OK,monophonic pitch,all,CPU/GPU,low,
+onnxruntime,python/C,1.32.0,2026-11-13,MIT,OK,model inference,all,CPU/GPU,low,
+soundfile,python,0.14.0,2026-06-06,BSD-3-Clause,OK,audio I/O,all,CPU,low,
+rustfft,rust,6.4.1,2025-09-18,MIT OR Apache-2.0,OK,FFT,all,CPU SIMD,low,
+realfft,rust,3.5.1,2026-10-26,MIT,OK,real FFT,all,CPU,low,
+symphonia,rust,0.6.1,2026-08-13,MPL-2.0,CONDITIONAL (file-level copyleft),audio decoding,all,CPU,low,publish modifications to its files
+cpal,rust,0.18.2,2026-08-16,Apache-2.0,OK,audio playback,win/mac/linux,CPU,low,
+ort,rust,2.0.0-rc.15,2026-10-19,MIT OR Apache-2.0,OK,ONNX Runtime bindings,all,CPU/GPU,medium,release candidate
+tract-onnx,rust,0.23.12,2026-12-18,MIT OR Apache-2.0,OK,pure-Rust ONNX inference,all incl. wasm,CPU,medium,op coverage narrower than onnxruntime
+rubato,rust,5.1.1,2026-12-10,MIT OR Apache-2.0,OK,resampling,all,CPU,low,
+midly,rust,0.5.3,2023-01-01,Unlicense,OK,MIDI,all,CPU,low,
+ndarray,rust,0.17.2,2026-01-10,MIT OR Apache-2.0,OK,arrays,all,CPU,low,
+nalgebra,rust,0.35.0,2026-05-24,Apache-2.0,OK,linear algebra,all,CPU,low,
+good_lp,rust,1.16.0,2026-12-08,MIT,OK,LP/MILP modelling,all,CPU,low,
+highs,rust,2.4.0,2026-07-09,MIT,OK,MILP solver bindings,all,CPU,medium,C++ build
+nnls,rust,0.5.0,2026-09-11,BSD-2-Clause,OK,non-negative least squares,all,CPU,low,
+candle-core,rust,0.11.1,2026-10-31,MIT OR Apache-2.0,OK,neural inference,all,CPU/GPU,high,
+burn,rust,0.22.1,2026-11-30,MIT OR Apache-2.0,OK,neural inference/training,all,CPU/GPU,high,
+egui,rust,0.38.1,2026-12-15,MIT OR Apache-2.0,OK,UI,all incl. web,CPU/GPU,medium,
+wgpu,rust,31.0.1,2026-12-05,MIT OR Apache-2.0,OK,GPU rendering (spectrogram textures),all incl. web,GPU,medium,
+signalsmith-stretch,rust,0.1.3,2025-09-18,MIT,OK,time/pitch stretch,all,CPU,low,young bindings; listen-test on piano attacks
+ssstretch,rust,0.1.0,2025-03-01,MIT,OK,time stretch,all,CPU,low,very young
+rubberband (rust),rust,0.1.7,2026-12-13,GPL-2.0-or-later,AVOID,time stretch,all,CPU,low,GPL
+sonogram,rust,0.7.3,2025-08-04,GPL-3.0-or-later,AVOID,spectrogram images,all,CPU,low,GPL
+Silvet / Tony / Sonic Visualiser,C++,–,–,GPL,AVOID as code (fine as research tools),PLCA transcription / mono notes / viewer,desktop,CPU,–,
+Salamander Grand Piano v3,samples,v3,–,CC BY 3.0,OK with attribution,piano renderings for synthetic tests,–,–,low,one piano; sampled in minor thirds and pitch-shifted here
+MAESTRO v3,dataset,3.0.0,2020,CC BY-NC-SA 4.0,research only,aligned piano audio+MIDI,–,–,low,Disklavier pianos in competition halls; in-domain for most piano models
+MuScriptor weights,model,2026-07,2026-07,CC BY-NC 4.0 (per NeuralNote README),AVOID,multi-instrument transcription,–,CPU/GPU,high,no note confidences; argmax token decoding

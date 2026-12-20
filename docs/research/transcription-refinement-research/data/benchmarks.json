@@ -1,0 +1,37 @@
+{
+  "version": "2026-12-20",
+  "common": {
+    "sample_rate": 22050,
+    "pitch_stft": {"n_fft": 4096, "hop": 256, "window": "hann", "max_bin": 1100},
+    "onset_stft": {"n_fft": 1024, "hop": 256, "feature": "positive log-magnitude flux"},
+    "note_match": {"onset_tolerance_s": 0.05, "pitch": "exact MIDI", "one_to_one": true},
+    "cv": "leave-one-piece-out (8 folds)"
+  },
+  "B1_harmonic_identifiability": {
+    "status": "run", "script": "experiments/harmonic.py",
+    "base_pitches": [36, 48, 60, 67], "velocity_layers": [4, 8, 12],
+    "intervals": [12, 19, 24, 7, 4, 1], "levels_db": [-18, -12, -6, 0], "delays_s": [0.0, 0.03, 0.2],
+    "detectors": ["bp", "nmf_gen", "nmf_adapt", "nmf_orac", "onset", "combo"],
+    "metrics": ["auc", "tpr_at_fpr_0.05"]
+  },
+  "B2_local_refinement": {
+    "status": "run", "script": "experiments/refine.py + experiments/analyze.py",
+    "material": "MAESTRO v3 test split, 8 performances x 2 excerpts x 15 s; Salamander renders",
+    "inputs": ["bp", "tk", "corrupt", "corrupt_syn", "tkdeg_reverb", "tkdeg_phone"],
+    "window_s": 2.0, "windows_per_excerpt": 7,
+    "conditions": ["1_original", "2_local_retranscription_default", "3_local_retranscription_sensitive",
+      "4_ensemble_vote", "5_midi_informed_acoustic(+bp posteriors)", "5a_midi_informed_acoustic_only",
+      "5b_generic_templates", "5c_high_precision(thr 0.8)", "6_plus_symbolic_context", "6b_symbolic_only",
+      "7_human_counts(acoustic+bp)", "8_combined(acoustic+bp+symbolic, human counts)",
+      "bound_perfect_decisions_on_candidates"],
+    "metrics": ["P", "R", "F1", "fn_recovered", "fp_removed", "correct_kept", "new_false_notes", "correct_lost"]
+  },
+  "B3_candidates_and_ranking": {"status": "run", "metrics": ["coverage", "rank_of_true", "auc", "ap", "recall_at_precision_0.9"]},
+  "B4_human_constraints": {"status": "run (simulated)", "hints": {"onset_s": 0.1, "search_s": 0.15, "pitch_range": 4}, "count_constraint": "exact number of missing / false notes in window"},
+  "B5_calibration_adaptation": {"status": "run", "ece_bins": 10, "recalibration": {"m_reviewed": 8, "prior_sd": 1.0}},
+  "B6_residuals": {"status": "run", "script": "experiments/residual.py", "deleted_per_excerpt": 3, "segment_s": 8.0, "jitter_s": 0.008},
+  "B7_compute_budget": {"status": "run", "script": "experiments/budget.py", "iterations": [5, 15, 30, 60, 120], "K": 8, "penalty_fraction_grid": [0, 0.002, 0.005, 0.01, 0.02, 0.04], "dev_pieces": [0, 1, 2, 3], "test_pieces": [4, 5, 6, 7]},
+  "B8_symbolic_hallucination": {"status": "run", "script": "experiments/hallucination.py", "planted_per_excerpt": {"omitted": 6, "missing": 6}},
+  "B9_real_user_study": {"status": "designed", "participants": 8, "excerpts": 20, "go": "time -25% with no increase in final errors for >= 6 of 8"},
+  "B10_engine_domain_robustness": {"status": "probe run (Transkun, reverb + phone, 8 excerpts)", "script": "experiments/degrade.py"}
+}

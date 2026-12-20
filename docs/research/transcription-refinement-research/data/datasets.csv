@@ -1,0 +1,11 @@
+dataset,content,ground_truth,licence,licence_verified_here,suitability,used_here
+MAESTRO v3.0.0,~200 h Disklavier competition piano audio+MIDI,instrument-recorded key/pedal events (~3 ms),CC BY-NC-SA 4.0,yes (Magenta page),best real piano truth; in-domain for most piano models,yes: 8 test performances / 16 x 15 s excerpts / 2930 notes
+Salamander Grand Piano v3,Yamaha C5 samples 16 velocity layers in minor thirds,rendered from known MIDI,CC BY 3.0,yes (LICENSE file),controlled synthesis with real partials; stems,yes: renders and isolated-note trials
+MAPS,isolated notes chords pieces on several pianos,exact,research licence with registration,no,template learning; harmonic-interval chords,no
+SMD (Saarland Music Data),Disklavier recordings,MIDI,research use,no,out-of-MAESTRO real pianos,no
+MusicNet,330 classical recordings many instruments,aligned scores with known alignment errors,not verified,no,ensemble; labels noisy at 50 ms,no
+Slakh2100,synthetic multitrack from Lakh MIDI,exact,not verified (CC BY 4.0 from memory),no,mixtures with stems; synthetic timbres,no
+GuitarSet,360 guitar excerpts with hexaphonic pickup,per-string annotations,not verified (CC BY 4.0 per search snippet),no,solo guitar; true per-string residual tests,no (host blocked)
+URMP,small chamber pieces with separate stems,aligned scores,research,no,small homogeneous ensembles,no
+Bach10,10 Bach chorales for 4 instruments with stems,aligned,research,no,small ensembles; used by Kirchhoff 2013 and MuScriptor eval,no
+ASAP / nASAP,score-performance alignments on MAESTRO subset,note alignment,CC BY-NC-SA,no,performed timing vs notated rhythm,no

@@ -1,0 +1,210 @@
+{
+ "train=corrupt -> test=tk": {
+  "add@0.5": {
+   "accepted": 23,
+   "correct": 0,
+   "positives": 2,
+   "n": 2755
+  },
+  "add@0.8": {
+   "accepted": 1,
+   "correct": 0,
+   "positives": 2,
+   "n": 2755
+  },
+  "rem@0.5": {
+   "accepted": 78,
+   "correct": 0,
+   "positives": 2,
+   "n": 2717
+  },
+  "rem@0.8": {
+   "accepted": 15,
+   "correct": 0,
+   "positives": 2,
+   "n": 2717
+  }
+ },
+ "train=corrupt -> test=tkdeg_reverb": {
+  "add@0.5": {
+   "accepted": 32,
+   "correct": 0,
+   "positives": 12,
+   "n": 1951
+  },
+  "add@0.8": {
+   "accepted": 2,
+   "correct": 0,
+   "positives": 12,
+   "n": 1951
+  },
+  "rem@0.5": {
+   "accepted": 26,
+   "correct": 2,
+   "positives": 4,
+   "n": 1277
+  },
+  "rem@0.8": {
+   "accepted": 2,
+   "correct": 0,
+   "positives": 4,
+   "n": 1277
+  }
+ },
+ "train=corrupt -> test=tkdeg_phone": {
+  "add@0.5": {
+   "accepted": 21,
+   "correct": 0,
+   "positives": 4,
+   "n": 1161
+  },
+  "add@0.8": {
+   "accepted": 3,
+   "correct": 0,
+   "positives": 4,
+   "n": 1161
+  },
+  "rem@0.5": {
+   "accepted": 32,
+   "correct": 0,
+   "positives": 4,
+   "n": 1298
+  },
+  "rem@0.8": {
+   "accepted": 3,
+   "correct": 0,
+   "positives": 4,
+   "n": 1298
+  }
+ },
+ "train=corrupt -> test=bp": {
+  "add@0.5": {
+   "accepted": 157,
+   "correct": 141,
+   "positives": 466,
+   "n": 2735
+  },
+  "add@0.8": {
+   "accepted": 77,
+   "correct": 73,
+   "positives": 466,
+   "n": 2735
+  },
+  "rem@0.5": {
+   "accepted": 43,
+   "correct": 33,
+   "positives": 430,
+   "n": 2120
+  },
+  "rem@0.8": {
+   "accepted": 6,
+   "correct": 6,
+   "positives": 430,
+   "n": 2120
+  }
+ },
+ "train=bp -> test=tk": {
+  "add@0.5": {
+   "accepted": 186,
+   "correct": 1,
+   "positives": 2,
+   "n": 2755
+  },
+  "add@0.8": {
+   "accepted": 21,
+   "correct": 0,
+   "positives": 2,
+   "n": 2755
+  },
+  "rem@0.5": {
+   "accepted": 390,
+   "correct": 1,
+   "positives": 2,
+   "n": 2717
+  },
+  "rem@0.8": {
+   "accepted": 63,
+   "correct": 0,
+   "positives": 2,
+   "n": 2717
+  }
+ },
+ "train=bp -> test=tkdeg_reverb": {
+  "add@0.5": {
+   "accepted": 246,
+   "correct": 1,
+   "positives": 12,
+   "n": 1951
+  },
+  "add@0.8": {
+   "accepted": 20,
+   "correct": 1,
+   "positives": 12,
+   "n": 1951
+  },
+  "rem@0.5": {
+   "accepted": 366,
+   "correct": 3,
+   "positives": 4,
+   "n": 1277
+  },
+  "rem@0.8": {
+   "accepted": 67,
+   "correct": 3,
+   "positives": 4,
+   "n": 1277
+  }
+ },
+ "train=bp -> test=tkdeg_phone": {
+  "add@0.5": {
+   "accepted": 86,
+   "correct": 1,
+   "positives": 4,
+   "n": 1161
+  },
+  "add@0.8": {
+   "accepted": 6,
+   "correct": 0,
+   "positives": 4,
+   "n": 1161
+  },
+  "rem@0.5": {
+   "accepted": 182,
+   "correct": 2,
+   "positives": 4,
+   "n": 1298
+  },
+  "rem@0.8": {
+   "accepted": 43,
+   "correct": 0,
+   "positives": 4,
+   "n": 1298
+  }
+ },
+ "train=bp -> test=corrupt": {
+  "add@0.5": {
+   "accepted": 412,
+   "correct": 218,
+   "positives": 410,
+   "n": 3063
+  },
+  "add@0.8": {
+   "accepted": 196,
+   "correct": 155,
+   "positives": 410,
+   "n": 3063
+  },
+  "rem@0.5": {
+   "accepted": 560,
+   "correct": 261,
+   "positives": 332,
+   "n": 2490
+  },
+  "rem@0.8": {
+   "accepted": 177,
+   "correct": 140,
+   "positives": 332,
+   "n": 2490
+  }
+ }
+}

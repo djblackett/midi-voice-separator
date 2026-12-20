@@ -21,8 +21,15 @@ that evidence in assignment.
 
 [Repository investigation](baseline.md) · [Corpus and evaluation](evaluation.md) · [Implementation roadmap](roadmap.md)
 
-External research archives: [V1 voice separation research](../research/external-investigation-v1/README.md)
-and [V2 transcription robustness and timing research](../research/external-investigation-v2/v2/README.md).
+External research archives:
+
+- [V1 voice separation](../research/external-investigation-v1/README.md)
+- [V2 transcription robustness and timing](../research/external-investigation-v2/v2/README.md)
+- [V3 musician-guided extraction and pattern retrieval](../research/external-investigation-v3/v3/README.md)
+- [V4 repair hypotheses and verification](../research/external-investigation-v4/v4/README.md)
+- [Symbolic musical intelligence engine](../research/symbolic-music-engine-research/README.md)
+- [Interactive acoustic–symbolic transcription refinement](../research/transcription-refinement-research/README.md)
+
 Consult these alongside the implementation roadmap when planning further research and evaluating changes.
 
 **Recommendation** — First test whether independent musical evidence can choose between

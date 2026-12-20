@@ -1,0 +1,17 @@
+# Main environment (Python 3.11). Versions as finally installed. NOTE: prep.py and err_stats.py ran with
+# numpy 1.26.4; installing pandas later upgraded numpy to 2.4.6, with which every later script ran
+# (scipy 1.13.1 warns about numpy >= 2.3 but worked). Prefer numpy 1.26.4 + pandas 2.2 for a clean rerun.
+basic-pitch[onnx]==0.4.0
+onnxruntime==1.32.0
+librosa==0.11.0
+soundfile==0.14.0
+numpy==2.4.6
+scipy==1.13.1
+scikit-learn==1.5.2
+pandas==3.1.2
+pretty_midi==0.2.11.post0
+mir_eval==0.8.2
+matplotlib==3.11.2
+resampy==0.4.2
+setuptools==69.5.1   # resampy needs pkg_resources
+remotezip==0.12.6

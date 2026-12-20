@@ -1,0 +1,141 @@
+{
+ "acoustic (p_ac>=0.5)": {
+  "omitted": {
+   "n": 96,
+   "accepted": 0,
+   "rate": 0.0
+  },
+  "missing": {
+   "n": 96,
+   "accepted": 45,
+   "rate": 0.469
+  },
+  "other": {
+   "n": 2828,
+   "accepted": 20,
+   "rate": 0.007
+  }
+ },
+ "symbolic as independent evidence (logit sum >=0.5)": {
+  "omitted": {
+   "n": 96,
+   "accepted": 0,
+   "rate": 0.0
+  },
+  "missing": {
+   "n": 96,
+   "accepted": 48,
+   "rate": 0.5
+  },
+  "other": {
+   "n": 2828,
+   "accepted": 77,
+   "rate": 0.027
+  }
+ },
+ "symbolic as evidence, lenient acoustic (p_ac>=0.2 and p_sym>=0.3)": {
+  "omitted": {
+   "n": 96,
+   "accepted": 0,
+   "rate": 0.0
+  },
+  "missing": {
+   "n": 96,
+   "accepted": 2,
+   "rate": 0.021
+  },
+  "other": {
+   "n": 2828,
+   "accepted": 39,
+   "rate": 0.014
+  }
+ },
+ "context learned inside the model (p>=0.5)": {
+  "omitted": {
+   "n": 96,
+   "accepted": 0,
+   "rate": 0.0
+  },
+  "missing": {
+   "n": 96,
+   "accepted": 50,
+   "rate": 0.521
+  },
+  "other": {
+   "n": 2828,
+   "accepted": 27,
+   "rate": 0.01
+  }
+ },
+ "symbolic alone (p_sym>=0.5)": {
+  "omitted": {
+   "n": 96,
+   "accepted": 0,
+   "rate": 0.0
+  },
+  "missing": {
+   "n": 96,
+   "accepted": 0,
+   "rate": 0.0
+  },
+  "other": {
+   "n": 2828,
+   "accepted": 0,
+   "rate": 0.0
+  }
+ },
+ "symbolic alone (top 30% p_sym)": {
+  "omitted": {
+   "n": 96,
+   "accepted": 52,
+   "rate": 0.542
+  },
+  "missing": {
+   "n": 96,
+   "accepted": 53,
+   "rate": 0.552
+  },
+  "other": {
+   "n": 2828,
+   "accepted": 801,
+   "rate": 0.283
+  }
+ },
+ "mean_scores": {
+  "omitted": {
+   "p_acoustic+bp": 0.005,
+   "p_symbolic_pure": 0.188,
+   "p_acoustic+bp+symbolic": 0.006,
+   "p_sym_evidence_pure": 0.008
+  },
+  "missing": {
+   "p_acoustic+bp": 0.483,
+   "p_symbolic_pure": 0.181,
+   "p_acoustic+bp+symbolic": 0.513,
+   "p_sym_evidence_pure": 0.497
+  },
+  "other": {
+   "p_acoustic+bp": 0.059,
+   "p_symbolic_pure": 0.129,
+   "p_acoustic+bp+symbolic": 0.058,
+   "p_sym_evidence_pure": 0.077
+  }
+ },
+ "auc_missing_vs_omitted": {
+  "p_acoustic+bp": 0.976,
+  "p_symbolic_pure": 0.477,
+  "p_acoustic+bp+symbolic": 0.988
+ },
+ "top3_by_ranking": {
+  "p_symbolic_pure": {
+   "windows": 112,
+   "planted_omitted_in_top3": 27,
+   "true_missing_in_top3": 20
+  },
+  "p_acoustic+bp": {
+   "windows": 112,
+   "planted_omitted_in_top3": 1,
+   "true_missing_in_top3": 63
+  }
+ }
+}

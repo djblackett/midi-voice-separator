@@ -2898,3 +2898,20 @@ Cherry-picked the V1 and V2 documentation archives (`10de57e`, `69736af`) from
 available under `docs/research/` for future research and implementation. Added
 links from the structure-aware separation guide. Verified all 86 archived files
 against the original Git tree.
+
+## 2026-12-20 · Additional external research archives
+
+Added the supplied V3 and V4 voice-separation studies, symbolic musical engine
+study and acoustic–symbolic transcription refinement study under `docs/research/`.
+The [structure-aware separation guide](../structure-aware-separation/README.md)
+links all six archives. Adapted personal references and machine-specific script
+paths to the repository's privacy and portability conventions. Retained the
+original V4 frozen-design checksum and documented the portable script digest.
+The original V3 transcription checksum refers to a file requiring local JKU-PDD
+access; the archive retains the reference-stripped export where supplied.
+The residual audio examples carry source and licence attribution. The symbolic
+prototype and its Wasm probe remain independent Cargo packages.
+
+Windows verification passed ESLint, Prettier, Cargo workspace metadata checks,
+the five symbolic prototype tests, and Python syntax and archive integrity
+checks. The research experiments were not rerun.

@@ -1,0 +1,129 @@
+{
+ "iterations": {
+  "5": {
+   "add_auc_dl_only": 0.629,
+   "rem_auc_dl_only": 0.882,
+   "add_auc_acoustic": 0.727,
+   "rem_auc_acoustic": 0.874,
+   "ms_per_hypothesis": 5.8
+  },
+  "30": {
+   "add_auc_dl_only": 0.617,
+   "rem_auc_dl_only": 0.88,
+   "add_auc_acoustic": 0.729,
+   "rem_auc_acoustic": 0.873,
+   "ms_per_hypothesis": 23.8
+  },
+  "120": {
+   "add_auc_dl_only": 0.618,
+   "rem_auc_dl_only": 0.88,
+   "add_auc_acoustic": 0.729,
+   "rem_auc_acoustic": 0.873,
+   "ms_per_hypothesis": 88.6
+  }
+ },
+ "joint_search": {
+  "K": 8,
+  "n_windows_dev": 56,
+  "n_windows_test": 53,
+  "independent_test": {
+   "tp": 86,
+   "fp": 24,
+   "fn": 55,
+   "P": 0.782,
+   "R": 0.61,
+   "F1": 0.685
+  },
+  "greedy": {
+   "best_lambda_on_dev": 0.002,
+   "test": {
+    "tp": 102,
+    "fp": 82,
+    "fn": 39,
+    "P": 0.554,
+    "R": 0.723,
+    "F1": 0.628
+   },
+   "est_time_s": 1.5,
+   "mean_fits": 27.8,
+   "by_lambda_dev": {
+    "0.0": 0.559,
+    "0.002": 0.606,
+    "0.005": 0.603,
+    "0.01": 0.564,
+    "0.02": 0.556,
+    "0.04": 0.467
+   }
+  },
+  "beam4": {
+   "best_lambda_on_dev": 0.002,
+   "test": {
+    "tp": 101,
+    "fp": 81,
+    "fn": 40,
+    "P": 0.555,
+    "R": 0.716,
+    "F1": 0.625
+   },
+   "est_time_s": 3.552,
+   "mean_fits": 65.9,
+   "by_lambda_dev": {
+    "0.0": 0.561,
+    "0.002": 0.601,
+    "0.005": 0.59,
+    "0.01": 0.551,
+    "0.02": 0.549,
+    "0.04": 0.458
+   }
+  },
+  "exhaustive": {
+   "best_lambda_on_dev": 0.002,
+   "test": {
+    "tp": 101,
+    "fp": 81,
+    "fn": 40,
+    "P": 0.555,
+    "R": 0.716,
+    "F1": 0.625
+   },
+   "est_time_s": 13.823,
+   "mean_fits": 256.0,
+   "by_lambda_dev": {
+    "0.0": 0.57,
+    "0.002": 0.612,
+    "0.005": 0.603,
+    "0.01": 0.557,
+    "0.02": 0.556,
+    "0.04": 0.467
+   }
+  },
+  "one_local_fit_s": 0.0492,
+  "exhaustive_scaling": {
+   "4": {
+    "subsets": 16,
+    "est_seconds_exhaustive": 0.79,
+    "greedy_fits_max": 11
+   },
+   "6": {
+    "subsets": 64,
+    "est_seconds_exhaustive": 3.15,
+    "greedy_fits_max": 22
+   },
+   "8": {
+    "subsets": 256,
+    "est_seconds_exhaustive": 12.59,
+    "greedy_fits_max": 37
+   },
+   "10": {
+    "subsets": 1024,
+    "est_seconds_exhaustive": 50.35,
+    "greedy_fits_max": 56
+   },
+   "12": {
+    "subsets": 4096,
+    "est_seconds_exhaustive": 201.38,
+    "greedy_fits_max": 79
+   }
+  }
+ }
+}
