@@ -1,0 +1,28 @@
+{
+  "base_revision": 0,
+  "transform": {
+    "DiatonicTranspose": {
+      "notes": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "steps": 1,
+      "key": null,
+      "chromatic": "Ask"
+    }
+  },
+  "require": [
+    {
+      "IntervalsPreserved": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    }
+  ]
+}

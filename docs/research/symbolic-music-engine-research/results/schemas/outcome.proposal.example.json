@@ -1,0 +1,351 @@
+{
+  "Proposals": [
+    {
+      "op": "diatonic_transpose",
+      "summary": "move 5 note(s) 1 diatonic step(s) up in C major (preferred key claim)",
+      "base_revision": 0,
+      "changes": {
+        "edits": [
+          {
+            "Modify": {
+              "before": {
+                "id": 1,
+                "onset": 0,
+                "dur": 480,
+                "pitch": 64,
+                "vel": 80,
+                "part": 0,
+                "micro": 0,
+                "spelling": {
+                  "letter": 2,
+                  "alter": 0
+                }
+              },
+              "after": {
+                "id": 1,
+                "onset": 0,
+                "dur": 480,
+                "pitch": 65,
+                "vel": 80,
+                "part": 0,
+                "micro": 0,
+                "spelling": {
+                  "letter": 3,
+                  "alter": 0
+                }
+              }
+            }
+          },
+          {
+            "Modify": {
+              "before": {
+                "id": 2,
+                "onset": 480,
+                "dur": 240,
+                "pitch": 65,
+                "vel": 80,
+                "part": 0,
+                "micro": 0,
+                "spelling": {
+                  "letter": 3,
+                  "alter": 0
+                }
+              },
+              "after": {
+                "id": 2,
+                "onset": 480,
+                "dur": 240,
+                "pitch": 67,
+                "vel": 80,
+                "part": 0,
+                "micro": 0,
+                "spelling": {
+                  "letter": 4,
+                  "alter": 0
+                }
+              }
+            }
+          },
+          {
+            "Modify": {
+              "before": {
+                "id": 3,
+                "onset": 720,
+                "dur": 240,
+                "pitch": 67,
+                "vel": 80,
+                "part": 0,
+                "micro": 0,
+                "spelling": {
+                  "letter": 4,
+                  "alter": 0
+                }
+              },
+              "after": {
+                "id": 3,
+                "onset": 720,
+                "dur": 240,
+                "pitch": 69,
+                "vel": 80,
+                "part": 0,
+                "micro": 0,
+                "spelling": {
+                  "letter": 5,
+                  "alter": 0
+                }
+              }
+            }
+          },
+          {
+            "Modify": {
+              "before": {
+                "id": 4,
+                "onset": 960,
+                "dur": 480,
+                "pitch": 72,
+                "vel": 80,
+                "part": 0,
+                "micro": 0,
+                "spelling": {
+                  "letter": 0,
+                  "alter": 0
+                }
+              },
+              "after": {
+                "id": 4,
+                "onset": 960,
+                "dur": 480,
+                "pitch": 74,
+                "vel": 80,
+                "part": 0,
+                "micro": 0,
+                "spelling": {
+                  "letter": 1,
+                  "alter": 0
+                }
+              }
+            }
+          },
+          {
+            "Modify": {
+              "before": {
+                "id": 5,
+                "onset": 1440,
+                "dur": 480,
+                "pitch": 67,
+                "vel": 80,
+                "part": 0,
+                "micro": 0,
+                "spelling": {
+                  "letter": 4,
+                  "alter": 0
+                }
+              },
+              "after": {
+                "id": 5,
+                "onset": 1440,
+                "dur": 480,
+                "pitch": 69,
+                "vel": 80,
+                "part": 0,
+                "micro": 0,
+                "spelling": {
+                  "letter": 5,
+                  "alter": 0
+                }
+              }
+            }
+          }
+        ],
+        "meter": null
+      },
+      "guarantees": [
+        {
+          "OnsetsUnchanged": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "DurationsUnchanged": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "OnlyTheseNotesChange": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        "PartAssignmentsUnchanged",
+        "MeterMapUnchanged",
+        "TempoMapUnchanged",
+        {
+          "DiatonicStepsPreserved": {
+            "notes": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "key": {
+              "tonic": {
+                "letter": 0,
+                "alter": 0
+              },
+              "mode": "Major"
+            }
+          }
+        }
+      ],
+      "may_change": [
+        "pitches",
+        "chromatic intervals",
+        "harmony of the span"
+      ],
+      "validation": [
+        [
+          "OnsetsUnchanged",
+          {
+            "Ok": null
+          }
+        ],
+        [
+          "DurationsUnchanged",
+          {
+            "Ok": null
+          }
+        ],
+        [
+          "OnlyTheseNotesChange",
+          {
+            "Ok": null
+          }
+        ],
+        [
+          "PartAssignmentsUnchanged",
+          {
+            "Ok": null
+          }
+        ],
+        [
+          "MeterMapUnchanged",
+          {
+            "Ok": null
+          }
+        ],
+        [
+          "TempoMapUnchanged",
+          {
+            "Ok": null
+          }
+        ],
+        [
+          "DiatonicStepsPreserved",
+          {
+            "Ok": null
+          }
+        ]
+      ],
+      "provenance": [
+        [
+          1,
+          "key C major (alternatives: C minor r=0.57, E minor r=0.56, G major r=0.55)"
+        ],
+        [
+          26,
+          "degree 3"
+        ],
+        [
+          27,
+          "degree 4"
+        ],
+        [
+          28,
+          "degree 5"
+        ],
+        [
+          29,
+          "degree 1"
+        ],
+        [
+          30,
+          "degree 5"
+        ]
+      ],
+      "affects": [
+        [
+          1,
+          "key C major (alternatives: C minor r=0.57, E minor r=0.56, G major r=0.55)"
+        ],
+        [
+          2,
+          "chord C bass pc 0 (FullTexture)"
+        ],
+        [
+          20,
+          "numeral I function T"
+        ],
+        [
+          26,
+          "degree 3"
+        ],
+        [
+          27,
+          "degree 4"
+        ],
+        [
+          28,
+          "degree 5"
+        ],
+        [
+          29,
+          "degree 1"
+        ],
+        [
+          30,
+          "degree 5"
+        ],
+        [
+          39,
+          "structural note of beat at 0"
+        ],
+        [
+          40,
+          "structural note of beat at 480"
+        ],
+        [
+          41,
+          "structural note of beat at 960"
+        ],
+        [
+          42,
+          "structural note of beat at 1440"
+        ],
+        [
+          51,
+          "ornament"
+        ]
+      ],
+      "keys_used": [
+        [
+          0,
+          "C major"
+        ]
+      ],
+      "rank": 1,
+      "of": 1
+    }
+  ]
+}

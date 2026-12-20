@@ -1,0 +1,30 @@
+{
+  "revision": 0,
+  "selection": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "predicate": {
+    "And": [
+      {
+        "Melodic": {
+          "view": "Chromatic",
+          "part": null
+        }
+      },
+      {
+        "Not": {
+          "inner": {
+            "Harmony": {
+              "view": "RomanNumerals"
+            }
+          },
+          "robust": true
+        }
+      }
+    ]
+  }
+}

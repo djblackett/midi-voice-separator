@@ -1,0 +1,96 @@
+[
+  {
+    "invariant_failures": 0,
+    "op": "augment ×2 then diminish ×1/2 (shift later material)",
+    "other": {},
+    "proposals": 124,
+    "round_trip": 4,
+    "runs": 124,
+    "undo": 124
+  },
+  {
+    "invariant_failures": 0,
+    "op": "diatonic transpose ±1 (KeepAlteration)",
+    "other": {},
+    "proposals": 124,
+    "round_trip": 124,
+    "runs": 124,
+    "undo": 124
+  },
+  {
+    "invariant_failures": 0,
+    "op": "diatonic transpose ±1 (Snap)",
+    "other": {
+      "not invertible": 18
+    },
+    "proposals": 124,
+    "round_trip": 106,
+    "runs": 124,
+    "undo": 124
+  },
+  {
+    "invariant_failures": 0,
+    "op": "diatonic transpose ±2 (KeepAlteration)",
+    "other": {},
+    "proposals": 124,
+    "round_trip": 124,
+    "runs": 124,
+    "undo": 124
+  },
+  {
+    "invariant_failures": 0,
+    "op": "diatonic transpose ±2 (Snap)",
+    "other": {
+      "not invertible": 18
+    },
+    "proposals": 124,
+    "round_trip": 106,
+    "runs": 124,
+    "undo": 124
+  },
+  {
+    "invariant_failures": 0,
+    "op": "diatonic transpose ±3 (KeepAlteration)",
+    "other": {},
+    "proposals": 124,
+    "round_trip": 124,
+    "runs": 124,
+    "undo": 124
+  },
+  {
+    "invariant_failures": 0,
+    "op": "diatonic transpose ±3 (Snap)",
+    "other": {
+      "not invertible": 18
+    },
+    "proposals": 124,
+    "round_trip": 106,
+    "runs": 124,
+    "undo": 124
+  },
+  {
+    "invariant_failures": 0,
+    "op": "revoice (whole passage)",
+    "other": {
+      "accompaniment harmony re-analysed identically": 14,
+      "infeasible": 2,
+      "needs input": 15
+    },
+    "proposals": 15,
+    "round_trip": 0,
+    "runs": 32,
+    "undo": 15
+  },
+  {
+    "invariant_failures": 0,
+    "op": "rhythmic clarification (±30 tick deviations)",
+    "other": {
+      "performed MIDI byte-identical": 96,
+      "score onsets equal the composed rhythm": 96
+    },
+    "proposals": 96,
+    "round_trip": 96,
+    "runs": 96,
+    "undo": 96
+  }
+]

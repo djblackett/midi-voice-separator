@@ -17,7 +17,11 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ["native-e2e/wdio.conf.mjs", "scripts/**/*.mjs"],
+    files: [
+      "native-e2e/wdio.conf.mjs",
+      "scripts/**/*.mjs",
+      "docs/research/symbolic-music-engine-research/prototype/wasm-probe/run.mjs",
+    ],
     languageOptions: {
       ecmaVersion: 2022,
       globals: {

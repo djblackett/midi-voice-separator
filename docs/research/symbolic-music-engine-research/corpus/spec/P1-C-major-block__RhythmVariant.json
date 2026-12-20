@@ -1,0 +1,172 @@
+{
+  "name": "P1-C-major-block~RhythmVariant",
+  "key": {
+    "tonic": {
+      "letter": 0,
+      "alter": 0
+    },
+    "mode": "Major"
+  },
+  "num": 4,
+  "den": 4,
+  "melody": [
+    {
+      "deg": 2,
+      "alter": 0,
+      "ticks": 480,
+      "rest": false,
+      "ornament": false
+    },
+    {
+      "deg": 3,
+      "alter": 0,
+      "ticks": 360,
+      "rest": false,
+      "ornament": false
+    },
+    {
+      "deg": 4,
+      "alter": 0,
+      "ticks": 120,
+      "rest": false,
+      "ornament": false
+    },
+    {
+      "deg": 7,
+      "alter": 0,
+      "ticks": 720,
+      "rest": false,
+      "ornament": false
+    },
+    {
+      "deg": 4,
+      "alter": 0,
+      "ticks": 240,
+      "rest": false,
+      "ornament": false
+    },
+    {
+      "deg": 5,
+      "alter": 0,
+      "ticks": 720,
+      "rest": false,
+      "ornament": false
+    },
+    {
+      "deg": 3,
+      "alter": 0,
+      "ticks": 240,
+      "rest": false,
+      "ornament": false
+    },
+    {
+      "deg": 1,
+      "alter": 0,
+      "ticks": 960,
+      "rest": false,
+      "ornament": false
+    },
+    {
+      "deg": 2,
+      "alter": 0,
+      "ticks": 720,
+      "rest": false,
+      "ornament": false
+    },
+    {
+      "deg": 4,
+      "alter": 0,
+      "ticks": 240,
+      "rest": false,
+      "ornament": false
+    },
+    {
+      "deg": 3,
+      "alter": 0,
+      "ticks": 720,
+      "rest": false,
+      "ornament": false
+    },
+    {
+      "deg": 1,
+      "alter": 0,
+      "ticks": 240,
+      "rest": false,
+      "ornament": false
+    },
+    {
+      "deg": 0,
+      "alter": 0,
+      "ticks": 1440,
+      "rest": false,
+      "ornament": false
+    },
+    {
+      "deg": 0,
+      "alter": 0,
+      "ticks": 480,
+      "rest": true,
+      "ornament": false
+    }
+  ],
+  "prog": [
+    {
+      "roman": {
+        "degree": 0,
+        "alter": 0,
+        "quality": "Maj"
+      },
+      "inversion": 0,
+      "ticks": 1920
+    },
+    {
+      "roman": {
+        "degree": 3,
+        "alter": 0,
+        "quality": "Maj"
+      },
+      "inversion": 0,
+      "ticks": 960
+    },
+    {
+      "roman": {
+        "degree": 4,
+        "alter": 0,
+        "quality": "Dom7"
+      },
+      "inversion": 0,
+      "ticks": 960
+    },
+    {
+      "roman": {
+        "degree": 0,
+        "alter": 0,
+        "quality": "Maj"
+      },
+      "inversion": 1,
+      "ticks": 960
+    },
+    {
+      "roman": {
+        "degree": 4,
+        "alter": 0,
+        "quality": "Dom7"
+      },
+      "inversion": 0,
+      "ticks": 960
+    },
+    {
+      "roman": {
+        "degree": 0,
+        "alter": 0,
+        "quality": "Maj"
+      },
+      "inversion": 0,
+      "ticks": 1920
+    }
+  ],
+  "texture": "Block",
+  "voicing": 0,
+  "spread": false,
+  "melody_octave": 4
+}

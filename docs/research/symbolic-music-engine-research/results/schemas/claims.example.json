@@ -1,0 +1,373 @@
+[
+  {
+    "id": 1,
+    "body": {
+      "Key": {
+        "key": {
+          "tonic": {
+            "letter": 0,
+            "alter": 0
+          },
+          "mode": "Major"
+        },
+        "alternatives": [
+          {
+            "key": {
+              "tonic": {
+                "letter": 0,
+                "alter": 0
+              },
+              "mode": "Major"
+            },
+            "r": 0.9709825979914529
+          },
+          {
+            "key": {
+              "tonic": {
+                "letter": 0,
+                "alter": 0
+              },
+              "mode": "Minor"
+            },
+            "r": 0.5739153307534713
+          },
+          {
+            "key": {
+              "tonic": {
+                "letter": 2,
+                "alter": 0
+              },
+              "mode": "Minor"
+            },
+            "r": 0.5635649966006622
+          },
+          {
+            "key": {
+              "tonic": {
+                "letter": 4,
+                "alter": 0
+              },
+              "mode": "Major"
+            },
+            "r": 0.5462820249178411
+          }
+        ],
+        "ambiguous": false
+      }
+    },
+    "notes": [
+      14,
+      15,
+      1,
+      16,
+      17,
+      18,
+      19,
+      2,
+      20,
+      3,
+      21,
+      22,
+      23,
+      4,
+      24,
+      25,
+      5,
+      26,
+      27,
+      28,
+      6,
+      29,
+      30,
+      7,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      8,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      9,
+      43,
+      44,
+      45,
+      46,
+      10,
+      47,
+      48,
+      49,
+      50,
+      11,
+      51,
+      52,
+      53,
+      12,
+      54,
+      55,
+      13,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67
+    ],
+    "span": [
+      0,
+      7680
+    ],
+    "provider": "key",
+    "version": 1,
+    "depends": [],
+    "origin": "Inferred",
+    "rank": 0,
+    "revision": 0
+  },
+  {
+    "id": 2,
+    "body": {
+      "Chord": {
+        "label": {
+          "root": 0,
+          "quality": "Maj"
+        },
+        "bass_pc": 0,
+        "alternatives": [],
+        "scope": "FullTexture"
+      }
+    },
+    "notes": [
+      14,
+      15,
+      1,
+      16,
+      17,
+      18,
+      19,
+      2,
+      20,
+      3,
+      21,
+      22,
+      23,
+      4,
+      24,
+      25,
+      5,
+      26
+    ],
+    "span": [
+      0,
+      1920
+    ],
+    "provider": "harmony",
+    "version": 1,
+    "depends": [
+      1
+    ],
+    "origin": "Inferred",
+    "rank": 0,
+    "revision": 0
+  },
+  {
+    "id": 20,
+    "body": {
+      "Numeral": {
+        "roman": {
+          "degree": 0,
+          "alter": 0,
+          "quality": "Maj"
+        },
+        "func": "Tonic"
+      }
+    },
+    "notes": [
+      14,
+      15,
+      1,
+      16,
+      17,
+      18,
+      19,
+      2,
+      20,
+      3,
+      21,
+      22,
+      23,
+      4,
+      24,
+      25,
+      5,
+      26
+    ],
+    "span": [
+      0,
+      1920
+    ],
+    "provider": "numeral",
+    "version": 1,
+    "depends": [
+      1,
+      2
+    ],
+    "origin": "Inferred",
+    "rank": 0,
+    "revision": 0
+  },
+  {
+    "id": 26,
+    "body": {
+      "Degree": {
+        "note": 1,
+        "degree": 2,
+        "index": 37,
+        "alter": 0,
+        "convention": false
+      }
+    },
+    "notes": [
+      1
+    ],
+    "span": [
+      0,
+      480
+    ],
+    "provider": "degree",
+    "version": 1,
+    "depends": [
+      1
+    ],
+    "origin": "Inferred",
+    "rank": 0,
+    "revision": 0
+  },
+  {
+    "id": 39,
+    "body": {
+      "Structural": {
+        "note": 1,
+        "beat": 0
+      }
+    },
+    "notes": [
+      1
+    ],
+    "span": [
+      0,
+      480
+    ],
+    "provider": "skeleton",
+    "version": 1,
+    "depends": [
+      2
+    ],
+    "origin": "Inferred",
+    "rank": 0,
+    "revision": 0
+  },
+  {
+    "id": 52,
+    "body": {
+      "Phrase": {
+        "bars": 4,
+        "cadence": "Authentic"
+      }
+    },
+    "notes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67
+    ],
+    "span": [
+      0,
+      7680
+    ],
+    "provider": "phrase",
+    "version": 1,
+    "depends": [
+      25,
+      24,
+      38
+    ],
+    "origin": "Inferred",
+    "rank": 0,
+    "revision": 0
+  }
+]

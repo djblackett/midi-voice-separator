@@ -1,0 +1,731 @@
+{
+  "conflicts": 31,
+  "rows": [
+    {
+      "arch": "independent (own defaults)",
+      "bars": 1,
+      "fp": 1,
+      "fp_at_segment_start": 0,
+      "gt": 60,
+      "null_hits_per_piece": 1.027777777777778,
+      "query": "Motif",
+      "tp": 60
+    },
+    {
+      "arch": "independent (same parameters)",
+      "bars": 1,
+      "fp": 1,
+      "fp_at_segment_start": 0,
+      "gt": 60,
+      "null_hits_per_piece": 1.027777777777778,
+      "query": "Motif",
+      "tp": 60
+    },
+    {
+      "arch": "unified",
+      "bars": 1,
+      "fp": 1,
+      "fp_at_segment_start": 0,
+      "gt": 60,
+      "null_hits_per_piece": 1.027777777777778,
+      "query": "Motif",
+      "tp": 60
+    },
+    {
+      "arch": "unified + musician-asserted keys",
+      "bars": 1,
+      "fp": 1,
+      "fp_at_segment_start": 0,
+      "gt": 60,
+      "null_hits_per_piece": 1.027777777777778,
+      "query": "Motif",
+      "tp": 60
+    },
+    {
+      "arch": "independent (own defaults)",
+      "bars": 2,
+      "fp": 0,
+      "fp_at_segment_start": 0,
+      "gt": 60,
+      "null_hits_per_piece": 0.08333333333333333,
+      "query": "Motif",
+      "tp": 60
+    },
+    {
+      "arch": "independent (same parameters)",
+      "bars": 2,
+      "fp": 0,
+      "fp_at_segment_start": 0,
+      "gt": 60,
+      "null_hits_per_piece": 0.08333333333333333,
+      "query": "Motif",
+      "tp": 60
+    },
+    {
+      "arch": "unified",
+      "bars": 2,
+      "fp": 0,
+      "fp_at_segment_start": 0,
+      "gt": 60,
+      "null_hits_per_piece": 0.08333333333333333,
+      "query": "Motif",
+      "tp": 60
+    },
+    {
+      "arch": "unified + musician-asserted keys",
+      "bars": 2,
+      "fp": 0,
+      "fp_at_segment_start": 0,
+      "gt": 60,
+      "null_hits_per_piece": 0.08333333333333333,
+      "query": "Motif",
+      "tp": 60
+    },
+    {
+      "arch": "independent (own defaults)",
+      "bars": 1,
+      "fp": 18,
+      "fp_at_segment_start": 17,
+      "gt": 8,
+      "null_hits_per_piece": 0.5277777777777778,
+      "query": "MotifOverDifferentHarmony",
+      "tp": 8
+    },
+    {
+      "arch": "independent (same parameters)",
+      "bars": 1,
+      "fp": 18,
+      "fp_at_segment_start": 17,
+      "gt": 8,
+      "null_hits_per_piece": 0.5277777777777778,
+      "query": "MotifOverDifferentHarmony",
+      "tp": 8
+    },
+    {
+      "arch": "unified",
+      "bars": 1,
+      "fp": 18,
+      "fp_at_segment_start": 17,
+      "gt": 8,
+      "null_hits_per_piece": 0.5277777777777778,
+      "query": "MotifOverDifferentHarmony",
+      "tp": 8
+    },
+    {
+      "arch": "unified + musician-asserted keys",
+      "bars": 1,
+      "fp": 3,
+      "fp_at_segment_start": 2,
+      "gt": 8,
+      "null_hits_per_piece": 0.5277777777777778,
+      "query": "MotifOverDifferentHarmony",
+      "tp": 8
+    },
+    {
+      "arch": "independent (own defaults)",
+      "bars": 2,
+      "fp": 19,
+      "fp_at_segment_start": 19,
+      "gt": 11,
+      "null_hits_per_piece": 0.0,
+      "query": "MotifOverDifferentHarmony",
+      "tp": 11
+    },
+    {
+      "arch": "independent (same parameters)",
+      "bars": 2,
+      "fp": 19,
+      "fp_at_segment_start": 19,
+      "gt": 11,
+      "null_hits_per_piece": 0.0,
+      "query": "MotifOverDifferentHarmony",
+      "tp": 11
+    },
+    {
+      "arch": "unified",
+      "bars": 2,
+      "fp": 19,
+      "fp_at_segment_start": 19,
+      "gt": 11,
+      "null_hits_per_piece": 0.0,
+      "query": "MotifOverDifferentHarmony",
+      "tp": 11
+    },
+    {
+      "arch": "unified + musician-asserted keys",
+      "bars": 2,
+      "fp": 7,
+      "fp_at_segment_start": 7,
+      "gt": 11,
+      "null_hits_per_piece": 0.0,
+      "query": "MotifOverDifferentHarmony",
+      "tp": 11
+    },
+    {
+      "arch": "independent (own defaults)",
+      "bars": 1,
+      "fp": 27,
+      "fp_at_segment_start": 0,
+      "gt": 32,
+      "null_hits_per_piece": 11.916666666666666,
+      "query": "SameProgressionDifferentVoicing",
+      "tp": 18
+    },
+    {
+      "arch": "independent (same parameters)",
+      "bars": 1,
+      "fp": 27,
+      "fp_at_segment_start": 0,
+      "gt": 32,
+      "null_hits_per_piece": 11.916666666666666,
+      "query": "SameProgressionDifferentVoicing",
+      "tp": 18
+    },
+    {
+      "arch": "unified",
+      "bars": 1,
+      "fp": 27,
+      "fp_at_segment_start": 0,
+      "gt": 32,
+      "null_hits_per_piece": 11.916666666666666,
+      "query": "SameProgressionDifferentVoicing",
+      "tp": 18
+    },
+    {
+      "arch": "unified + musician-asserted keys",
+      "bars": 1,
+      "fp": 31,
+      "fp_at_segment_start": 0,
+      "gt": 32,
+      "null_hits_per_piece": 11.916666666666666,
+      "query": "SameProgressionDifferentVoicing",
+      "tp": 31
+    },
+    {
+      "arch": "independent (own defaults)",
+      "bars": 2,
+      "fp": 1,
+      "fp_at_segment_start": 0,
+      "gt": 19,
+      "null_hits_per_piece": 1.1111111111111112,
+      "query": "SameProgressionDifferentVoicing",
+      "tp": 10
+    },
+    {
+      "arch": "independent (same parameters)",
+      "bars": 2,
+      "fp": 1,
+      "fp_at_segment_start": 0,
+      "gt": 19,
+      "null_hits_per_piece": 1.1111111111111112,
+      "query": "SameProgressionDifferentVoicing",
+      "tp": 10
+    },
+    {
+      "arch": "unified",
+      "bars": 2,
+      "fp": 1,
+      "fp_at_segment_start": 0,
+      "gt": 19,
+      "null_hits_per_piece": 1.1111111111111112,
+      "query": "SameProgressionDifferentVoicing",
+      "tp": 10
+    },
+    {
+      "arch": "unified + musician-asserted keys",
+      "bars": 2,
+      "fp": 0,
+      "fp_at_segment_start": 0,
+      "gt": 19,
+      "null_hits_per_piece": 1.1111111111111112,
+      "query": "SameProgressionDifferentVoicing",
+      "tp": 15
+    },
+    {
+      "arch": "independent (own defaults)",
+      "bars": 1,
+      "fp": 1,
+      "fp_at_segment_start": 0,
+      "gt": 12,
+      "null_hits_per_piece": 0.5277777777777778,
+      "query": "RhythmicVariant",
+      "tp": 12
+    },
+    {
+      "arch": "independent (same parameters)",
+      "bars": 1,
+      "fp": 1,
+      "fp_at_segment_start": 0,
+      "gt": 12,
+      "null_hits_per_piece": 0.5277777777777778,
+      "query": "RhythmicVariant",
+      "tp": 12
+    },
+    {
+      "arch": "unified",
+      "bars": 1,
+      "fp": 1,
+      "fp_at_segment_start": 0,
+      "gt": 12,
+      "null_hits_per_piece": 0.5277777777777778,
+      "query": "RhythmicVariant",
+      "tp": 12
+    },
+    {
+      "arch": "unified + musician-asserted keys",
+      "bars": 1,
+      "fp": 1,
+      "fp_at_segment_start": 0,
+      "gt": 12,
+      "null_hits_per_piece": 0.5277777777777778,
+      "query": "RhythmicVariant",
+      "tp": 12
+    },
+    {
+      "arch": "independent (own defaults)",
+      "bars": 2,
+      "fp": 0,
+      "fp_at_segment_start": 0,
+      "gt": 12,
+      "null_hits_per_piece": 0.08333333333333333,
+      "query": "RhythmicVariant",
+      "tp": 12
+    },
+    {
+      "arch": "independent (same parameters)",
+      "bars": 2,
+      "fp": 0,
+      "fp_at_segment_start": 0,
+      "gt": 12,
+      "null_hits_per_piece": 0.08333333333333333,
+      "query": "RhythmicVariant",
+      "tp": 12
+    },
+    {
+      "arch": "unified",
+      "bars": 2,
+      "fp": 0,
+      "fp_at_segment_start": 0,
+      "gt": 12,
+      "null_hits_per_piece": 0.08333333333333333,
+      "query": "RhythmicVariant",
+      "tp": 12
+    },
+    {
+      "arch": "unified + musician-asserted keys",
+      "bars": 2,
+      "fp": 0,
+      "fp_at_segment_start": 0,
+      "gt": 12,
+      "null_hits_per_piece": 0.08333333333333333,
+      "query": "RhythmicVariant",
+      "tp": 12
+    },
+    {
+      "arch": "independent (own defaults)",
+      "bars": 1,
+      "fp": 278,
+      "fp_at_segment_start": 1,
+      "gt": 30,
+      "null_hits_per_piece": 31.36111111111111,
+      "query": "ContourKeptIntervalsChanged",
+      "tp": 30
+    },
+    {
+      "arch": "independent (same parameters)",
+      "bars": 1,
+      "fp": 278,
+      "fp_at_segment_start": 1,
+      "gt": 30,
+      "null_hits_per_piece": 31.36111111111111,
+      "query": "ContourKeptIntervalsChanged",
+      "tp": 30
+    },
+    {
+      "arch": "unified",
+      "bars": 1,
+      "fp": 278,
+      "fp_at_segment_start": 1,
+      "gt": 30,
+      "null_hits_per_piece": 31.36111111111111,
+      "query": "ContourKeptIntervalsChanged",
+      "tp": 30
+    },
+    {
+      "arch": "unified + musician-asserted keys",
+      "bars": 1,
+      "fp": 278,
+      "fp_at_segment_start": 1,
+      "gt": 30,
+      "null_hits_per_piece": 31.36111111111111,
+      "query": "ContourKeptIntervalsChanged",
+      "tp": 30
+    },
+    {
+      "arch": "independent (own defaults)",
+      "bars": 2,
+      "fp": 28,
+      "fp_at_segment_start": 0,
+      "gt": 19,
+      "null_hits_per_piece": 3.4166666666666665,
+      "query": "ContourKeptIntervalsChanged",
+      "tp": 19
+    },
+    {
+      "arch": "independent (same parameters)",
+      "bars": 2,
+      "fp": 28,
+      "fp_at_segment_start": 0,
+      "gt": 19,
+      "null_hits_per_piece": 3.4166666666666665,
+      "query": "ContourKeptIntervalsChanged",
+      "tp": 19
+    },
+    {
+      "arch": "unified",
+      "bars": 2,
+      "fp": 28,
+      "fp_at_segment_start": 0,
+      "gt": 19,
+      "null_hits_per_piece": 3.4166666666666665,
+      "query": "ContourKeptIntervalsChanged",
+      "tp": 19
+    },
+    {
+      "arch": "unified + musician-asserted keys",
+      "bars": 2,
+      "fp": 28,
+      "fp_at_segment_start": 0,
+      "gt": 19,
+      "null_hits_per_piece": 3.4166666666666665,
+      "query": "ContourKeptIntervalsChanged",
+      "tp": 19
+    },
+    {
+      "arch": "independent (own defaults)",
+      "bars": 1,
+      "fp": 16,
+      "fp_at_segment_start": 0,
+      "gt": 12,
+      "null_hits_per_piece": 7.25,
+      "query": "AccompanimentFunctionDifferentSurface",
+      "tp": 12
+    },
+    {
+      "arch": "independent (same parameters)",
+      "bars": 1,
+      "fp": 16,
+      "fp_at_segment_start": 0,
+      "gt": 12,
+      "null_hits_per_piece": 7.25,
+      "query": "AccompanimentFunctionDifferentSurface",
+      "tp": 12
+    },
+    {
+      "arch": "unified",
+      "bars": 1,
+      "fp": 16,
+      "fp_at_segment_start": 0,
+      "gt": 12,
+      "null_hits_per_piece": 7.25,
+      "query": "AccompanimentFunctionDifferentSurface",
+      "tp": 12
+    },
+    {
+      "arch": "unified + musician-asserted keys",
+      "bars": 1,
+      "fp": 16,
+      "fp_at_segment_start": 0,
+      "gt": 12,
+      "null_hits_per_piece": 7.25,
+      "query": "AccompanimentFunctionDifferentSurface",
+      "tp": 12
+    },
+    {
+      "arch": "independent (own defaults)",
+      "bars": 2,
+      "fp": 1,
+      "fp_at_segment_start": 0,
+      "gt": 12,
+      "null_hits_per_piece": 1.638888888888889,
+      "query": "AccompanimentFunctionDifferentSurface",
+      "tp": 11
+    },
+    {
+      "arch": "independent (same parameters)",
+      "bars": 2,
+      "fp": 1,
+      "fp_at_segment_start": 0,
+      "gt": 12,
+      "null_hits_per_piece": 1.638888888888889,
+      "query": "AccompanimentFunctionDifferentSurface",
+      "tp": 11
+    },
+    {
+      "arch": "unified",
+      "bars": 2,
+      "fp": 1,
+      "fp_at_segment_start": 0,
+      "gt": 12,
+      "null_hits_per_piece": 1.638888888888889,
+      "query": "AccompanimentFunctionDifferentSurface",
+      "tp": 11
+    },
+    {
+      "arch": "unified + musician-asserted keys",
+      "bars": 2,
+      "fp": 1,
+      "fp_at_segment_start": 0,
+      "gt": 12,
+      "null_hits_per_piece": 1.638888888888889,
+      "query": "AccompanimentFunctionDifferentSurface",
+      "tp": 11
+    },
+    {
+      "arch": "independent (own defaults)",
+      "bars": 1,
+      "fp": 24,
+      "fp_at_segment_start": 23,
+      "gt": 8,
+      "null_hits_per_piece": 0.9722222222222222,
+      "query": "SameDegreesDifferentFunction",
+      "tp": 6
+    },
+    {
+      "arch": "independent (same parameters)",
+      "bars": 1,
+      "fp": 24,
+      "fp_at_segment_start": 23,
+      "gt": 8,
+      "null_hits_per_piece": 0.9722222222222222,
+      "query": "SameDegreesDifferentFunction",
+      "tp": 7
+    },
+    {
+      "arch": "unified",
+      "bars": 1,
+      "fp": 24,
+      "fp_at_segment_start": 23,
+      "gt": 8,
+      "null_hits_per_piece": 0.9722222222222222,
+      "query": "SameDegreesDifferentFunction",
+      "tp": 7
+    },
+    {
+      "arch": "unified + musician-asserted keys",
+      "bars": 1,
+      "fp": 2,
+      "fp_at_segment_start": 1,
+      "gt": 8,
+      "null_hits_per_piece": 0.9722222222222222,
+      "query": "SameDegreesDifferentFunction",
+      "tp": 8
+    },
+    {
+      "arch": "independent (own defaults)",
+      "bars": 2,
+      "fp": 25,
+      "fp_at_segment_start": 25,
+      "gt": 10,
+      "null_hits_per_piece": 0.13888888888888887,
+      "query": "SameDegreesDifferentFunction",
+      "tp": 8
+    },
+    {
+      "arch": "independent (same parameters)",
+      "bars": 2,
+      "fp": 24,
+      "fp_at_segment_start": 24,
+      "gt": 10,
+      "null_hits_per_piece": 0.13888888888888887,
+      "query": "SameDegreesDifferentFunction",
+      "tp": 10
+    },
+    {
+      "arch": "unified",
+      "bars": 2,
+      "fp": 24,
+      "fp_at_segment_start": 24,
+      "gt": 10,
+      "null_hits_per_piece": 0.13888888888888887,
+      "query": "SameDegreesDifferentFunction",
+      "tp": 10
+    },
+    {
+      "arch": "unified + musician-asserted keys",
+      "bars": 2,
+      "fp": 3,
+      "fp_at_segment_start": 3,
+      "gt": 10,
+      "null_hits_per_piece": 0.13888888888888887,
+      "query": "SameDegreesDifferentFunction",
+      "tp": 10
+    },
+    {
+      "arch": "independent (own defaults)",
+      "bars": 1,
+      "fp": 18,
+      "fp_at_segment_start": 17,
+      "gt": 8,
+      "null_hits_per_piece": 0.5277777777777778,
+      "query": "MotifOverDifferentHarmonyRobust",
+      "tp": 8
+    },
+    {
+      "arch": "independent (same parameters)",
+      "bars": 1,
+      "fp": 18,
+      "fp_at_segment_start": 17,
+      "gt": 8,
+      "null_hits_per_piece": 0.5277777777777778,
+      "query": "MotifOverDifferentHarmonyRobust",
+      "tp": 8
+    },
+    {
+      "arch": "unified",
+      "bars": 1,
+      "fp": 14,
+      "fp_at_segment_start": 13,
+      "gt": 8,
+      "null_hits_per_piece": 0.5277777777777778,
+      "query": "MotifOverDifferentHarmonyRobust",
+      "tp": 7
+    },
+    {
+      "arch": "unified + musician-asserted keys",
+      "bars": 1,
+      "fp": 2,
+      "fp_at_segment_start": 1,
+      "gt": 8,
+      "null_hits_per_piece": 0.5277777777777778,
+      "query": "MotifOverDifferentHarmonyRobust",
+      "tp": 7
+    },
+    {
+      "arch": "independent (own defaults)",
+      "bars": 2,
+      "fp": 19,
+      "fp_at_segment_start": 19,
+      "gt": 11,
+      "null_hits_per_piece": 0.0,
+      "query": "MotifOverDifferentHarmonyRobust",
+      "tp": 11
+    },
+    {
+      "arch": "independent (same parameters)",
+      "bars": 2,
+      "fp": 19,
+      "fp_at_segment_start": 19,
+      "gt": 11,
+      "null_hits_per_piece": 0.0,
+      "query": "MotifOverDifferentHarmonyRobust",
+      "tp": 11
+    },
+    {
+      "arch": "unified",
+      "bars": 2,
+      "fp": 14,
+      "fp_at_segment_start": 14,
+      "gt": 11,
+      "null_hits_per_piece": 0.0,
+      "query": "MotifOverDifferentHarmonyRobust",
+      "tp": 11
+    },
+    {
+      "arch": "unified + musician-asserted keys",
+      "bars": 2,
+      "fp": 2,
+      "fp_at_segment_start": 2,
+      "gt": 11,
+      "null_hits_per_piece": 0.0,
+      "query": "MotifOverDifferentHarmonyRobust",
+      "tp": 11
+    },
+    {
+      "arch": "independent (own defaults)",
+      "bars": 1,
+      "fp": 24,
+      "fp_at_segment_start": 23,
+      "gt": 8,
+      "null_hits_per_piece": 0.888888888888889,
+      "query": "SameDegreesDifferentFunctionRobust",
+      "tp": 6
+    },
+    {
+      "arch": "independent (same parameters)",
+      "bars": 1,
+      "fp": 24,
+      "fp_at_segment_start": 23,
+      "gt": 8,
+      "null_hits_per_piece": 0.888888888888889,
+      "query": "SameDegreesDifferentFunctionRobust",
+      "tp": 7
+    },
+    {
+      "arch": "unified",
+      "bars": 1,
+      "fp": 19,
+      "fp_at_segment_start": 18,
+      "gt": 8,
+      "null_hits_per_piece": 0.888888888888889,
+      "query": "SameDegreesDifferentFunctionRobust",
+      "tp": 4
+    },
+    {
+      "arch": "unified + musician-asserted keys",
+      "bars": 1,
+      "fp": 1,
+      "fp_at_segment_start": 0,
+      "gt": 8,
+      "null_hits_per_piece": 0.888888888888889,
+      "query": "SameDegreesDifferentFunctionRobust",
+      "tp": 5
+    },
+    {
+      "arch": "independent (own defaults)",
+      "bars": 2,
+      "fp": 25,
+      "fp_at_segment_start": 25,
+      "gt": 10,
+      "null_hits_per_piece": 0.1111111111111111,
+      "query": "SameDegreesDifferentFunctionRobust",
+      "tp": 8
+    },
+    {
+      "arch": "independent (same parameters)",
+      "bars": 2,
+      "fp": 24,
+      "fp_at_segment_start": 24,
+      "gt": 10,
+      "null_hits_per_piece": 0.1111111111111111,
+      "query": "SameDegreesDifferentFunctionRobust",
+      "tp": 10
+    },
+    {
+      "arch": "unified",
+      "bars": 2,
+      "fp": 17,
+      "fp_at_segment_start": 17,
+      "gt": 10,
+      "null_hits_per_piece": 0.1111111111111111,
+      "query": "SameDegreesDifferentFunctionRobust",
+      "tp": 9
+    },
+    {
+      "arch": "unified + musician-asserted keys",
+      "bars": 2,
+      "fp": 0,
+      "fp_at_segment_start": 0,
+      "gt": 10,
+      "null_hits_per_piece": 0.1111111111111111,
+      "query": "SameDegreesDifferentFunctionRobust",
+      "tp": 10
+    }
+  ],
+  "times": {
+    "independent (own defaults)": 1.457967446,
+    "independent (same parameters)": 1.4733239539999998,
+    "unified analysis (once per piece)": 0.354446692,
+    "unified queries": 0.141813593
+  }
+}

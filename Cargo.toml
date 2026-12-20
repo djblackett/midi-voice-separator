@@ -8,7 +8,11 @@
 [workspace]
 resolver = "2"
 members = ["crates/voice-engine", "crates/browser-server"]
-exclude = ["src-tauri"]
+exclude = [
+    "src-tauri",
+    "docs/research/symbolic-music-engine-research/prototype",
+    "docs/research/symbolic-music-engine-research/prototype/wasm-probe",
+]
 
 [workspace.package]
 version = "0.1.0"

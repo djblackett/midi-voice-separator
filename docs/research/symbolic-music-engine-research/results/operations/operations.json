@@ -1,0 +1,5959 @@
+[
+  {
+    "case": "A1",
+    "outcome": {
+      "Proposals": [
+        {
+          "affects": [
+            [
+              1,
+              "key C major (alternatives: C minor r=0.57, E minor r=0.56, G major r=0.55)"
+            ],
+            [
+              2,
+              "chord C bass pc 0 (FullTexture)"
+            ],
+            [
+              20,
+              "numeral I function T"
+            ],
+            [
+              26,
+              "degree 3"
+            ],
+            [
+              27,
+              "degree 4"
+            ],
+            [
+              28,
+              "degree 5"
+            ],
+            [
+              29,
+              "degree 1"
+            ],
+            [
+              30,
+              "degree 5"
+            ],
+            [
+              39,
+              "structural note of beat at 0"
+            ],
+            [
+              40,
+              "structural note of beat at 480"
+            ],
+            [
+              41,
+              "structural note of beat at 960"
+            ],
+            [
+              42,
+              "structural note of beat at 1440"
+            ],
+            [
+              51,
+              "ornament"
+            ]
+          ],
+          "base_revision": 0,
+          "changes": {
+            "edits": [
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 1,
+                    "micro": 0,
+                    "onset": 0,
+                    "part": 0,
+                    "pitch": 65,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 3
+                    },
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 1,
+                    "micro": 0,
+                    "onset": 0,
+                    "part": 0,
+                    "pitch": 64,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 2
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 240,
+                    "id": 2,
+                    "micro": 0,
+                    "onset": 480,
+                    "part": 0,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 240,
+                    "id": 2,
+                    "micro": 0,
+                    "onset": 480,
+                    "part": 0,
+                    "pitch": 65,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 3
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 240,
+                    "id": 3,
+                    "micro": 0,
+                    "onset": 720,
+                    "part": 0,
+                    "pitch": 69,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 5
+                    },
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 240,
+                    "id": 3,
+                    "micro": 0,
+                    "onset": 720,
+                    "part": 0,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 4,
+                    "micro": 0,
+                    "onset": 960,
+                    "part": 0,
+                    "pitch": 74,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 1
+                    },
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 4,
+                    "micro": 0,
+                    "onset": 960,
+                    "part": 0,
+                    "pitch": 72,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 5,
+                    "micro": 0,
+                    "onset": 1440,
+                    "part": 0,
+                    "pitch": 69,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 5
+                    },
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 5,
+                    "micro": 0,
+                    "onset": 1440,
+                    "part": 0,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              }
+            ],
+            "meter": null
+          },
+          "guarantees": [
+            {
+              "OnsetsUnchanged": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ]
+            },
+            {
+              "DurationsUnchanged": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ]
+            },
+            {
+              "OnlyTheseNotesChange": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ]
+            },
+            "PartAssignmentsUnchanged",
+            "MeterMapUnchanged",
+            "TempoMapUnchanged",
+            {
+              "DiatonicStepsPreserved": {
+                "key": {
+                  "mode": "Major",
+                  "tonic": {
+                    "alter": 0,
+                    "letter": 0
+                  }
+                },
+                "notes": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              }
+            }
+          ],
+          "keys_used": [
+            [
+              0,
+              "C major"
+            ]
+          ],
+          "may_change": [
+            "pitches",
+            "chromatic intervals",
+            "harmony of the span"
+          ],
+          "of": 1,
+          "op": "diatonic_transpose",
+          "provenance": [
+            [
+              1,
+              "key C major (alternatives: C minor r=0.57, E minor r=0.56, G major r=0.55)"
+            ],
+            [
+              26,
+              "degree 3"
+            ],
+            [
+              27,
+              "degree 4"
+            ],
+            [
+              28,
+              "degree 5"
+            ],
+            [
+              29,
+              "degree 1"
+            ],
+            [
+              30,
+              "degree 5"
+            ]
+          ],
+          "rank": 1,
+          "summary": "move 5 note(s) 1 diatonic step(s) up in C major (preferred key claim)",
+          "validation": [
+            [
+              "OnsetsUnchanged",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "DurationsUnchanged",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "OnlyTheseNotesChange",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "PartAssignmentsUnchanged",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "MeterMapUnchanged",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "TempoMapUnchanged",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "DiatonicStepsPreserved",
+              {
+                "Ok": null
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "case": "A2",
+    "outcome": {
+      "Infeasible": {
+        "reasons": [
+          "in C major: requirement IntervalsPreserved: chromatic intervals changed: [1, 2, 5, -5] -> [2, 2, 5, -5]"
+        ]
+      }
+    }
+  },
+  {
+    "case": "A3-Ask",
+    "outcome": {
+      "NeedsInput": {
+        "options": [
+          "Keep alteration",
+          "Use the diatonic note"
+        ],
+        "question": "1 selected note(s) are chromatic in A minor. Keep their alteration on the new degree, or replace them by the diatonic note?"
+      }
+    }
+  },
+  {
+    "case": "A3-KeepAlteration",
+    "outcome": {
+      "Proposals": [
+        {
+          "affects": [
+            [
+              1,
+              "key A minor (alternatives: D minor r=0.62, A major r=0.61, C major r=0.45)"
+            ],
+            [
+              8,
+              "chord Am bass pc 0 (FullTexture)"
+            ],
+            [
+              9,
+              "chord E bass pc 4 (FullTexture)"
+            ],
+            [
+              32,
+              "numeral i function T"
+            ],
+            [
+              33,
+              "numeral V function D"
+            ],
+            [
+              44,
+              "degree 3"
+            ],
+            [
+              45,
+              "degree 2"
+            ],
+            [
+              46,
+              "degree 7#"
+            ],
+            [
+              56,
+              "structural note of beat at 5760"
+            ],
+            [
+              57,
+              "structural note of beat at 6240"
+            ],
+            [
+              58,
+              "structural note of beat at 6720"
+            ]
+          ],
+          "base_revision": 0,
+          "changes": {
+            "edits": [
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 11,
+                    "micro": 0,
+                    "onset": 5760,
+                    "part": 0,
+                    "pitch": 74,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 1
+                    },
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 11,
+                    "micro": 0,
+                    "onset": 5760,
+                    "part": 0,
+                    "pitch": 72,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 12,
+                    "micro": 0,
+                    "onset": 6240,
+                    "part": 0,
+                    "pitch": 72,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 12,
+                    "micro": 0,
+                    "onset": 6240,
+                    "part": 0,
+                    "pitch": 71,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 6
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 960,
+                    "id": 13,
+                    "micro": 0,
+                    "onset": 6720,
+                    "part": 0,
+                    "pitch": 70,
+                    "spelling": {
+                      "alter": 1,
+                      "letter": 5
+                    },
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 960,
+                    "id": 13,
+                    "micro": 0,
+                    "onset": 6720,
+                    "part": 0,
+                    "pitch": 68,
+                    "spelling": {
+                      "alter": 1,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              }
+            ],
+            "meter": null
+          },
+          "guarantees": [
+            {
+              "OnsetsUnchanged": [
+                11,
+                12,
+                13
+              ]
+            },
+            {
+              "DurationsUnchanged": [
+                11,
+                12,
+                13
+              ]
+            },
+            {
+              "OnlyTheseNotesChange": [
+                11,
+                12,
+                13
+              ]
+            },
+            "PartAssignmentsUnchanged",
+            "MeterMapUnchanged",
+            "TempoMapUnchanged",
+            {
+              "DiatonicStepsPreserved": {
+                "key": {
+                  "mode": "Minor",
+                  "tonic": {
+                    "alter": 0,
+                    "letter": 5
+                  }
+                },
+                "notes": [
+                  11,
+                  12,
+                  13
+                ]
+              }
+            }
+          ],
+          "keys_used": [
+            [
+              5760,
+              "A minor"
+            ]
+          ],
+          "may_change": [
+            "pitches",
+            "chromatic intervals",
+            "harmony of the span"
+          ],
+          "of": 1,
+          "op": "diatonic_transpose",
+          "provenance": [
+            [
+              1,
+              "key A minor (alternatives: D minor r=0.62, A major r=0.61, C major r=0.45)"
+            ],
+            [
+              44,
+              "degree 3"
+            ],
+            [
+              45,
+              "degree 2"
+            ],
+            [
+              46,
+              "degree 7#"
+            ]
+          ],
+          "rank": 1,
+          "summary": "move 3 note(s) 1 diatonic step(s) up in A minor (preferred key claim)",
+          "validation": [
+            [
+              "OnsetsUnchanged",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "DurationsUnchanged",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "OnlyTheseNotesChange",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "PartAssignmentsUnchanged",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "MeterMapUnchanged",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "TempoMapUnchanged",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "DiatonicStepsPreserved",
+              {
+                "Ok": null
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "case": "A3-Snap",
+    "outcome": {
+      "Proposals": [
+        {
+          "affects": [
+            [
+              1,
+              "key A minor (alternatives: D minor r=0.62, A major r=0.61, C major r=0.45)"
+            ],
+            [
+              8,
+              "chord Am bass pc 0 (FullTexture)"
+            ],
+            [
+              9,
+              "chord E bass pc 4 (FullTexture)"
+            ],
+            [
+              32,
+              "numeral i function T"
+            ],
+            [
+              33,
+              "numeral V function D"
+            ],
+            [
+              44,
+              "degree 3"
+            ],
+            [
+              45,
+              "degree 2"
+            ],
+            [
+              46,
+              "degree 7#"
+            ],
+            [
+              56,
+              "structural note of beat at 5760"
+            ],
+            [
+              57,
+              "structural note of beat at 6240"
+            ],
+            [
+              58,
+              "structural note of beat at 6720"
+            ]
+          ],
+          "base_revision": 0,
+          "changes": {
+            "edits": [
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 11,
+                    "micro": 0,
+                    "onset": 5760,
+                    "part": 0,
+                    "pitch": 74,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 1
+                    },
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 11,
+                    "micro": 0,
+                    "onset": 5760,
+                    "part": 0,
+                    "pitch": 72,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 12,
+                    "micro": 0,
+                    "onset": 6240,
+                    "part": 0,
+                    "pitch": 72,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 12,
+                    "micro": 0,
+                    "onset": 6240,
+                    "part": 0,
+                    "pitch": 71,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 6
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 960,
+                    "id": 13,
+                    "micro": 0,
+                    "onset": 6720,
+                    "part": 0,
+                    "pitch": 69,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 5
+                    },
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 960,
+                    "id": 13,
+                    "micro": 0,
+                    "onset": 6720,
+                    "part": 0,
+                    "pitch": 68,
+                    "spelling": {
+                      "alter": 1,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              }
+            ],
+            "meter": null
+          },
+          "guarantees": [
+            {
+              "OnsetsUnchanged": [
+                11,
+                12,
+                13
+              ]
+            },
+            {
+              "DurationsUnchanged": [
+                11,
+                12,
+                13
+              ]
+            },
+            {
+              "OnlyTheseNotesChange": [
+                11,
+                12,
+                13
+              ]
+            },
+            "PartAssignmentsUnchanged",
+            "MeterMapUnchanged",
+            "TempoMapUnchanged"
+          ],
+          "keys_used": [
+            [
+              5760,
+              "A minor"
+            ]
+          ],
+          "may_change": [
+            "pitches",
+            "chromatic intervals",
+            "harmony of the span"
+          ],
+          "of": 1,
+          "op": "diatonic_transpose",
+          "provenance": [
+            [
+              1,
+              "key A minor (alternatives: D minor r=0.62, A major r=0.61, C major r=0.45)"
+            ],
+            [
+              44,
+              "degree 3"
+            ],
+            [
+              45,
+              "degree 2"
+            ],
+            [
+              46,
+              "degree 7#"
+            ]
+          ],
+          "rank": 1,
+          "summary": "move 3 note(s) 1 diatonic step(s) up in A minor (preferred key claim)",
+          "validation": [
+            [
+              "OnsetsUnchanged",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "DurationsUnchanged",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "OnlyTheseNotesChange",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "PartAssignmentsUnchanged",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "MeterMapUnchanged",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "TempoMapUnchanged",
+              {
+                "Ok": null
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "case": "B1",
+    "outcome": {
+      "Proposals": [
+        {
+          "affects": [
+            [
+              1,
+              "key C major (alternatives: C minor r=0.57, E minor r=0.56, G major r=0.55)"
+            ],
+            [
+              2,
+              "chord C bass pc 0 (FullTexture)"
+            ],
+            [
+              3,
+              "chord F bass pc 5 (FullTexture)"
+            ],
+            [
+              4,
+              "chord G7 bass pc 7 (FullTexture)"
+            ],
+            [
+              5,
+              "chord C bass pc 4 (FullTexture)"
+            ],
+            [
+              6,
+              "chord G7 bass pc 7 (FullTexture)"
+            ],
+            [
+              7,
+              "chord C bass pc 0 (FullTexture)"
+            ],
+            [
+              8,
+              "chord C bass pc 0 (Accompaniment)"
+            ],
+            [
+              9,
+              "chord F bass pc 5 (Accompaniment)"
+            ],
+            [
+              10,
+              "chord G7 bass pc 7 (Accompaniment)"
+            ],
+            [
+              11,
+              "chord C bass pc 4 (Accompaniment)"
+            ],
+            [
+              12,
+              "chord G7 bass pc 7 (Accompaniment)"
+            ],
+            [
+              13,
+              "chord C bass pc 0 (Accompaniment)"
+            ],
+            [
+              14,
+              "chord C bass pc 0 (Accompaniment)"
+            ],
+            [
+              15,
+              "chord F bass pc 5 (Accompaniment)"
+            ],
+            [
+              16,
+              "chord G7 bass pc 7 (Accompaniment)"
+            ],
+            [
+              17,
+              "chord C bass pc 4 (Accompaniment)"
+            ],
+            [
+              18,
+              "chord G7 bass pc 7 (Accompaniment)"
+            ],
+            [
+              19,
+              "chord C bass pc 0 (Accompaniment)"
+            ],
+            [
+              20,
+              "numeral I function T"
+            ],
+            [
+              21,
+              "numeral IV function S"
+            ],
+            [
+              22,
+              "numeral V7 function D"
+            ],
+            [
+              23,
+              "numeral I function T"
+            ],
+            [
+              24,
+              "numeral V7 function D"
+            ],
+            [
+              25,
+              "numeral I function T"
+            ]
+          ],
+          "base_revision": 0,
+          "changes": {
+            "edits": [
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 15,
+                    "micro": 0,
+                    "onset": 0,
+                    "part": 1,
+                    "pitch": 52,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 15,
+                    "micro": 0,
+                    "onset": 0,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 16,
+                    "micro": 0,
+                    "onset": 0,
+                    "part": 1,
+                    "pitch": 55,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 16,
+                    "micro": 0,
+                    "onset": 0,
+                    "part": 1,
+                    "pitch": 64,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 2
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 17,
+                    "micro": 0,
+                    "onset": 0,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 17,
+                    "micro": 0,
+                    "onset": 0,
+                    "part": 1,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 18,
+                    "micro": 0,
+                    "onset": 480,
+                    "part": 1,
+                    "pitch": 52,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 18,
+                    "micro": 0,
+                    "onset": 480,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 19,
+                    "micro": 0,
+                    "onset": 480,
+                    "part": 1,
+                    "pitch": 55,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 19,
+                    "micro": 0,
+                    "onset": 480,
+                    "part": 1,
+                    "pitch": 64,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 2
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 20,
+                    "micro": 0,
+                    "onset": 480,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 20,
+                    "micro": 0,
+                    "onset": 480,
+                    "part": 1,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 21,
+                    "micro": 0,
+                    "onset": 960,
+                    "part": 1,
+                    "pitch": 52,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 21,
+                    "micro": 0,
+                    "onset": 960,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 22,
+                    "micro": 0,
+                    "onset": 960,
+                    "part": 1,
+                    "pitch": 55,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 22,
+                    "micro": 0,
+                    "onset": 960,
+                    "part": 1,
+                    "pitch": 64,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 2
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 23,
+                    "micro": 0,
+                    "onset": 960,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 23,
+                    "micro": 0,
+                    "onset": 960,
+                    "part": 1,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 24,
+                    "micro": 0,
+                    "onset": 1440,
+                    "part": 1,
+                    "pitch": 52,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 24,
+                    "micro": 0,
+                    "onset": 1440,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 25,
+                    "micro": 0,
+                    "onset": 1440,
+                    "part": 1,
+                    "pitch": 55,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 25,
+                    "micro": 0,
+                    "onset": 1440,
+                    "part": 1,
+                    "pitch": 64,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 2
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 26,
+                    "micro": 0,
+                    "onset": 1440,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 26,
+                    "micro": 0,
+                    "onset": 1440,
+                    "part": 1,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 28,
+                    "micro": 0,
+                    "onset": 1920,
+                    "part": 1,
+                    "pitch": 53,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 28,
+                    "micro": 0,
+                    "onset": 1920,
+                    "part": 1,
+                    "pitch": 65,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 3
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 29,
+                    "micro": 0,
+                    "onset": 1920,
+                    "part": 1,
+                    "pitch": 57,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 29,
+                    "micro": 0,
+                    "onset": 1920,
+                    "part": 1,
+                    "pitch": 69,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 5
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 30,
+                    "micro": 0,
+                    "onset": 1920,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 30,
+                    "micro": 0,
+                    "onset": 1920,
+                    "part": 1,
+                    "pitch": 72,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 31,
+                    "micro": 0,
+                    "onset": 2400,
+                    "part": 1,
+                    "pitch": 53,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 31,
+                    "micro": 0,
+                    "onset": 2400,
+                    "part": 1,
+                    "pitch": 65,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 3
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 32,
+                    "micro": 0,
+                    "onset": 2400,
+                    "part": 1,
+                    "pitch": 57,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 32,
+                    "micro": 0,
+                    "onset": 2400,
+                    "part": 1,
+                    "pitch": 69,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 5
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 33,
+                    "micro": 0,
+                    "onset": 2400,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 33,
+                    "micro": 0,
+                    "onset": 2400,
+                    "part": 1,
+                    "pitch": 72,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 35,
+                    "micro": 0,
+                    "onset": 2880,
+                    "part": 1,
+                    "pitch": 53,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 35,
+                    "micro": 0,
+                    "onset": 2880,
+                    "part": 1,
+                    "pitch": 55,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 36,
+                    "micro": 0,
+                    "onset": 2880,
+                    "part": 1,
+                    "pitch": 55,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 36,
+                    "micro": 0,
+                    "onset": 2880,
+                    "part": 1,
+                    "pitch": 59,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 6
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 37,
+                    "micro": 0,
+                    "onset": 2880,
+                    "part": 1,
+                    "pitch": 59,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 37,
+                    "micro": 0,
+                    "onset": 2880,
+                    "part": 1,
+                    "pitch": 65,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 3
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 38,
+                    "micro": 0,
+                    "onset": 3360,
+                    "part": 1,
+                    "pitch": 53,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 38,
+                    "micro": 0,
+                    "onset": 3360,
+                    "part": 1,
+                    "pitch": 55,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 39,
+                    "micro": 0,
+                    "onset": 3360,
+                    "part": 1,
+                    "pitch": 55,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 39,
+                    "micro": 0,
+                    "onset": 3360,
+                    "part": 1,
+                    "pitch": 59,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 6
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 40,
+                    "micro": 0,
+                    "onset": 3360,
+                    "part": 1,
+                    "pitch": 59,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 40,
+                    "micro": 0,
+                    "onset": 3360,
+                    "part": 1,
+                    "pitch": 65,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 3
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 42,
+                    "micro": 0,
+                    "onset": 3840,
+                    "part": 1,
+                    "pitch": 52,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 42,
+                    "micro": 0,
+                    "onset": 3840,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 43,
+                    "micro": 0,
+                    "onset": 3840,
+                    "part": 1,
+                    "pitch": 55,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 43,
+                    "micro": 0,
+                    "onset": 3840,
+                    "part": 1,
+                    "pitch": 64,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 2
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 44,
+                    "micro": 0,
+                    "onset": 3840,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 44,
+                    "micro": 0,
+                    "onset": 3840,
+                    "part": 1,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 45,
+                    "micro": 0,
+                    "onset": 4320,
+                    "part": 1,
+                    "pitch": 52,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 45,
+                    "micro": 0,
+                    "onset": 4320,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 46,
+                    "micro": 0,
+                    "onset": 4320,
+                    "part": 1,
+                    "pitch": 55,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 46,
+                    "micro": 0,
+                    "onset": 4320,
+                    "part": 1,
+                    "pitch": 64,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 2
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 47,
+                    "micro": 0,
+                    "onset": 4320,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 47,
+                    "micro": 0,
+                    "onset": 4320,
+                    "part": 1,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 49,
+                    "micro": 0,
+                    "onset": 4800,
+                    "part": 1,
+                    "pitch": 50,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 49,
+                    "micro": 0,
+                    "onset": 4800,
+                    "part": 1,
+                    "pitch": 55,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 50,
+                    "micro": 0,
+                    "onset": 4800,
+                    "part": 1,
+                    "pitch": 53,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 50,
+                    "micro": 0,
+                    "onset": 4800,
+                    "part": 1,
+                    "pitch": 59,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 6
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 51,
+                    "micro": 0,
+                    "onset": 4800,
+                    "part": 1,
+                    "pitch": 59,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 51,
+                    "micro": 0,
+                    "onset": 4800,
+                    "part": 1,
+                    "pitch": 65,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 3
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 52,
+                    "micro": 0,
+                    "onset": 5280,
+                    "part": 1,
+                    "pitch": 50,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 52,
+                    "micro": 0,
+                    "onset": 5280,
+                    "part": 1,
+                    "pitch": 55,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 53,
+                    "micro": 0,
+                    "onset": 5280,
+                    "part": 1,
+                    "pitch": 53,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 53,
+                    "micro": 0,
+                    "onset": 5280,
+                    "part": 1,
+                    "pitch": 59,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 6
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 54,
+                    "micro": 0,
+                    "onset": 5280,
+                    "part": 1,
+                    "pitch": 59,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 54,
+                    "micro": 0,
+                    "onset": 5280,
+                    "part": 1,
+                    "pitch": 65,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 3
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 56,
+                    "micro": 0,
+                    "onset": 5760,
+                    "part": 1,
+                    "pitch": 48,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 56,
+                    "micro": 0,
+                    "onset": 5760,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 57,
+                    "micro": 0,
+                    "onset": 5760,
+                    "part": 1,
+                    "pitch": 52,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 57,
+                    "micro": 0,
+                    "onset": 5760,
+                    "part": 1,
+                    "pitch": 64,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 2
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 58,
+                    "micro": 0,
+                    "onset": 5760,
+                    "part": 1,
+                    "pitch": 55,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 58,
+                    "micro": 0,
+                    "onset": 5760,
+                    "part": 1,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 59,
+                    "micro": 0,
+                    "onset": 6240,
+                    "part": 1,
+                    "pitch": 48,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 59,
+                    "micro": 0,
+                    "onset": 6240,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 60,
+                    "micro": 0,
+                    "onset": 6240,
+                    "part": 1,
+                    "pitch": 52,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 60,
+                    "micro": 0,
+                    "onset": 6240,
+                    "part": 1,
+                    "pitch": 64,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 2
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 61,
+                    "micro": 0,
+                    "onset": 6240,
+                    "part": 1,
+                    "pitch": 55,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 61,
+                    "micro": 0,
+                    "onset": 6240,
+                    "part": 1,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 62,
+                    "micro": 0,
+                    "onset": 6720,
+                    "part": 1,
+                    "pitch": 48,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 62,
+                    "micro": 0,
+                    "onset": 6720,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 63,
+                    "micro": 0,
+                    "onset": 6720,
+                    "part": 1,
+                    "pitch": 52,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 63,
+                    "micro": 0,
+                    "onset": 6720,
+                    "part": 1,
+                    "pitch": 64,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 2
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 64,
+                    "micro": 0,
+                    "onset": 6720,
+                    "part": 1,
+                    "pitch": 55,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 64,
+                    "micro": 0,
+                    "onset": 6720,
+                    "part": 1,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 65,
+                    "micro": 0,
+                    "onset": 7200,
+                    "part": 1,
+                    "pitch": 48,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 65,
+                    "micro": 0,
+                    "onset": 7200,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 66,
+                    "micro": 0,
+                    "onset": 7200,
+                    "part": 1,
+                    "pitch": 52,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 66,
+                    "micro": 0,
+                    "onset": 7200,
+                    "part": 1,
+                    "pitch": 64,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 2
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 67,
+                    "micro": 0,
+                    "onset": 7200,
+                    "part": 1,
+                    "pitch": 55,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 67,
+                    "micro": 0,
+                    "onset": 7200,
+                    "part": 1,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              }
+            ],
+            "meter": null
+          },
+          "guarantees": [
+            {
+              "NotesUnchanged": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                27,
+                34,
+                41,
+                48,
+                55
+              ]
+            },
+            {
+              "OnsetsUnchanged": [
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                42,
+                43,
+                44,
+                45,
+                46,
+                47,
+                49,
+                50,
+                51,
+                52,
+                53,
+                54,
+                56,
+                57,
+                58,
+                59,
+                60,
+                61,
+                62,
+                63,
+                64,
+                65,
+                66,
+                67
+              ]
+            },
+            {
+              "DurationsUnchanged": [
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                42,
+                43,
+                44,
+                45,
+                46,
+                47,
+                49,
+                50,
+                51,
+                52,
+                53,
+                54,
+                56,
+                57,
+                58,
+                59,
+                60,
+                61,
+                62,
+                63,
+                64,
+                65,
+                66,
+                67
+              ]
+            },
+            {
+              "OnlyTheseNotesChange": [
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                42,
+                43,
+                44,
+                45,
+                46,
+                47,
+                49,
+                50,
+                51,
+                52,
+                53,
+                54,
+                56,
+                57,
+                58,
+                59,
+                60,
+                61,
+                62,
+                63,
+                64,
+                65,
+                66,
+                67
+              ]
+            },
+            {
+              "PitchRange": {
+                "hi": 74,
+                "lo": 48,
+                "notes": [
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40,
+                  42,
+                  43,
+                  44,
+                  45,
+                  46,
+                  47,
+                  49,
+                  50,
+                  51,
+                  52,
+                  53,
+                  54,
+                  56,
+                  57,
+                  58,
+                  59,
+                  60,
+                  61,
+                  62,
+                  63,
+                  64,
+                  65,
+                  66,
+                  67
+                ]
+              }
+            },
+            {
+              "NoUnisonOverlap": 1
+            },
+            {
+              "ChordTones": {
+                "mask": 145,
+                "notes": [
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26
+                ]
+              }
+            },
+            {
+              "ChordTones": {
+                "mask": 545,
+                "notes": [
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33
+                ]
+              }
+            },
+            {
+              "ChordTones": {
+                "mask": 2212,
+                "notes": [
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40
+                ]
+              }
+            },
+            {
+              "ChordTones": {
+                "mask": 145,
+                "notes": [
+                  42,
+                  43,
+                  44,
+                  45,
+                  46,
+                  47
+                ]
+              }
+            },
+            {
+              "ChordTones": {
+                "mask": 2212,
+                "notes": [
+                  49,
+                  50,
+                  51,
+                  52,
+                  53,
+                  54
+                ]
+              }
+            },
+            {
+              "ChordTones": {
+                "mask": 145,
+                "notes": [
+                  56,
+                  57,
+                  58,
+                  59,
+                  60,
+                  61,
+                  62,
+                  63,
+                  64,
+                  65,
+                  66,
+                  67
+                ]
+              }
+            },
+            {
+              "NoParallelPerfects": {
+                "a": 1,
+                "b": 2,
+                "end": 7680,
+                "start": 0
+              }
+            }
+          ],
+          "keys_used": [
+            [
+              0,
+              "C major"
+            ]
+          ],
+          "may_change": [
+            "accompaniment pitches",
+            "spacing",
+            "voice leading"
+          ],
+          "of": 2,
+          "op": "revoice",
+          "provenance": [
+            [
+              8,
+              "chord C bass pc 0 (Accompaniment)"
+            ],
+            [
+              9,
+              "chord F bass pc 5 (Accompaniment)"
+            ],
+            [
+              10,
+              "chord G7 bass pc 7 (Accompaniment)"
+            ],
+            [
+              11,
+              "chord C bass pc 4 (Accompaniment)"
+            ],
+            [
+              12,
+              "chord G7 bass pc 7 (Accompaniment)"
+            ],
+            [
+              13,
+              "chord C bass pc 0 (Accompaniment)"
+            ]
+          ],
+          "rank": 1,
+          "summary": "revoice 16 chord attack(s) between ticks 0 and 7680",
+          "validation": [
+            [
+              "NotesUnchanged",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "OnsetsUnchanged",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "DurationsUnchanged",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "OnlyTheseNotesChange",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "PitchRange",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "NoUnisonOverlap",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "ChordTones",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "ChordTones",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "ChordTones",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "ChordTones",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "ChordTones",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "ChordTones",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "NoParallelPerfects",
+              {
+                "Ok": null
+              }
+            ]
+          ]
+        },
+        {
+          "affects": [
+            [
+              1,
+              "key C major (alternatives: C minor r=0.57, E minor r=0.56, G major r=0.55)"
+            ],
+            [
+              2,
+              "chord C bass pc 0 (FullTexture)"
+            ],
+            [
+              3,
+              "chord F bass pc 5 (FullTexture)"
+            ],
+            [
+              4,
+              "chord G7 bass pc 7 (FullTexture)"
+            ],
+            [
+              5,
+              "chord C bass pc 4 (FullTexture)"
+            ],
+            [
+              6,
+              "chord G7 bass pc 7 (FullTexture)"
+            ],
+            [
+              7,
+              "chord C bass pc 0 (FullTexture)"
+            ],
+            [
+              8,
+              "chord C bass pc 0 (Accompaniment)"
+            ],
+            [
+              9,
+              "chord F bass pc 5 (Accompaniment)"
+            ],
+            [
+              10,
+              "chord G7 bass pc 7 (Accompaniment)"
+            ],
+            [
+              11,
+              "chord C bass pc 4 (Accompaniment)"
+            ],
+            [
+              12,
+              "chord G7 bass pc 7 (Accompaniment)"
+            ],
+            [
+              13,
+              "chord C bass pc 0 (Accompaniment)"
+            ],
+            [
+              14,
+              "chord C bass pc 0 (Accompaniment)"
+            ],
+            [
+              15,
+              "chord F bass pc 5 (Accompaniment)"
+            ],
+            [
+              16,
+              "chord G7 bass pc 7 (Accompaniment)"
+            ],
+            [
+              17,
+              "chord C bass pc 4 (Accompaniment)"
+            ],
+            [
+              18,
+              "chord G7 bass pc 7 (Accompaniment)"
+            ],
+            [
+              19,
+              "chord C bass pc 0 (Accompaniment)"
+            ],
+            [
+              20,
+              "numeral I function T"
+            ],
+            [
+              21,
+              "numeral IV function S"
+            ],
+            [
+              22,
+              "numeral V7 function D"
+            ],
+            [
+              23,
+              "numeral I function T"
+            ],
+            [
+              24,
+              "numeral V7 function D"
+            ],
+            [
+              25,
+              "numeral I function T"
+            ]
+          ],
+          "base_revision": 0,
+          "changes": {
+            "edits": [
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 15,
+                    "micro": 0,
+                    "onset": 0,
+                    "part": 1,
+                    "pitch": 52,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 15,
+                    "micro": 0,
+                    "onset": 0,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 16,
+                    "micro": 0,
+                    "onset": 0,
+                    "part": 1,
+                    "pitch": 55,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 16,
+                    "micro": 0,
+                    "onset": 0,
+                    "part": 1,
+                    "pitch": 64,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 2
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 17,
+                    "micro": 0,
+                    "onset": 0,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 17,
+                    "micro": 0,
+                    "onset": 0,
+                    "part": 1,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 18,
+                    "micro": 0,
+                    "onset": 480,
+                    "part": 1,
+                    "pitch": 52,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 18,
+                    "micro": 0,
+                    "onset": 480,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 19,
+                    "micro": 0,
+                    "onset": 480,
+                    "part": 1,
+                    "pitch": 55,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 19,
+                    "micro": 0,
+                    "onset": 480,
+                    "part": 1,
+                    "pitch": 64,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 2
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 20,
+                    "micro": 0,
+                    "onset": 480,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 20,
+                    "micro": 0,
+                    "onset": 480,
+                    "part": 1,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 21,
+                    "micro": 0,
+                    "onset": 960,
+                    "part": 1,
+                    "pitch": 52,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 21,
+                    "micro": 0,
+                    "onset": 960,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 22,
+                    "micro": 0,
+                    "onset": 960,
+                    "part": 1,
+                    "pitch": 55,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 22,
+                    "micro": 0,
+                    "onset": 960,
+                    "part": 1,
+                    "pitch": 64,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 2
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 23,
+                    "micro": 0,
+                    "onset": 960,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 23,
+                    "micro": 0,
+                    "onset": 960,
+                    "part": 1,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 24,
+                    "micro": 0,
+                    "onset": 1440,
+                    "part": 1,
+                    "pitch": 52,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 24,
+                    "micro": 0,
+                    "onset": 1440,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 25,
+                    "micro": 0,
+                    "onset": 1440,
+                    "part": 1,
+                    "pitch": 55,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 25,
+                    "micro": 0,
+                    "onset": 1440,
+                    "part": 1,
+                    "pitch": 64,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 2
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 26,
+                    "micro": 0,
+                    "onset": 1440,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 26,
+                    "micro": 0,
+                    "onset": 1440,
+                    "part": 1,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 28,
+                    "micro": 0,
+                    "onset": 1920,
+                    "part": 1,
+                    "pitch": 53,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 28,
+                    "micro": 0,
+                    "onset": 1920,
+                    "part": 1,
+                    "pitch": 65,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 3
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 29,
+                    "micro": 0,
+                    "onset": 1920,
+                    "part": 1,
+                    "pitch": 57,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 29,
+                    "micro": 0,
+                    "onset": 1920,
+                    "part": 1,
+                    "pitch": 69,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 5
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 30,
+                    "micro": 0,
+                    "onset": 1920,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 30,
+                    "micro": 0,
+                    "onset": 1920,
+                    "part": 1,
+                    "pitch": 72,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 31,
+                    "micro": 0,
+                    "onset": 2400,
+                    "part": 1,
+                    "pitch": 53,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 31,
+                    "micro": 0,
+                    "onset": 2400,
+                    "part": 1,
+                    "pitch": 65,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 3
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 32,
+                    "micro": 0,
+                    "onset": 2400,
+                    "part": 1,
+                    "pitch": 57,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 32,
+                    "micro": 0,
+                    "onset": 2400,
+                    "part": 1,
+                    "pitch": 69,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 5
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 33,
+                    "micro": 0,
+                    "onset": 2400,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 33,
+                    "micro": 0,
+                    "onset": 2400,
+                    "part": 1,
+                    "pitch": 72,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 35,
+                    "micro": 0,
+                    "onset": 2880,
+                    "part": 1,
+                    "pitch": 53,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 35,
+                    "micro": 0,
+                    "onset": 2880,
+                    "part": 1,
+                    "pitch": 55,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 36,
+                    "micro": 0,
+                    "onset": 2880,
+                    "part": 1,
+                    "pitch": 55,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 36,
+                    "micro": 0,
+                    "onset": 2880,
+                    "part": 1,
+                    "pitch": 59,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 6
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 37,
+                    "micro": 0,
+                    "onset": 2880,
+                    "part": 1,
+                    "pitch": 59,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 37,
+                    "micro": 0,
+                    "onset": 2880,
+                    "part": 1,
+                    "pitch": 65,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 3
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 38,
+                    "micro": 0,
+                    "onset": 3360,
+                    "part": 1,
+                    "pitch": 53,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 38,
+                    "micro": 0,
+                    "onset": 3360,
+                    "part": 1,
+                    "pitch": 55,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 39,
+                    "micro": 0,
+                    "onset": 3360,
+                    "part": 1,
+                    "pitch": 55,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 39,
+                    "micro": 0,
+                    "onset": 3360,
+                    "part": 1,
+                    "pitch": 59,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 6
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 40,
+                    "micro": 0,
+                    "onset": 3360,
+                    "part": 1,
+                    "pitch": 59,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 40,
+                    "micro": 0,
+                    "onset": 3360,
+                    "part": 1,
+                    "pitch": 65,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 3
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 42,
+                    "micro": 0,
+                    "onset": 3840,
+                    "part": 1,
+                    "pitch": 52,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 42,
+                    "micro": 0,
+                    "onset": 3840,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 43,
+                    "micro": 0,
+                    "onset": 3840,
+                    "part": 1,
+                    "pitch": 55,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 43,
+                    "micro": 0,
+                    "onset": 3840,
+                    "part": 1,
+                    "pitch": 64,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 2
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 44,
+                    "micro": 0,
+                    "onset": 3840,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 44,
+                    "micro": 0,
+                    "onset": 3840,
+                    "part": 1,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 45,
+                    "micro": 0,
+                    "onset": 4320,
+                    "part": 1,
+                    "pitch": 52,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 45,
+                    "micro": 0,
+                    "onset": 4320,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 46,
+                    "micro": 0,
+                    "onset": 4320,
+                    "part": 1,
+                    "pitch": 55,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 46,
+                    "micro": 0,
+                    "onset": 4320,
+                    "part": 1,
+                    "pitch": 64,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 2
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 47,
+                    "micro": 0,
+                    "onset": 4320,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 47,
+                    "micro": 0,
+                    "onset": 4320,
+                    "part": 1,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 49,
+                    "micro": 0,
+                    "onset": 4800,
+                    "part": 1,
+                    "pitch": 50,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 49,
+                    "micro": 0,
+                    "onset": 4800,
+                    "part": 1,
+                    "pitch": 55,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 50,
+                    "micro": 0,
+                    "onset": 4800,
+                    "part": 1,
+                    "pitch": 53,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 50,
+                    "micro": 0,
+                    "onset": 4800,
+                    "part": 1,
+                    "pitch": 59,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 6
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 51,
+                    "micro": 0,
+                    "onset": 4800,
+                    "part": 1,
+                    "pitch": 59,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 51,
+                    "micro": 0,
+                    "onset": 4800,
+                    "part": 1,
+                    "pitch": 65,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 3
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 52,
+                    "micro": 0,
+                    "onset": 5280,
+                    "part": 1,
+                    "pitch": 50,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 52,
+                    "micro": 0,
+                    "onset": 5280,
+                    "part": 1,
+                    "pitch": 55,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 53,
+                    "micro": 0,
+                    "onset": 5280,
+                    "part": 1,
+                    "pitch": 53,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 53,
+                    "micro": 0,
+                    "onset": 5280,
+                    "part": 1,
+                    "pitch": 59,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 6
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 54,
+                    "micro": 0,
+                    "onset": 5280,
+                    "part": 1,
+                    "pitch": 59,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 54,
+                    "micro": 0,
+                    "onset": 5280,
+                    "part": 1,
+                    "pitch": 65,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 3
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 56,
+                    "micro": 0,
+                    "onset": 5760,
+                    "part": 1,
+                    "pitch": 48,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 56,
+                    "micro": 0,
+                    "onset": 5760,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 57,
+                    "micro": 0,
+                    "onset": 5760,
+                    "part": 1,
+                    "pitch": 52,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 57,
+                    "micro": 0,
+                    "onset": 5760,
+                    "part": 1,
+                    "pitch": 64,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 2
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 58,
+                    "micro": 0,
+                    "onset": 5760,
+                    "part": 1,
+                    "pitch": 55,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 58,
+                    "micro": 0,
+                    "onset": 5760,
+                    "part": 1,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 59,
+                    "micro": 0,
+                    "onset": 6240,
+                    "part": 1,
+                    "pitch": 48,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 59,
+                    "micro": 0,
+                    "onset": 6240,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 60,
+                    "micro": 0,
+                    "onset": 6240,
+                    "part": 1,
+                    "pitch": 52,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 60,
+                    "micro": 0,
+                    "onset": 6240,
+                    "part": 1,
+                    "pitch": 64,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 2
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 61,
+                    "micro": 0,
+                    "onset": 6240,
+                    "part": 1,
+                    "pitch": 55,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 61,
+                    "micro": 0,
+                    "onset": 6240,
+                    "part": 1,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 62,
+                    "micro": 0,
+                    "onset": 6720,
+                    "part": 1,
+                    "pitch": 48,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 62,
+                    "micro": 0,
+                    "onset": 6720,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 63,
+                    "micro": 0,
+                    "onset": 6720,
+                    "part": 1,
+                    "pitch": 52,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 63,
+                    "micro": 0,
+                    "onset": 6720,
+                    "part": 1,
+                    "pitch": 64,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 2
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 64,
+                    "micro": 0,
+                    "onset": 6720,
+                    "part": 1,
+                    "pitch": 55,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 64,
+                    "micro": 0,
+                    "onset": 6720,
+                    "part": 1,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 65,
+                    "micro": 0,
+                    "onset": 7200,
+                    "part": 1,
+                    "pitch": 48,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 65,
+                    "micro": 0,
+                    "onset": 7200,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 66,
+                    "micro": 0,
+                    "onset": 7200,
+                    "part": 1,
+                    "pitch": 52,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 66,
+                    "micro": 0,
+                    "onset": 7200,
+                    "part": 1,
+                    "pitch": 64,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 2
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 67,
+                    "micro": 0,
+                    "onset": 7200,
+                    "part": 1,
+                    "pitch": 60,
+                    "spelling": null,
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 67,
+                    "micro": 0,
+                    "onset": 7200,
+                    "part": 1,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              }
+            ],
+            "meter": null
+          },
+          "guarantees": [
+            {
+              "NotesUnchanged": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                27,
+                34,
+                41,
+                48,
+                55
+              ]
+            },
+            {
+              "OnsetsUnchanged": [
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                42,
+                43,
+                44,
+                45,
+                46,
+                47,
+                49,
+                50,
+                51,
+                52,
+                53,
+                54,
+                56,
+                57,
+                58,
+                59,
+                60,
+                61,
+                62,
+                63,
+                64,
+                65,
+                66,
+                67
+              ]
+            },
+            {
+              "DurationsUnchanged": [
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                42,
+                43,
+                44,
+                45,
+                46,
+                47,
+                49,
+                50,
+                51,
+                52,
+                53,
+                54,
+                56,
+                57,
+                58,
+                59,
+                60,
+                61,
+                62,
+                63,
+                64,
+                65,
+                66,
+                67
+              ]
+            },
+            {
+              "OnlyTheseNotesChange": [
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                42,
+                43,
+                44,
+                45,
+                46,
+                47,
+                49,
+                50,
+                51,
+                52,
+                53,
+                54,
+                56,
+                57,
+                58,
+                59,
+                60,
+                61,
+                62,
+                63,
+                64,
+                65,
+                66,
+                67
+              ]
+            },
+            {
+              "PitchRange": {
+                "hi": 74,
+                "lo": 48,
+                "notes": [
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40,
+                  42,
+                  43,
+                  44,
+                  45,
+                  46,
+                  47,
+                  49,
+                  50,
+                  51,
+                  52,
+                  53,
+                  54,
+                  56,
+                  57,
+                  58,
+                  59,
+                  60,
+                  61,
+                  62,
+                  63,
+                  64,
+                  65,
+                  66,
+                  67
+                ]
+              }
+            },
+            {
+              "NoUnisonOverlap": 1
+            },
+            {
+              "ChordTones": {
+                "mask": 145,
+                "notes": [
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26
+                ]
+              }
+            },
+            {
+              "ChordTones": {
+                "mask": 545,
+                "notes": [
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33
+                ]
+              }
+            },
+            {
+              "ChordTones": {
+                "mask": 2212,
+                "notes": [
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40
+                ]
+              }
+            },
+            {
+              "ChordTones": {
+                "mask": 145,
+                "notes": [
+                  42,
+                  43,
+                  44,
+                  45,
+                  46,
+                  47
+                ]
+              }
+            },
+            {
+              "ChordTones": {
+                "mask": 2212,
+                "notes": [
+                  49,
+                  50,
+                  51,
+                  52,
+                  53,
+                  54
+                ]
+              }
+            },
+            {
+              "ChordTones": {
+                "mask": 145,
+                "notes": [
+                  56,
+                  57,
+                  58,
+                  59,
+                  60,
+                  61,
+                  62,
+                  63,
+                  64,
+                  65,
+                  66,
+                  67
+                ]
+              }
+            },
+            {
+              "NoParallelPerfects": {
+                "a": 1,
+                "b": 2,
+                "end": 7680,
+                "start": 0
+              }
+            }
+          ],
+          "keys_used": [
+            [
+              0,
+              "C major"
+            ]
+          ],
+          "may_change": [
+            "accompaniment pitches",
+            "spacing",
+            "voice leading"
+          ],
+          "of": 2,
+          "op": "revoice",
+          "provenance": [
+            [
+              8,
+              "chord C bass pc 0 (Accompaniment)"
+            ],
+            [
+              9,
+              "chord F bass pc 5 (Accompaniment)"
+            ],
+            [
+              10,
+              "chord G7 bass pc 7 (Accompaniment)"
+            ],
+            [
+              11,
+              "chord C bass pc 4 (Accompaniment)"
+            ],
+            [
+              12,
+              "chord G7 bass pc 7 (Accompaniment)"
+            ],
+            [
+              13,
+              "chord C bass pc 0 (Accompaniment)"
+            ]
+          ],
+          "rank": 2,
+          "summary": "revoice 16 chord attack(s) between ticks 0 and 7680",
+          "validation": [
+            [
+              "NotesUnchanged",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "OnsetsUnchanged",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "DurationsUnchanged",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "OnlyTheseNotesChange",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "PitchRange",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "NoUnisonOverlap",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "ChordTones",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "ChordTones",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "ChordTones",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "ChordTones",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "ChordTones",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "ChordTones",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "NoParallelPerfects",
+              {
+                "Ok": null
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "case": "B3",
+    "outcome": {
+      "Infeasible": {
+        "reasons": [
+          "no voicing of C with 3 voices fits between 60 and 62 at tick 0",
+          "no voicing of C with 3 voices fits between 60 and 62 at tick 480",
+          "no voicing of C with 3 voices fits between 60 and 62 at tick 960",
+          "no voicing of C with 3 voices fits between 60 and 62 at tick 1440",
+          "no voicing of F with 3 voices fits between 60 and 62 at tick 1920",
+          "no voicing of F with 3 voices fits between 60 and 62 at tick 2400",
+          "no voicing of G7 with 3 voices fits between 60 and 61 at tick 2880",
+          "no voicing of G7 with 3 voices fits between 60 and 61 at tick 3360",
+          "no voicing of C with 3 voices fits between 60 and 62 at tick 3840",
+          "no voicing of C with 3 voices fits between 60 and 62 at tick 4320",
+          "no voicing of G7 with 3 voices fits between 60 and 62 at tick 4800",
+          "no voicing of G7 with 3 voices fits between 60 and 61 at tick 5280",
+          "no voicing of C with 3 voices fits between 60 and 59 at tick 5760",
+          "no voicing of C with 3 voices fits between 60 and 59 at tick 6240",
+          "no voicing of C with 3 voices fits between 60 and 59 at tick 6720",
+          "no voicing of C with 3 voices fits between 60 and 62 at tick 7200"
+        ]
+      }
+    }
+  },
+  {
+    "case": "C-augment ×2, refuse collisions",
+    "outcome": {
+      "NeedsInput": {
+        "options": [
+          "Shift later material",
+          "Cancel"
+        ],
+        "question": "The stretched figure would overlap 3 later note(s) of the same part. Shift the rest of the part later, or cancel?"
+      }
+    }
+  },
+  {
+    "case": "C-augment ×2, shift later material",
+    "outcome": {
+      "Proposals": [
+        {
+          "affects": [
+            [
+              1,
+              "key C major (alternatives: C minor r=0.57, E minor r=0.56, G major r=0.55)"
+            ],
+            [
+              2,
+              "chord C bass pc 0 (FullTexture)"
+            ],
+            [
+              3,
+              "chord F bass pc 5 (FullTexture)"
+            ],
+            [
+              4,
+              "chord G7 bass pc 7 (FullTexture)"
+            ],
+            [
+              5,
+              "chord C bass pc 4 (FullTexture)"
+            ],
+            [
+              6,
+              "chord G7 bass pc 7 (FullTexture)"
+            ],
+            [
+              7,
+              "chord C bass pc 0 (FullTexture)"
+            ],
+            [
+              20,
+              "numeral I function T"
+            ],
+            [
+              21,
+              "numeral IV function S"
+            ],
+            [
+              22,
+              "numeral V7 function D"
+            ],
+            [
+              23,
+              "numeral I function T"
+            ],
+            [
+              24,
+              "numeral V7 function D"
+            ],
+            [
+              25,
+              "numeral I function T"
+            ],
+            [
+              26,
+              "degree 3"
+            ],
+            [
+              27,
+              "degree 4"
+            ],
+            [
+              28,
+              "degree 5"
+            ],
+            [
+              29,
+              "degree 1"
+            ],
+            [
+              30,
+              "degree 5"
+            ],
+            [
+              31,
+              "degree 6"
+            ],
+            [
+              32,
+              "degree 4"
+            ],
+            [
+              33,
+              "degree 2"
+            ],
+            [
+              34,
+              "degree 3"
+            ],
+            [
+              35,
+              "degree 5"
+            ],
+            [
+              36,
+              "degree 4"
+            ],
+            [
+              37,
+              "degree 2"
+            ],
+            [
+              38,
+              "degree 1"
+            ],
+            [
+              39,
+              "structural note of beat at 0"
+            ],
+            [
+              40,
+              "structural note of beat at 480"
+            ],
+            [
+              41,
+              "structural note of beat at 960"
+            ],
+            [
+              42,
+              "structural note of beat at 1440"
+            ],
+            [
+              43,
+              "structural note of beat at 1920"
+            ],
+            [
+              44,
+              "structural note of beat at 2400"
+            ],
+            [
+              45,
+              "structural note of beat at 2880"
+            ],
+            [
+              46,
+              "structural note of beat at 3840"
+            ],
+            [
+              47,
+              "structural note of beat at 4320"
+            ],
+            [
+              48,
+              "structural note of beat at 4800"
+            ],
+            [
+              49,
+              "structural note of beat at 5280"
+            ],
+            [
+              50,
+              "structural note of beat at 5760"
+            ],
+            [
+              51,
+              "ornament"
+            ]
+          ],
+          "base_revision": 0,
+          "changes": {
+            "edits": [
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 960,
+                    "id": 1,
+                    "micro": 0,
+                    "onset": 0,
+                    "part": 0,
+                    "pitch": 64,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 2
+                    },
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 1,
+                    "micro": 0,
+                    "onset": 0,
+                    "part": 0,
+                    "pitch": 64,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 2
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 2,
+                    "micro": 0,
+                    "onset": 960,
+                    "part": 0,
+                    "pitch": 65,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 3
+                    },
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 240,
+                    "id": 2,
+                    "micro": 0,
+                    "onset": 480,
+                    "part": 0,
+                    "pitch": 65,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 3
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 3,
+                    "micro": 0,
+                    "onset": 1440,
+                    "part": 0,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 240,
+                    "id": 3,
+                    "micro": 0,
+                    "onset": 720,
+                    "part": 0,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 960,
+                    "id": 4,
+                    "micro": 0,
+                    "onset": 1920,
+                    "part": 0,
+                    "pitch": 72,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 4,
+                    "micro": 0,
+                    "onset": 960,
+                    "part": 0,
+                    "pitch": 72,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 960,
+                    "id": 5,
+                    "micro": 0,
+                    "onset": 2880,
+                    "part": 0,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 5,
+                    "micro": 0,
+                    "onset": 1440,
+                    "part": 0,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 6,
+                    "micro": 0,
+                    "onset": 3840,
+                    "part": 0,
+                    "pitch": 69,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 5
+                    },
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 6,
+                    "micro": 0,
+                    "onset": 1920,
+                    "part": 0,
+                    "pitch": 69,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 5
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 7,
+                    "micro": 0,
+                    "onset": 4320,
+                    "part": 0,
+                    "pitch": 65,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 3
+                    },
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 7,
+                    "micro": 0,
+                    "onset": 2400,
+                    "part": 0,
+                    "pitch": 65,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 3
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 960,
+                    "id": 8,
+                    "micro": 0,
+                    "onset": 4800,
+                    "part": 0,
+                    "pitch": 62,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 1
+                    },
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 960,
+                    "id": 8,
+                    "micro": 0,
+                    "onset": 2880,
+                    "part": 0,
+                    "pitch": 62,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 1
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 9,
+                    "micro": 0,
+                    "onset": 5760,
+                    "part": 0,
+                    "pitch": 64,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 2
+                    },
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 9,
+                    "micro": 0,
+                    "onset": 3840,
+                    "part": 0,
+                    "pitch": 64,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 2
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 10,
+                    "micro": 0,
+                    "onset": 6240,
+                    "part": 0,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 10,
+                    "micro": 0,
+                    "onset": 4320,
+                    "part": 0,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 11,
+                    "micro": 0,
+                    "onset": 6720,
+                    "part": 0,
+                    "pitch": 65,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 3
+                    },
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 11,
+                    "micro": 0,
+                    "onset": 4800,
+                    "part": 0,
+                    "pitch": 65,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 3
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 480,
+                    "id": 12,
+                    "micro": 0,
+                    "onset": 7200,
+                    "part": 0,
+                    "pitch": 62,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 1
+                    },
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 12,
+                    "micro": 0,
+                    "onset": 5280,
+                    "part": 0,
+                    "pitch": 62,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 1
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 1440,
+                    "id": 13,
+                    "micro": 0,
+                    "onset": 7680,
+                    "part": 0,
+                    "pitch": 60,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 1440,
+                    "id": 13,
+                    "micro": 0,
+                    "onset": 5760,
+                    "part": 0,
+                    "pitch": 60,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  }
+                }
+              }
+            ],
+            "meter": null
+          },
+          "guarantees": [
+            {
+              "RhythmRatiosPreserved": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ]
+            },
+            {
+              "PitchesUnchanged": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ]
+            },
+            {
+              "IntervalsPreserved": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ]
+            },
+            {
+              "OnlyTheseNotesChange": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13
+              ]
+            },
+            "MeterMapUnchanged"
+          ],
+          "keys_used": [
+            [
+              0,
+              "C major"
+            ]
+          ],
+          "may_change": [
+            "onsets",
+            "durations",
+            "phrase length"
+          ],
+          "of": 1,
+          "op": "scale_rhythm",
+          "provenance": [],
+          "rank": 1,
+          "summary": "scale the rhythm of 5 note(s) by 2/1 from tick 0",
+          "validation": [
+            [
+              "RhythmRatiosPreserved",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "PitchesUnchanged",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "IntervalsPreserved",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "OnlyTheseNotesChange",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "MeterMapUnchanged",
+              {
+                "Ok": null
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "case": "C-augment ×2, shift later material, but keep the phrase length",
+    "outcome": {
+      "Infeasible": {
+        "reasons": [
+          "requirement SpanEndUnchanged: span end moved Some(7200) -> Some(7680)"
+        ]
+      }
+    }
+  },
+  {
+    "case": "C-diminish ×1/2",
+    "outcome": {
+      "Proposals": [
+        {
+          "affects": [
+            [
+              1,
+              "key C major (alternatives: C minor r=0.57, E minor r=0.56, G major r=0.55)"
+            ],
+            [
+              2,
+              "chord C bass pc 0 (FullTexture)"
+            ],
+            [
+              20,
+              "numeral I function T"
+            ],
+            [
+              26,
+              "degree 3"
+            ],
+            [
+              27,
+              "degree 4"
+            ],
+            [
+              28,
+              "degree 5"
+            ],
+            [
+              29,
+              "degree 1"
+            ],
+            [
+              30,
+              "degree 5"
+            ],
+            [
+              39,
+              "structural note of beat at 0"
+            ],
+            [
+              40,
+              "structural note of beat at 480"
+            ],
+            [
+              41,
+              "structural note of beat at 960"
+            ],
+            [
+              42,
+              "structural note of beat at 1440"
+            ],
+            [
+              51,
+              "ornament"
+            ]
+          ],
+          "base_revision": 0,
+          "changes": {
+            "edits": [
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 240,
+                    "id": 1,
+                    "micro": 0,
+                    "onset": 0,
+                    "part": 0,
+                    "pitch": 64,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 2
+                    },
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 1,
+                    "micro": 0,
+                    "onset": 0,
+                    "part": 0,
+                    "pitch": 64,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 2
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 120,
+                    "id": 2,
+                    "micro": 0,
+                    "onset": 240,
+                    "part": 0,
+                    "pitch": 65,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 3
+                    },
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 240,
+                    "id": 2,
+                    "micro": 0,
+                    "onset": 480,
+                    "part": 0,
+                    "pitch": 65,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 3
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 120,
+                    "id": 3,
+                    "micro": 0,
+                    "onset": 360,
+                    "part": 0,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 240,
+                    "id": 3,
+                    "micro": 0,
+                    "onset": 720,
+                    "part": 0,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 240,
+                    "id": 4,
+                    "micro": 0,
+                    "onset": 480,
+                    "part": 0,
+                    "pitch": 72,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 4,
+                    "micro": 0,
+                    "onset": 960,
+                    "part": 0,
+                    "pitch": 72,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 240,
+                    "id": 5,
+                    "micro": 0,
+                    "onset": 720,
+                    "part": 0,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 5,
+                    "micro": 0,
+                    "onset": 1440,
+                    "part": 0,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              }
+            ],
+            "meter": null
+          },
+          "guarantees": [
+            {
+              "RhythmRatiosPreserved": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ]
+            },
+            {
+              "PitchesUnchanged": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ]
+            },
+            {
+              "IntervalsPreserved": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ]
+            },
+            {
+              "OnlyTheseNotesChange": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ]
+            },
+            "MeterMapUnchanged"
+          ],
+          "keys_used": [
+            [
+              0,
+              "C major"
+            ]
+          ],
+          "may_change": [
+            "onsets",
+            "durations",
+            "phrase length"
+          ],
+          "of": 1,
+          "op": "scale_rhythm",
+          "provenance": [],
+          "rank": 1,
+          "summary": "scale the rhythm of 5 note(s) by 1/2 from tick 0",
+          "validation": [
+            [
+              "RhythmRatiosPreserved",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "PitchesUnchanged",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "IntervalsPreserved",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "OnlyTheseNotesChange",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "MeterMapUnchanged",
+              {
+                "Ok": null
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "case": "C-scale by 2/3",
+    "outcome": {
+      "Proposals": [
+        {
+          "affects": [
+            [
+              1,
+              "key C major (alternatives: C minor r=0.57, E minor r=0.56, G major r=0.55)"
+            ],
+            [
+              2,
+              "chord C bass pc 0 (FullTexture)"
+            ],
+            [
+              20,
+              "numeral I function T"
+            ],
+            [
+              26,
+              "degree 3"
+            ],
+            [
+              27,
+              "degree 4"
+            ],
+            [
+              28,
+              "degree 5"
+            ],
+            [
+              29,
+              "degree 1"
+            ],
+            [
+              30,
+              "degree 5"
+            ],
+            [
+              39,
+              "structural note of beat at 0"
+            ],
+            [
+              40,
+              "structural note of beat at 480"
+            ],
+            [
+              41,
+              "structural note of beat at 960"
+            ],
+            [
+              42,
+              "structural note of beat at 1440"
+            ],
+            [
+              51,
+              "ornament"
+            ]
+          ],
+          "base_revision": 0,
+          "changes": {
+            "edits": [
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 320,
+                    "id": 1,
+                    "micro": 0,
+                    "onset": 0,
+                    "part": 0,
+                    "pitch": 64,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 2
+                    },
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 1,
+                    "micro": 0,
+                    "onset": 0,
+                    "part": 0,
+                    "pitch": 64,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 2
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 160,
+                    "id": 2,
+                    "micro": 0,
+                    "onset": 320,
+                    "part": 0,
+                    "pitch": 65,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 3
+                    },
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 240,
+                    "id": 2,
+                    "micro": 0,
+                    "onset": 480,
+                    "part": 0,
+                    "pitch": 65,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 3
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 160,
+                    "id": 3,
+                    "micro": 0,
+                    "onset": 480,
+                    "part": 0,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 240,
+                    "id": 3,
+                    "micro": 0,
+                    "onset": 720,
+                    "part": 0,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 320,
+                    "id": 4,
+                    "micro": 0,
+                    "onset": 640,
+                    "part": 0,
+                    "pitch": 72,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 4,
+                    "micro": 0,
+                    "onset": 960,
+                    "part": 0,
+                    "pitch": 72,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 0
+                    },
+                    "vel": 80
+                  }
+                }
+              },
+              {
+                "Modify": {
+                  "after": {
+                    "dur": 320,
+                    "id": 5,
+                    "micro": 0,
+                    "onset": 960,
+                    "part": 0,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  },
+                  "before": {
+                    "dur": 480,
+                    "id": 5,
+                    "micro": 0,
+                    "onset": 1440,
+                    "part": 0,
+                    "pitch": 67,
+                    "spelling": {
+                      "alter": 0,
+                      "letter": 4
+                    },
+                    "vel": 80
+                  }
+                }
+              }
+            ],
+            "meter": null
+          },
+          "guarantees": [
+            {
+              "RhythmRatiosPreserved": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ]
+            },
+            {
+              "PitchesUnchanged": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ]
+            },
+            {
+              "IntervalsPreserved": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ]
+            },
+            {
+              "OnlyTheseNotesChange": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ]
+            },
+            "MeterMapUnchanged"
+          ],
+          "keys_used": [
+            [
+              0,
+              "C major"
+            ]
+          ],
+          "may_change": [
+            "onsets",
+            "durations",
+            "phrase length"
+          ],
+          "of": 1,
+          "op": "scale_rhythm",
+          "provenance": [],
+          "rank": 1,
+          "summary": "scale the rhythm of 5 note(s) by 2/3 from tick 0",
+          "validation": [
+            [
+              "RhythmRatiosPreserved",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "PitchesUnchanged",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "IntervalsPreserved",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "OnlyTheseNotesChange",
+              {
+                "Ok": null
+              }
+            ],
+            [
+              "MeterMapUnchanged",
+              {
+                "Ok": null
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "case": "D-Ask"
+  },
+  {
+    "case": "D-Union"
+  },
+  {
+    "case": "D-SkipOverlapping"
+  }
+]

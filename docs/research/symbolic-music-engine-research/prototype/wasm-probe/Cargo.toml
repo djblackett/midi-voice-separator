@@ -1,0 +1,16 @@
+[package]
+name = "sme-wasm-probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Minimal WebAssembly entry points to measure the prototype engine in a browser-like host."
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+sme-proto = { path = ".." }
+
+[profile.release]
+opt-level = 3
+lto = true
