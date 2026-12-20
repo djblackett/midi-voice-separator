@@ -14,7 +14,21 @@ import {
   type NoteContentPatch,
   type NoteEdits,
 } from "../../domain/midi/noteEdits";
+import { EMPTY_OWNERSHIP, noteIdsOwnedBy, withOwner } from "../../domain/midi/noteOwnership";
+import {
+  EMPTY_EXTRACTION,
+  isTrackColor,
+  normalizeTrackName,
+  TRACK_COLORS,
+  type DestinationTrack,
+  type ExtractionState,
+} from "../../domain/midi/partExtraction";
 import type { PitchMarker } from "../../domain/midi/rangeRules";
+import {
+  DEFAULT_EXTRACTION_WORKSPACE,
+  isVisibilityMode,
+  type ExtractionWorkspaceSettings,
+} from "../extraction/extractionSettings";
 import type { AssignmentRule } from "../../domain/midi/assignmentRules";
 import type { AssignmentMode } from "../../lib/tauri/commands";
 import type { Instrument } from "../playback/playbackEngine";
@@ -59,8 +73,13 @@ export const SESSION_FILE_KIND = "chiptune-voice-separator/session";
  * - 2: `projects` entries are tagged `full` or `derived`, so a re-run's project
  *   is stored as a delta against the base rather than another full note list.
  *   Version 1 files remain readable; see `readProjects`.
+ * - 3: documents may carry destination tracks (`extraction`). Written only when
+ *   some document has them: an older build would open such a file, ignore the
+ *   tracks and drop them on its next save, so it must refuse instead. Sessions
+ *   without extraction work are still written as version 2.
  */
-export const SESSION_FORMAT_VERSION = 2;
+export const SESSION_FORMAT_VERSION = 3;
+const FORMAT_VERSION_WITHOUT_EXTRACTION = 2;
 
 export const SESSION_FILE_EXTENSION = "cvsproj";
 
@@ -87,6 +106,7 @@ export interface SessionPreferences {
   readonly voiceLevels: Readonly<Record<string, number>>;
   readonly loopRegion: LoopRegion | null;
   readonly loopEnabled: boolean;
+  readonly extractionWorkspace: ExtractionWorkspaceSettings;
 }
 
 export function defaultSessionPreferences(): SessionPreferences {
@@ -102,6 +122,7 @@ export function defaultSessionPreferences(): SessionPreferences {
     voiceLevels: {},
     loopRegion: null,
     loopEnabled: false,
+    extractionWorkspace: DEFAULT_EXTRACTION_WORKSPACE,
   };
 }
 
@@ -120,6 +141,16 @@ interface SerializedNoteEdits {
   readonly createdById: Record<string, EditorCreatedNote>;
 }
 
+/**
+ * Ownership is stored per track as note ids. A note listed nowhere is
+ * unassigned; its content always comes from the embedded project, so a damaged
+ * list can cost an assignment but never a note.
+ */
+interface SerializedExtraction {
+  readonly tracks: readonly (DestinationTrack & { readonly noteIds: readonly string[] })[];
+  readonly nextTrackNumber: number;
+}
+
 interface SerializedDocumentState {
   readonly projectRef: string | null;
   readonly noteEdits: SerializedNoteEdits;
@@ -128,6 +159,7 @@ interface SerializedDocumentState {
   readonly voiceLabels: Record<string, string>;
   readonly rangeAssignedNoteIds: readonly string[];
   readonly assignmentProvenance: AssignmentProvenance;
+  readonly extraction?: SerializedExtraction;
 }
 
 interface SerializedBranch {
@@ -203,6 +235,19 @@ class ProjectTable {
   }
 }
 
+function serializeExtraction(state: ExtractionState): SerializedExtraction | undefined {
+  if (state.tracks.length === 0) {
+    return undefined;
+  }
+  return {
+    tracks: state.tracks.map((track) => ({
+      ...track,
+      noteIds: noteIdsOwnedBy(state.ownership, track.id),
+    })),
+    nextTrackNumber: state.nextTrackNumber,
+  };
+}
+
 function serializeDocumentState(
   state: EditorDocumentState,
   projects: ProjectTable,
@@ -223,6 +268,7 @@ function serializeDocumentState(
     voiceLabels: { ...state.voiceLabels },
     rangeAssignedNoteIds: [...state.rangeAssignedNoteIds],
     assignmentProvenance: state.assignmentProvenance,
+    extraction: serializeExtraction(state.extraction),
   };
 }
 
@@ -261,9 +307,13 @@ export function serializeSession(state: SessionState, savedAt: number = Date.now
     state: serializeDocumentState(snapshot.state, projects),
   }));
 
+  const hasExtraction = [branchA, branchB, ...snapshots].some(
+    (entry) => entry?.state.extraction !== undefined,
+  );
+
   return {
     kind: SESSION_FILE_KIND,
-    formatVersion: SESSION_FORMAT_VERSION,
+    formatVersion: hasExtraction ? SESSION_FORMAT_VERSION : FORMAT_VERSION_WITHOUT_EXTRACTION,
     savedAt,
     summary: summarizeSession(state),
     projects: projects.entries,
@@ -458,6 +508,57 @@ function reconcileVoiceOrder(voiceOrder: readonly string[], project: MidiProject
   return result;
 }
 
+/**
+ * Absent in sessions saved before part extraction existed, which then open with
+ * every note unassigned. Unknown note ids and malformed tracks are dropped, and
+ * a note listed by two tracks stays with the first.
+ */
+function readExtraction(
+  value: unknown,
+  project: MidiProject | null,
+  noteEdits: NoteEdits,
+): ExtractionState {
+  if (!isRecord(value) || !Array.isArray(value.tracks)) {
+    return EMPTY_EXTRACTION;
+  }
+  const available = new Set([
+    ...(project?.notes ?? []).map((note) => note.id),
+    ...Object.keys(noteEdits.createdById),
+  ]);
+  const tracks: DestinationTrack[] = [];
+  let ownership = EMPTY_OWNERSHIP;
+  let highestNumber = 0;
+  for (const entry of value.tracks) {
+    if (
+      !isRecord(entry) ||
+      typeof entry.id !== "string" ||
+      entry.id === "" ||
+      tracks.some((track) => track.id === entry.id)
+    ) {
+      continue;
+    }
+    tracks.push({
+      id: entry.id,
+      name:
+        (typeof entry.name === "string" ? normalizeTrackName(entry.name) : "") ||
+        `Track ${tracks.length + 1}`,
+      color: isTrackColor(entry.color)
+        ? entry.color
+        : TRACK_COLORS[tracks.length % TRACK_COLORS.length],
+    });
+    // `delete` answers whether the id was still unclaimed.
+    const claimed = asStringArray(entry.noteIds).filter((noteId) => available.delete(noteId));
+    ownership = withOwner(ownership, claimed, entry.id);
+    const trackNumber = Number(/^track-(\d+)$/.exec(entry.id)?.[1] ?? 0);
+    highestNumber = Math.max(highestNumber, trackNumber);
+  }
+  return {
+    tracks,
+    ownership,
+    nextTrackNumber: Math.max(highestNumber + 1, asFiniteNumber(value.nextTrackNumber, 1)),
+  };
+}
+
 function readDocumentState(
   value: unknown,
   projects: Record<string, MidiProject>,
@@ -467,9 +568,11 @@ function readDocumentState(
   const project = projectRef !== null ? (projects[projectRef] ?? null) : null;
   const voiceOverrides = asStringRecord(record.voiceOverrides);
 
+  const noteEdits = readNoteEdits(record.noteEdits, project);
+
   return {
     project,
-    noteEdits: readNoteEdits(record.noteEdits, project),
+    noteEdits,
     voiceOverrides,
     voiceOrder: reconcileVoiceOrder(asStringArray(record.voiceOrder), project),
     voiceLabels: asStringRecord(record.voiceLabels),
@@ -479,6 +582,7 @@ function readDocumentState(
       asStringArray(record.rangeAssignedNoteIds).filter((noteId) => noteId in voiceOverrides),
     ),
     assignmentProvenance: readProvenance(record.assignmentProvenance),
+    extraction: readExtraction(record.extraction, project, noteEdits),
   };
 }
 
@@ -604,6 +708,22 @@ function readPreferences(value: unknown): SessionPreferences {
     voiceLevels: readVoiceLevels(value.voiceLevels),
     loopRegion: readLoopRegion(value.loopRegion),
     loopEnabled: value.loopEnabled === true,
+    extractionWorkspace: readExtractionWorkspace(value.extractionWorkspace),
+  };
+}
+
+function readExtractionWorkspace(value: unknown): ExtractionWorkspaceSettings {
+  const defaults = DEFAULT_EXTRACTION_WORKSPACE;
+  if (!isRecord(value)) {
+    return defaults;
+  }
+  return {
+    isOpen: value.isOpen === true,
+    visibility: isVisibilityMode(value.visibility) ? value.visibility : defaults.visibility,
+    activeTrackId: typeof value.activeTrackId === "string" ? value.activeTrackId : null,
+    mutedLaneIds: asStringArray(value.mutedLaneIds),
+    arrangementHeight: asFiniteNumber(value.arrangementHeight, defaults.arrangementHeight),
+    exportUnassigned: value.exportUnassigned !== false,
   };
 }
 

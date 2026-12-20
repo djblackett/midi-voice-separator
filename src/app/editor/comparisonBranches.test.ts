@@ -15,6 +15,7 @@ import {
   setActiveSide,
   undoActive,
 } from "./comparisonBranches";
+import { EMPTY_EXTRACTION } from "../../domain/midi/partExtraction";
 
 function document(id: string, overrides: Record<string, string> = {}): EditorDocument {
   return {
@@ -26,6 +27,7 @@ function document(id: string, overrides: Record<string, string> = {}): EditorDoc
     voiceOrder: ["voice-1", "voice-2"],
     voiceLabels: {},
     rangeAssignedNoteIds: new Set(),
+    extraction: EMPTY_EXTRACTION,
     assignmentProvenance: { kind: "imported", algorithmVersion: 1 },
   };
 }

@@ -1,6 +1,7 @@
 import type { AssignmentProvenance } from "../../domain/midi/assignmentProvenance";
 import type { MidiProject } from "../../domain/midi/midiProject";
 import { emptyNoteEdits, type NoteEdits } from "../../domain/midi/noteEdits";
+import { EMPTY_EXTRACTION, type ExtractionState } from "../../domain/midi/partExtraction";
 import type { VoiceOverrides } from "../../domain/midi/voiceAssignments";
 
 export type DocumentId = string;
@@ -21,6 +22,8 @@ export interface EditorDocumentState {
   readonly voiceLabels: Readonly<Record<string, string>>;
   readonly rangeAssignedNoteIds: ReadonlySet<string>;
   readonly assignmentProvenance: AssignmentProvenance;
+  /** Destination tracks and confirmed note ownership; independent of voices. */
+  readonly extraction: ExtractionState;
 }
 
 /** The complete, atomic editable value for one editor branch. */
@@ -51,6 +54,8 @@ export function snapshotEditorDocumentState(document: EditorDocumentState): Edit
     voiceLabels: { ...document.voiceLabels },
     rangeAssignedNoteIds: new Set(document.rangeAssignedNoteIds),
     assignmentProvenance: document.assignmentProvenance,
+    // Persistent value, never mutated in place, so sharing it is safe.
+    extraction: document.extraction,
   };
 }
 
@@ -63,5 +68,6 @@ export function emptyEditorDocumentState(): EditorDocumentState {
     voiceLabels: {},
     rangeAssignedNoteIds: new Set(),
     assignmentProvenance: { kind: "imported", algorithmVersion: 1 },
+    extraction: EMPTY_EXTRACTION,
   };
 }

@@ -18,6 +18,7 @@ import {
   resolveComparisonProjection,
   singleLayoutSide,
 } from "./comparisonProjection";
+import { EMPTY_EXTRACTION } from "../../domain/midi/partExtraction";
 
 function note(id: string, voiceId: string, pitch: number): MidiNote {
   return {
@@ -76,6 +77,7 @@ function document(id: string, assignments: Record<string, string>): EditorDocume
     voiceOrder: [...new Set(notes.map((entry) => entry.voiceId))],
     voiceLabels: {},
     rangeAssignedNoteIds: new Set(),
+    extraction: EMPTY_EXTRACTION,
     assignmentProvenance: { kind: "imported", algorithmVersion: 1 },
   };
 }

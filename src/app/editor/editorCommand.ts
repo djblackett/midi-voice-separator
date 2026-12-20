@@ -11,6 +11,12 @@ import {
   setNoteVelocity,
   transposeNotes,
 } from "../../domain/midi/noteTransforms";
+import {
+  applyExtractionCommand,
+  type ExtractionCommand,
+  type ExtractionState,
+} from "../../domain/midi/partExtraction";
+import { withOwner } from "../../domain/midi/noteOwnership";
 import type { VoiceOverrides } from "../../domain/midi/voiceAssignments";
 import type { AssignmentProvenance, EditorDocument } from "./editorDocument";
 
@@ -62,6 +68,8 @@ export type EditorCommand =
       readonly voiceOverrides?: VoiceOverrides;
       readonly rangeAssignedNoteIds?: ReadonlySet<string>;
     }
+  /** Destination-track and note-ownership changes; never touches note content. */
+  | { readonly kind: "extraction"; readonly command: ExtractionCommand }
   | { readonly kind: "restoreDocument"; readonly document: EditorDocument };
 
 interface DocumentChanges {
@@ -72,6 +80,7 @@ interface DocumentChanges {
   voiceLabels?: Readonly<Record<string, string>>;
   rangeAssignedNoteIds?: ReadonlySet<string>;
   assignmentProvenance?: AssignmentProvenance;
+  extraction?: ExtractionState;
 }
 
 function normalizeRangeAssignedNoteIds(
@@ -103,6 +112,7 @@ function commitDocument(doc: EditorDocument, changes: DocumentChanges = {}): Edi
     voiceLabels: { ...(changes.voiceLabels ?? doc.voiceLabels) },
     rangeAssignedNoteIds,
     assignmentProvenance: changes.assignmentProvenance ?? doc.assignmentProvenance,
+    extraction: changes.extraction ?? doc.extraction,
   };
   return sameDocument(doc, next) ? doc : next;
 }
@@ -145,7 +155,8 @@ function sameDocument(left: EditorDocument, right: EditorDocument): boolean {
     sameArray(left.voiceOrder, right.voiceOrder) &&
     sameRecord(left.voiceLabels, right.voiceLabels) &&
     sameSet(left.rangeAssignedNoteIds, right.rangeAssignedNoteIds) &&
-    left.assignmentProvenance === right.assignmentProvenance
+    left.assignmentProvenance === right.assignmentProvenance &&
+    left.extraction === right.extraction
   );
 }
 function applyNoteRepair(doc: EditorDocument, next: EditorDocument["noteEdits"]): EditorDocument {
@@ -188,6 +199,36 @@ function mergeVoice(doc: EditorDocument, from: string, to: string): EditorDocume
     voiceOrder: doc.voiceOrder.filter((voiceId) => voiceId !== from),
     rangeAssignedNoteIds,
   });
+}
+
+const baseNoteIds = new WeakMap<MidiProject, ReadonlySet<string>>();
+
+/** Whether `noteId` names a note that exists after repairs. */
+function isLiveNote(doc: EditorDocument, noteId: string): boolean {
+  if (Object.prototype.hasOwnProperty.call(doc.noteEdits.createdById, noteId)) {
+    return true;
+  }
+  if (!doc.project || doc.noteEdits.deletedNoteIds.has(noteId)) {
+    return false;
+  }
+  let ids = baseNoteIds.get(doc.project);
+  if (!ids) {
+    ids = new Set(doc.project.notes.map((note) => note.id));
+    baseNoteIds.set(doc.project, ids);
+  }
+  return ids.has(noteId);
+}
+
+/**
+ * Bypasses `commitDocument`, which copies and compares the whole correction
+ * layer: an extraction gesture shares every other field with the previous
+ * document, so one costs the notes it moves rather than the size of the piece.
+ */
+function applyExtraction(doc: EditorDocument, command: ExtractionCommand): EditorDocument {
+  const extraction = applyExtractionCommand(doc.extraction, command, (noteId) =>
+    isLiveNote(doc, noteId),
+  );
+  return extraction === doc.extraction ? doc : { ...doc, revision: doc.revision + 1, extraction };
 }
 
 /** The sole editor mutation boundary. It is pure, total, and unwired in A1. */
@@ -242,6 +283,11 @@ export function applyEditorCommand(doc: EditorDocument, command: EditorCommand):
       return commitDocument(doc, {
         noteEdits,
         voiceOverrides: { ...doc.voiceOverrides, [command.note.id]: command.note.voiceId },
+        // Created ids can be reused after a delete; a new note starts unassigned.
+        extraction: {
+          ...doc.extraction,
+          ownership: withOwner(doc.extraction.ownership, [command.note.id], null),
+        },
       });
     }
 
@@ -303,6 +349,9 @@ export function applyEditorCommand(doc: EditorDocument, command: EditorCommand):
         rangeAssignedNoteIds: command.rangeAssignedNoteIds,
       });
 
+    case "extraction":
+      return applyExtraction(doc, command.command);
+
     case "restoreDocument":
       return commitDocument(doc, {
         project: command.document.project,
@@ -312,6 +361,7 @@ export function applyEditorCommand(doc: EditorDocument, command: EditorCommand):
         voiceLabels: command.document.voiceLabels,
         rangeAssignedNoteIds: command.document.rangeAssignedNoteIds,
         assignmentProvenance: command.document.assignmentProvenance,
+        extraction: command.document.extraction,
       });
   }
 }

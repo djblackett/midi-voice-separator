@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { emptyNoteEdits } from "../../domain/midi/noteEdits";
 import { commit, createEditorBranch, redo, undo } from "./editorBranch";
 import type { EditorDocument } from "./editorDocument";
+import { EMPTY_EXTRACTION } from "../../domain/midi/partExtraction";
 
 function document(): EditorDocument {
   return {
@@ -13,6 +14,7 @@ function document(): EditorDocument {
     voiceOrder: ["voice-1", "voice-2"],
     voiceLabels: {},
     rangeAssignedNoteIds: new Set(),
+    extraction: EMPTY_EXTRACTION,
     assignmentProvenance: { kind: "imported", algorithmVersion: 1 },
   };
 }

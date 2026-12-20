@@ -3,6 +3,7 @@ import { emptyNoteEdits, type EditorCreatedNote } from "../../domain/midi/noteEd
 import type { MidiNote, MidiProject } from "../../domain/midi/midiProject";
 import { applyEditorCommand, type EditorCommand } from "./editorCommand";
 import type { AssignmentProvenance, EditorDocument } from "./editorDocument";
+import { EMPTY_EXTRACTION } from "../../domain/midi/partExtraction";
 
 function note(id: string, voiceId: string): MidiNote {
   return {
@@ -62,6 +63,7 @@ function document(overrides: Record<string, string> = {}): EditorDocument {
     voiceOrder: ["voice-1", "voice-2"],
     voiceLabels: { "voice-1": "Lead" },
     rangeAssignedNoteIds: new Set(),
+    extraction: EMPTY_EXTRACTION,
     assignmentProvenance: imported,
   };
 }
@@ -343,6 +345,7 @@ describe("applyEditorCommand", () => {
       voiceOrder: ["voice-3"],
       voiceLabels: { "voice-3": "Restored" },
       rangeAssignedNoteIds: new Set(["b", "orphan"]),
+      extraction: EMPTY_EXTRACTION,
       assignmentProvenance: { kind: "appExportedVoiceTracks" },
     };
 

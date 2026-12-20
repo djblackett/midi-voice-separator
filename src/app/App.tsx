@@ -3,6 +3,7 @@ import { useAnalysisLab } from "../features/analysis-lab/useAnalysisLab";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { MidiNote, MidiProject } from "../domain/midi/midiProject";
 import { emptyNoteEdits } from "../domain/midi/noteEdits";
+import { EMPTY_EXTRACTION } from "../domain/midi/partExtraction";
 import {
   formatMidiChannel,
   formatMidiWarningLocation,
@@ -264,6 +265,10 @@ import {
 } from "../domain/midi/smartFixSuggestions";
 import { formatPlaybackTime } from "../features/playback/formatPlaybackTime";
 import type { Instrument } from "../features/playback/playbackEngine";
+import {
+  DEFAULT_EXTRACTION_WORKSPACE,
+  type ExtractionWorkspaceSettings,
+} from "../features/extraction/extractionSettings";
 import { usePlaybackEngine, type PlaybackSource } from "../features/playback/usePlaybackEngine";
 import {
   toLoopRegion,
@@ -422,6 +427,9 @@ export default function App() {
   const [voiceLevels, setVoiceLevels] = useState<ReadonlyMap<string, number>>(new Map());
   const [loopRegion, setLoopRegion] = useState<LoopRegion | null>(null);
   const [isLoopEnabled, setIsLoopEnabled] = useState(false);
+  const [extractionWorkspace, setExtractionWorkspace] = useState<ExtractionWorkspaceSettings>(
+    DEFAULT_EXTRACTION_WORKSPACE,
+  );
   const [namedSnapshots, setNamedSnapshots] = useState<NamedSnapshot[]>([]);
   const [snapshotNameDraft, setSnapshotNameDraft] = useState("");
   const [diffTargetId, setDiffTargetId] = useState("");
@@ -1488,6 +1496,7 @@ export default function App() {
       voiceLevels: Object.fromEntries(voiceLevels),
       loopRegion,
       loopEnabled: isLoopEnabled,
+      extractionWorkspace,
     }),
     [
       separationStrategy,
@@ -1501,6 +1510,7 @@ export default function App() {
       voiceLevels,
       loopRegion,
       isLoopEnabled,
+      extractionWorkspace,
     ],
   );
 
@@ -1604,6 +1614,7 @@ export default function App() {
     setVoiceLevels(new Map(Object.entries(session.preferences.voiceLevels)));
     setLoopRegion(session.preferences.loopRegion);
     setIsLoopEnabled(session.preferences.loopEnabled && session.preferences.loopRegion !== null);
+    setExtractionWorkspace(session.preferences.extractionWorkspace);
 
     setSelectedNoteIds(new Set());
     setSkippedReviewNoteIds(new Set());
@@ -1755,6 +1766,7 @@ export default function App() {
       voiceLabels: importVoiceLabels,
       rangeAssignedNoteIds: new Set(),
       assignmentProvenance,
+      extraction: EMPTY_EXTRACTION,
     });
     setSelectedNoteIds(new Set());
     setSkippedReviewNoteIds(new Set());
@@ -1787,6 +1799,7 @@ export default function App() {
           voiceLabels: importVoiceLabels,
           rangeAssignedNoteIds: new Set(),
           assignmentProvenance,
+          extraction: EMPTY_EXTRACTION,
         },
         {
           strategy: importedProject.strategySuggestion.strategy,
@@ -2153,6 +2166,7 @@ export default function App() {
               voiceLabels,
               rangeAssignedNoteIds,
               assignmentProvenance: editorDocument.assignmentProvenance,
+              extraction: editorDocument.extraction,
             },
             rerunSettings,
             "before-rerun",
@@ -2208,6 +2222,7 @@ export default function App() {
               voiceLabels: reconciled.voiceLabels,
               rangeAssignedNoteIds,
               assignmentProvenance: reassigned.provenance,
+              extraction: editorDocument.extraction,
             },
             rerunSettings,
             "after-rerun",
@@ -2274,6 +2289,7 @@ export default function App() {
             voiceLabels,
             rangeAssignedNoteIds,
             assignmentProvenance: editorDocument.assignmentProvenance,
+            extraction: editorDocument.extraction,
           },
           {
             strategy: separationStrategy,
@@ -2380,6 +2396,9 @@ export default function App() {
         revision: 0,
         ...target.state,
         assignmentProvenance: target.assignmentProvenance,
+        // A comparison is about voices. Side B keeps the current extraction, so
+        // adopting it never rolls part extraction back to an old snapshot.
+        extraction: editorDocument.extraction,
       },
       target.id,
     );
@@ -2673,6 +2692,7 @@ export default function App() {
       voiceLabels: { ...document.voiceLabels },
       rangeAssignedNoteIds: new Set(document.rangeAssignedNoteIds),
       assignmentProvenance: document.assignmentProvenance,
+      extraction: document.extraction,
     };
   }
 

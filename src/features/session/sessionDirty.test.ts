@@ -10,6 +10,7 @@ import {
   type SessionPreferences,
   type SessionState,
 } from "./sessionFile";
+import { EMPTY_EXTRACTION } from "../../domain/midi/partExtraction";
 
 function project(): MidiProject {
   return {
@@ -52,6 +53,7 @@ function document(loaded = true): EditorDocument {
     voiceOrder: loaded ? ["voice-1"] : [],
     voiceLabels: {},
     rangeAssignedNoteIds: new Set(),
+    extraction: EMPTY_EXTRACTION,
     assignmentProvenance: { kind: "imported", algorithmVersion: 1 },
   };
 }

@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 import { emptyNoteEdits } from "../domain/midi/noteEdits";
 import {
   createEditorHistory,
+  MAX_HISTORY_DEPTH,
   pushHistory,
   redoHistory,
   undoHistory,
   type EditorSnapshot,
 } from "./editorHistory";
+import { EMPTY_EXTRACTION } from "../domain/midi/partExtraction";
 
 function snapshot(label: string): EditorSnapshot {
   return {
@@ -16,6 +18,7 @@ function snapshot(label: string): EditorSnapshot {
     voiceOrder: [label],
     voiceLabels: {},
     rangeAssignedNoteIds: new Set(),
+    extraction: EMPTY_EXTRACTION,
     assignmentProvenance: { kind: "imported", algorithmVersion: 1 },
   };
 }
@@ -31,15 +34,15 @@ describe("pushHistory", () => {
     expect(history.future).toEqual([]);
   });
 
-  it("caps the undo stack at 50 entries, dropping the oldest", () => {
+  it("caps the undo stack, dropping the oldest entries", () => {
     let history = createEditorHistory();
-    for (let index = 0; index < 55; index += 1) {
+    for (let index = 0; index < MAX_HISTORY_DEPTH + 5; index += 1) {
       history = pushHistory(history, snapshot(`s${index}`));
     }
 
-    expect(history.past).toHaveLength(50);
+    expect(history.past).toHaveLength(MAX_HISTORY_DEPTH);
     expect(history.past[0]).toEqual(snapshot("s5"));
-    expect(history.past[49]).toEqual(snapshot("s54"));
+    expect(history.past[MAX_HISTORY_DEPTH - 1]).toEqual(snapshot(`s${MAX_HISTORY_DEPTH + 4}`));
   });
 });
 

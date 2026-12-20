@@ -19,6 +19,7 @@ import type { MidiNote, MidiProject } from "./midiProject";
 import { emptyNoteEdits, type EditorCreatedNote } from "./noteEdits";
 import { buildTempoMap } from "./tempoMap";
 import { findVoiceConflicts } from "./voiceConflicts";
+import { EMPTY_EXTRACTION } from "./partExtraction";
 
 /**
  * The Note Repair closure regression (Phase E1). One document carries every
@@ -78,6 +79,7 @@ function emptyDocument(documentId = "A"): EditorDocument {
     voiceOrder: ["voice-1"],
     voiceLabels: {},
     rangeAssignedNoteIds: new Set(),
+    extraction: EMPTY_EXTRACTION,
     assignmentProvenance: { kind: "imported", algorithmVersion: 1 },
   };
 }

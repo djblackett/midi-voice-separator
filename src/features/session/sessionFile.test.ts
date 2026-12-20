@@ -15,6 +15,8 @@ import {
   type SessionPreferences,
   type SessionState,
 } from "./sessionFile";
+import { ownerOf } from "../../domain/midi/noteOwnership";
+import { EMPTY_EXTRACTION } from "../../domain/midi/partExtraction";
 
 function note(id: string, voiceId: string, overrides: Partial<MidiNote> = {}): MidiNote {
   return {
@@ -66,6 +68,7 @@ function documentState(overrides: Partial<EditorDocumentState> = {}): EditorDocu
     voiceOrder: ["voice-1"],
     voiceLabels: {},
     rangeAssignedNoteIds: new Set(),
+    extraction: EMPTY_EXTRACTION,
     assignmentProvenance: { kind: "imported", algorithmVersion: 1 },
     ...overrides,
   };
@@ -98,7 +101,8 @@ describe("session file envelope", () => {
   it("stamps the kind and format version so a foreign file can be recognized", () => {
     const file = serializeSession(sessionState(), 1700);
     expect(file.kind).toBe(SESSION_FILE_KIND);
-    expect(file.formatVersion).toBe(SESSION_FORMAT_VERSION);
+    // Without destination tracks the file stays readable by older builds.
+    expect(file.formatVersion).toBe(2);
     expect(file.savedAt).toBe(1700);
   });
 
@@ -385,6 +389,14 @@ describe("decodeSessionFile round trip", () => {
           voiceLevels: { "voice-3": 0.4 },
           loopRegion: { startTick: 480, endTick: 1920 },
           loopEnabled: true,
+          extractionWorkspace: {
+            isOpen: true,
+            visibility: "all",
+            activeTrackId: "track-2",
+            mutedLaneIds: ["unassigned"],
+            arrangementHeight: 300,
+            exportUnassigned: false,
+          },
         },
       }),
     );
@@ -412,6 +424,14 @@ describe("decodeSessionFile round trip", () => {
       voiceLevels: { "voice-3": 0.4 },
       loopRegion: { startTick: 480, endTick: 1920 },
       loopEnabled: true,
+      extractionWorkspace: {
+        isOpen: true,
+        visibility: "all",
+        activeTrackId: "track-2",
+        mutedLaneIds: ["unassigned"],
+        arrangementHeight: 300,
+        exportUnassigned: false,
+      },
     });
   });
 
@@ -721,5 +741,64 @@ describe("decodeSessionFile tolerance", () => {
     if (result.ok) {
       expect(result.session.preferences).toEqual(defaultSessionPreferences());
     }
+  });
+});
+
+describe("part extraction", () => {
+  function extractedState(): SessionState {
+    let branch = commit(sessionState().branchA, {
+      kind: "extraction",
+      command: { kind: "createTrack", name: "Bass", noteIds: ["a"] },
+    });
+    branch = commit(branch, {
+      kind: "extraction",
+      command: { kind: "createTrack", name: "Empty" },
+    });
+    return { ...sessionState(), branchA: branch };
+  }
+
+  function extractionFile() {
+    return JSON.parse(encodeSessionFile(extractedState()));
+  }
+
+  it("round-trips tracks and ownership, and marks the file for newer builds only", () => {
+    const state = extractedState();
+    const file = extractionFile();
+    const result = decodeSessionFile(JSON.stringify(file));
+
+    expect(file.formatVersion).toBe(SESSION_FORMAT_VERSION);
+    if (!result.ok) throw new Error(result.error.message);
+    const restored = result.session.branchA.present;
+    expect(restored.extraction).toEqual(state.branchA.present.extraction);
+    expect(restored.project?.notes).toEqual(state.branchA.present.project?.notes);
+  });
+
+  it("opens an older session with every note unassigned and the workspace closed", () => {
+    const file = JSON.parse(encodeSessionFile(sessionState()));
+    delete file.preferences.extractionWorkspace;
+    const result = decodeSessionFile(JSON.stringify(file));
+
+    if (!result.ok) throw new Error(result.error.message);
+    expect(result.session.branchA.present.extraction).toEqual(EMPTY_EXTRACTION);
+    expect(result.session.preferences.extractionWorkspace.isOpen).toBe(false);
+  });
+
+  it("never loses or shares a note when the track list is damaged", () => {
+    const file = extractionFile();
+    const tracks = file.branchA.state.extraction.tracks;
+    tracks[1].noteIds = ["a", "b", "not-a-note", 7];
+    tracks[1].color = "javascript:alert(1)";
+    tracks.push({ id: "track-1", name: "Duplicate id", noteIds: ["b"] }, "junk");
+    const result = decodeSessionFile(JSON.stringify(file));
+
+    if (!result.ok) throw new Error(result.error.message);
+    const { extraction, project: restored } = result.session.branchA.present;
+    expect(extraction.tracks.map((track) => track.id)).toEqual(["track-1", "track-2"]);
+    expect(extraction.tracks[1].color).toMatch(/^#[0-9a-f]{6}$/);
+    expect(ownerOf(extraction.ownership, "a")).toBe("track-1");
+    expect(ownerOf(extraction.ownership, "b")).toBe("track-2");
+    expect(extraction.ownership.size).toBe(2);
+    expect(extraction.nextTrackNumber).toBe(3);
+    expect(restored?.notes).toHaveLength(2);
   });
 });

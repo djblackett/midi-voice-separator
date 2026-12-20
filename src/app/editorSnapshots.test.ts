@@ -15,6 +15,7 @@ import {
   type NamedSnapshot,
   type RerunSettings,
 } from "./editorSnapshots";
+import { EMPTY_EXTRACTION } from "../domain/midi/partExtraction";
 
 function note(id: string, voiceId: string, overrides: Partial<MidiNote> = {}): MidiNote {
   return {
@@ -70,6 +71,7 @@ function editorState(overrides: Partial<EditorSnapshot> = {}): EditorSnapshot {
     voiceOrder: ["voice-1"],
     voiceLabels: {},
     rangeAssignedNoteIds: new Set(),
+    extraction: EMPTY_EXTRACTION,
     ...overrides,
     noteEdits: overrides.noteEdits ?? emptyNoteEdits(),
     assignmentProvenance: overrides.assignmentProvenance ?? {

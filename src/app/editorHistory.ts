@@ -13,7 +13,11 @@ export interface EditorHistoryStep<TSnapshot = EditorSnapshot> {
   snapshot: TSnapshot;
 }
 
-const MAX_HISTORY_DEPTH = 50;
+/**
+ * Rapid extraction commits one step per gesture, so an hour of work is hundreds
+ * of steps. Documents share everything a command did not change.
+ */
+export const MAX_HISTORY_DEPTH = 500;
 
 export function createEditorHistory<TSnapshot = EditorSnapshot>(): EditorHistoryState<TSnapshot> {
   return { past: [], future: [] };
@@ -22,8 +26,8 @@ export function createEditorHistory<TSnapshot = EditorSnapshot>(): EditorHistory
 /**
  * Records `snapshot` (the state immediately before a mutating action) onto
  * the undo stack and clears the redo stack, since a new action invalidates
- * whatever was previously undone. Caps depth at MAX_HISTORY_DEPTH — chiptune
- * files are small enough that full snapshots, not diffs, are cheap.
+ * whatever was previously undone. Caps depth at MAX_HISTORY_DEPTH. Snapshots
+ * are whole documents, not diffs, but unchanged parts are shared by reference.
  *
  * `project` is part of the snapshot too (not just the override/order/label
  * state) so a "Re-run separation" call, which replaces `project` wholesale,
