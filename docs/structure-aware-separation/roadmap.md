@@ -26,19 +26,23 @@ identities and the editor, and neither replaces the other. Interactive work is u
 now, while the automatic research gates stay open, and confirmed extractions show
 where help is worth building.
 
-| Step | Scope                                                                        | State       |
-| ---- | ---------------------------------------------------------------------------- | ----------- |
-| E1   | [Manual extraction workspace](../part-extraction.md)                         | Implemented |
-| E2   | Musician-seeded pattern search: suggest where a few extracted notes continue | Proposed    |
-| E3   | Reviewed and assisted batch extraction                                       | Proposed    |
-| E4   | Destination-track profiles and proposed continuations                        | Proposed    |
-| E5   | Automatic separation constrained by the notes the musician has confirmed     | Proposed    |
+| Step | Scope                                                                    | State       |
+| ---- | ------------------------------------------------------------------------ | ----------- |
+| E1   | [Manual extraction workspace](../part-extraction.md)                     | Implemented |
+| E2   | [Musician-seeded pattern discovery](../pattern-discovery.md)             | Implemented |
+| E3   | Reviewed and assisted batch extraction                                   | Proposed    |
+| E4   | Destination-track profiles and proposed continuations                    | Proposed    |
+| E5   | Automatic separation constrained by the notes the musician has confirmed | Proposed    |
 
-E2 is the recommended next step, and M5C can wait for it. The order of E3–E5 should follow
-what E2 shows. Suggestions must stay distinguishable from confirmed assignments and change
-nothing until accepted. E1 changes no separation algorithm, default, research threshold or
-reserved evaluation material. Extractions made in the app are not reference labels unless they
-pass the [evaluation protocol](evaluation.md).
+E3 is the next extraction milestone. E2 provides a bounded geometric search, ranked
+note correspondences, preview, audition and guarded single-occurrence acceptance.
+The varied search retrieved six of eight controlled transformations and all twelve
+injected real excerpts. Experimental one-note changes need independent musical
+evaluation. The [E2 results](../pattern-discovery.md) include ranking failures,
+chance-match controls and scope for E3. E3–E5 should progress through verified,
+musician-reviewed proposals, preserving the confirmed ownership layer and its
+undo/session invariants. Extractions made in the app require the
+[evaluation protocol](evaluation.md) before use as reference labels.
 
 ## Order of work
 

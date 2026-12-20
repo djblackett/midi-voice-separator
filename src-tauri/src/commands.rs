@@ -80,6 +80,15 @@ pub async fn analyze_music(request: AnalyzeMusicRequestDto) -> Result<MusicRepor
 }
 
 #[tauri::command]
+pub async fn search_patterns(
+    request: operations::patterns::PatternSearchRequest,
+) -> Result<chiptune_voice_engine::midi::patterns::PatternReport, AppError> {
+    tauri::async_runtime::spawn_blocking(move || operations::patterns::search_patterns(request))
+        .await
+        .map_err(|_| AppError::analysis_failed())?
+}
+
+#[tauri::command]
 pub async fn inspect_music_structure(
     request: InspectMusicRequestDto,
 ) -> Result<InspectionDto, AppError> {

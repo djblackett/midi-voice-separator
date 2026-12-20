@@ -71,6 +71,9 @@ export type ExtractionCommand =
       readonly kind: "assignNotes";
       readonly noteIds: readonly string[];
       readonly trackId: string | null;
+      /** A proposal may acquire free notes, provided every target is still live
+       * and free or already on the same destination track. */
+      readonly protectExisting?: boolean;
     };
 
 export function isTrackColor(value: unknown): value is string {
@@ -172,6 +175,15 @@ export function applyExtractionCommand(
 
     case "assignNotes": {
       if (command.trackId !== null && !findTrack(state, command.trackId)) {
+        return state;
+      }
+      if (
+        command.protectExisting &&
+        command.noteIds.some((id) => {
+          const owner = ownerOf(state.ownership, id);
+          return !isLiveNote(id) || (owner !== null && owner !== command.trackId);
+        })
+      ) {
         return state;
       }
       const ownership = withOwner(

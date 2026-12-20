@@ -1,4 +1,4 @@
-# Interactive part extraction (E1)
+# Interactive part extraction (E1–E2)
 
 Open a dense MIDI file, pull musical parts out of it by ear and eye, and export each part on
 its own track. This guide is in two halves: how to use the workspace, then how it is built.
@@ -9,7 +9,7 @@ its own track. This guide is in two halves: how to use the workspace, then how i
 - [How it is built](#how-it-is-built)
 - [Measured performance](#measured-performance)
 - [Known limits](#known-limits)
-- [Starting points for E2](#starting-points-for-e2)
+- [Pattern discovery and E3](#pattern-discovery-and-e3)
 
 ## Using the workspace
 
@@ -63,6 +63,22 @@ only soloed tracks sound.
 
 You can extract while listening. The note keeps sounding, once, and takes on its track's tone
 the next time playback starts.
+
+### Finding related musical patterns
+
+Select 3–64 pitched notes and choose **Find similar**. To use an already extracted
+phrase, select it in **Active track** or **All tracks**. The search covers the whole
+musical timeline. Choose a result to navigate to it, see its corresponding notes
+in teal and inspect its pitch, timing and length differences.
+
+Use **Audition seed** and **Audition match** to hear the two phrases, and adjust
+**Pattern variation** to include transpositions or rhythmic and timing changes.
+Reject irrelevant results or use **Extract match to …** to confirm a single
+occurrence on your destination track. Existing ownership on another track blocks
+the proposed extraction. Undo and redo work as for any other extraction.
+
+See the [pattern discovery guide](pattern-discovery.md) for search modes,
+limitations, benchmark evidence and proposal architecture.
 
 ### Exporting
 
@@ -225,20 +241,13 @@ that file, so treat these as a guide rather than a limit.
 - A session saved before this version holds no controllers. Import the MIDI file again to
   get them.
 
-## Starting points for E2
+## Pattern discovery and E3
 
-E2 is proposed, not built: the musician extracts a few notes, and the app suggests where the
-same part continues. These pieces are ready for it.
+E2 uses the assignment-independent Rust timeline and stable note identities to
+find related musical patterns across the complete piece. It creates a transient
+proposal set outside `ExtractionState`, and acceptance invokes the existing
+ownership command with a guard for confirmed ownership.
 
-- **Stable identity.** Note ids and track ids survive undo, sessions and voice re-runs.
-  `noteIdsOwnedBy` gives the musician's confirmed examples for a track.
-- **One way in.** An accepted suggestion can be a normal `assignNotes` command, which gives it
-  undo, saving and export without further work.
-- **Existing analysis.** The Rust [timeline](structure-aware-separation/timeline.md),
-  [figures](structure-aware-separation/figures.md) and
-  [harmony](structure-aware-separation/harmony.md) modules are independent of voices. They take
-  notes by position in a snapshot, so a suggestion request needs a mapping from positions back
-  to note ids, as the Analysis Laboratory already does.
-
-Keep suggestions out of `ExtractionState`. It means "the musician confirmed this", and a
-suggestion should stay in its own temporary layer until it is accepted.
+The [E2 guide](pattern-discovery.md) records algorithm choices, evaluation and
+remaining limitations, and describes starting points for E3 reviewed batch
+extraction.

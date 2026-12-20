@@ -2861,3 +2861,32 @@ download and reimport preserve the edit" reimports from a download path with no 
 extension, which the app refuses. Its assertions already hold before the reimport, so it can
 pass without checking it. The new extraction test saves the file as `.mid` and compares
 every note.
+
+## 2026-12-20 · E2 musician-seeded pattern discovery
+
+From E1 commit `ad856d3`, added a bounded Rust point-set matcher on the existing
+timeline, shared browser/native command, transient proposal contract and
+review panel in the extraction workspace. The [E2 guide](../pattern-discovery.md)
+documents exact and chromatic transposed retrieval, global rhythm scaling,
+timing/length variation, experimental one-note changes and guarded acceptance
+through the existing undo/session/export path.
+
+The blinded controlled mixture recovered 1/8 known occurrences in exact mode,
+3/8 with transposition, 6/8 with timing/rhythm variation and 8/8 experimentally,
+with zero false occurrences in that passage. Twelve injected real-excerpt
+queries retrieved 12/12 with 7/12 in the top five. Reordered, general diatonic,
+off-grid scaling and missing-anchor experiments failed. The 50,014-note
+release workload searched in 56.30 ms with 20.96 MiB observed peak process
+working set. The 10,012-note real-browser query rendered its first result
+in 358–420 ms. Natural real candidates remain unlabelled, and one repeated
+three-note null motif produced 75 coincidental structural matches.
+
+Windows validation passed `npm run verify` (1,081 frontend and 268 Rust tests),
+251 mocked-host and 22 real-browser Playwright cases, native format/check/Clippy,
+and all 11 release pattern benchmark tests. Both E2 browser cases also passed
+an individual rerun with rendered highlight and actual oscillator scheduling
+assertions. The browser suites required stopping their
+test servers during Windows teardown, after the tests finished. The manual
+[E2 checklist](../MANUAL_TEST_CASES.md) covers listening, ergonomics and the
+real native window. Reviewed batch extraction and independent musical
+annotation are the starting points for E3.

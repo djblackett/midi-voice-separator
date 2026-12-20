@@ -1,6 +1,7 @@
 import { invokeBackend } from "../../platform/backend";
 import type { AssignmentProvenance } from "../../domain/midi/assignmentProvenance";
 import type { MidiProject, SeparationStrategy } from "../../domain/midi/midiProject";
+import type { PatternReport, PatternVariation } from "../../domain/midi/patternProposals";
 import type {
   AmbiguousCorrespondenceGroup,
   CorrespondenceNotePair,
@@ -25,6 +26,7 @@ const COMMANDS = {
   reassignVoices: "reassign_voices",
   evaluateAssignment: "evaluate_assignment",
   analyzeMusic: "analyze_music",
+  searchPatterns: "search_patterns",
   inspectMusicStructure: "inspect_music_structure",
   cancelMusicAnalysis: "cancel_music_analysis",
   saveAnalysisReport: "save_analysis_report",
@@ -385,6 +387,36 @@ export async function forgetRecentSession(path: string): Promise<RecentSession[]
 export async function analyzeMusic(request: AnalyzeMusicRequest): Promise<MusicReport> {
   try {
     return await invokeBackend<MusicReport>(COMMANDS.analyzeMusic, { request });
+  } catch (error) {
+    throw toCommandError(error);
+  }
+}
+
+export async function searchPatterns(
+  requestId: string,
+  project: MidiProject,
+  seedIds: readonly string[],
+  variation: PatternVariation,
+): Promise<PatternReport> {
+  try {
+    return await invokeBackend<PatternReport>(COMMANDS.searchPatterns, {
+      request: {
+        requestId,
+        ppq: project.ppq,
+        timeSignatures: project.timeSignatures,
+        events: project.notes.map((note) => ({
+          id: note.id,
+          start: note.startTick,
+          end: note.endTick,
+          pitch: note.pitch,
+          velocity: note.velocity,
+          channel: note.channel,
+          track: note.sourceTrackIndex,
+        })),
+        seedIds,
+        variation,
+      },
+    });
   } catch (error) {
     throw toCommandError(error);
   }

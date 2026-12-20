@@ -381,6 +381,35 @@ fn musical_analysis_runs_read_only_through_http_with_compact_results() {
     assert_eq!(detail["snapshotKey"], "dense-a");
     assert!(detail["results"][0][0]["total"].as_u64().is_some());
 
+    // E2 uses the same read-only controller with stable note identities.
+    let events: Vec<_> = (0..6)
+        .map(|i| {
+            let start = (i % 3) * 120 + if i >= 3 { 1000 } else { 0 };
+            let pitch = [60, 67, 62][i % 3] + if i >= 3 { 5 } else { 0 };
+            json!({
+                "id": format!("note-{i}"), "start": start, "end": start + 80,
+                "pitch": pitch,
+                "velocity": 90, "channel": i % 2, "track": i % 3,
+            })
+        })
+        .collect();
+    let mut request = json!({
+        "requestId": "http-pattern", "ppq": 480, "events": events,
+        "timeSignatures": [], "seedIds": ["note-0", "note-1", "note-2"],
+        "variation": "transposed",
+    });
+    let (status, found) = invoke(&server, "search_patterns", json!({ "request": request }));
+    assert_eq!(status, 200, "{found}");
+    assert_eq!(found["algorithm"], "seeded-point-set-v1");
+    assert_eq!(found["matches"].as_array().unwrap().len(), 1);
+    assert_eq!(found["matches"][0]["transposition"], 5);
+    assert_eq!(found["matches"][0]["pairs"][0]["sourceId"], "note-0");
+    assert_eq!(found["matches"][0]["pairs"][0]["targetId"], "note-3");
+    request["seedIds"] = json!(["note-0", "note-1", "absent"]);
+    let (status, invalid) = invoke(&server, "search_patterns", json!({ "request": request }));
+    assert_eq!(status, 422);
+    assert_eq!(invalid["code"], "INVALID_ANALYSIS_REQUEST");
+
     // Analysis neither wrote files nor changed what a re-import returns.
     assert_eq!(list_files(&server.root), workspace_files_before);
     let (_, reimported) = invoke(&server, "import_midi", json!({ "path": uploaded }));

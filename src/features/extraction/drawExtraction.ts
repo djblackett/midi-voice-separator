@@ -42,6 +42,7 @@ export interface RollDrawing {
   readonly highestPitch: number;
   readonly contents: RollContents;
   readonly selectedNoteIds: ReadonlySet<string>;
+  readonly previewNotes: readonly MidiNote[];
 }
 
 /** Same rectangles as the shared piano geometry, which hit testing uses. */
@@ -126,6 +127,18 @@ export function drawRoll(context: CanvasRenderingContext2D, drawing: RollDrawing
     context.fillRect(left - 2, top - 2, noteWidth + 4, noteHeight + 4);
     context.fillStyle = SELECTED_FILL;
     drawNote(note, true, canLabel && noteWidth > 30);
+  }
+  // Proposals are a separate visual layer and never participate in hit testing.
+  for (const note of drawing.previewNotes) {
+    if (!isVisible(note, window)) continue;
+    const left = ROLL_GUTTER + tickToPixel(note.startTick, window, rollWidth);
+    const top = (highestPitch - note.pitch) * rowHeight + 1;
+    const noteWidth = Math.max(2, note.durationTicks * pixelsPerTick);
+    context.fillStyle = "#2dd4bf";
+    drawNote(note, true, canLabel && noteWidth > 30);
+    context.strokeStyle = "#f0fdfa";
+    context.lineWidth = 1;
+    context.strokeRect(left - 1, top - 1, noteWidth + 2, noteHeight + 2);
   }
   context.restore();
 

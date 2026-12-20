@@ -224,6 +224,78 @@
   overflow: hidden;
 }
 
+.pattern-panel {
+  flex: 0 0 auto;
+  max-height: 32vh;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px 10px;
+  background: #111a2e;
+  border-bottom: 1px solid #334155;
+}
+
+.pattern-panel-header,
+.pattern-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.pattern-panel p {
+  margin: 4px 0;
+  color: #cbd5e1;
+}
+
+.pattern-panel-body {
+  display: grid;
+  grid-template-columns: minmax(180px, 27%) minmax(0, 1fr);
+  gap: 12px;
+  max-height: 20vh;
+  min-height: 60px;
+}
+
+.pattern-results,
+.pattern-details {
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+}
+
+.pattern-results li {
+  list-style: none;
+  margin-bottom: 4px;
+}
+
+.pattern-results button {
+  display: grid;
+  width: 100%;
+  text-align: left;
+  gap: 3px;
+}
+
+.pattern-results button[aria-pressed="true"] {
+  border-color: #2dd4bf;
+  background: #134e4a;
+}
+
+.pattern-results span {
+  color: #cbd5e1;
+  font-weight: 400;
+}
+
+.pattern-details table {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+.pattern-details :is(th, td) {
+  text-align: left;
+  padding: 3px 6px;
+  border-bottom: 1px solid #334155;
+}
+
 .extraction-arrangement {
   display: flex;
   flex-direction: column;

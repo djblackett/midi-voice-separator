@@ -86,3 +86,8 @@ some notes of the same pitch, uneven timing, and tempo and meter changes. It con
 metadata. [`extractionTestMaterial.ts`](../src/features/extraction/extractionTestMaterial.ts)
 generates it, and `e2e-browser/part-extraction.e2e.ts` checks that the file matches the
 generator byte for byte.
+
+The E2 [pattern benchmark](../docs/pattern-discovery.md) creates original numeric
+controls and transformed excerpts in memory from the existing CC0 development
+fixtures. The real-browser E2 test creates its own synthetic MIDI in the test
+output directory. These procedures require no additional binary fixtures.

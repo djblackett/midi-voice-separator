@@ -26,6 +26,7 @@ interface ExtractionRollProps {
   readonly highestPitch: number;
   readonly contents: RollContents;
   readonly selectedNoteIds: ReadonlySet<string>;
+  readonly previewNotes: readonly MidiNote[];
   /** Gestures extract immediately instead of selecting. */
   readonly rapid: boolean;
   readonly onGesture: (gesture: SelectionGesture) => void;
@@ -50,7 +51,7 @@ interface Drag {
 
 export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRollProps) {
   const { width, height, grid, window: view, lowestPitch, highestPitch } = props;
-  const { contents, selectedNoteIds } = props;
+  const { contents, selectedNoteIds, previewNotes } = props;
   const latest = useRef(props);
   latest.current = props;
   const drag = useRef<Drag | null>(null);
@@ -68,8 +69,9 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
         highestPitch,
         contents,
         selectedNoteIds,
+        previewNotes,
       }),
-    [width, height, grid, view, lowestPitch, highestPitch, contents, selectedNoteIds],
+    [width, height, grid, view, lowestPitch, highestPitch, contents, selectedNoteIds, previewNotes],
   );
   const canvasRef = useCanvas(width, height, draw);
   useWheel(canvasRef, (event) => props.onWheel(event, ROLL_GUTTER));
@@ -178,6 +180,7 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
         data-lowest-pitch={lowestPitch}
         data-highest-pitch={highestPitch}
         data-gutter={ROLL_GUTTER}
+        data-preview-count={previewNotes.length}
         onPointerDown={(event) => {
           const { x, y } = position(event);
           if (event.button !== 0 || drag.current || x < ROLL_GUTTER) {

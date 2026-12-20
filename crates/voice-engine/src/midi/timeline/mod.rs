@@ -1,6 +1,7 @@
 //! Immutable, document-local MIDI analysis. All indices refer to canonical order.
 //! Channel 10 contributes timing but no tonal evidence or melodic links.
 use super::model::{MidiProjectDto, TimeSignatureDto};
+use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, ops::Range};
 pub mod observations;
 pub mod successors;
@@ -8,7 +9,7 @@ pub mod successors;
 pub const MAX_EVENTS: usize = 100_000;
 const SAFE: u64 = (1 << 53) - 1;
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 pub struct Event {
     pub id: String,
     pub start: u64,

@@ -1,0 +1,202 @@
+import { readFile, writeFile } from "node:fs/promises";
+import type { Page } from "@playwright/test";
+import {
+  encodeMaterial,
+  noteFacts,
+  parseMidiFile,
+  stressMaterial,
+  type MaterialNote,
+} from "../src/features/extraction/extractionTestMaterial";
+import { chooseFile, expect, test } from "./fixtures";
+
+const pitches = [60, 67, 64, 62, 69, 65];
+const starts = [0, 120, 300, 480, 600, 840];
+function phrase(start: number, shift: number, scale = 1): MaterialNote[] {
+  return pitches.map((pitch, index) => ({
+    part: "phrase",
+    sourceTrack: 1,
+    channel: 0,
+    pitch: pitch + shift,
+    velocity: 90,
+    startTick: start + starts[index] * scale,
+    endTick: start + (starts[index] + 90) * scale,
+  }));
+}
+const seed = phrase(0, 0);
+const firstMatch = phrase(18000, 5);
+const secondMatch = phrase(24000, -5, 2);
+const other: MaterialNote[] = Array.from({ length: 32 }, (_, index) => ({
+  part: "accompaniment",
+  sourceTrack: 1,
+  channel: 0,
+  pitch: 35 + (index % 3),
+  velocity: 80,
+  startTick: index * 800,
+  endTick: index * 800 + 300,
+}));
+const notes = [...seed, ...firstMatch, ...secondMatch, ...other];
+const roll = (page: Page) => page.getByRole("img", { name: "Extraction piano roll" });
+const lane = (page: Page, name: string) =>
+  page.getByRole("listitem", { name: new RegExp(`^${name}, `) });
+
+async function selectSeed(page: Page) {
+  const box = (await roll(page).boundingBox())!;
+  const data = await roll(page).evaluate((element) => ({ ...(element as HTMLElement).dataset }));
+  const start = Number(data.startTick);
+  const end = Number(data.endTick);
+  const low = Number(data.lowestPitch);
+  const high = Number(data.highestPitch);
+  const gutter = Number(data.gutter);
+  const x = (tick: number) =>
+    box.x + gutter + ((tick - start) / (end - start)) * (box.width - gutter);
+  const y = (pitch: number) => box.y + ((high - pitch + 0.5) / (high - low + 1)) * box.height;
+  await page.mouse.move(x(0) + 1, y(71));
+  await page.mouse.down();
+  await page.mouse.move(x(1000), y(58), { steps: 6 });
+  await page.mouse.up();
+  await expect(page.getByTestId("selection")).toHaveText("6 notes selected");
+}
+
+test("searches from an extracted phrase, reviews, auditions, rejects and accepts with undoable ownership", async ({
+  page,
+}, testInfo) => {
+  await page.addInitScript(() => {
+    const events: { pitch: number; when: number }[] = [];
+    Object.assign(window, { patternAudio: events });
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (when = 0) {
+      events.push({ pitch: Math.round(69 + 12 * Math.log2(this.frequency.value / 440)), when });
+      start.call(this, when);
+    };
+  });
+  const audio = () =>
+    page.evaluate(
+      () => (window as unknown as { patternAudio: { pitch: number; when: number }[] }).patternAudio,
+    );
+  const source = testInfo.outputPath("pattern-study.mid");
+  await writeFile(
+    source,
+    encodeMaterial({
+      fileName: "pattern-study.mid",
+      ppq: 480,
+      notes,
+      tempoChanges: [{ tick: 0, microsecondsPerQuarter: 500000 }],
+      timeSignatures: [{ tick: 0, numerator: 4, denominator: 4 }],
+    }),
+  );
+  await page.goto("/");
+  await chooseFile(page, () => page.getByRole("button", { name: "Import MIDI" }).click(), source);
+  await page.getByRole("button", { name: "Part extraction" }).click();
+  await selectSeed(page);
+  await page.keyboard.press("Shift+N");
+  await expect(lane(page, "Track 1")).toHaveAccessibleName("Track 1, 6 notes");
+  await page.getByRole("button", { name: "Active track" }).click();
+  await selectSeed(page);
+  await page.getByRole("button", { name: "Find similar" }).click();
+  const panel = page.getByRole("region", { name: "Pattern search" });
+  await expect(panel.getByRole("status")).toContainText("2 ranked matches");
+  const matches = panel.getByRole("list", { name: "Ranked pattern matches" }).getByRole("button");
+  await matches.first().click();
+  await expect(roll(page)).toHaveAttribute("data-preview-count", "6");
+  // The preview is visible even though the selected track hides these notes.
+  expect(
+    await roll(page).evaluate((element) => {
+      const canvas = element as HTMLCanvasElement;
+      const pixels = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data;
+      for (let i = 0; i < pixels.length; i += 4) {
+        if (pixels[i] === 45 && pixels[i + 1] === 212 && pixels[i + 2] === 191) return true;
+      }
+      return false;
+    }),
+  ).toBe(true);
+  expect(Number(await roll(page).getAttribute("data-start-tick"))).toBeGreaterThan(0);
+  await expect(panel.getByRole("table").getByRole("row")).toHaveCount(7);
+  await expect(lane(page, "Track 1")).toHaveAccessibleName("Track 1, 6 notes");
+  await panel.getByRole("button", { name: "Audition seed" }).click();
+  await expect(page.getByLabel("Listen to")).toHaveValue("pattern");
+  await expect.poll(async () => (await audio()).length).toBe(6);
+  const seedAudio = await audio();
+  expect(seedAudio.map((event) => event.pitch)).toEqual(pitches);
+  seedAudio.forEach((event, index) =>
+    expect(event.when - seedAudio[0].when).toBeCloseTo(starts[index] / 960, 3),
+  );
+  await matches.first().click();
+  await panel.getByRole("button", { name: "Audition match" }).click();
+  await expect(page.getByLabel("Listen to")).toHaveValue("pattern");
+  await expect.poll(async () => (await audio()).length).toBe(12);
+  const matchAudio = (await audio()).slice(6);
+  expect(matchAudio.map((event) => event.pitch)).toEqual(pitches.map((pitch) => pitch + 5));
+  matchAudio.forEach((event, index) =>
+    expect(event.when - matchAudio[0].when).toBeCloseTo(starts[index] / 960, 3),
+  );
+  await panel.getByRole("button", { name: "Reject match" }).click();
+  await expect(matches).toHaveCount(1);
+  await panel.getByLabel("Pattern variation").selectOption("exact");
+  await expect(panel.getByRole("status")).toContainText("No meaningful matches found");
+  await panel.getByLabel("Pattern variation").selectOption("transposed");
+  await expect(panel.getByRole("status")).toContainText("1 ranked match");
+  await matches.first().click();
+  await panel.getByRole("button", { name: "Extract match to Track 1" }).click();
+  await expect(lane(page, "Track 1")).toHaveAccessibleName("Track 1, 12 notes");
+  await expect(panel.getByRole("button", { name: "Extract match to Track 1" })).toBeDisabled();
+  await page.keyboard.press("Control+z");
+  await expect(lane(page, "Track 1")).toHaveAccessibleName("Track 1, 6 notes");
+  await page.keyboard.press("Control+Shift+Z");
+  await expect(lane(page, "Track 1")).toHaveAccessibleName("Track 1, 12 notes");
+  await page.getByRole("button", { name: "+ Track", exact: true }).click();
+  await expect(panel.getByRole("button", { name: "Extract match to Track 2" })).toBeDisabled();
+  await expect(panel.getByText("A matched note belongs to another track.")).toBeVisible();
+  await expect(lane(page, "Track 1")).toHaveAccessibleName("Track 1, 12 notes");
+  await expect(lane(page, "Track 2")).toHaveAccessibleName("Track 2, 0 notes");
+  const saved = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Save session" }).click();
+  const sessionPath = await (await saved).path();
+  page.on("dialog", (dialog) => void dialog.accept());
+  await chooseFile(
+    page,
+    () => page.getByRole("button", { name: "Open session" }).click(),
+    sessionPath,
+  );
+  await expect(panel).toHaveCount(0);
+  await expect(lane(page, "Track 1")).toHaveAccessibleName("Track 1, 12 notes");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export parts" }).click();
+  const output = parseMidiFile(await readFile(await (await download).path()));
+  const written = output.tracks.filter((track) => track.notes.length);
+  expect(noteFacts(written[0].notes)).toEqual(noteFacts([...seed, ...firstMatch]));
+  expect(noteFacts(written.flatMap((track) => track.notes))).toEqual(noteFacts(notes));
+});
+
+test("retrieves a transposed phrase across a dense 10,000-note browser import", async ({
+  page,
+}, testInfo) => {
+  const background = stressMaterial(10_000);
+  const dense = background.notes.map((note) => ({
+    ...note,
+    sourceTrack: 2,
+    startTick: note.startTick + 2000,
+    endTick: note.endTick + 2000,
+  }));
+  const end = dense.reduce((last, note) => Math.max(last, note.endTick), 0);
+  const distant = phrase(end + 1000, 5);
+  const path = testInfo.outputPath("dense-pattern.mid");
+  await writeFile(path, encodeMaterial({ ...background, notes: [...seed, ...dense, ...distant] }));
+  await page.goto("/");
+  await chooseFile(page, () => page.getByRole("button", { name: "Import MIDI" }).click(), path);
+  await page.getByRole("button", { name: "Part extraction" }).click();
+  await selectSeed(page);
+  const started = performance.now();
+  await page.getByRole("button", { name: "Find similar" }).click();
+  const panel = page.getByRole("region", { name: "Pattern search" });
+  const first = panel
+    .getByRole("list", { name: "Ranked pattern matches" })
+    .getByRole("button")
+    .first();
+  await expect(first).toContainText("Exact structure · +5 st · ×1", { timeout: 10_000 });
+  console.log(
+    `Dense 10,012-note browser search and render: ${(performance.now() - started).toFixed(0)}ms`,
+  );
+  await first.click();
+  await expect(roll(page)).toHaveAttribute("data-preview-count", "6");
+  await expect(lane(page, "Unassigned")).toHaveAccessibleName("Unassigned, 10012 notes");
+});

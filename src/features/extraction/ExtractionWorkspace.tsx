@@ -11,6 +11,14 @@ import type { ExtractionCommandId } from "../../app/keyboard/keyboardCommands";
 import { formatPitchName, type MidiNote, type MidiProject } from "../../domain/midi/midiProject";
 import { ownerOf } from "../../domain/midi/noteOwnership";
 import {
+  matchNotes,
+  patternWriteTargets,
+  proposalIsCurrent,
+  type PatternProposalSet,
+  type PatternVariation,
+} from "../../domain/midi/patternProposals";
+import { cancelMusicAnalysis, searchPatterns } from "../../lib/tauri/commands";
+import {
   findTrack,
   nextTrackId,
   notesOfTrack,
@@ -36,6 +44,7 @@ import { usePlaybackEngine, type PlaybackSource } from "../playback/usePlaybackE
 import { ArrangementPane } from "./ArrangementPane";
 import { ROLL_GUTTER } from "./drawExtraction";
 import { ExtractionRoll } from "./ExtractionRoll";
+import { PatternPanel } from "./PatternPanel";
 import {
   UNASSIGNED_LANE_ID,
   VISIBILITY_MODES,
@@ -76,6 +85,9 @@ const MIN_ROLL = 150;
 const EVERYTHING: PlaybackScope = { type: "all" };
 const NO_PRESENTATION_KEYS: ReadonlyMap<string, string> = new Map();
 const NO_IDS: ReadonlySet<string> = new Set();
+const NO_NOTES: readonly MidiNote[] = [];
+const NO_SEED: readonly string[] = [];
+const NO_NOTE_MAP: ReadonlyMap<string, MidiNote> = new Map();
 
 interface ExtractionWorkspaceProps {
   readonly project: MidiProject;
@@ -188,6 +200,51 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     [selectedNotes],
   );
 
+  // Pattern proposals are transient and independent of selection and ownership.
+  const [patternOpen, setPatternOpen] = useState(false);
+  const [patternSeed, setPatternSeed] = useState<readonly string[]>(NO_SEED);
+  const [variation, setVariation] = useState<PatternVariation>("varied");
+  const [proposal, setProposal] = useState<PatternProposalSet | null>(null);
+  const [searching, setSearching] = useState(false);
+  const [patternError, setPatternError] = useState("");
+  const [activeMatchIndex, setActiveMatchIndex] = useState<number | null>(null);
+  const [rejectedMatches, setRejectedMatches] = useState<ReadonlySet<number>>(new Set());
+  const [preview, setPreview] = useState<number | "seed" | null>(null);
+  const [auditionNotes, setAuditionNotes] = useState<readonly MidiNote[] | null>(null);
+  const requestNumber = useRef(0);
+  const pendingPatternRequestId = useRef<string | null>(null);
+  useEffect(
+    () => () => {
+      if (pendingPatternRequestId.current) {
+        void cancelMusicAnalysis(pendingPatternRequestId.current);
+      }
+    },
+    [],
+  );
+  const currentProject = useRef(project);
+  currentProject.current = project;
+  const currentProposal = proposal && proposalIsCurrent(proposal, project) ? proposal : null;
+  const notesById = useMemo(
+    () => (patternOpen ? new Map(project.notes.map((note) => [note.id, note])) : NO_NOTE_MAP),
+    [project.notes, patternOpen],
+  );
+  const activeMatch =
+    activeMatchIndex === null ? null : currentProposal?.report.matches[activeMatchIndex];
+  const writeTargets =
+    activeMatch && currentProposal
+      ? patternWriteTargets(currentProposal, activeMatch, project, extraction, activeTrackId)
+      : null;
+  const previewNotes = useMemo(() => {
+    if (!currentProposal || preview === null) return NO_NOTES;
+    const ids =
+      preview === "seed"
+        ? currentProposal.report.seedIds
+        : currentProposal.report.matches[preview].pairs.map((pair) => pair.targetId);
+    return matchNotes(notesById, ids);
+  }, [currentProposal, preview, notesById]);
+  const excerpt = currentProposal ? auditionNotes : null;
+  const pendingExcerpt = useRef<number | null>(null);
+
   // --- Playback ---
   const muted = useMemo(() => new Set(settings.mutedLaneIds), [settings.mutedLaneIds]);
   const silenced = useMemo(
@@ -196,6 +253,20 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   );
   const keyOf = useIdentityKeys();
   const playbackSource = useMemo<PlaybackSource>(() => {
+    if (excerpt) {
+      return {
+        sourceId: `pattern:${keyOf(excerpt)}`,
+        lineageId: project.fileName,
+        notes: excerpt.map((note) => ({ ...note, voiceId: "voice-2" })),
+        ppq,
+        tempoChanges: project.tempoChanges,
+        durationTicks: Math.max(...excerpt.map((note) => note.endTick)),
+        mix: FULL_VOICE_MIX,
+        scope: EVERYTHING,
+        presentationKeyByVoiceId: NO_PRESENTATION_KEYS,
+        loop: null,
+      };
+    }
     // The transport reschedules its notes only when `sourceId` changes, so it
     // must change exactly when the set of sounding notes does.
     const groups = audibleNoteGroups(
@@ -227,13 +298,30 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       presentationKeyByVoiceId: NO_PRESENTATION_KEYS,
       loop: null,
     };
-  }, [listening, project, partition, tracks, activeTrackId, selectedNoteIds, silenced, ppq, keyOf]);
+  }, [
+    listening,
+    project,
+    partition,
+    tracks,
+    activeTrackId,
+    selectedNoteIds,
+    silenced,
+    ppq,
+    keyOf,
+    excerpt,
+  ]);
   const playback = usePlaybackEngine(playbackSource, props.instrument);
   const { currentTick, isPlaying } = playback;
   // `play` starts from the transport's current tick, which a seek only sets on
   // the next render.
   const playAfterSeek = useRef(false);
   useEffect(() => {
+    if (pendingExcerpt.current !== null && excerpt) {
+      const start = pendingExcerpt.current;
+      pendingExcerpt.current = null;
+      playback.playFrom(start);
+      return;
+    }
     if (playAfterSeek.current) {
       playAfterSeek.current = false;
       playback.play();
@@ -243,6 +331,10 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   function togglePlayback() {
     if (isPlaying) {
       playback.pause();
+      return;
+    }
+    if (excerpt) {
+      playback.playFrom(Math.min(...excerpt.map((note) => note.startTick)));
       return;
     }
     if (playbackSource.notes.length === 0) {
@@ -392,7 +484,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   }
 
   // --- Extraction ---
-  function assign(noteIds: readonly string[], trackId: string | null) {
+  function assign(noteIds: readonly string[], trackId: string | null, protectExisting = false) {
     const name = trackId === null ? "Unassigned" : findTrack(extraction, trackId)?.name;
     if (name === undefined) {
       return;
@@ -402,9 +494,130 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       setStatus(noteIds.length === 0 ? "Select some notes first" : `Already in ${name}`);
       return;
     }
-    dispatch({ kind: "assignNotes", noteIds: changed, trackId });
+    dispatch({
+      kind: "assignNotes",
+      noteIds: protectExisting ? noteIds : changed,
+      trackId,
+      protectExisting,
+    });
     setSelection(NO_IDS);
     setStatus(`Moved ${plural(changed.length, "note")} to ${name}`);
+  }
+
+  function stopExcerpt() {
+    if (auditionNotes) playback.stop();
+    pendingExcerpt.current = null;
+    setAuditionNotes(null);
+  }
+
+  async function runPatternSearch(seedIds: readonly string[], mode: PatternVariation) {
+    const request = ++requestNumber.current;
+    const requestId = globalThis.crypto.randomUUID();
+    if (pendingPatternRequestId.current) {
+      void cancelMusicAnalysis(pendingPatternRequestId.current);
+    }
+    pendingPatternRequestId.current = requestId;
+    const snapshot = project;
+    stopExcerpt();
+    setRapidRequested(false);
+    setPatternOpen(true);
+    setPatternSeed(seedIds);
+    setProposal(null);
+    setSearching(true);
+    setPatternError("");
+    setActiveMatchIndex(null);
+    setRejectedMatches(new Set());
+    setPreview(null);
+    try {
+      const report = await searchPatterns(requestId, snapshot, seedIds, mode);
+      if (request !== requestNumber.current) return;
+      const next = { project: snapshot, variation: mode, report };
+      if (proposalIsCurrent(next, currentProject.current)) {
+        setProposal(next);
+      } else {
+        setPatternError("The musical notes changed. Search again.");
+      }
+    } catch (error) {
+      if (request === requestNumber.current) {
+        setPatternError((error as { message?: string })?.message ?? "Pattern search failed.");
+      }
+    } finally {
+      if (request === requestNumber.current) {
+        pendingPatternRequestId.current = null;
+        setSearching(false);
+      }
+    }
+  }
+
+  function closePatternSearch() {
+    requestNumber.current += 1;
+    if (pendingPatternRequestId.current) {
+      void cancelMusicAnalysis(pendingPatternRequestId.current);
+      pendingPatternRequestId.current = null;
+    }
+    stopExcerpt();
+    setPatternOpen(false);
+    setSearching(false);
+    setProposal(null);
+    setPreview(null);
+  }
+
+  function showPattern(which: number | "seed", audition: boolean) {
+    if (!currentProposal) return;
+    const ids =
+      which === "seed"
+        ? currentProposal.report.seedIds
+        : currentProposal.report.matches[which].pairs.map((pair) => pair.targetId);
+    const notes = matchNotes(notesById, ids);
+    if (!notes.length) return;
+    if (isPlaying || auditionNotes) playback.stop();
+    setRapidRequested(false);
+    setPreview(which);
+    if (which !== "seed") setActiveMatchIndex(which);
+    const start = Math.min(...notes.map((note) => note.startTick));
+    const end = Math.max(...notes.map((note) => note.endTick));
+    const span = Math.max(ppq * 4, (end - start) * 1.25);
+    setTimeWindow(
+      clampWindow({ startTick: (start + end - span) / 2, spanTicks: span }, grid.endTick, ppq),
+    );
+    const low = Math.min(...notes.map((note) => note.pitch));
+    const high = Math.max(...notes.map((note) => note.pitch));
+    setPitchWindow((current) =>
+      panPitchToReveal(
+        high - low > highestPitch - lowestPitch ? defaultPitchViewportWindow() : current,
+        fullPitchSpan,
+        { lowestPitch: low, highestPitch: high },
+      ),
+    );
+    if (audition) {
+      pendingExcerpt.current = start;
+      setAuditionNotes(notes);
+    } else {
+      stopExcerpt();
+    }
+  }
+
+  function acceptPattern() {
+    if (!currentProposal || !activeMatch || !activeTrackId) return;
+    const writes = patternWriteTargets(
+      currentProposal,
+      activeMatch,
+      project,
+      extraction,
+      activeTrackId,
+    );
+    if (writes.blockedReason) {
+      setStatus(writes.blockedReason);
+      return;
+    }
+    // The reducer checks the entire proposed write set atomically as well.
+    assign(
+      activeMatch.pairs.map((pair) => pair.targetId),
+      activeTrackId,
+      true,
+    );
+    stopExcerpt();
+    setPreview(null);
   }
 
   function extractSelection() {
@@ -436,6 +649,9 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       return;
     }
     setRapidRequested(!rapid);
+    setPreview(null);
+    setActiveMatchIndex(null);
+    stopExcerpt();
     setSelection(NO_IDS);
     setStatus(
       rapid
@@ -445,6 +661,9 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   }
 
   function onGesture(gesture: SelectionGesture) {
+    setPreview(null);
+    setActiveMatchIndex(null);
+    stopExcerpt();
     if (rapid && activeTrack) {
       const free = gesture.noteIds.filter((id) => ownerOf(extraction.ownership, id) === null);
       const taken = gesture.noteIds.length - free.length;
@@ -791,14 +1010,25 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
         <button type="button" title="Play or pause (Space)" onClick={togglePlayback}>
           {isPlaying ? "Pause" : "Play"}
         </button>
-        <button type="button" title="Stop and return to the start" onClick={playback.stop}>
+        <button
+          type="button"
+          title="Stop and return to the start"
+          onClick={() => {
+            playback.stop();
+            stopExcerpt();
+          }}
+        >
           Stop
         </button>
         <select
           aria-label="Listen to"
-          value={listening}
-          onChange={(event) => setListening(event.target.value as ListeningMode)}
+          value={excerpt ? "pattern" : listening}
+          onChange={(event) => {
+            stopExcerpt();
+            setListening(event.target.value as ListeningMode);
+          }}
         >
+          {excerpt ? <option value="pattern">Pattern preview</option> : null}
           {LISTENING_MODES.map((mode) => (
             <option key={mode.id} value={mode.id}>
               {mode.label}
@@ -854,6 +1084,40 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
           </p>
         ) : null}
       </div>
+
+      {patternOpen ? (
+        <PatternPanel
+          seedCount={patternSeed.length}
+          variation={variation}
+          proposal={currentProposal}
+          searching={searching}
+          error={
+            proposal && !currentProposal ? "The musical notes changed. Search again." : patternError
+          }
+          activeIndex={activeMatchIndex}
+          previewing={preview === "seed" ? "Seed" : preview === null ? null : "Match"}
+          rejected={rejectedMatches}
+          notesById={notesById}
+          grid={grid}
+          destinationName={activeTrack?.name ?? null}
+          writes={writeTargets}
+          onVariation={(mode) => {
+            setVariation(mode);
+            void runPatternSearch(patternSeed, mode);
+          }}
+          onSearch={() => void runPatternSearch(patternSeed, variation)}
+          onClose={closePatternSearch}
+          onSeed={(audition) => showPattern("seed", audition)}
+          onMatch={showPattern}
+          onReject={(index) => {
+            setRejectedMatches((previous) => new Set([...previous, index]));
+            setActiveMatchIndex(null);
+            setPreview(null);
+            stopExcerpt();
+          }}
+          onAccept={acceptPattern}
+        />
+      ) : null}
 
       <div
         className="extraction-body"
@@ -926,6 +1190,14 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
             </p>
             <button
               type="button"
+              disabled={rapid || searching || selectedNotes.length < 3 || selectedNotes.length > 64}
+              title="Search the entire piece using 3–64 selected pitched notes"
+              onClick={() => void runPatternSearch(idsOf(selectedNotes), variation)}
+            >
+              Find similar
+            </button>
+            <button
+              type="button"
               className="extraction-commit"
               disabled={selectedNotes.length === 0 || activeTrack === null}
               title="Move the selected notes to the destination (X)"
@@ -980,13 +1252,14 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
             highestPitch={highestPitch}
             contents={contents}
             selectedNoteIds={selectedNoteIds}
+            previewNotes={previewNotes}
             rapid={rapid}
             onGesture={stable.onGesture}
             onWheel={stable.onRollWheel}
             onHover={stable.onHover}
             onGestureActive={stable.onGestureActive}
           />
-          {contents.selectable.length === 0 ? (
+          {contents.selectable.length === 0 && previewNotes.length === 0 ? (
             <p className="extraction-roll-empty">
               {settings.visibility === "active"
                 ? activeTrack

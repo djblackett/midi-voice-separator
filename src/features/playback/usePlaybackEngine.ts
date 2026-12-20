@@ -23,6 +23,7 @@ export interface PlaybackControls {
   isPlaying: boolean;
   currentTick: number;
   play: () => void;
+  playFrom: (tick: number) => void;
   pause: () => void;
   stop: () => void;
   seek: (tick: number) => void;
@@ -279,5 +280,15 @@ export function usePlaybackEngine(
     };
   }, []);
 
-  return { isPlaying, currentTick, play, pause, stop, seek, audition, blockedReason };
+  return {
+    isPlaying,
+    currentTick,
+    play,
+    playFrom: (tick) => void startFrom(tick),
+    pause,
+    stop,
+    seek,
+    audition,
+    blockedReason,
+  };
 }

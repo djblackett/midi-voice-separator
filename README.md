@@ -291,6 +291,10 @@ tracks.
   extraction to do both in one gesture. Notes keep their exact position, pitch, length and
   velocity, each belongs to at most one track, and everything can be undone, saved and exported
   with one MIDI track per part. See the [part extraction guide](docs/part-extraction.md).
+- Musician-seeded pattern discovery helps find exact, transposed and rhythmically related
+  phrases throughout the imported MIDI. Inspect and audition ranked note correspondences,
+  then confirm individual occurrences on a destination track. See the
+  [pattern discovery guide and benchmark](docs/pattern-discovery.md).
 - Frontend (Vitest) and Rust (`cargo test`) test suites, plus a permanent Playwright
   end-to-end suite (`npm run test:e2e`) driving the real dev-server bundle against a faked Tauri
   IPC boundary, and an unmocked browser-mode suite (`npm run test:browser`) that runs the real
@@ -411,6 +415,7 @@ To use a system Chrome/Chromium with Playwright instead of Playwright's cached b
 - `e2e/`, `e2e-browser/`, `native-e2e/`: mocked-IPC, real browser-mode and native test suites.
 - `fixtures/`: MIDI test fixtures with provenance; `public/samples/`: bundled piano samples.
 - `docs/part-extraction.md`: the part extraction workspace, for users and developers.
+- `docs/pattern-discovery.md`: E2 search controls, correspondence evidence, benchmarks and limits.
 - `docs/MANUAL_TEST_CASES.md`: manual acceptance checklist. `docs/history/`: completed plans
   and the implementation log.
 - `agents.md`: instructions for AI coding agents working in this repository.

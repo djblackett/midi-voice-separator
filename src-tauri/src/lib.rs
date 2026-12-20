@@ -16,6 +16,7 @@ pub fn run() {
             commands::reassign_voices,
             commands::evaluate_assignment,
             commands::analyze_music,
+            commands::search_patterns,
             commands::inspect_music_structure,
             commands::cancel_music_analysis,
             commands::save_analysis_report,

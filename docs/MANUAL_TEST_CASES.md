@@ -589,3 +589,21 @@ Not yet performed. Use a real transcription, such as a polyphonic Melodyne expor
   the original. If it has sustain or pitch bend, check the separate Controllers track.
 - Repeat import, extraction, save, reopen and export in the native window, including the file
   dialogs and the prompt for unsaved changes.
+
+## E2 Musician-seeded pattern discovery — manual acceptance
+
+Use a dense real MIDI file containing familiar recurring melodic material.
+See the [pattern discovery guide](pattern-discovery.md).
+
+- Extract the first occurrence of a melody, select it on the active track and
+  search. Inspect and listen to exact, transposed and timing-varied results.
+- Compare seed and match auditions by ear, including a phrase with overlapping
+  or simultaneous notes. Check timing, articulation and playback termination.
+- Try a short, ambiguous rhythmic figure and a distinctive unrelated fragment.
+  Verify that the warning, approximate evidence and empty result are understandable.
+- Preview a match in each visibility mode, adjust zoom and resize the window.
+  Check that teal notes and the correspondence table are easy to follow.
+- Reject an occurrence, change permitted variation, accept one match, undo and
+  redo. Confirm a match claiming another track's notes remains blocked.
+- Repeat in the real native window. Verify audio and keyboard focus, cancellation,
+  save/reopen, and export of the confirmed tracks.
