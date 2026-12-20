@@ -1,0 +1,2186 @@
+[
+{
+"src": "synth",
+"piece": "synth4-1",
+"cond": "clean",
+"timbre": "piano",
+"n_obs": 259,
+"n_ref": 259,
+"errors": {
+"ok": 259,
+"missing": 0
+},
+"n_var": 3,
+"secs": 4.37388014793396,
+"audio_samples": 46392463,
+"audio_len": 727948
+},
+{
+"src": "synth",
+"piece": "synth4-2",
+"cond": "clean",
+"timbre": "choir",
+"n_obs": 260,
+"n_ref": 260,
+"errors": {
+"ok": 260,
+"missing": 0
+},
+"n_var": 4,
+"secs": 4.466792345046997,
+"audio_samples": 46259005,
+"audio_len": 727879
+},
+{
+"src": "synth",
+"piece": "synth4-1",
+"cond": "design",
+"timbre": "piano",
+"n_obs": 265,
+"n_ref": 259,
+"errors": {
+"ok": 211,
+"merged": 9,
+"duration": 16,
+"split": 7,
+"spurious": 14,
+"octave": 8,
+"missing": 7
+},
+"n_var": 3,
+"secs": 5.064744710922241,
+"audio_samples": 73625750,
+"audio_len": 727948
+},
+{
+"src": "synth",
+"piece": "synth4-2",
+"cond": "design",
+"timbre": "choir",
+"n_obs": 262,
+"n_ref": 260,
+"errors": {
+"ok": 194,
+"spurious": 10,
+"octave": 5,
+"duration": 29,
+"split": 14,
+"merged": 10,
+"missing": 11
+},
+"n_var": 4,
+"secs": 5.094636917114258,
+"audio_samples": 71800532,
+"audio_len": 727879
+},
+{
+"src": "synth",
+"piece": "synth4-3",
+"cond": "design",
+"timbre": "piano",
+"n_obs": 255,
+"n_ref": 261,
+"errors": {
+"ok": 181,
+"duration": 28,
+"split": 14,
+"merged": 9,
+"spurious": 11,
+"octave": 12,
+"missing": 18
+},
+"n_var": 5,
+"secs": 3.802184820175171,
+"audio_samples": 52577418,
+"audio_len": 727879
+},
+{
+"src": "synth",
+"piece": "synth4-3",
+"cond": "clean",
+"timbre": "piano",
+"n_obs": 261,
+"n_ref": 261,
+"errors": {
+"ok": 261,
+"missing": 0
+},
+"n_var": 5,
+"secs": 4.245068073272705,
+"audio_samples": 49554836,
+"audio_len": 727879
+},
+{
+"src": "synth",
+"piece": "synth4-4",
+"cond": "clean",
+"timbre": "choir",
+"n_obs": 255,
+"n_ref": 255,
+"errors": {
+"ok": 255,
+"missing": 0
+},
+"n_var": 7,
+"secs": 4.209291458129883,
+"audio_samples": 47902094,
+"audio_len": 727695
+},
+{
+"src": "synth",
+"piece": "synth4-4",
+"cond": "design",
+"timbre": "choir",
+"n_obs": 249,
+"n_ref": 255,
+"errors": {
+"ok": 199,
+"duration": 12,
+"spurious": 11,
+"octave": 8,
+"merged": 9,
+"split": 10,
+"missing": 17
+},
+"n_var": 7,
+"secs": 4.440626621246338,
+"audio_samples": 63046985,
+"audio_len": 727695
+},
+{
+"src": "synth",
+"piece": "synth4-5",
+"cond": "clean",
+"timbre": "piano",
+"n_obs": 260,
+"n_ref": 260,
+"errors": {
+"ok": 260,
+"missing": 0
+},
+"n_var": 9,
+"secs": 4.173233509063721,
+"audio_samples": 49197910,
+"audio_len": 727695
+},
+{
+"src": "synth",
+"piece": "synth4-5",
+"cond": "design",
+"timbre": "piano",
+"n_obs": 267,
+"n_ref": 260,
+"errors": {
+"ok": 205,
+"merged": 10,
+"octave": 8,
+"split": 12,
+"duration": 20,
+"spurious": 12,
+"missing": 7
+},
+"n_var": 9,
+"secs": 4.479290246963501,
+"audio_samples": 63801922,
+"audio_len": 727695
+},
+{
+"src": "synth",
+"piece": "synth4-6",
+"cond": "clean",
+"timbre": "choir",
+"n_obs": 260,
+"n_ref": 260,
+"errors": {
+"ok": 260,
+"missing": 0
+},
+"n_var": 4,
+"secs": 4.431234836578369,
+"audio_samples": 53350479,
+"audio_len": 727741
+},
+{
+"src": "synth",
+"piece": "synth4-6",
+"cond": "design",
+"timbre": "choir",
+"n_obs": 268,
+"n_ref": 260,
+"errors": {
+"ok": 196,
+"split": 17,
+"spurious": 12,
+"duration": 23,
+"merged": 11,
+"octave": 9,
+"missing": 10
+},
+"n_var": 4,
+"secs": 5.110961198806763,
+"audio_samples": 76587841,
+"audio_len": 727741
+},
+{
+"src": "synth",
+"piece": "synth4-7",
+"cond": "clean",
+"timbre": "piano",
+"n_obs": 265,
+"n_ref": 265,
+"errors": {
+"ok": 265,
+"missing": 0
+},
+"n_var": 4,
+"secs": 4.564173460006714,
+"audio_samples": 54043301,
+"audio_len": 727948
+},
+{
+"src": "synth",
+"piece": "synth4-7",
+"cond": "design",
+"timbre": "piano",
+"n_obs": 260,
+"n_ref": 265,
+"errors": {
+"duration": 22,
+"ok": 190,
+"octave": 6,
+"merged": 14,
+"split": 12,
+"spurious": 16,
+"missing": 18
+},
+"n_var": 4,
+"secs": 4.377045154571533,
+"audio_samples": 65705935,
+"audio_len": 727948
+},
+{
+"src": "synth",
+"piece": "synth4-8",
+"cond": "clean",
+"timbre": "choir",
+"n_obs": 263,
+"n_ref": 263,
+"errors": {
+"ok": 263,
+"missing": 0
+},
+"n_var": 4,
+"secs": 4.280969858169556,
+"audio_samples": 50376590,
+"audio_len": 727971
+},
+{
+"src": "synth",
+"piece": "synth4-8",
+"cond": "design",
+"timbre": "choir",
+"n_obs": 264,
+"n_ref": 263,
+"errors": {
+"ok": 195,
+"duration": 21,
+"split": 13,
+"merged": 14,
+"spurious": 14,
+"octave": 7,
+"missing": 11
+},
+"n_var": 4,
+"secs": 4.929054021835327,
+"audio_samples": 70002756,
+"audio_len": 727971
+},
+{
+"src": "synth",
+"piece": "synth4-9",
+"cond": "clean",
+"timbre": "piano",
+"n_obs": 262,
+"n_ref": 262,
+"errors": {
+"ok": 262,
+"missing": 0
+},
+"n_var": 6,
+"secs": 4.082293272018433,
+"audio_samples": 41661345,
+"audio_len": 727741
+},
+{
+"src": "synth",
+"piece": "synth4-9",
+"cond": "design",
+"timbre": "piano",
+"n_obs": 261,
+"n_ref": 262,
+"errors": {
+"duration": 15,
+"ok": 207,
+"merged": 8,
+"spurious": 12,
+"split": 14,
+"octave": 5,
+"missing": 14
+},
+"n_var": 6,
+"secs": 4.437001705169678,
+"audio_samples": 65253598,
+"audio_len": 727741
+},
+{
+"src": "synth",
+"piece": "synth4-10",
+"cond": "clean",
+"timbre": "choir",
+"n_obs": 263,
+"n_ref": 263,
+"errors": {
+"ok": 263,
+"missing": 0
+},
+"n_var": 4,
+"secs": 4.210330247879028,
+"audio_samples": 46060043,
+"audio_len": 727833
+},
+{
+"src": "synth",
+"piece": "synth4-10",
+"cond": "design",
+"timbre": "choir",
+"n_obs": 256,
+"n_ref": 263,
+"errors": {
+"ok": 205,
+"spurious": 10,
+"octave": 3,
+"merged": 10,
+"duration": 19,
+"split": 9,
+"missing": 17
+},
+"n_var": 4,
+"secs": 4.195176362991333,
+"audio_samples": 54613672,
+"audio_len": 727833
+},
+{
+"src": "synth",
+"piece": "synth4-11",
+"cond": "clean",
+"timbre": "piano",
+"n_obs": 263,
+"n_ref": 263,
+"errors": {
+"ok": 263,
+"missing": 0
+},
+"n_var": 4,
+"secs": 4.190720796585083,
+"audio_samples": 43316524,
+"audio_len": 727948
+},
+{
+"src": "synth",
+"piece": "synth4-12",
+"cond": "clean",
+"timbre": "choir",
+"n_obs": 259,
+"n_ref": 259,
+"errors": {
+"ok": 259,
+"missing": 0
+},
+"n_var": 2,
+"secs": 4.081369400024414,
+"audio_samples": 42495281,
+"audio_len": 727971
+},
+{
+"src": "synth",
+"piece": "synth4-11",
+"cond": "design",
+"timbre": "piano",
+"n_obs": 275,
+"n_ref": 263,
+"errors": {
+"ok": 212,
+"spurious": 13,
+"octave": 7,
+"duration": 20,
+"split": 17,
+"merged": 6,
+"missing": 10
+},
+"n_var": 4,
+"secs": 4.741634845733643,
+"audio_samples": 65650278,
+"audio_len": 727948
+},
+{
+"src": "synth",
+"piece": "synth4-12",
+"cond": "design",
+"timbre": "choir",
+"n_obs": 247,
+"n_ref": 259,
+"errors": {
+"ok": 192,
+"split": 12,
+"merged": 10,
+"duration": 19,
+"spurious": 7,
+"octave": 7,
+"missing": 19
+},
+"n_var": 2,
+"secs": 4.168482303619385,
+"audio_samples": 54435206,
+"audio_len": 727971
+},
+{
+"src": "synth",
+"piece": "synth4-13",
+"cond": "clean",
+"timbre": "piano",
+"n_obs": 263,
+"n_ref": 263,
+"errors": {
+"ok": 263,
+"missing": 0
+},
+"n_var": 5,
+"secs": 4.626814603805542,
+"audio_samples": 52806450,
+"audio_len": 727902
+},
+{
+"src": "synth",
+"piece": "synth4-14",
+"cond": "clean",
+"timbre": "choir",
+"n_obs": 259,
+"n_ref": 259,
+"errors": {
+"ok": 259,
+"missing": 0
+},
+"n_var": 6,
+"secs": 4.428464889526367,
+"audio_samples": 50141692,
+"audio_len": 727787
+},
+{
+"src": "synth",
+"piece": "synth4-13",
+"cond": "design",
+"timbre": "piano",
+"n_obs": 271,
+"n_ref": 263,
+"errors": {
+"ok": 212,
+"split": 10,
+"merged": 7,
+"duration": 18,
+"spurious": 16,
+"octave": 8,
+"missing": 9
+},
+"n_var": 5,
+"secs": 5.281536817550659,
+"audio_samples": 81224193,
+"audio_len": 727902
+},
+{
+"src": "synth",
+"piece": "synth4-14",
+"cond": "design",
+"timbre": "choir",
+"n_obs": 258,
+"n_ref": 259,
+"errors": {
+"ok": 198,
+"duration": 23,
+"spurious": 9,
+"split": 13,
+"merged": 11,
+"octave": 4,
+"missing": 10
+},
+"n_var": 6,
+"secs": 4.547346115112305,
+"audio_samples": 67584779,
+"audio_len": 727787
+},
+{
+"src": "synth",
+"piece": "synth4-15",
+"cond": "clean",
+"timbre": "piano",
+"n_obs": 265,
+"n_ref": 265,
+"errors": {
+"ok": 265,
+"missing": 0
+},
+"n_var": 5,
+"secs": 4.311737298965454,
+"audio_samples": 43846106,
+"audio_len": 727787
+},
+{
+"src": "synth",
+"piece": "synth4-16",
+"cond": "clean",
+"timbre": "choir",
+"n_obs": 256,
+"n_ref": 256,
+"errors": {
+"ok": 256,
+"missing": 0
+},
+"n_var": 7,
+"secs": 4.017230987548828,
+"audio_samples": 43412131,
+"audio_len": 727856
+},
+{
+"src": "synth",
+"piece": "synth4-15",
+"cond": "design",
+"timbre": "piano",
+"n_obs": 267,
+"n_ref": 265,
+"errors": {
+"ok": 215,
+"merged": 8,
+"octave": 9,
+"duration": 14,
+"spurious": 13,
+"split": 8,
+"missing": 12
+},
+"n_var": 5,
+"secs": 5.280261993408203,
+"audio_samples": 76614414,
+"audio_len": 727787
+},
+{
+"src": "synth",
+"piece": "synth4-16",
+"cond": "design",
+"timbre": "choir",
+"n_obs": 251,
+"n_ref": 256,
+"errors": {
+"ok": 201,
+"spurious": 11,
+"merged": 8,
+"duration": 13,
+"octave": 8,
+"split": 10,
+"missing": 17
+},
+"n_var": 7,
+"secs": 4.128814697265625,
+"audio_samples": 52323570,
+"audio_len": 727856
+},
+{
+"src": "synth",
+"piece": "synth4-17",
+"cond": "clean",
+"timbre": "piano",
+"n_obs": 262,
+"n_ref": 262,
+"errors": {
+"ok": 262,
+"missing": 0
+},
+"n_var": 2,
+"secs": 4.166337490081787,
+"audio_samples": 42440177,
+"audio_len": 727879
+},
+{
+"src": "synth",
+"piece": "synth4-17",
+"cond": "design",
+"timbre": "piano",
+"n_obs": 270,
+"n_ref": 262,
+"errors": {
+"ok": 212,
+"spurious": 14,
+"octave": 6,
+"merged": 7,
+"duration": 21,
+"split": 10,
+"missing": 10
+},
+"n_var": 2,
+"secs": 4.936021089553833,
+"audio_samples": 71977475,
+"audio_len": 727879
+},
+{
+"src": "synth",
+"piece": "synth4-18",
+"cond": "clean",
+"timbre": "choir",
+"n_obs": 261,
+"n_ref": 261,
+"errors": {
+"ok": 261,
+"missing": 0
+},
+"n_var": 3,
+"secs": 4.486968517303467,
+"audio_samples": 47062880,
+"audio_len": 727856
+},
+{
+"src": "synth",
+"piece": "synth4-18",
+"cond": "design",
+"timbre": "choir",
+"n_obs": 255,
+"n_ref": 261,
+"errors": {
+"ok": 201,
+"duration": 13,
+"octave": 5,
+"merged": 13,
+"spurious": 11,
+"split": 12,
+"missing": 16
+},
+"n_var": 3,
+"secs": 4.432851791381836,
+"audio_samples": 55693658,
+"audio_len": 727856
+},
+{
+"src": "synth",
+"piece": "synth4-19",
+"cond": "clean",
+"timbre": "piano",
+"n_obs": 259,
+"n_ref": 259,
+"errors": {
+"ok": 259,
+"missing": 0
+},
+"n_var": 3,
+"secs": 4.127074241638184,
+"audio_samples": 40377917,
+"audio_len": 727925
+},
+{
+"src": "synth",
+"piece": "synth4-19",
+"cond": "design",
+"timbre": "piano",
+"n_obs": 264,
+"n_ref": 259,
+"errors": {
+"ok": 203,
+"spurious": 13,
+"duration": 25,
+"split": 11,
+"merged": 9,
+"octave": 3,
+"missing": 10
+},
+"n_var": 3,
+"secs": 4.664165019989014,
+"audio_samples": 64439222,
+"audio_len": 727925
+},
+{
+"src": "synth",
+"piece": "synth4-20",
+"cond": "clean",
+"timbre": "choir",
+"n_obs": 262,
+"n_ref": 262,
+"errors": {
+"ok": 262,
+"missing": 0
+},
+"n_var": 5,
+"secs": 4.39043116569519,
+"audio_samples": 49324962,
+"audio_len": 727925
+},
+{
+"src": "synth",
+"piece": "synth4-20",
+"cond": "design",
+"timbre": "choir",
+"n_obs": 255,
+"n_ref": 262,
+"errors": {
+"ok": 196,
+"duration": 22,
+"octave": 9,
+"split": 8,
+"spurious": 13,
+"merged": 7,
+"missing": 19
+},
+"n_var": 5,
+"secs": 4.690103530883789,
+"audio_samples": 68272043,
+"audio_len": 727925
+},
+{
+"src": "synth",
+"piece": "synth4-21",
+"cond": "clean",
+"timbre": "piano",
+"n_obs": 259,
+"n_ref": 259,
+"errors": {
+"ok": 259,
+"missing": 0
+},
+"n_var": 4,
+"secs": 3.870950222015381,
+"audio_samples": 39242754,
+"audio_len": 727787
+},
+{
+"src": "synth",
+"piece": "synth4-22",
+"cond": "clean",
+"timbre": "choir",
+"n_obs": 264,
+"n_ref": 264,
+"errors": {
+"ok": 264,
+"missing": 0
+},
+"n_var": 6,
+"secs": 4.388793468475342,
+"audio_samples": 51742074,
+"audio_len": 727925
+},
+{
+"src": "synth",
+"piece": "synth4-21",
+"cond": "design",
+"timbre": "piano",
+"n_obs": 256,
+"n_ref": 259,
+"errors": {
+"ok": 210,
+"split": 4,
+"merged": 7,
+"spurious": 13,
+"duration": 14,
+"octave": 8,
+"missing": 12
+},
+"n_var": 4,
+"secs": 4.81444787979126,
+"audio_samples": 66554031,
+"audio_len": 727787
+},
+{
+"src": "synth",
+"piece": "synth4-22",
+"cond": "design",
+"timbre": "choir",
+"n_obs": 269,
+"n_ref": 264,
+"errors": {
+"ok": 203,
+"merged": 8,
+"spurious": 16,
+"octave": 7,
+"split": 13,
+"duration": 22,
+"missing": 14
+},
+"n_var": 6,
+"secs": 4.705035448074341,
+"audio_samples": 69683801,
+"audio_len": 727925
+},
+{
+"src": "synth",
+"piece": "synth4-23",
+"cond": "clean",
+"timbre": "piano",
+"n_obs": 260,
+"n_ref": 260,
+"errors": {
+"ok": 260,
+"missing": 0
+},
+"n_var": 8,
+"secs": 4.1828625202178955,
+"audio_samples": 46290619,
+"audio_len": 727787
+},
+{
+"src": "synth",
+"piece": "synth4-24",
+"cond": "clean",
+"timbre": "choir",
+"n_obs": 263,
+"n_ref": 263,
+"errors": {
+"ok": 263,
+"missing": 0
+},
+"n_var": 5,
+"secs": 4.006190538406372,
+"audio_samples": 34870194,
+"audio_len": 727810
+},
+{
+"src": "synth",
+"piece": "synth4-23",
+"cond": "design",
+"timbre": "piano",
+"n_obs": 265,
+"n_ref": 260,
+"errors": {
+"ok": 204,
+"octave": 7,
+"duration": 19,
+"split": 12,
+"spurious": 13,
+"merged": 10,
+"missing": 9
+},
+"n_var": 8,
+"secs": 4.515918254852295,
+"audio_samples": 66127936,
+"audio_len": 727787
+},
+{
+"src": "synth",
+"piece": "synth4-25",
+"cond": "clean",
+"timbre": "piano",
+"n_obs": 259,
+"n_ref": 259,
+"errors": {
+"ok": 259,
+"missing": 0
+},
+"n_var": 3,
+"secs": 4.070464134216309,
+"audio_samples": 43752766,
+"audio_len": 727948
+},
+{
+"src": "synth",
+"piece": "synth4-24",
+"cond": "design",
+"timbre": "choir",
+"n_obs": 265,
+"n_ref": 263,
+"errors": {
+"ok": 211,
+"octave": 6,
+"spurious": 16,
+"merged": 5,
+"duration": 20,
+"split": 7,
+"missing": 15
+},
+"n_var": 5,
+"secs": 4.992961168289185,
+"audio_samples": 65601237,
+"audio_len": 727810
+},
+{
+"src": "synth",
+"piece": "synth4-26",
+"cond": "clean",
+"timbre": "choir",
+"n_obs": 261,
+"n_ref": 261,
+"errors": {
+"ok": 261,
+"missing": 0
+},
+"n_var": 7,
+"secs": 4.433599233627319,
+"audio_samples": 46521499,
+"audio_len": 727925
+},
+{
+"src": "synth",
+"piece": "synth4-25",
+"cond": "design",
+"timbre": "piano",
+"n_obs": 252,
+"n_ref": 259,
+"errors": {
+"ok": 191,
+"merged": 9,
+"duration": 23,
+"split": 13,
+"spurious": 10,
+"octave": 6,
+"missing": 21
+},
+"n_var": 3,
+"secs": 4.688828706741333,
+"audio_samples": 64746383,
+"audio_len": 727948
+},
+{
+"src": "synth",
+"piece": "synth4-26",
+"cond": "design",
+"timbre": "choir",
+"n_obs": 262,
+"n_ref": 261,
+"errors": {
+"ok": 198,
+"duration": 22,
+"merged": 11,
+"spurious": 16,
+"split": 12,
+"octave": 3,
+"missing": 16
+},
+"n_var": 7,
+"secs": 4.525460720062256,
+"audio_samples": 68148285,
+"audio_len": 727925
+},
+{
+"src": "synth",
+"piece": "synth4-27",
+"cond": "clean",
+"timbre": "piano",
+"n_obs": 258,
+"n_ref": 258,
+"errors": {
+"ok": 258,
+"missing": 0
+},
+"n_var": 3,
+"secs": 4.097445249557495,
+"audio_samples": 42573560,
+"audio_len": 727741
+},
+{
+"src": "synth",
+"piece": "synth4-28",
+"cond": "clean",
+"timbre": "choir",
+"n_obs": 256,
+"n_ref": 256,
+"errors": {
+"ok": 256,
+"missing": 0
+},
+"n_var": 8,
+"secs": 4.263608455657959,
+"audio_samples": 44439459,
+"audio_len": 727902
+},
+{
+"src": "synth",
+"piece": "synth4-27",
+"cond": "design",
+"timbre": "piano",
+"n_obs": 257,
+"n_ref": 258,
+"errors": {
+"ok": 209,
+"merged": 11,
+"split": 10,
+"spurious": 9,
+"duration": 11,
+"octave": 7,
+"missing": 8
+},
+"n_var": 3,
+"secs": 4.646823883056641,
+"audio_samples": 66886370,
+"audio_len": 727741
+},
+{
+"src": "synth",
+"piece": "synth4-28",
+"cond": "design",
+"timbre": "choir",
+"n_obs": 257,
+"n_ref": 256,
+"errors": {
+"ok": 211,
+"split": 5,
+"merged": 6,
+"spurious": 15,
+"octave": 14,
+"duration": 6,
+"missing": 10
+},
+"n_var": 8,
+"secs": 4.353759050369263,
+"audio_samples": 59079037,
+"audio_len": 727902
+},
+{
+"src": "synth",
+"piece": "synth4-29",
+"cond": "clean",
+"timbre": "piano",
+"n_obs": 259,
+"n_ref": 259,
+"errors": {
+"ok": 259,
+"missing": 0
+},
+"n_var": 3,
+"secs": 4.008808135986328,
+"audio_samples": 36701978,
+"audio_len": 727695
+},
+{
+"src": "bp",
+"piece": "bach/bwv344.mxl",
+"cond": "basicpitch",
+"timbre": "piano",
+"n_obs": 239,
+"n_ref": 157,
+"errors": {
+"ok": 137,
+"duration": 15,
+"spurious": 67,
+"split": 16,
+"merged": 1,
+"octave": 3,
+"missing": 1
+},
+"n_var": 0,
+"secs": 1.7960011959075928,
+"audio_samples": 14464178,
+"audio_len": 551250
+},
+{
+"src": "bp",
+"piece": "bach/bwv344.mxl",
+"cond": "basicpitch",
+"timbre": "choir",
+"n_obs": 181,
+"n_ref": 157,
+"errors": {
+"ok": 146,
+"duration": 9,
+"spurious": 16,
+"split": 10,
+"missing": 2
+},
+"n_var": 0,
+"secs": 0.8989076614379883,
+"audio_samples": 9952605,
+"audio_len": 551250
+},
+{
+"src": "synth",
+"piece": "synth4-29",
+"cond": "design",
+"timbre": "piano",
+"n_obs": 256,
+"n_ref": 259,
+"errors": {
+"ok": 195,
+"octave": 9,
+"split": 9,
+"duration": 18,
+"merged": 12,
+"spurious": 13,
+"missing": 11
+},
+"n_var": 3,
+"secs": 4.366222381591797,
+"audio_samples": 59714687,
+"audio_len": 727695
+},
+{
+"src": "synth",
+"piece": "synth4-30",
+"cond": "clean",
+"timbre": "choir",
+"n_obs": 260,
+"n_ref": 260,
+"errors": {
+"ok": 260,
+"missing": 0
+},
+"n_var": 5,
+"secs": 4.2356579303741455,
+"audio_samples": 40021765,
+"audio_len": 727925
+},
+{
+"src": "bp",
+"piece": "bach/bwv112.5.mxl",
+"cond": "basicpitch",
+"timbre": "piano",
+"n_obs": 356,
+"n_ref": 243,
+"errors": {
+"ok": 232,
+"spurious": 100,
+"split": 14,
+"duration": 8,
+"octave": 2,
+"missing": 1
+},
+"n_var": 0,
+"secs": 1.5792534351348877,
+"audio_samples": 17255262,
+"audio_len": 551250
+},
+{
+"src": "synth",
+"piece": "synth4-30",
+"cond": "design",
+"timbre": "choir",
+"n_obs": 262,
+"n_ref": 260,
+"errors": {
+"ok": 202,
+"merged": 9,
+"octave": 9,
+"spurious": 14,
+"duration": 20,
+"split": 8,
+"missing": 11
+},
+"n_var": 5,
+"secs": 4.6275200843811035,
+"audio_samples": 59530833,
+"audio_len": 727925
+},
+{
+"src": "bp",
+"piece": "bach/bwv177.4.mxl",
+"cond": "basicpitch",
+"timbre": "piano",
+"n_obs": 299,
+"n_ref": 204,
+"errors": {
+"ok": 182,
+"spurious": 83,
+"duration": 18,
+"split": 14,
+"octave": 2,
+"missing": 2
+},
+"n_var": 0,
+"secs": 0.8097107410430908,
+"audio_samples": 9668477,
+"audio_len": 463050
+},
+{
+"src": "bp",
+"piece": "bach/bwv112.5.mxl",
+"cond": "basicpitch",
+"timbre": "choir",
+"n_obs": 284,
+"n_ref": 243,
+"errors": {
+"ok": 231,
+"split": 14,
+"spurious": 31,
+"duration": 8,
+"missing": 4
+},
+"n_var": 0,
+"secs": 1.2632369995117188,
+"audio_samples": 14496126,
+"audio_len": 551250
+},
+{
+"src": "bp",
+"piece": "bach/bwv177.4.mxl",
+"cond": "basicpitch",
+"timbre": "choir",
+"n_obs": 229,
+"n_ref": 204,
+"errors": {
+"ok": 186,
+"spurious": 18,
+"duration": 14,
+"split": 11,
+"missing": 4
+},
+"n_var": 0,
+"secs": 1.0897765159606934,
+"audio_samples": 12739839,
+"audio_len": 463050
+},
+{
+"src": "bp",
+"piece": "bach/bwv385.mxl",
+"cond": "basicpitch",
+"timbre": "piano",
+"n_obs": 280,
+"n_ref": 202,
+"errors": {
+"ok": 189,
+"spurious": 71,
+"duration": 10,
+"split": 8,
+"octave": 2,
+"missing": 1
+},
+"n_var": 0,
+"secs": 0.8868227005004883,
+"audio_samples": 10261885,
+"audio_len": 551250
+},
+{
+"src": "bp",
+"piece": "bach/bwv385.mxl",
+"cond": "basicpitch",
+"timbre": "choir",
+"n_obs": 225,
+"n_ref": 202,
+"errors": {
+"ok": 184,
+"duration": 12,
+"split": 11,
+"spurious": 14,
+"merged": 2,
+"octave": 2,
+"missing": 1
+},
+"n_var": 0,
+"secs": 0.8311965465545654,
+"audio_samples": 9385812,
+"audio_len": 551250
+},
+{
+"src": "bp",
+"piece": "bach/bwv398.mxl",
+"cond": "basicpitch",
+"timbre": "piano",
+"n_obs": 290,
+"n_ref": 199,
+"errors": {
+"ok": 184,
+"spurious": 81,
+"duration": 10,
+"octave": 4,
+"split": 11,
+"missing": 1
+},
+"n_var": 0,
+"secs": 1.8723671436309814,
+"audio_samples": 20501160,
+"audio_len": 540225
+},
+{
+"src": "bp",
+"piece": "bach/bwv85.6.mxl",
+"cond": "basicpitch",
+"timbre": "piano",
+"n_obs": 341,
+"n_ref": 245,
+"errors": {
+"ok": 226,
+"spurious": 89,
+"split": 11,
+"duration": 14,
+"octave": 1,
+"missing": 4
+},
+"n_var": 0,
+"secs": 0.9660708904266357,
+"audio_samples": 13042476,
+"audio_len": 551250
+},
+{
+"src": "bp",
+"piece": "bach/bwv398.mxl",
+"cond": "basicpitch",
+"timbre": "choir",
+"n_obs": 227,
+"n_ref": 199,
+"errors": {
+"ok": 190,
+"spurious": 25,
+"duration": 4,
+"octave": 1,
+"split": 7,
+"missing": 4
+},
+"n_var": 0,
+"secs": 2.1691887378692627,
+"audio_samples": 28526527,
+"audio_len": 540225
+},
+{
+"src": "bp",
+"piece": "bach/bwv85.6.mxl",
+"cond": "basicpitch",
+"timbre": "choir",
+"n_obs": 275,
+"n_ref": 245,
+"errors": {
+"ok": 216,
+"spurious": 19,
+"duration": 23,
+"split": 16,
+"octave": 1,
+"missing": 5
+},
+"n_var": 0,
+"secs": 1.511101484298706,
+"audio_samples": 13128601,
+"audio_len": 551250
+},
+{
+"src": "bp",
+"piece": "bach/bwv300.mxl",
+"cond": "basicpitch",
+"timbre": "piano",
+"n_obs": 258,
+"n_ref": 173,
+"errors": {
+"ok": 162,
+"spurious": 78,
+"duration": 10,
+"split": 7,
+"octave": 1,
+"missing": 0
+},
+"n_var": 0,
+"secs": 1.3688483238220215,
+"audio_samples": 17312389,
+"audio_len": 540225
+},
+{
+"src": "bp",
+"piece": "bach/bwv299.mxl",
+"cond": "basicpitch",
+"timbre": "piano",
+"n_obs": 333,
+"n_ref": 209,
+"errors": {
+"ok": 191,
+"octave": 4,
+"spurious": 106,
+"duration": 13,
+"split": 19,
+"missing": 1
+},
+"n_var": 0,
+"secs": 0.9979183673858643,
+"audio_samples": 12123625,
+"audio_len": 551250
+},
+{
+"src": "bp",
+"piece": "bach/bwv300.mxl",
+"cond": "basicpitch",
+"timbre": "choir",
+"n_obs": 208,
+"n_ref": 173,
+"errors": {
+"ok": 159,
+"spurious": 27,
+"duration": 11,
+"split": 9,
+"octave": 2,
+"missing": 1
+},
+"n_var": 0,
+"secs": 1.0254483222961426,
+"audio_samples": 13444610,
+"audio_len": 540225
+},
+{
+"src": "bp",
+"piece": "bach/bwv60.5.mxl",
+"cond": "basicpitch",
+"timbre": "choir",
+"n_obs": 190,
+"n_ref": 172,
+"errors": {
+"ok": 153,
+"spurious": 19,
+"duration": 10,
+"split": 7,
+"merged": 1,
+"missing": 7
+},
+"n_var": 0,
+"secs": 0.9333081245422363,
+"audio_samples": 10746346,
+"audio_len": 551250
+},
+{
+"src": "bp",
+"piece": "bach/bwv60.5.mxl",
+"cond": "basicpitch",
+"timbre": "piano",
+"n_obs": 243,
+"n_ref": 172,
+"errors": {
+"ok": 157,
+"spurious": 71,
+"split": 4,
+"duration": 8,
+"octave": 3,
+"missing": 4
+},
+"n_var": 0,
+"secs": 1.0342278480529785,
+"audio_samples": 13333240,
+"audio_len": 551250
+},
+{
+"src": "bp",
+"piece": "bach/bwv368.mxl",
+"cond": "basicpitch",
+"timbre": "piano",
+"n_obs": 251,
+"n_ref": 151,
+"errors": {
+"ok": 136,
+"spurious": 84,
+"split": 16,
+"duration": 11,
+"octave": 4,
+"missing": 0
+},
+"n_var": 0,
+"secs": 0.9829800128936768,
+"audio_samples": 12110900,
+"audio_len": 551250
+},
+{
+"src": "bp",
+"piece": "bach/bwv299.mxl",
+"cond": "basicpitch",
+"timbre": "choir",
+"n_obs": 249,
+"n_ref": 209,
+"errors": {
+"ok": 187,
+"spurious": 22,
+"duration": 15,
+"split": 23,
+"merged": 2,
+"missing": 3
+},
+"n_var": 0,
+"secs": 1.1721587181091309,
+"audio_samples": 10663562,
+"audio_len": 551250
+},
+{
+"src": "bp",
+"piece": "bach/bwv368.mxl",
+"cond": "basicpitch",
+"timbre": "choir",
+"n_obs": 176,
+"n_ref": 151,
+"errors": {
+"ok": 139,
+"split": 9,
+"spurious": 19,
+"duration": 8,
+"octave": 1,
+"missing": 3
+},
+"n_var": 0,
+"secs": 1.1458427906036377,
+"audio_samples": 13069707,
+"audio_len": 551250
+},
+{
+"src": "bp",
+"piece": "bach/bwv366.mxl",
+"cond": "basicpitch",
+"timbre": "piano",
+"n_obs": 303,
+"n_ref": 176,
+"errors": {
+"ok": 153,
+"duration": 21,
+"spurious": 101,
+"split": 26,
+"octave": 2,
+"missing": 0
+},
+"n_var": 0,
+"secs": 1.0770182609558105,
+"audio_samples": 15202453,
+"audio_len": 551250
+},
+{
+"src": "bp",
+"piece": "bach/bwv389.mxl",
+"cond": "basicpitch",
+"timbre": "piano",
+"n_obs": 344,
+"n_ref": 238,
+"errors": {
+"ok": 225,
+"spurious": 95,
+"duration": 11,
+"split": 11,
+"octave": 2,
+"missing": 0
+},
+"n_var": 0,
+"secs": 1.2733221054077148,
+"audio_samples": 15869411,
+"audio_len": 551250
+},
+{
+"src": "bp",
+"piece": "palestrina/Agnus_I_11.krn",
+"cond": "basicpitch",
+"timbre": "piano",
+"n_obs": 77,
+"n_ref": 39,
+"errors": {
+"ok": 32,
+"spurious": 35,
+"duration": 6,
+"split": 4,
+"missing": 1
+},
+"n_var": 0,
+"secs": 0.25324177742004395,
+"audio_samples": 2805692,
+"audio_len": 551250
+},
+{
+"src": "bp",
+"piece": "palestrina/Agnus_I_11.krn",
+"cond": "basicpitch",
+"timbre": "choir",
+"n_obs": 50,
+"n_ref": 39,
+"errors": {
+"ok": 35,
+"spurious": 10,
+"duration": 3,
+"split": 2,
+"missing": 1
+},
+"n_var": 0,
+"secs": 0.18786358833312988,
+"audio_samples": 1544973,
+"audio_len": 551250
+},
+{
+"src": "bp",
+"piece": "bach/bwv389.mxl",
+"cond": "basicpitch",
+"timbre": "choir",
+"n_obs": 265,
+"n_ref": 238,
+"errors": {
+"ok": 226,
+"spurious": 17,
+"duration": 8,
+"split": 13,
+"merged": 1,
+"missing": 2
+},
+"n_var": 0,
+"secs": 1.455784797668457,
+"audio_samples": 19069919,
+"audio_len": 551250
+},
+{
+"src": "bp",
+"piece": "palestrina/Benedictus_41_a.krn",
+"cond": "basicpitch",
+"timbre": "choir",
+"n_obs": 35,
+"n_ref": 29,
+"errors": {
+"ok": 26,
+"duration": 3,
+"split": 4,
+"spurious": 2,
+"missing": 0
+},
+"n_var": 0,
+"secs": 0.128279447555542,
+"audio_samples": 1090651,
+"audio_len": 551250
+},
+{
+"src": "bp",
+"piece": "palestrina/Benedictus_41_a.krn",
+"cond": "basicpitch",
+"timbre": "piano",
+"n_obs": 73,
+"n_ref": 29,
+"errors": {
+"ok": 28,
+"spurious": 41,
+"duration": 1,
+"split": 3,
+"missing": 0
+},
+"n_var": 0,
+"secs": 0.24549293518066406,
+"audio_samples": 3305676,
+"audio_len": 551250
+},
+{
+"src": "bp",
+"piece": "palestrina/Gloria_17_g.krn",
+"cond": "basicpitch",
+"timbre": "piano",
+"n_obs": 90,
+"n_ref": 53,
+"errors": {
+"ok": 40,
+"spurious": 28,
+"duration": 11,
+"split": 9,
+"octave": 2,
+"missing": 0
+},
+"n_var": 0,
+"secs": 0.39137768745422363,
+"audio_samples": 4140357,
+"audio_len": 551250
+},
+{
+"src": "bp",
+"piece": "palestrina/Gloria_17_g.krn",
+"cond": "basicpitch",
+"timbre": "choir",
+"n_obs": 58,
+"n_ref": 53,
+"errors": {
+"ok": 47,
+"spurious": 5,
+"duration": 4,
+"split": 2,
+"missing": 2
+},
+"n_var": 0,
+"secs": 0.3253631591796875,
+"audio_samples": 3966029,
+"audio_len": 551250
+},
+{
+"src": "bp",
+"piece": "palestrina/Sanctus_06_a.krn",
+"cond": "basicpitch",
+"timbre": "piano",
+"n_obs": 103,
+"n_ref": 56,
+"errors": {
+"ok": 49,
+"duration": 6,
+"spurious": 43,
+"split": 5,
+"missing": 1
+},
+"n_var": 0,
+"secs": 0.5255274772644043,
+"audio_samples": 6112043,
+"audio_len": 551250
+},
+{
+"src": "bp",
+"piece": "palestrina/Sanctus_06_a.krn",
+"cond": "basicpitch",
+"timbre": "choir",
+"n_obs": 64,
+"n_ref": 56,
+"errors": {
+"ok": 53,
+"split": 4,
+"spurious": 6,
+"duration": 1,
+"missing": 2
+},
+"n_var": 0,
+"secs": 0.37162017822265625,
+"audio_samples": 4618991,
+"audio_len": 551250
+},
+{
+"src": "bp",
+"piece": "bach/bwv366.mxl",
+"cond": "basicpitch",
+"timbre": "choir",
+"n_obs": 210,
+"n_ref": 176,
+"errors": {
+"ok": 163,
+"duration": 10,
+"split": 16,
+"spurious": 21,
+"missing": 3
+},
+"n_var": 0,
+"secs": 1.2110276222229004,
+"audio_samples": 14858091,
+"audio_len": 551250
+},
+{
+"src": "bp",
+"piece": "palestrina/Credo_35_a.krn",
+"cond": "basicpitch",
+"timbre": "piano",
+"n_obs": 115,
+"n_ref": 68,
+"errors": {
+"ok": 59,
+"spurious": 38,
+"duration": 8,
+"split": 8,
+"octave": 2,
+"missing": 0
+},
+"n_var": 0,
+"secs": 0.473466157913208,
+"audio_samples": 5767295,
+"audio_len": 551250
+},
+{
+"src": "bp",
+"piece": "palestrina/Credo_35_a.krn",
+"cond": "basicpitch",
+"timbre": "choir",
+"n_obs": 82,
+"n_ref": 68,
+"errors": {
+"ok": 61,
+"spurious": 8,
+"split": 6,
+"duration": 6,
+"octave": 1,
+"missing": 0
+},
+"n_var": 0,
+"secs": 0.4503328800201416,
+"audio_samples": 5173434,
+"audio_len": 551250
+},
+{
+"src": "bp",
+"piece": "monteverdi/madrigal.4.19.mxl",
+"cond": "basicpitch",
+"timbre": "piano",
+"n_obs": 156,
+"n_ref": 82,
+"errors": {
+"ok": 65,
+"spurious": 56,
+"duration": 16,
+"split": 19,
+"missing": 1
+},
+"n_var": 0,
+"secs": 0.4137299060821533,
+"audio_samples": 5068672,
+"audio_len": 551250
+},
+{
+"src": "bp",
+"piece": "palestrina/Credo_07_c.krn",
+"cond": "basicpitch",
+"timbre": "piano",
+"n_obs": 127,
+"n_ref": 96,
+"errors": {
+"ok": 94,
+"spurious": 30,
+"duration": 2,
+"split": 1,
+"missing": 0
+},
+"n_var": 0,
+"secs": 0.5408611297607422,
+"audio_samples": 4945216,
+"audio_len": 551250
+},
+{
+"src": "bp",
+"piece": "palestrina/Credo_07_c.krn",
+"cond": "basicpitch",
+"timbre": "choir",
+"n_obs": 116,
+"n_ref": 96,
+"errors": {
+"ok": 92,
+"spurious": 15,
+"split": 6,
+"merged": 1,
+"duration": 2,
+"missing": 0
+},
+"n_var": 0,
+"secs": 0.5054616928100586,
+"audio_samples": 3826030,
+"audio_len": 551250
+},
+{
+"src": "bp",
+"piece": "monteverdi/madrigal.4.20.mxl",
+"cond": "basicpitch",
+"timbre": "choir",
+"n_obs": 50,
+"n_ref": 49,
+"errors": {
+"ok": 48,
+"duration": 1,
+"split": 1,
+"missing": 0
+},
+"n_var": 0,
+"secs": 0.15715742111206055,
+"audio_samples": 1201806,
+"audio_len": 551250
+},
+{
+"src": "bp",
+"piece": "monteverdi/madrigal.4.20.mxl",
+"cond": "basicpitch",
+"timbre": "piano",
+"n_obs": 94,
+"n_ref": 49,
+"errors": {
+"ok": 42,
+"spurious": 35,
+"duration": 7,
+"split": 10,
+"missing": 0
+},
+"n_var": 0,
+"secs": 0.1863391399383545,
+"audio_samples": 2213830,
+"audio_len": 551250
+},
+{
+"src": "bp",
+"piece": "monteverdi/madrigal.4.19.mxl",
+"cond": "basicpitch",
+"timbre": "choir",
+"n_obs": 109,
+"n_ref": 82,
+"errors": {
+"ok": 68,
+"spurious": 17,
+"merged": 1,
+"duration": 11,
+"split": 12,
+"missing": 1
+},
+"n_var": 0,
+"secs": 0.38074755668640137,
+"audio_samples": 3589381,
+"audio_len": 551250
+},
+{
+"src": "bp",
+"piece": "monteverdi/madrigal.3.4.mxl",
+"cond": "basicpitch",
+"timbre": "choir",
+"n_obs": 98,
+"n_ref": 92,
+"errors": {
+"ok": 80,
+"duration": 6,
+"spurious": 7,
+"split": 3,
+"merged": 2,
+"missing": 2
+},
+"n_var": 0,
+"secs": 0.4528932571411133,
+"audio_samples": 5398624,
+"audio_len": 551250
+},
+{
+"src": "bp",
+"piece": "monteverdi/madrigal.3.4.mxl",
+"cond": "basicpitch",
+"timbre": "piano",
+"n_obs": 149,
+"n_ref": 92,
+"errors": {
+"ok": 80,
+"spurious": 55,
+"duration": 8,
+"split": 5,
+"merged": 1,
+"missing": 2
+},
+"n_var": 0,
+"secs": 0.5950531959533691,
+"audio_samples": 6734546,
+"audio_len": 551250
+},
+{
+"src": "bp",
+"piece": "monteverdi/madrigal.4.11.mxl",
+"cond": "basicpitch",
+"timbre": "choir",
+"n_obs": 209,
+"n_ref": 185,
+"errors": {
+"duration": 22,
+"ok": 154,
+"split": 25,
+"spurious": 7,
+"merged": 1,
+"missing": 7
+},
+"n_var": 0,
+"secs": 2.3505730628967285,
+"audio_samples": 25909000,
+"audio_len": 551250
+},
+{
+"src": "bp",
+"piece": "monteverdi/madrigal.4.11.mxl",
+"cond": "basicpitch",
+"timbre": "piano",
+"n_obs": 280,
+"n_ref": 185,
+"errors": {
+"duration": 18,
+"split": 22,
+"ok": 159,
+"spurious": 77,
+"octave": 4,
+"missing": 4
+},
+"n_var": 0,
+"secs": 2.917548656463623,
+"audio_samples": 37399363,
+"audio_len": 551250
+},
+{
+"src": "bp",
+"piece": "bachBWV889Fg",
+"cond": "basicpitch",
+"timbre": "choir",
+"n_obs": 598,
+"n_ref": 733,
+"errors": {
+"ok": 326,
+"duration": 104,
+"spurious": 70,
+"split": 39,
+"merged": 39,
+"octave": 20,
+"missing": 206
+},
+"n_var": 0,
+"secs": 4.218248605728149,
+"audio_samples": 39769498,
+"audio_len": 1245825
+},
+{
+"src": "bp",
+"piece": "bachBWV889Fg",
+"cond": "basicpitch",
+"timbre": "piano",
+"n_obs": 801,
+"n_ref": 733,
+"errors": {
+"ok": 334,
+"spurious": 245,
+"split": 27,
+"duration": 121,
+"merged": 43,
+"octave": 31,
+"missing": 161
+},
+"n_var": 0,
+"secs": 5.130248069763184,
+"audio_samples": 49118779,
+"audio_len": 1245825
+},
+{
+"src": "bp",
+"piece": "beethovenOp2No1Mvt3",
+"cond": "basicpitch",
+"timbre": "choir",
+"n_obs": 1756,
+"n_ref": 1542,
+"errors": {
+"ok": 1443,
+"split": 88,
+"spurious": 139,
+"duration": 81,
+"merged": 5,
+"missing": 8
+},
+"n_var": 0,
+"secs": 87.75841093063354,
+"audio_samples": 199152035,
+"audio_len": 6162975
+},
+{
+"src": "bp",
+"piece": "gibbonsSilverSwan1612",
+"cond": "basicpitch",
+"timbre": "piano",
+"n_obs": 551,
+"n_ref": 347,
+"errors": {
+"ok": 287,
+"spurious": 150,
+"octave": 7,
+"duration": 46,
+"split": 61,
+"missing": 7
+},
+"n_var": 0,
+"secs": 4.602187395095825,
+"audio_samples": 39753644,
+"audio_len": 937125
+},
+{
+"src": "bp",
+"piece": "gibbonsSilverSwan1612",
+"cond": "basicpitch",
+"timbre": "choir",
+"n_obs": 414,
+"n_ref": 347,
+"errors": {
+"ok": 274,
+"spurious": 41,
+"duration": 41,
+"split": 49,
+"merged": 8,
+"octave": 1,
+"missing": 15
+},
+"n_var": 0,
+"secs": 4.478877544403076,
+"audio_samples": 41052818,
+"audio_len": 937125
+},
+{
+"src": "bp",
+"piece": "beethovenOp2No1Mvt3",
+"cond": "basicpitch",
+"timbre": "piano",
+"n_obs": 2371,
+"n_ref": 1542,
+"errors": {
+"ok": 1501,
+"spurious": 797,
+"duration": 33,
+"split": 36,
+"merged": 2,
+"octave": 2,
+"missing": 2
+},
+"n_var": 0,
+"secs": 146.08834648132324,
+"audio_samples": 303842582,
+"audio_len": 6162975
+},
+{
+"src": "bp",
+"piece": "chopinOp24No4",
+"cond": "basicpitch",
+"timbre": "choir",
+"n_obs": 2476,
+"n_ref": 2079,
+"errors": {
+"duration": 286,
+"split": 262,
+"ok": 1700,
+"merged": 18,
+"octave": 7,
+"spurious": 203,
+"missing": 50
+},
+"n_var": 0,
+"secs": 171.96157932281494,
+"audio_samples": 369104410,
+"audio_len": 6185025
+},
+{
+"src": "bp",
+"piece": "chopinOp24No4",
+"cond": "basicpitch",
+"timbre": "piano",
+"n_obs": 3136,
+"n_ref": 2079,
+"errors": {
+"duration": 186,
+"split": 158,
+"ok": 1840,
+"spurious": 933,
+"octave": 18,
+"merged": 1,
+"missing": 33
+},
+"n_var": 0,
+"secs": 226.38227128982544,
+"audio_samples": 440757847,
+"audio_len": 6185025
+},
+{
+"src": "bp",
+"piece": "mozartK282Mvt2",
+"cond": "basicpitch",
+"timbre": "choir",
+"n_obs": 2031,
+"n_ref": 1744,
+"errors": {
+"ok": 1297,
+"duration": 318,
+"spurious": 202,
+"split": 188,
+"merged": 21,
+"octave": 5,
+"missing": 82
+},
+"n_var": 0,
+"secs": 113.70404148101807,
+"audio_samples": 179611235,
+"audio_len": 5843250
+},
+{
+"src": "bp",
+"piece": "mozartK282Mvt2",
+"cond": "basicpitch",
+"timbre": "piano",
+"n_obs": 2652,
+"n_ref": 1744,
+"errors": {
+"ok": 1411,
+"duration": 250,
+"spurious": 863,
+"split": 118,
+"octave": 6,
+"merged": 4,
+"missing": 69
+},
+"n_var": 0,
+"secs": 179.72174525260925,
+"audio_samples": 227729472,
+"audio_len": 5843250
+}
+]

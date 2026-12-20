@@ -1,0 +1,5 @@
+numpy==2.5.3
+scipy==1.18.1
+matplotlib==3.11.2   # figures only
+music21==10.5.2      # prepare_heldout.py only
+# Basic Pitch transcription: ../v2/requirements-expC.txt (separate Python 3.11 environment)

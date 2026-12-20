@@ -1,0 +1,331 @@
+{
+ "A_bp_ghost_delete_correct": [
+  {
+   "kind": "delete",
+   "source": "B7-ghost",
+   "target": "D#7 at bar 21, beat 2.02 (174 ms)",
+   "truth": "spurious",
+   "score": 1.0,
+   "evidence": {
+    "support": 0.0,
+    "related": 0.0,
+    "match": 0.0,
+    "pc_w": 0.1,
+    "overtone": 1.0,
+    "dup": 0.0,
+    "a_sal": 4.16,
+    "a_own": 2.99,
+    "a_fund": 1.9,
+    "a_alt": -2.99
+   },
+   "correct": true,
+   "on_variation": false,
+   "threshold": 0.379
+  },
+  {
+   "kind": "delete",
+   "source": "B7-ghost",
+   "target": "B6 at bar 15, beat 4.01 (139 ms)",
+   "truth": "spurious",
+   "score": 1.0,
+   "evidence": {
+    "support": 0.0,
+    "related": 0.0,
+    "match": 0.0,
+    "pc_w": 0.45,
+    "overtone": 1.0,
+    "dup": 0.0,
+    "a_sal": 4.06,
+    "a_own": 2.88,
+    "a_fund": 0.82,
+    "a_alt": -2.88
+   },
+   "correct": true,
+   "on_variation": false,
+   "threshold": 0.379
+  },
+  {
+   "kind": "delete",
+   "source": "B7-ghost",
+   "target": "E7 at bar 8, beat 1.02 (232 ms)",
+   "truth": "spurious",
+   "score": 1.0,
+   "evidence": {
+    "support": 0.0,
+    "related": 0.0,
+    "match": 0.0,
+    "pc_w": 0.47,
+    "overtone": 1.0,
+    "dup": 0.0,
+    "a_sal": 2.95,
+    "a_own": 2.95,
+    "a_fund": 2.31,
+    "a_alt": -2.95
+   },
+   "correct": true,
+   "on_variation": false,
+   "threshold": 0.379
+  }
+ ],
+ "B_synth_octave_correct": [
+  {
+   "kind": "octave",
+   "source": "P-consensus",
+   "target": "C3 at bar 6, beat 2.73 (259 ms)",
+   "truth": "octave",
+   "reference": "C4 at bar 6, beat 2.75",
+   "proposed_pitch": "C4",
+   "score": 1.0,
+   "evidence": {
+    "support": 1.0,
+    "related": 1.0,
+    "match": 0.61,
+    "pc_w": 0.25,
+    "overtone": 0.0,
+    "dup": 0.0,
+    "a_sal": 11.36,
+    "a_own": 7.54,
+    "a_fund": 0.68,
+    "a_alt": 6.71
+   },
+   "correct": true,
+   "on_variation": false,
+   "threshold": 0.916
+  },
+  {
+   "kind": "octave",
+   "source": "P-consensus",
+   "target": "B2 at bar 5, beat 4.29 (211 ms)",
+   "truth": "octave",
+   "reference": "B3 at bar 5, beat 4.29",
+   "proposed_pitch": "B3",
+   "score": 0.998,
+   "evidence": {
+    "support": 1.0,
+    "related": 1.0,
+    "match": 0.62,
+    "pc_w": 0.14,
+    "overtone": 0.0,
+    "dup": 0.0,
+    "a_sal": 11.1,
+    "a_own": 7.15,
+    "a_fund": 0.67,
+    "a_alt": 5.71
+   },
+   "correct": true,
+   "on_variation": false,
+   "threshold": 0.916
+  },
+  {
+   "kind": "octave",
+   "source": "P-consensus",
+   "target": "E2 at bar 1, beat 2.05 (245 ms)",
+   "truth": "octave",
+   "reference": "E3 at bar 1, beat 2.08",
+   "proposed_pitch": "E3",
+   "score": 0.995,
+   "evidence": {
+    "support": 1.0,
+    "related": 1.0,
+    "match": 0.57,
+    "pc_w": 0.12,
+    "overtone": 0.0,
+    "dup": 0.0,
+    "a_sal": 11.04,
+    "a_own": 7.05,
+    "a_fund": 0.65,
+    "a_alt": 5.22
+   },
+   "correct": true,
+   "on_variation": false,
+   "threshold": 0.916
+  }
+ ],
+ "C_confirmed_wrong_on_variation": [
+  {
+   "kind": "duration",
+   "source": "P-confirmed",
+   "target": "A5 at bar 15, beat 2.36 (97 ms)",
+   "truth": "ok",
+   "reference": "A5 at bar 15, beat 2.36",
+   "score": 0.567,
+   "evidence": {
+    "support": 1.0,
+    "related": 1.0,
+    "match": 0.91,
+    "pc_w": 0.0,
+    "overtone": 1.0,
+    "dup": 0.0,
+    "a_sal": 9.49,
+    "a_own": 6.72,
+    "a_fund": 3.17,
+    "a_alt": 5.27
+   },
+   "correct": false,
+   "on_variation": true,
+   "threshold": 0.738
+  },
+  {
+   "kind": "duration",
+   "source": "P-confirmed",
+   "target": "A5 at bar 5, beat 3.84 (184 ms)",
+   "truth": "ok",
+   "reference": "A5 at bar 5, beat 3.84",
+   "score": 0.543,
+   "evidence": {
+    "support": 1.0,
+    "related": 1.0,
+    "match": 0.96,
+    "pc_w": 0.1,
+    "overtone": 1.0,
+    "dup": 0.0,
+    "a_sal": 9.55,
+    "a_own": 6.73,
+    "a_fund": 4.49,
+    "a_alt": 0.9
+   },
+   "correct": false,
+   "on_variation": true,
+   "threshold": 0.738
+  }
+ ],
+ "D_beach_false_duplicate_delete": [
+  {
+   "kind": "delete",
+   "source": "B6-duplicate",
+   "target": "A#4 at bar 2, beat 3.51 (219 ms)",
+   "truth": "ok",
+   "reference": "A#4 at bar 2, beat 3.50",
+   "score": 0.975,
+   "evidence": {
+    "support": 0.0,
+    "related": 0.0,
+    "match": 0.0,
+    "pc_w": 0.48,
+    "overtone": 0.0,
+    "dup": 1.0,
+    "a_sal": 7.62,
+    "a_own": 5.09,
+    "a_fund": 0.7,
+    "a_alt": -5.09
+   },
+   "correct": false,
+   "on_variation": false,
+   "threshold": 0.379
+  },
+  {
+   "kind": "delete",
+   "source": "B6-duplicate",
+   "target": "G4 at bar 24, beat 4.02 (214 ms)",
+   "truth": "ok",
+   "reference": "G4 at bar 24, beat 4.00",
+   "score": 0.889,
+   "evidence": {
+    "support": 0.0,
+    "related": 0.0,
+    "match": 0.0,
+    "pc_w": 0.06,
+    "overtone": 0.0,
+    "dup": 1.0,
+    "a_sal": 8.31,
+    "a_own": 5.84,
+    "a_fund": 0.74,
+    "a_alt": -5.84
+   },
+   "correct": false,
+   "on_variation": false,
+   "threshold": 0.379
+  },
+  {
+   "kind": "delete",
+   "source": "B6-duplicate",
+   "target": "G4 at bar 21, beat 1.02 (198 ms)",
+   "truth": "ok",
+   "reference": "G4 at bar 21, beat 1.00",
+   "score": 0.888,
+   "evidence": {
+    "support": 0.0,
+    "related": 0.0,
+    "match": 0.0,
+    "pc_w": 0.08,
+    "overtone": 0.0,
+    "dup": 1.0,
+    "a_sal": 8.12,
+    "a_own": 5.87,
+    "a_fund": 0.86,
+    "a_alt": -5.87
+   },
+   "correct": false,
+   "on_variation": false,
+   "threshold": 0.379
+  }
+ ],
+ "E_bp_wrong_pattern_insert": [
+  {
+   "kind": "insert",
+   "source": "P-consensus",
+   "proposed_pitch": "B3",
+   "proposed_time": "bar 19, beat 2.84",
+   "score": 0.098,
+   "evidence": {
+    "support": 1.0,
+    "related": 1.0,
+    "match": 0.0,
+    "pc_w": 0.32,
+    "overtone": 0.0,
+    "dup": 0.0,
+    "a_sal": 9.07,
+    "a_own": 6.04,
+    "a_fund": 0.66,
+    "a_alt": 3.21
+   },
+   "correct": false,
+   "on_variation": false,
+   "threshold": 0.885
+  },
+  {
+   "kind": "insert",
+   "source": "P-consensus",
+   "proposed_pitch": "A4",
+   "proposed_time": "bar 13, beat 2.51",
+   "score": 0.082,
+   "evidence": {
+    "support": 1.0,
+    "related": 1.0,
+    "match": 0.65,
+    "pc_w": 0.04,
+    "overtone": 0.0,
+    "dup": 0.0,
+    "a_sal": 5.7,
+    "a_own": 4.96,
+    "a_fund": -0.02,
+    "a_alt": 2.57
+   },
+   "correct": false,
+   "on_variation": false,
+   "threshold": 0.885
+  },
+  {
+   "kind": "insert",
+   "source": "P-consensus",
+   "proposed_pitch": "B4",
+   "proposed_time": "bar 7, beat 1.48",
+   "score": 0.05,
+   "evidence": {
+    "support": 1.0,
+    "related": 1.0,
+    "match": 0.0,
+    "pc_w": 0.42,
+    "overtone": 0.0,
+    "dup": 0.0,
+    "a_sal": 9.85,
+    "a_own": 6.61,
+    "a_fund": 0.91,
+    "a_alt": -0.42
+   },
+   "correct": false,
+   "on_variation": false,
+   "threshold": 0.885
+  }
+ ]
+}

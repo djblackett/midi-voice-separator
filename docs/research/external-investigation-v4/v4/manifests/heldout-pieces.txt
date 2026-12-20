@@ -1,0 +1,11 @@
+heldout/handel/rinaldo/Lascia_chio_pianga.mxl
+heldout/schubert/Lindenbaum.xml
+heldout/schumann_robert/dichterliebe_no2.xml
+heldout/schumann_robert/opus41no1/movement2.mxl
+heldout/schumann_robert/opus41no1/movement3.mxl
+heldout/schumann_robert/opus41no1/movement4.mxl
+heldout/schumann_robert/opus41no1/movement5.mxl
+heldout/cpebach/h186.mxl
+heldout/verdi/laDonnaEMobile.mxl
+heldout/weber/concertino_clarinet.mxl
+heldout/beach/prayer_of_a_tired_child.musicxml

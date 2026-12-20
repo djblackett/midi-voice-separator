@@ -1,0 +1,670 @@
+music21_corpus_path	corpus	parts	notes	split	excluded_reason
+bach/bwv1.6.mxl	bach-chorales	5	491	test	5 parts, not a four-part chorale
+bach/bwv10.7.mxl	bach-chorales	4	206	test	
+bach/bwv101.7.mxl	bach-chorales	4	207	dev	
+bach/bwv102.7.mxl	bach-chorales	4	228	dev	
+bach/bwv103.6.mxl	bach-chorales	4	247	test	
+bach/bwv104.6.mxl	bach-chorales	4	199	dev	
+bach/bwv108.6.mxl	bach-chorales	4	291	dev	
+bach/bwv11.6.mxl	bach-chorales	4	263	test	
+bach/bwv110.7.mxl	bach-chorales	4	206	test	
+bach/bwv111.6.mxl	bach-chorales	4	350	test	
+bach/bwv112.5-sc.mxl	bach-chorales	7	357	dev	7 parts, not a four-part chorale
+bach/bwv112.5.mxl	bach-chorales	4	295	test	
+bach/bwv113.8.mxl	bach-chorales	4	209	dev	
+bach/bwv114.7.mxl	bach-chorales	4	209	test	
+bach/bwv115.6.mxl	bach-chorales	4	172	test	
+bach/bwv116.6.mxl	bach-chorales	4	215	test	
+bach/bwv117.4.mxl	bach-chorales	4	205	test	
+bach/bwv119.9.mxl	bach-chorales	4	180	test	
+bach/bwv12.7.mxl	bach-chorales	5	307	test	5 parts, not a four-part chorale
+bach/bwv120.6.mxl	bach-chorales	4	293	test	
+bach/bwv120.8-a.mxl	bach-chorales	8	518	test	8 parts, not a four-part chorale
+bach/bwv121.6.mxl	bach-chorales	4	265	test	
+bach/bwv122.6.mxl	bach-chorales	4	156	test	
+bach/bwv123.6.mxl	bach-chorales	4	179	test	
+bach/bwv124.6.mxl	bach-chorales	5	327	test	5 parts, not a four-part chorale
+bach/bwv125.6.mxl	bach-chorales	4	215	test	
+bach/bwv126.6.mxl	bach-chorales	4	476	dev	
+bach/bwv127.5.mxl	bach-chorales	4	242	dev	
+bach/bwv128.5.mxl	bach-chorales	6	382	test	6 parts, not a four-part chorale
+bach/bwv13.6.mxl	bach-chorales	4	206	test	
+bach/bwv130.6.mxl	bach-chorales	8	283	dev	8 parts, not a four-part chorale
+bach/bwv133.6.mxl	bach-chorales	4	175	test	
+bach/bwv135.6.mxl	bach-chorales	4	276	test	
+bach/bwv136.6.mxl	bach-chorales	5	274	test	5 parts, not a four-part chorale
+bach/bwv137.5.mxl	bach-chorales	8	399	test	8 parts, not a four-part chorale
+bach/bwv139.6.mxl	bach-chorales	4	226	test	
+bach/bwv14.5.mxl	bach-chorales	4	220	test	
+bach/bwv140.7.mxl	bach-chorales	4	276	dev	
+bach/bwv144.3.mxl	bach-chorales	4	193	test	
+bach/bwv144.6.mxl	bach-chorales	4	255	test	
+bach/bwv145-a.mxl	bach-chorales	4	210	test	
+bach/bwv145.5.mxl	bach-chorales	4	175	test	
+bach/bwv146.8.mxl	bach-chorales	4	283	test	
+bach/bwv148.6.mxl	bach-chorales	4	201	dev	
+bach/bwv149.7.mxl	bach-chorales	8	535	test	8 parts, not a four-part chorale
+bach/bwv151.5.mxl	bach-chorales	4	168	test	
+bach/bwv153.1.mxl	bach-chorales	4	196	test	
+bach/bwv153.5.mxl	bach-chorales	4	183	dev	
+bach/bwv153.9.mxl	bach-chorales	4	143	test	
+bach/bwv154.3.mxl	bach-chorales	4	207	test	
+bach/bwv154.8.mxl	bach-chorales	4	235	dev	
+bach/bwv155.5.mxl	bach-chorales	4	214	dev	
+bach/bwv156.6.mxl	bach-chorales	4	200	test	
+bach/bwv157.5.mxl	bach-chorales	4	246	dev	
+bach/bwv158.4.mxl	bach-chorales	4	274	test	
+bach/bwv159.5.mxl	bach-chorales	4	271	test	
+bach/bwv16.6.mxl	bach-chorales	4	195	dev	
+bach/bwv161.6.mxl	bach-chorales	5	343	test	5 parts, not a four-part chorale
+bach/bwv162.6-lpz.mxl	bach-chorales	4	291	test	
+bach/bwv164.6.mxl	bach-chorales	4	174	test	
+bach/bwv165.6.mxl	bach-chorales	4	155	test	
+bach/bwv166.6.mxl	bach-chorales	4	142	test	
+bach/bwv168.6.mxl	bach-chorales	4	205	test	
+bach/bwv169.7.mxl	bach-chorales	4	248	dev	
+bach/bwv17.7.mxl	bach-chorales	4	346	test	
+bach/bwv171.6.mxl	bach-chorales	8	851	test	8 parts, not a four-part chorale
+bach/bwv172.6.mxl	bach-chorales	5	334	test	5 parts, not a four-part chorale
+bach/bwv174.5.mxl	bach-chorales	4	369	dev	
+bach/bwv175.7.mxl	bach-chorales	7	739	test	7 parts, not a four-part chorale
+bach/bwv176.6.mxl	bach-chorales	4	361	test	
+bach/bwv177.4.mxl	bach-chorales	4	204	test	
+bach/bwv177.5.mxl	bach-chorales	4	263	test	
+bach/bwv178.7.mxl	bach-chorales	4	266	dev	
+bach/bwv179.6.mxl	bach-chorales	4	177	dev	
+bach/bwv18.5-lz.mxl	bach-chorales	4	235	dev	
+bach/bwv18.5-w.mxl	bach-chorales	4	239	dev	
+bach/bwv180.7.mxl	bach-chorales	4	253	dev	
+bach/bwv183.5.mxl	bach-chorales	4	239	test	
+bach/bwv184.5.mxl	bach-chorales	4	237	test	
+bach/bwv185.6.mxl	bach-chorales	5	431	test	5 parts, not a four-part chorale
+bach/bwv187.7.mxl	bach-chorales	4	282	test	
+bach/bwv188.6.mxl	bach-chorales	4	204	test	
+bach/bwv19.7.mxl	bach-chorales	8	392	test	8 parts, not a four-part chorale
+bach/bwv190.7-inst.mxl	bach-chorales	15	1643	dev	15 parts, not a four-part chorale
+bach/bwv190.7.mxl	bach-chorales	4	444	test	
+bach/bwv194.12.mxl	bach-chorales	4	150	test	
+bach/bwv194.6.mxl	bach-chorales	4	221	test	
+bach/bwv195.6.mxl	bach-chorales	8	372	test	8 parts, not a four-part chorale
+bach/bwv197.10.mxl	bach-chorales	4	151	dev	
+bach/bwv197.5.mxl	bach-chorales	4	280	test	
+bach/bwv197.7-a.mxl	bach-chorales	4	258	test	
+bach/bwv2.6.mxl	bach-chorales	4	187	test	
+bach/bwv20.11.mxl	bach-chorales	4	178	dev	
+bach/bwv20.7.mxl	bach-chorales	4	292	dev	
+bach/bwv226.2.mxl	bach-chorales	4	426	dev	
+bach/bwv227.1.mxl	bach-chorales	4	279	test	
+bach/bwv227.11.mxl	bach-chorales	4	190	test	
+bach/bwv227.3.mxl	bach-chorales	5	369	test	5 parts, not a four-part chorale
+bach/bwv227.7.mxl	bach-chorales	4	284	dev	
+bach/bwv229.2.mxl	bach-chorales	4	356	test	
+bach/bwv24.6.mxl	bach-chorales	4	275	test	
+bach/bwv244.10.mxl	bach-chorales	4	221	dev	
+bach/bwv244.15.mxl	bach-chorales	4	194	test	
+bach/bwv244.17.mxl	bach-chorales	4	258	test	
+bach/bwv244.25.mxl	bach-chorales	4	233	dev	
+bach/bwv244.29-a.mxl	bach-chorales	4	265	dev	
+bach/bwv244.3.mxl	bach-chorales	4	194	dev	
+bach/bwv244.32.mxl	bach-chorales	4	207	test	
+bach/bwv244.37.mxl	bach-chorales	4	218	test	
+bach/bwv244.40.mxl	bach-chorales	4	310	test	
+bach/bwv244.44.mxl	bach-chorales	4	195	test	
+bach/bwv244.46.mxl	bach-chorales	4	186	test	
+bach/bwv244.54.mxl	bach-chorales	4	192	test	
+bach/bwv244.62.mxl	bach-chorales	4	198	dev	
+bach/bwv245.11.mxl	bach-chorales	4	207	test	
+bach/bwv245.14.mxl	bach-chorales	4	256	test	
+bach/bwv245.15.mxl	bach-chorales	4	249	test	
+bach/bwv245.17.mxl	bach-chorales	4	218	test	
+bach/bwv245.22.mxl	bach-chorales	4	152	test	
+bach/bwv245.26.mxl	bach-chorales	4	174	test	
+bach/bwv245.28.mxl	bach-chorales	4	235	test	
+bach/bwv245.3.mxl	bach-chorales	4	189	test	
+bach/bwv245.37.mxl	bach-chorales	4	248	test	
+bach/bwv245.40.mxl	bach-chorales	4	495	test	
+bach/bwv245.5.mxl	bach-chorales	4	235	test	
+bach/bwv248.12-2.mxl	bach-chorales	4	236	test	
+bach/bwv248.17.mxl	bach-chorales	5	209	test	5 parts, not a four-part chorale
+bach/bwv248.23-2.mxl	bach-chorales	8	504	test	overlap inside part
+bach/bwv248.23-s.mxl	bach-chorales	4	183	dev	
+bach/bwv248.28.mxl	bach-chorales	4	213	test	
+bach/bwv248.33-3.mxl	bach-chorales	4	208	test	
+bach/bwv248.35-3.mxl	bach-chorales	4	232	test	
+bach/bwv248.35-3c.mxl	bach-chorales	5	306	dev	5 parts, not a four-part chorale
+bach/bwv248.42-4.mxl	bach-chorales	12	1855	test	12 parts, not a four-part chorale
+bach/bwv248.42-s.mxl	bach-chorales	4	283	test	
+bach/bwv248.46-5.mxl	bach-chorales	4	235	test	
+bach/bwv248.5.mxl	bach-chorales	4	219	test	
+bach/bwv248.53-5.mxl	bach-chorales	4	164	dev	
+bach/bwv248.59-6.mxl	bach-chorales	5	277	test	5 parts, not a four-part chorale
+bach/bwv248.64-6.mxl	bach-chorales	14	3984	test	14 parts, not a four-part chorale
+bach/bwv248.64-s.mxl	bach-chorales	4	275	test	
+bach/bwv248.9-1.mxl	bach-chorales	8	537	test	chord inside part
+bach/bwv248.9-s.mxl	bach-chorales	5	224	dev	5 parts, not a four-part chorale
+bach/bwv25.6.mxl	bach-chorales	4	216	test	
+bach/bwv250.mxl	bach-chorales	6	284	test	6 parts, not a four-part chorale
+bach/bwv251.mxl	bach-chorales	6	325	test	6 parts, not a four-part chorale
+bach/bwv252.mxl	bach-chorales	6	310	dev	6 parts, not a four-part chorale
+bach/bwv253.mxl	bach-chorales	4	164	dev	
+bach/bwv254.mxl	bach-chorales	4	204	test	
+bach/bwv255.mxl	bach-chorales	4	139	test	
+bach/bwv256.mxl	bach-chorales	4	206	test	
+bach/bwv257.mxl	bach-chorales	4	203	dev	
+bach/bwv258.mxl	bach-chorales	4	191	test	
+bach/bwv259.mxl	bach-chorales	4	227	test	
+bach/bwv26.6.mxl	bach-chorales	4	187	dev	
+bach/bwv260.mxl	bach-chorales	4	215	test	
+bach/bwv261.mxl	bach-chorales	4	295	test	
+bach/bwv262.mxl	bach-chorales	4	193	dev	
+bach/bwv263.mxl	bach-chorales	4	231	test	
+bach/bwv264.mxl	bach-chorales	4	142	test	
+bach/bwv265.mxl	bach-chorales	4	141	test	
+bach/bwv266.mxl	bach-chorales	4	236	test	
+bach/bwv267.mxl	bach-chorales	4	325	test	
+bach/bwv268.mxl	bach-chorales	4	245	test	
+bach/bwv269.mxl	bach-chorales	4	225	dev	
+bach/bwv27.6.mxl	bach-chorales	5	293	test	5 parts, not a four-part chorale
+bach/bwv270.mxl	bach-chorales	4	206	test	
+bach/bwv271.mxl	bach-chorales	4	201	test	
+bach/bwv272.mxl	bach-chorales	4	193	test	
+bach/bwv273.mxl	bach-chorales	4	207	test	
+bach/bwv274.mxl	bach-chorales	4	182	test	
+bach/bwv275.mxl	bach-chorales	4	224	test	
+bach/bwv276.mxl	bach-chorales	4	559	test	
+bach/bwv277.krn	bach-chorales	4	237	test	
+bach/bwv277.mxl	bach-chorales	4	315	dev	
+bach/bwv278.mxl	bach-chorales	4	245	test	
+bach/bwv279.mxl	bach-chorales	4	274	test	
+bach/bwv28.6.mxl	bach-chorales	4	196	test	
+bach/bwv280.mxl	bach-chorales	4	278	dev	
+bach/bwv281.krn	bach-chorales	4	125	test	
+bach/bwv281.mxl	bach-chorales	4	120	test	
+bach/bwv282.mxl	bach-chorales	4	152	test	
+bach/bwv283.mxl	bach-chorales	4	311	test	
+bach/bwv284.mxl	bach-chorales	4	256	dev	
+bach/bwv285.mxl	bach-chorales	4	235	test	
+bach/bwv286.mxl	bach-chorales	4	103	test	
+bach/bwv287.mxl	bach-chorales	4	202	dev	
+bach/bwv288.mxl	bach-chorales	4	245	test	
+bach/bwv289.mxl	bach-chorales	4	219	dev	
+bach/bwv29.8.mxl	bach-chorales	8	509	test	8 parts, not a four-part chorale
+bach/bwv290.mxl	bach-chorales	4	148	test	
+bach/bwv291.mxl	bach-chorales	4	184	test	
+bach/bwv292.mxl	bach-chorales	4	250	dev	
+bach/bwv293.mxl	bach-chorales	4	146	test	
+bach/bwv294.mxl	bach-chorales	4	293	test	
+bach/bwv295.mxl	bach-chorales	4	181	test	
+bach/bwv296.mxl	bach-chorales	4	190	dev	
+bach/bwv297.mxl	bach-chorales	4	206	dev	
+bach/bwv298.mxl	bach-chorales	4	184	dev	
+bach/bwv299.mxl	bach-chorales	4	209	test	
+bach/bwv3.6.mxl	bach-chorales	4	167	test	
+bach/bwv30.6.mxl	bach-chorales	4	238	dev	
+bach/bwv300.mxl	bach-chorales	4	227	test	
+bach/bwv301.mxl	bach-chorales	4	223	test	
+bach/bwv302.mxl	bach-chorales	4	234	test	
+bach/bwv303.mxl	bach-chorales	4	239	test	
+bach/bwv304.mxl	bach-chorales	4	378	test	
+bach/bwv305.mxl	bach-chorales	4	279	test	
+bach/bwv306.mxl	bach-chorales	4	192	dev	
+bach/bwv307.mxl	bach-chorales	4	194	dev	
+bach/bwv308.mxl	bach-chorales	4	181	dev	
+bach/bwv309.mxl	bach-chorales	4	231	test	
+bach/bwv31.9.mxl	bach-chorales	5	354	test	5 parts, not a four-part chorale
+bach/bwv310.mxl	bach-chorales	4	168	test	
+bach/bwv311.mxl	bach-chorales	4	293	test	
+bach/bwv312.mxl	bach-chorales	4	326	test	
+bach/bwv313.mxl	bach-chorales	4	197	dev	
+bach/bwv314.mxl	bach-chorales	4	189	dev	
+bach/bwv315.mxl	bach-chorales	4	252	dev	
+bach/bwv316.mxl	bach-chorales	4	208	dev	
+bach/bwv317.mxl	bach-chorales	4	278	dev	
+bach/bwv318.mxl	bach-chorales	4	199	test	
+bach/bwv319.mxl	bach-chorales	4	204	dev	
+bach/bwv32.6.mxl	bach-chorales	4	212	dev	
+bach/bwv320.mxl	bach-chorales	4	378	dev	
+bach/bwv321.mxl	bach-chorales	4	152	test	
+bach/bwv322.mxl	bach-chorales	4	341	test	
+bach/bwv323.mxl	bach-chorales	4	99	test	
+bach/bwv324.mxl	bach-chorales	4	104	dev	
+bach/bwv325.mxl	bach-chorales	4	289	test	
+bach/bwv326.mxl	bach-chorales	4	189	test	
+bach/bwv327.mxl	bach-chorales	4	149	test	
+bach/bwv328.mxl	bach-chorales	4	966	dev	
+bach/bwv329.mxl	bach-chorales	4	225	test	
+bach/bwv33.6.mxl	bach-chorales	4	303	dev	
+bach/bwv330.mxl	bach-chorales	4	178	dev	
+bach/bwv331.mxl	bach-chorales	4	150	dev	
+bach/bwv332.mxl	bach-chorales	4	152	test	
+bach/bwv333.mxl	bach-chorales	4	208	dev	
+bach/bwv334.mxl	bach-chorales	4	204	test	
+bach/bwv335.mxl	bach-chorales	4	154	test	
+bach/bwv336.mxl	bach-chorales	4	156	test	
+bach/bwv337.mxl	bach-chorales	4	200	test	
+bach/bwv338.mxl	bach-chorales	4	199	test	
+bach/bwv339.mxl	bach-chorales	4	205	dev	
+bach/bwv340.mxl	bach-chorales	4	405	test	
+bach/bwv341.mxl	bach-chorales	4	142	test	
+bach/bwv342.mxl	bach-chorales	4	230	test	
+bach/bwv343.mxl	bach-chorales	4	232	test	
+bach/bwv344.mxl	bach-chorales	4	236	test	
+bach/bwv345.mxl	bach-chorales	4	204	test	
+bach/bwv346.mxl	bach-chorales	4	244	dev	
+bach/bwv347.mxl	bach-chorales	4	229	test	
+bach/bwv348.mxl	bach-chorales	4	275	dev	
+bach/bwv349.mxl	bach-chorales	4	161	dev	
+bach/bwv350.mxl	bach-chorales	4	354	test	
+bach/bwv351.mxl	bach-chorales	4	178	dev	
+bach/bwv352.mxl	bach-chorales	4	238	dev	
+bach/bwv353.mxl	bach-chorales	4	236	test	
+bach/bwv354.mxl	bach-chorales	4	235	dev	
+bach/bwv355.mxl	bach-chorales	4	278	test	
+bach/bwv356.mxl	bach-chorales	4	216	test	
+bach/bwv357.mxl	bach-chorales	4	287	dev	
+bach/bwv358.mxl	bach-chorales	4	200	test	
+bach/bwv359.mxl	bach-chorales	4	205	test	
+bach/bwv36.4-2.mxl	bach-chorales	4	238	test	
+bach/bwv36.8-2.mxl	bach-chorales	4	149	test	
+bach/bwv360.mxl	bach-chorales	4	199	dev	
+bach/bwv361.mxl	bach-chorales	4	221	dev	
+bach/bwv362.mxl	bach-chorales	4	458	test	
+bach/bwv363.mxl	bach-chorales	4	206	dev	
+bach/bwv364.mxl	bach-chorales	4	164	dev	
+bach/bwv365.mxl	bach-chorales	4	148	test	
+bach/bwv366.krn	bach-chorales	4	175	test	
+bach/bwv366.mxl	bach-chorales	4	264	test	
+bach/bwv367.mxl	bach-chorales	4	203	dev	
+bach/bwv368.mxl	bach-chorales	4	311	test	
+bach/bwv369.mxl	bach-chorales	4	190	test	
+bach/bwv37.6.mxl	bach-chorales	4	305	test	
+bach/bwv370.mxl	bach-chorales	4	144	test	
+bach/bwv371.mxl	bach-chorales	4	798	test	
+bach/bwv372.mxl	bach-chorales	4	267	test	
+bach/bwv373.mxl	bach-chorales	4	157	dev	
+bach/bwv374.mxl	bach-chorales	4	321	test	
+bach/bwv375.mxl	bach-chorales	4	187	dev	
+bach/bwv376.mxl	bach-chorales	4	182	test	
+bach/bwv377.mxl	bach-chorales	4	153	test	
+bach/bwv378.mxl	bach-chorales	4	248	dev	
+bach/bwv379.mxl	bach-chorales	4	148	test	
+bach/bwv38.6.mxl	bach-chorales	4	182	dev	
+bach/bwv380.mxl	bach-chorales	4	258	test	
+bach/bwv381.mxl	bach-chorales	4	271	test	
+bach/bwv382.mxl	bach-chorales	4	231	dev	
+bach/bwv383.mxl	bach-chorales	4	444	test	
+bach/bwv384.mxl	bach-chorales	4	130	dev	
+bach/bwv385.mxl	bach-chorales	4	234	test	
+bach/bwv386.mxl	bach-chorales	4	186	dev	
+bach/bwv387.mxl	bach-chorales	4	158	test	
+bach/bwv388.mxl	bach-chorales	4	205	dev	
+bach/bwv389.mxl	bach-chorales	4	370	test	
+bach/bwv39.7.mxl	bach-chorales	4	216	test	
+bach/bwv390.mxl	bach-chorales	4	351	dev	
+bach/bwv391.mxl	bach-chorales	4	199	test	
+bach/bwv392.mxl	bach-chorales	4	213	test	
+bach/bwv393.mxl	bach-chorales	4	198	test	
+bach/bwv394.mxl	bach-chorales	4	243	test	
+bach/bwv395.mxl	bach-chorales	4	209	test	
+bach/bwv396.mxl	bach-chorales	4	130	test	
+bach/bwv397.mxl	bach-chorales	4	208	test	
+bach/bwv398.mxl	bach-chorales	4	258	test	
+bach/bwv399.mxl	bach-chorales	4	196	dev	
+bach/bwv4.8.mxl	bach-chorales	4	212	test	
+bach/bwv40.3.mxl	bach-chorales	4	204	test	
+bach/bwv40.6.mxl	bach-chorales	4	250	test	
+bach/bwv40.8.mxl	bach-chorales	4	358	test	
+bach/bwv400.mxl	bach-chorales	4	178	test	
+bach/bwv401.mxl	bach-chorales	4	207	test	
+bach/bwv402.mxl	bach-chorales	4	345	test	
+bach/bwv403.mxl	bach-chorales	4	240	test	
+bach/bwv404.mxl	bach-chorales	4	137	test	
+bach/bwv405.mxl	bach-chorales	4	181	dev	
+bach/bwv406.mxl	bach-chorales	4	199	test	
+bach/bwv407.mxl	bach-chorales	4	380	dev	
+bach/bwv408.mxl	bach-chorales	4	174	test	
+bach/bwv409.mxl	bach-chorales	4	170	test	
+bach/bwv41.6.mxl	bach-chorales	9	699	test	9 parts, not a four-part chorale
+bach/bwv410.mxl	bach-chorales	4	228	test	
+bach/bwv411.mxl	bach-chorales	4	254	test	
+bach/bwv412.mxl	bach-chorales	4	255	test	
+bach/bwv413.mxl	bach-chorales	4	382	dev	
+bach/bwv414.mxl	bach-chorales	4	161	dev	
+bach/bwv415.mxl	bach-chorales	4	211	test	
+bach/bwv416.mxl	bach-chorales	4	216	test	
+bach/bwv417.mxl	bach-chorales	4	238	dev	
+bach/bwv418.mxl	bach-chorales	4	275	test	
+bach/bwv419.mxl	bach-chorales	4	206	test	
+bach/bwv42.7.mxl	bach-chorales	4	469	test	
+bach/bwv420.mxl	bach-chorales	4	198	test	
+bach/bwv421.mxl	bach-chorales	4	180	dev	
+bach/bwv422.mxl	bach-chorales	4	216	test	
+bach/bwv423.mxl	bach-chorales	4	288	test	
+bach/bwv424.mxl	bach-chorales	4	133	test	
+bach/bwv425.mxl	bach-chorales	4	519	test	
+bach/bwv426.mxl	bach-chorales	4	272	dev	
+bach/bwv427.mxl	bach-chorales	4	202	dev	
+bach/bwv428.mxl	bach-chorales	4	275	dev	
+bach/bwv429.mxl	bach-chorales	4	286	test	
+bach/bwv43.11.mxl	bach-chorales	4	195	test	
+bach/bwv430.mxl	bach-chorales	4	296	test	
+bach/bwv431.mxl	bach-chorales	4	173	test	
+bach/bwv432.mxl	bach-chorales	4	177	test	
+bach/bwv433.mxl	bach-chorales	4	297	dev	
+bach/bwv434.mxl	bach-chorales	4	172	test	
+bach/bwv435.mxl	bach-chorales	4	217	test	
+bach/bwv436.mxl	bach-chorales	4	222	test	
+bach/bwv437.mxl	bach-chorales	4	606	test	
+bach/bwv438.mxl	bach-chorales	4	159	dev	
+bach/bwv44.7.mxl	bach-chorales	4	208	test	
+bach/bwv45.7.mxl	bach-chorales	4	239	test	
+bach/bwv46.6.mxl	bach-chorales	4	236	test	
+bach/bwv47.5.mxl	bach-chorales	4	179	test	
+bach/bwv48.3.mxl	bach-chorales	4	156	dev	
+bach/bwv48.7.mxl	bach-chorales	4	202	dev	
+bach/bwv5.7.mxl	bach-chorales	4	198	test	
+bach/bwv52.6.mxl	bach-chorales	6	320	test	6 parts, not a four-part chorale
+bach/bwv55.5.mxl	bach-chorales	4	209	test	
+bach/bwv56.5.mxl	bach-chorales	4	173	test	
+bach/bwv57.8.mxl	bach-chorales	4	150	dev	
+bach/bwv59.3.mxl	bach-chorales	7	735	test	7 parts, not a four-part chorale
+bach/bwv6.6.mxl	bach-chorales	4	164	test	
+bach/bwv60.5.mxl	bach-chorales	4	282	test	
+bach/bwv62.6.mxl	bach-chorales	4	180	test	
+bach/bwv64.2.mxl	bach-chorales	4	177	dev	
+bach/bwv64.4.mxl	bach-chorales	4	249	test	
+bach/bwv64.8.mxl	bach-chorales	4	188	test	
+bach/bwv65.2.mxl	bach-chorales	4	144	test	
+bach/bwv65.7.mxl	bach-chorales	4	251	test	
+bach/bwv66.6.mxl	bach-chorales	4	163	test	
+bach/bwv67.4.xml	bach-chorales	4	173	test	
+bach/bwv67.7.mxl	bach-chorales	4	132	test	
+bach/bwv69.6-a.mxl	bach-chorales	4	170	dev	
+bach/bwv69.6.xml	bach-chorales	8	619	dev	8 parts, not a four-part chorale
+bach/bwv7.7.mxl	bach-chorales	4	354	dev	
+bach/bwv70.11.mxl	bach-chorales	7	389	dev	7 parts, not a four-part chorale
+bach/bwv70.7.mxl	bach-chorales	4	276	test	
+bach/bwv72.6.mxl	bach-chorales	4	324	test	
+bach/bwv73.5.mxl	bach-chorales	4	178	dev	
+bach/bwv74.8.mxl	bach-chorales	4	257	test	
+bach/bwv77.6.mxl	bach-chorales	4	183	dev	
+bach/bwv78.7.mxl	bach-chorales	4	282	dev	
+bach/bwv79.3.mxl	bach-chorales	8	1228	test	8 parts, not a four-part chorale
+bach/bwv79.6.mxl	bach-chorales	7	231	dev	7 parts, not a four-part chorale
+bach/bwv8.6.mxl	bach-chorales	5	306	test	5 parts, not a four-part chorale
+bach/bwv80.8.mxl	bach-chorales	4	248	test	
+bach/bwv81.7.mxl	bach-chorales	4	195	dev	
+bach/bwv83.5.mxl	bach-chorales	4	203	dev	
+bach/bwv84.5.mxl	bach-chorales	4	145	test	
+bach/bwv846.mxl	bach-chorales	2	535	dev	chord inside part
+bach/bwv85.6.mxl	bach-chorales	4	291	test	
+bach/bwv86.6.mxl	bach-chorales	4	186	test	
+bach/bwv87.7.mxl	bach-chorales	4	220	dev	
+bach/bwv88.7.mxl	bach-chorales	4	165	test	
+bach/bwv89.6.mxl	bach-chorales	4	193	test	
+bach/bwv9.7.mxl	bach-chorales	4	214	test	
+bach/bwv90.5.mxl	bach-chorales	4	233	dev	
+bach/bwv91.6.mxl	bach-chorales	7	334	dev	7 parts, not a four-part chorale
+bach/bwv92.9.mxl	bach-chorales	4	320	dev	
+bach/bwv93.7.mxl	bach-chorales	4	220	dev	
+bach/bwv94.8.mxl	bach-chorales	4	239	test	
+bach/bwv95.7.mxl	bach-chorales	5	347	test	5 parts, not a four-part chorale
+bach/bwv96.6.mxl	bach-chorales	4	156	test	
+bach/bwv97.9.mxl	bach-chorales	7	388	test	7 parts, not a four-part chorale
+bach/bwv99.6.mxl	bach-chorales	4	273	test	
+bach/choraleAnalyses/riemenschneider001.rntxt	bach-chorales	1	187	test	chord inside part
+bach/choraleAnalyses/riemenschneider002.rntxt	bach-chorales	1	177	test	chord inside part
+bach/choraleAnalyses/riemenschneider003.rntxt	bach-chorales	1	145	dev	chord inside part
+bach/choraleAnalyses/riemenschneider004.rntxt	bach-chorales	1	141	dev	chord inside part
+bach/choraleAnalyses/riemenschneider005.rntxt	bach-chorales	1	243	dev	chord inside part
+bach/choraleAnalyses/riemenschneider006.rntxt	bach-chorales	1	93	test	chord inside part
+bach/choraleAnalyses/riemenschneider007.rntxt	bach-chorales	1	289	test	chord inside part
+bach/choraleAnalyses/riemenschneider008.rntxt	bach-chorales	1	233	test	chord inside part
+bach/choraleAnalyses/riemenschneider009.rntxt	bach-chorales	1	187	test	chord inside part
+bach/choraleAnalyses/riemenschneider010.rntxt	bach-chorales	1	142	test	chord inside part
+bach/choraleAnalyses/riemenschneider011.rntxt	bach-chorales	1	296	test	chord inside part
+bach/choraleAnalyses/riemenschneider012.rntxt	bach-chorales	1	131	test	chord inside part
+bach/choraleAnalyses/riemenschneider013.rntxt	bach-chorales	1	207	dev	chord inside part
+bach/choraleAnalyses/riemenschneider014.rntxt	bach-chorales	1	189	test	chord inside part
+bach/choraleAnalyses/riemenschneider015.rntxt	bach-chorales	1	197	test	chord inside part
+bach/choraleAnalyses/riemenschneider016.rntxt	bach-chorales	1	225	dev	chord inside part
+bach/choraleAnalyses/riemenschneider017.rntxt	bach-chorales	1	148	test	chord inside part
+bach/choraleAnalyses/riemenschneider018.rntxt	bach-chorales	1	157	dev	chord inside part
+bach/choraleAnalyses/riemenschneider019.rntxt	bach-chorales	1	148	test	chord inside part
+bach/choraleAnalyses/riemenschneider020.rntxt	bach-chorales	1	176	dev	chord inside part
+palestrina/Kyrie_103.krn	palestrina	6	996	test	
+palestrina/Gloria.krn	palestrina	5	1697	dev	
+palestrina/Agnus_04.krn	palestrina	8	507	test	
+palestrina/Kyrie_102.krn	palestrina	4	725	test	
+palestrina/Gloria_17_g.krn	palestrina	5	129	test	
+palestrina/Agnus_I_01.krn	palestrina	4	362	test	
+palestrina/Kyrie_76.krn	palestrina	4	677	test	
+palestrina/Sanctus_15_c.krn	palestrina	4	265	test	
+palestrina/Credo_37_c.krn	palestrina	4	593	dev	
+palestrina/Agnus_II_74.krn	palestrina	5	610	test	
+palestrina/Benedictus_38_a.krn	palestrina	4	403	test	
+palestrina/Sanctus_31_c.krn	palestrina	6	480	test	
+palestrina/Sanctus_12_c.krn	palestrina	5	76	test	
+palestrina/Benedictus_97.krn	palestrina	3	248	test	
+palestrina/Gloria_16_b.krn	palestrina	5	77	test	
+palestrina/Sanctus_66_a.krn	palestrina	4	419	dev	
+palestrina/Sanctus_95.krn	palestrina	5	665	test	
+palestrina/Credo_30_g.krn	palestrina	6	68	test	
+palestrina/Sanctus_00_a.krn	palestrina	4	192	dev	
+palestrina/Sanctus_80.krn	palestrina	4	388	test	
+palestrina/Credo_30_d.krn	palestrina	4	190	test	
+palestrina/Credo_63_d.krn	palestrina	5	881	test	
+palestrina/Credo_87_f.krn	palestrina	5	164	test	
+palestrina/Agnus_II_75.krn	palestrina	5	464	dev	
+palestrina/Benedictus_41_a.krn	palestrina	4	340	test	
+palestrina/Kyrie_54_a.krn	palestrina	5	335	dev	
+palestrina/Gloria_03.krn	palestrina	6	1708	dev	
+palestrina/Gloria_73_d.krn	palestrina	4	209	test	
+palestrina/Gloria_65_a.krn	palestrina	5	877	dev	
+palestrina/Sanctus_rpt_01_a.krn	palestrina	5	320	test	
+palestrina/Credo_38_b.krn	palestrina	3	444	test	
+palestrina/Sanctus_02_a.krn	palestrina	5	472	test	
+palestrina/Sanctus_12_b.krn	palestrina	4	344	test	
+palestrina/Credo_86_d.krn	palestrina	5	778	test	
+palestrina/Credo_07_c.krn	palestrina	6	801	test	
+palestrina/Gloria_12.krn	palestrina	4	778	test	
+palestrina/Credo_40_a.krn	palestrina	4	997	test	
+palestrina/Credo_23_c.krn	palestrina	4	894	test	
+palestrina/Gloria_06_c.krn	palestrina	4	206	dev	
+palestrina/Gloria_95_a.krn	palestrina	6	1073	dev	
+palestrina/Credo_83_c.krn	palestrina	5	694	dev	
+palestrina/Sanctus_71_a.krn	palestrina	4	389	test	
+palestrina/Agnus_I_25.krn	palestrina	4	479	test	
+palestrina/Kyrie_100.krn	palestrina	6	938	test	
+palestrina/Agnus_I_58.krn	palestrina	4	362	test	
+palestrina/Agnus_II_76.krn	palestrina	6	550	dev	
+palestrina/Credo_75_a.krn	palestrina	4	1088	test	
+palestrina/Sanctus_48_b.krn	palestrina	4	345	test	
+palestrina/Sanctus_09_c.krn	palestrina	6	471	test	
+palestrina/Credo_20_c.krn	palestrina	6	1011	test	
+palestrina/Credo_35_b.krn	palestrina	4	596	dev	
+palestrina/Gloria_91.krn	palestrina	4	1260	dev	
+palestrina/Sanctus_83_c.krn	palestrina	5	431	test	
+palestrina/Kyrie_26_b.krn	palestrina	4	376	test	
+palestrina/Sanctus_06_a.krn	palestrina	6	586	test	
+palestrina/Kyrie_98_a.krn	palestrina	5	278	test	
+palestrina/Sanctus_15_b.krn	palestrina	3	241	test	
+palestrina/Kyrie_53_a.krn	palestrina	5	300	dev	
+palestrina/Sanctus_47_b.krn	palestrina	3	271	dev	
+palestrina/Sanctus_32.krn	palestrina	5	88	test	
+palestrina/Gloria_20_a.krn	palestrina	4	1023	test	
+palestrina/Credo_15_e.krn	palestrina	4	512	test	
+palestrina/Agnus_I_11.krn	palestrina	6	660	test	
+palestrina/Benedictus_25_b.krn	palestrina	4	398	test	
+palestrina/Sanctus_00_c.krn	palestrina	4	225	test	
+palestrina/Benedictus_73_a.krn	palestrina	3	359	dev	
+palestrina/Sanctus_05_b.krn	palestrina	3	256	test	
+palestrina/Credo_68_a.krn	palestrina	4	1062	test	
+palestrina/Credo_59_b.krn	palestrina	4	584	test	
+palestrina/Credo_35_a.krn	palestrina	5	1062	test	
+palestrina/Benedictus_02.krn	palestrina	4	451	test	
+palestrina/Agnus_II_36.krn	palestrina	6	612	test	
+palestrina/Credo_94_a.krn	palestrina	4	896	dev	
+palestrina/Benedictus_26_a.krn	palestrina	3	290	test	
+palestrina/Gloria_70_c.krn	palestrina	4	42	test	
+palestrina/Agnus_II_28.krn	palestrina	5	424	test	
+palestrina/Kyrie_39.krn	palestrina	4	387	dev	
+palestrina/Agnus_I_55.krn	palestrina	5	443	test	
+palestrina/Gloria_75.krn	palestrina	4	1279	test	
+palestrina/Benedictus_86.krn	palestrina	4	452	test	
+monteverdi/madrigal.3.1.mxl	monteverdi	5	1142	test	
+monteverdi/madrigal.3.1.rntxt	monteverdi	1	740	test	chord inside part
+monteverdi/madrigal.3.10.mxl	monteverdi	5	865	test	
+monteverdi/madrigal.3.10.rntxt	monteverdi	1	394	dev	chord inside part
+monteverdi/madrigal.3.11.mxl	monteverdi	5	884	dev	
+monteverdi/madrigal.3.11.rntxt	monteverdi	1	455	dev	chord inside part
+monteverdi/madrigal.3.12.mxl	monteverdi	5	1205	test	
+monteverdi/madrigal.3.12.rntxt	monteverdi	1	693	test	chord inside part
+monteverdi/madrigal.3.13.mxl	monteverdi	5	856	test	
+monteverdi/madrigal.3.13.rntxt	monteverdi	1	470	test	chord inside part
+monteverdi/madrigal.3.14.mxl	monteverdi	5	717	dev	
+monteverdi/madrigal.3.14.rntxt	monteverdi	1	351	test	chord inside part
+monteverdi/madrigal.3.15.mxl	monteverdi	5	543	test	
+monteverdi/madrigal.3.15.rntxt	monteverdi	1	164	test	chord inside part
+monteverdi/madrigal.3.16.mxl	monteverdi	5	715	test	
+monteverdi/madrigal.3.16.rntxt	monteverdi	1	316	dev	chord inside part
+monteverdi/madrigal.3.17.mxl	monteverdi	5	621	dev	
+monteverdi/madrigal.3.17.rntxt	monteverdi	1	215	test	chord inside part
+monteverdi/madrigal.3.18.mxl	monteverdi	5	850	test	chord inside part
+monteverdi/madrigal.3.18.rntxt	monteverdi	1	451	dev	chord inside part
+monteverdi/madrigal.3.19.mxl	monteverdi	5	677	test	
+monteverdi/madrigal.3.19.rntxt	monteverdi	1	370	test	chord inside part
+monteverdi/madrigal.3.1_old.mxl	monteverdi	5	1142	test	
+monteverdi/madrigal.3.2.mxl	monteverdi	5	662	test	
+monteverdi/madrigal.3.2.rntxt	monteverdi	1	390	test	chord inside part
+monteverdi/madrigal.3.20.mxl	monteverdi	5	668	test	
+monteverdi/madrigal.3.20.rntxt	monteverdi	1	403	test	chord inside part
+monteverdi/madrigal.3.3.mxl	monteverdi	5	1000	dev	
+monteverdi/madrigal.3.3.rntxt	monteverdi	1	437	test	chord inside part
+monteverdi/madrigal.3.4.mxl	monteverdi	5	963	test	
+monteverdi/madrigal.3.4.rntxt	monteverdi	1	434	test	chord inside part
+monteverdi/madrigal.3.5.mxl	monteverdi	5	983	test	chord inside part
+monteverdi/madrigal.3.5.rntxt	monteverdi	1	627	dev	chord inside part
+monteverdi/madrigal.3.6.mxl	monteverdi	5	1125	test	
+monteverdi/madrigal.3.6.rntxt	monteverdi	1	619	test	chord inside part
+monteverdi/madrigal.3.7.mxl	monteverdi	5	1207	test	
+monteverdi/madrigal.3.7.rntxt	monteverdi	1	666	dev	chord inside part
+monteverdi/madrigal.3.8.mxl	monteverdi	5	679	test	
+monteverdi/madrigal.3.8.rntxt	monteverdi	1	185	test	chord inside part
+monteverdi/madrigal.3.9.mxl	monteverdi	5	507	test	
+monteverdi/madrigal.3.9.rntxt	monteverdi	1	225	dev	chord inside part
+monteverdi/madrigal.4.1.mxl	monteverdi	5	870	dev	
+monteverdi/madrigal.4.1.rntxt	monteverdi	1	363	test	chord inside part
+monteverdi/madrigal.4.10.mxl	monteverdi	5	834	test	
+monteverdi/madrigal.4.10.rntxt	monteverdi	1	340	test	chord inside part
+monteverdi/madrigal.4.11.mxl	monteverdi	5	811	test	
+monteverdi/madrigal.4.11.rntxt	monteverdi	1	239	test	chord inside part
+monteverdi/madrigal.4.12.mxl	monteverdi	5	720	test	
+monteverdi/madrigal.4.12.rntxt	monteverdi	1	322	test	chord inside part
+monteverdi/madrigal.4.13.mxl	monteverdi	5	1370	test	
+monteverdi/madrigal.4.13.rntxt	monteverdi	1	476	dev	chord inside part
+monteverdi/madrigal.4.14.mxl	monteverdi	5	1053	test	
+monteverdi/madrigal.4.14.rntxt	monteverdi	1	387	dev	chord inside part
+monteverdi/madrigal.4.15.mxl	monteverdi	5	850	test	
+monteverdi/madrigal.4.15.rntxt	monteverdi	1	216	dev	chord inside part
+monteverdi/madrigal.4.16.mxl	monteverdi	5	891	test	
+monteverdi/madrigal.4.16.rntxt	monteverdi	1	535	test	chord inside part
+monteverdi/madrigal.4.17.mxl	monteverdi	5	696	test	
+monteverdi/madrigal.4.17.rntxt	monteverdi	1	285	test	chord inside part
+monteverdi/madrigal.4.18.mxl	monteverdi	5	561	test	
+monteverdi/madrigal.4.18.rntxt	monteverdi	1	268	test	chord inside part
+monteverdi/madrigal.4.19.mxl	monteverdi	5	548	test	
+monteverdi/madrigal.4.19.rntxt	monteverdi	1	356	dev	chord inside part
+monteverdi/madrigal.4.2.mxl	monteverdi	5	697	test	chord inside part
+monteverdi/madrigal.4.2.rntxt	monteverdi	1	338	test	chord inside part
+monteverdi/madrigal.4.20.mxl	monteverdi	5	955	test	
+monteverdi/madrigal.4.20.rntxt	monteverdi	1	479	test	chord inside part
+monteverdi/madrigal.4.3.mxl	monteverdi	5	588	dev	
+monteverdi/madrigal.4.3.rntxt	monteverdi	1	285	test	chord inside part
+monteverdi/madrigal.4.4.mxl	monteverdi	5	704	test	
+monteverdi/madrigal.4.4.rntxt	monteverdi	1	288	test	chord inside part
+monteverdi/madrigal.4.5.mxl	monteverdi	5	826	test	
+monteverdi/madrigal.4.5.rntxt	monteverdi	1	355	dev	chord inside part
+monteverdi/madrigal.4.6.mxl	monteverdi	5	721	test	
+monteverdi/madrigal.4.6.rntxt	monteverdi	1	307	test	chord inside part
+monteverdi/madrigal.4.7.mxl	monteverdi	5	654	dev	
+monteverdi/madrigal.4.7.rntxt	monteverdi	1	300	test	chord inside part
+monteverdi/madrigal.4.8.mxl	monteverdi	5	821	test	
+monteverdi/madrigal.4.8.rntxt	monteverdi	1	383	test	chord inside part
+monteverdi/madrigal.4.9.mxl	monteverdi	5	453	test	
+monteverdi/madrigal.4.9.rntxt	monteverdi	1	247	test	chord inside part
+monteverdi/madrigal.5.1.mxl	monteverdi	6	802	test	
+monteverdi/madrigal.5.1.rntxt	monteverdi	1	322	test	chord inside part
+monteverdi/madrigal.5.2.mxl	monteverdi	6	836	dev	
+monteverdi/madrigal.5.2.rntxt	monteverdi	1	358	dev	chord inside part
+monteverdi/madrigal.5.3.mxl	monteverdi	6	813	test	
+monteverdi/madrigal.5.3.rntxt	monteverdi	1	250	dev	chord inside part
+monteverdi/madrigal.5.4.mxl	monteverdi	6	1146	dev	
+monteverdi/madrigal.5.4.rntxt	monteverdi	1	294	test	chord inside part
+monteverdi/madrigal.5.5.mxl	monteverdi	6	873	test	
+monteverdi/madrigal.5.5.rntxt	monteverdi	1	285	test	chord inside part
+monteverdi/madrigal.5.6.mxl	monteverdi	6	735	test	
+monteverdi/madrigal.5.6.rntxt	monteverdi	1	230	test	chord inside part
+monteverdi/madrigal.5.7.mxl	monteverdi	6	876	test	
+monteverdi/madrigal.5.7.rntxt	monteverdi	1	341	dev	chord inside part
+monteverdi/madrigal.5.8.mxl	monteverdi	6	1493	test	
+monteverdi/madrigal.5.8.rntxt	monteverdi	1	618	test	chord inside part
+josquin/4vPerIlludAveProlatum.abc	josquin	0	0	test	parse error: AttributeError
+josquin/adieuMesAmours.abc	josquin	0	0	test	parse error: AttributeError
+josquin/fortunaDunGranTempo.abc	josquin	0	0	dev	parse error: AttributeError
+josquin/laDeplorationDeLaMorteDeJohannesOckeghem.abc	josquin	0	0	dev	parse error: AttributeError
+josquin/laPlusDesPlus.abc	josquin	0	0	test	parse error: AttributeError
+josquin/milleRegrets.abc	josquin	0	0	test	parse error: AttributeError
+josquin/oVenusBant.abc	josquin	0	0	test	parse error: AttributeError
+josquin/petiteCamusette.abc	josquin	0	0	test	parse error: AttributeError
+haydn/opus1no1/movement1.mxl	quartets	4	944	dev	
+haydn/opus1no1/movement2.mxl	quartets	4	518	test	chord inside part
+haydn/opus1no1/movement3.mxl	quartets	4	2071	test	chord inside part
+haydn/opus1no1/movement4.mxl	quartets	4	502	test	overlap inside part
+haydn/opus1no1/movement5.mxl	quartets	4	844	test	overlap inside part
+haydn/opus74no1/movement1.mxl	quartets	4	2785	test	chord inside part
+haydn/opus74no1/movement2.mxl	quartets	4	1914	dev	chord inside part
+haydn/opus74no1/movement3.mxl	quartets	4	897	test	chord inside part
+haydn/opus74no1/movement4.mxl	quartets	4	3482	test	chord inside part
+mozart/k155/movement1.mxl	quartets	4	2456	test	chord inside part
+mozart/k155/movement2.mxl	quartets	4	903	test	chord inside part
+mozart/k155/movement3.mxl	quartets	4	1109	test	chord inside part
+mozart/k156/movement1.mxl	quartets	4	1371	test	chord inside part
+mozart/k156/movement2.mxl	quartets	4	1037	test	
+mozart/k156/movement3.mxl	quartets	4	694	dev	chord inside part
+mozart/k156/movement4.mxl	quartets	4	609	dev	chord inside part
+mozart/k458/movement1.mxl	quartets	4	4028	dev	chord inside part
+mozart/k458/movement2.mxl	quartets	4	797	test	chord inside part
+mozart/k458/movement3.mxl	quartets	4	2093	test	
+mozart/k458/movement4.mxl	quartets	4	3392	test	chord inside part
+mozart/k545/movement1_exposition.mxl	quartets	2	191	test	chord inside part
+mozart/k80/movement1.mxl	quartets	4	1284	test	chord inside part
+mozart/k80/movement2.mxl	quartets	4	1521	dev	chord inside part
+mozart/k80/movement3.mxl	quartets	4	526	dev	chord inside part
+mozart/k80/movement4.mxl	quartets	4	850	dev	
+beethoven/opus132.mxl	quartets	4	17138	test	chord inside part
+beethoven/opus133.mxl	quartets	4	8892	test	chord inside part
+beethoven/opus18no1/movement1.krn	quartets	4	4014	test	chord inside part
+beethoven/opus18no1/movement1.mxl	quartets	4	4021	dev	chord inside part
+beethoven/opus18no1/movement2.krn	quartets	4	2903	dev	chord inside part
+beethoven/opus18no1/movement2.mxl	quartets	4	2904	test	chord inside part
+beethoven/opus18no1/movement3.krn	quartets	4	1130	dev	chord inside part
+beethoven/opus18no1/movement3.mxl	quartets	4	1130	test	chord inside part
+beethoven/opus18no1/movement4.krn	quartets	4	5451	test	chord inside part
+beethoven/opus18no1/movement4.mxl	quartets	4	5453	test	chord inside part
+beethoven/opus18no3.mxl	quartets	4	11440	test	chord inside part
+beethoven/opus18no4.mxl	quartets	4	11446	test	chord inside part
+beethoven/opus18no5.mxl	quartets	4	9995	test	chord inside part
+beethoven/opus59no1/movement1.mxl	quartets	4	5743	test	chord inside part
+beethoven/opus59no1/movement2.mxl	quartets	4	6579	test	chord inside part
+beethoven/opus59no1/movement3.mxl	quartets	4	3643	test	chord inside part
+beethoven/opus59no1/movement4.mxl	quartets	4	5343	dev	chord inside part
+beethoven/opus59no2/movement1.mxl	quartets	4	4883	test	chord inside part
+beethoven/opus59no2/movement2.mxl	quartets	4	2853	test	chord inside part
+beethoven/opus59no2/movement3.mxl	quartets	4	1608	dev	chord inside part
+beethoven/opus59no2/movement4.mxl	quartets	4	5043	dev	chord inside part
+beethoven/opus59no3/movement1.mxl	quartets	4	4110	test	chord inside part
+beethoven/opus59no3/movement2.mxl	quartets	4	3024	test	chord inside part
+beethoven/opus59no3/movement3.mxl	quartets	4	1621	test	chord inside part
+beethoven/opus59no3/movement4.mxl	quartets	4	6763	test	chord inside part
+beethoven/opus74.mxl	quartets	4	14829	test	chord inside part

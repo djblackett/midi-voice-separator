@@ -1,0 +1,6764 @@
+[
+ {
+  "subset": "synth design",
+  "kind": "delete",
+  "errors": 377,
+  "hyps": 1864,
+  "AP": 0.40374035126790625,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.002652519893899204,
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.002652519893899204,
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.002652519893899204,
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 316,
+   "fp": 1548,
+   "fc": 1377,
+   "var": 27,
+   "expr": 0
+  },
+  "variant": "S-only (pattern support)"
+ },
+ {
+  "subset": "synth design",
+  "kind": "insert",
+  "errors": 389,
+  "hyps": 7912,
+  "AP": 0.2514646282117029,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 336,
+   "fp": 7576,
+   "fc": 7576,
+   "var": 58,
+   "expr": 0
+  },
+  "variant": "S-only (pattern support)"
+ },
+ {
+  "subset": "synth design",
+  "kind": "octave",
+  "errors": 213,
+  "hyps": 2875,
+  "AP": 0.3546521156689879,
+  "op": {
+   "tp": 110,
+   "fp": 132,
+   "fc": 100,
+   "var": 20,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 184,
+   "fp": 2691,
+   "fc": 2235,
+   "var": 39,
+   "expr": 0
+  },
+  "variant": "S-only (pattern support)"
+ },
+ {
+  "subset": "synth design",
+  "kind": "merge",
+  "errors": 326,
+  "hyps": 575,
+  "AP": 0.5714224387788184,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.012269938650306749,
+   "tp": 4,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.012269938650306749,
+   "tp": 4,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.012269938650306749,
+   "tp": 4,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 295,
+   "fp": 280,
+   "fc": 133,
+   "var": 26,
+   "expr": 0
+  },
+  "variant": "S-only (pattern support)"
+ },
+ {
+  "subset": "synth design",
+  "kind": "split",
+  "errors": 278,
+  "hyps": 3882,
+  "AP": 0.17232437838438228,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 230,
+   "fp": 3652,
+   "fc": 2954,
+   "var": 90,
+   "expr": 0
+  },
+  "variant": "S-only (pattern support)"
+ },
+ {
+  "subset": "synth design",
+  "kind": "retime",
+  "errors": 0,
+  "hyps": 7088,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 7088,
+   "fc": 5546,
+   "var": 78,
+   "expr": 2081
+  },
+  "variant": "S-only (pattern support)"
+ },
+ {
+  "subset": "synth design",
+  "kind": "duration",
+  "errors": 568,
+  "hyps": 1892,
+  "AP": 0.2863862746059343,
+  "op": {
+   "tp": 325,
+   "fp": 549,
+   "fc": 263,
+   "var": 11,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 444,
+   "fp": 1448,
+   "fc": 645,
+   "var": 37,
+   "expr": 0
+  },
+  "variant": "S-only (pattern support)"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "delete",
+  "errors": 0,
+  "hyps": 1553,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 1553,
+   "fc": 1553,
+   "var": 30,
+   "expr": 0
+  },
+  "variant": "S-only (pattern support)"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "insert",
+  "errors": 0,
+  "hyps": 7138,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 7138,
+   "fc": 7138,
+   "var": 53,
+   "expr": 0
+  },
+  "variant": "S-only (pattern support)"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "octave",
+  "errors": 0,
+  "hyps": 697,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 145,
+   "fc": 145,
+   "var": 21,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 697,
+   "fc": 697,
+   "var": 35,
+   "expr": 0
+  },
+  "variant": "S-only (pattern support)"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "merge",
+  "errors": 0,
+  "hyps": 706,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 706,
+   "fc": 706,
+   "var": 44,
+   "expr": 0
+  },
+  "variant": "S-only (pattern support)"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "split",
+  "errors": 0,
+  "hyps": 1320,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 1320,
+   "fc": 1320,
+   "var": 73,
+   "expr": 0
+  },
+  "variant": "S-only (pattern support)"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "retime",
+  "errors": 0,
+  "hyps": 6648,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 6648,
+   "fc": 6648,
+   "var": 92,
+   "expr": 2003
+  },
+  "variant": "S-only (pattern support)"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "duration",
+  "errors": 0,
+  "hyps": 292,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 87,
+   "fc": 87,
+   "var": 14,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 292,
+   "fc": 292,
+   "var": 43,
+   "expr": 0
+  },
+  "variant": "S-only (pattern support)"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "delete",
+  "errors": 5432,
+  "hyps": 5321,
+  "AP": 0.24442768675893456,
+  "op": {
+   "tp": 2,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0003681885125184094,
+   "tp": 2,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0003681885125184094,
+   "tp": 2,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0003681885125184094,
+   "tp": 2,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 2321,
+   "fp": 3000,
+   "fc": 2486,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "S-only (pattern support)"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "insert",
+  "errors": 711,
+  "hyps": 15829,
+  "AP": 0.0012252678872845418,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 126,
+   "fp": 15703,
+   "fc": 15703,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "S-only (pattern support)"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "octave",
+  "errors": 143,
+  "hyps": 3186,
+  "AP": 9.339877184095442e-05,
+  "op": {
+   "tp": 1,
+   "fp": 456,
+   "fc": 327,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 5,
+   "fp": 3181,
+   "fc": 2294,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "S-only (pattern support)"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "merge",
+  "errors": 1480,
+  "hyps": 6414,
+  "AP": 0.2633733782189779,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 1453,
+   "fp": 4961,
+   "fc": 2687,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "S-only (pattern support)"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "split",
+  "errors": 154,
+  "hyps": 2495,
+  "AP": 0.007640083001340035,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 34,
+   "fp": 2461,
+   "fc": 1802,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "S-only (pattern support)"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "retime",
+  "errors": 0,
+  "hyps": 4536,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 4536,
+   "fc": 1896,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "S-only (pattern support)"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "duration",
+  "errors": 1889,
+  "hyps": 6867,
+  "AP": 0.049001270721180296,
+  "op": {
+   "tp": 287,
+   "fp": 1950,
+   "fc": 1154,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 689,
+   "fp": 6178,
+   "fc": 2658,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "S-only (pattern support)"
+ },
+ {
+  "subset": "synth design",
+  "kind": "delete",
+  "errors": 377,
+  "hyps": 1864,
+  "AP": 0.39329816472408524,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.023872679045092837,
+   "tp": 9,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.026525198938992044,
+   "tp": 10,
+   "fp": 2,
+   "fc": 1,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.023872679045092837,
+   "tp": 9,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 316,
+   "fp": 1548,
+   "fc": 1377,
+   "var": 27,
+   "expr": 0
+  },
+  "variant": "S x match (double-counted)"
+ },
+ {
+  "subset": "synth design",
+  "kind": "insert",
+  "errors": 389,
+  "hyps": 7912,
+  "AP": 0.23385101921687326,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.005141388174807198,
+   "tp": 2,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.005141388174807198,
+   "tp": 2,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.005141388174807198,
+   "tp": 2,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 336,
+   "fp": 7576,
+   "fc": 7576,
+   "var": 58,
+   "expr": 0
+  },
+  "variant": "S x match (double-counted)"
+ },
+ {
+  "subset": "synth design",
+  "kind": "octave",
+  "errors": 213,
+  "hyps": 2875,
+  "AP": 0.34135648269408575,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.004694835680751174,
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.004694835680751174,
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.004694835680751174,
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 184,
+   "fp": 2691,
+   "fc": 2235,
+   "var": 39,
+   "expr": 0
+  },
+  "variant": "S x match (double-counted)"
+ },
+ {
+  "subset": "synth design",
+  "kind": "merge",
+  "errors": 326,
+  "hyps": 575,
+  "AP": 0.5160468596325651,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.009202453987730062,
+   "tp": 3,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.009202453987730062,
+   "tp": 3,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.009202453987730062,
+   "tp": 3,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 295,
+   "fp": 280,
+   "fc": 133,
+   "var": 26,
+   "expr": 0
+  },
+  "variant": "S x match (double-counted)"
+ },
+ {
+  "subset": "synth design",
+  "kind": "split",
+  "errors": 278,
+  "hyps": 3882,
+  "AP": 0.19048001417864874,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.01079136690647482,
+   "tp": 3,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.014388489208633094,
+   "tp": 4,
+   "fp": 1,
+   "fc": 1,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.01079136690647482,
+   "tp": 3,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 230,
+   "fp": 3652,
+   "fc": 2954,
+   "var": 90,
+   "expr": 0
+  },
+  "variant": "S x match (double-counted)"
+ },
+ {
+  "subset": "synth design",
+  "kind": "retime",
+  "errors": 0,
+  "hyps": 7088,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 7088,
+   "fc": 5546,
+   "var": 78,
+   "expr": 2081
+  },
+  "variant": "S x match (double-counted)"
+ },
+ {
+  "subset": "synth design",
+  "kind": "duration",
+  "errors": 568,
+  "hyps": 1892,
+  "AP": 0.27513049388050165,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 444,
+   "fp": 1448,
+   "fc": 645,
+   "var": 37,
+   "expr": 0
+  },
+  "variant": "S x match (double-counted)"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "delete",
+  "errors": 0,
+  "hyps": 1553,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 1553,
+   "fc": 1553,
+   "var": 30,
+   "expr": 0
+  },
+  "variant": "S x match (double-counted)"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "insert",
+  "errors": 0,
+  "hyps": 7138,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 7138,
+   "fc": 7138,
+   "var": 53,
+   "expr": 0
+  },
+  "variant": "S x match (double-counted)"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "octave",
+  "errors": 0,
+  "hyps": 697,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 697,
+   "fc": 697,
+   "var": 35,
+   "expr": 0
+  },
+  "variant": "S x match (double-counted)"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "merge",
+  "errors": 0,
+  "hyps": 706,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 706,
+   "fc": 706,
+   "var": 44,
+   "expr": 0
+  },
+  "variant": "S x match (double-counted)"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "split",
+  "errors": 0,
+  "hyps": 1320,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 1320,
+   "fc": 1320,
+   "var": 73,
+   "expr": 0
+  },
+  "variant": "S x match (double-counted)"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "retime",
+  "errors": 0,
+  "hyps": 6648,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 6648,
+   "fc": 6648,
+   "var": 92,
+   "expr": 2003
+  },
+  "variant": "S x match (double-counted)"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "duration",
+  "errors": 0,
+  "hyps": 292,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 292,
+   "fc": 292,
+   "var": 43,
+   "expr": 0
+  },
+  "variant": "S x match (double-counted)"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "delete",
+  "errors": 5432,
+  "hyps": 5321,
+  "AP": 0.24868818994482175,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 2321,
+   "fp": 3000,
+   "fc": 2486,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "S x match (double-counted)"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "insert",
+  "errors": 711,
+  "hyps": 15829,
+  "AP": 0.00330246829526219,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 126,
+   "fp": 15703,
+   "fc": 15703,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "S x match (double-counted)"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "octave",
+  "errors": 143,
+  "hyps": 3186,
+  "AP": 5.362612041514582e-05,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 5,
+   "fp": 3181,
+   "fc": 2294,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "S x match (double-counted)"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "merge",
+  "errors": 1480,
+  "hyps": 6414,
+  "AP": 0.24934983771683375,
+  "op": {
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0006756756756756757,
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0006756756756756757,
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0006756756756756757,
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 1453,
+   "fp": 4961,
+   "fc": 2687,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "S x match (double-counted)"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "split",
+  "errors": 154,
+  "hyps": 2495,
+  "AP": 0.00922205986805265,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 34,
+   "fp": 2461,
+   "fc": 1802,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "S x match (double-counted)"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "retime",
+  "errors": 0,
+  "hyps": 4536,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 4536,
+   "fc": 1896,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "S x match (double-counted)"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "duration",
+  "errors": 1889,
+  "hyps": 6867,
+  "AP": 0.05239536031964903,
+  "op": {
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0005293806246691371,
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0005293806246691371,
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0005293806246691371,
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 689,
+   "fp": 6178,
+   "fc": 2658,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "S x match (double-counted)"
+ },
+ {
+  "subset": "synth design",
+  "kind": "delete",
+  "errors": 377,
+  "hyps": 1864,
+  "AP": 0.5551654981167717,
+  "op": {
+   "tp": 168,
+   "fp": 45,
+   "fc": 39,
+   "var": 2,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.363395225464191,
+   "tp": 137,
+   "fp": 15,
+   "fc": 14,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.4376657824933687,
+   "tp": 165,
+   "fp": 41,
+   "fc": 36,
+   "var": 2,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.09018567639257294,
+   "tp": 34,
+   "fp": 1,
+   "fc": 1,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 316,
+   "fp": 1548,
+   "fc": 1377,
+   "var": 27,
+   "expr": 0
+  },
+  "variant": "H-only (harmony/context)"
+ },
+ {
+  "subset": "synth design",
+  "kind": "insert",
+  "errors": 389,
+  "hyps": 7912,
+  "AP": 0.05522641512333616,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 336,
+   "fp": 7576,
+   "fc": 7576,
+   "var": 58,
+   "expr": 0
+  },
+  "variant": "H-only (harmony/context)"
+ },
+ {
+  "subset": "synth design",
+  "kind": "octave",
+  "errors": 213,
+  "hyps": 2875,
+  "AP": 0.08314764766248768,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 184,
+   "fp": 2691,
+   "fc": 2235,
+   "var": 39,
+   "expr": 0
+  },
+  "variant": "H-only (harmony/context)"
+ },
+ {
+  "subset": "synth design",
+  "kind": "merge",
+  "errors": 326,
+  "hyps": 575,
+  "AP": 0.7984694335799414,
+  "op": {
+   "tp": 26,
+   "fp": 1,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.5398773006134969,
+   "tp": 176,
+   "fp": 19,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.7269938650306749,
+   "tp": 237,
+   "fp": 58,
+   "fc": 2,
+   "var": 4,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.32515337423312884,
+   "tp": 106,
+   "fp": 5,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 295,
+   "fp": 280,
+   "fc": 133,
+   "var": 26,
+   "expr": 0
+  },
+  "variant": "H-only (harmony/context)"
+ },
+ {
+  "subset": "synth design",
+  "kind": "split",
+  "errors": 278,
+  "hyps": 3882,
+  "AP": 0.2394573582706591,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0035971223021582736,
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0035971223021582736,
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0035971223021582736,
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 230,
+   "fp": 3652,
+   "fc": 2954,
+   "var": 90,
+   "expr": 0
+  },
+  "variant": "H-only (harmony/context)"
+ },
+ {
+  "subset": "synth design",
+  "kind": "retime",
+  "errors": 0,
+  "hyps": 7088,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 7088,
+   "fc": 5546,
+   "var": 78,
+   "expr": 2081
+  },
+  "variant": "H-only (harmony/context)"
+ },
+ {
+  "subset": "synth design",
+  "kind": "duration",
+  "errors": 568,
+  "hyps": 1892,
+  "AP": 0.17236945318450173,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0017605633802816902,
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0017605633802816902,
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0017605633802816902,
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 390,
+   "fp": 1502,
+   "fc": 638,
+   "var": 38,
+   "expr": 0
+  },
+  "variant": "H-only (harmony/context)"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "delete",
+  "errors": 0,
+  "hyps": 1553,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 48,
+   "fc": 48,
+   "var": 2,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 1553,
+   "fc": 1553,
+   "var": 30,
+   "expr": 0
+  },
+  "variant": "H-only (harmony/context)"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "insert",
+  "errors": 0,
+  "hyps": 7138,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 7138,
+   "fc": 7138,
+   "var": 53,
+   "expr": 0
+  },
+  "variant": "H-only (harmony/context)"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "octave",
+  "errors": 0,
+  "hyps": 697,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 697,
+   "fc": 697,
+   "var": 35,
+   "expr": 0
+  },
+  "variant": "H-only (harmony/context)"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "merge",
+  "errors": 0,
+  "hyps": 706,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 706,
+   "fc": 706,
+   "var": 44,
+   "expr": 0
+  },
+  "variant": "H-only (harmony/context)"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "split",
+  "errors": 0,
+  "hyps": 1320,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 1320,
+   "fc": 1320,
+   "var": 73,
+   "expr": 0
+  },
+  "variant": "H-only (harmony/context)"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "retime",
+  "errors": 0,
+  "hyps": 6648,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 6648,
+   "fc": 6648,
+   "var": 92,
+   "expr": 2003
+  },
+  "variant": "H-only (harmony/context)"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "duration",
+  "errors": 0,
+  "hyps": 292,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 292,
+   "fc": 292,
+   "var": 43,
+   "expr": 0
+  },
+  "variant": "H-only (harmony/context)"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "delete",
+  "errors": 5432,
+  "hyps": 5321,
+  "AP": 0.37462683406476704,
+  "op": {
+   "tp": 269,
+   "fp": 5,
+   "fc": 1,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.2111561119293078,
+   "tp": 1147,
+   "fp": 127,
+   "fc": 72,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.32547864506627394,
+   "tp": 1768,
+   "fp": 440,
+   "fc": 300,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.16494845360824742,
+   "tp": 896,
+   "fp": 47,
+   "fc": 16,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 2321,
+   "fp": 3000,
+   "fc": 2486,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "H-only (harmony/context)"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "insert",
+  "errors": 711,
+  "hyps": 15829,
+  "AP": 0.003737336993854764,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 126,
+   "fp": 15703,
+   "fc": 15703,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "H-only (harmony/context)"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "octave",
+  "errors": 143,
+  "hyps": 3186,
+  "AP": 0.00022190331261284232,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 5,
+   "fp": 3181,
+   "fc": 2294,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "H-only (harmony/context)"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "merge",
+  "errors": 1480,
+  "hyps": 6414,
+  "AP": 0.3523306503055647,
+  "op": {
+   "tp": 0,
+   "fp": 2,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 1453,
+   "fp": 4961,
+   "fc": 2687,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "H-only (harmony/context)"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "split",
+  "errors": 154,
+  "hyps": 2495,
+  "AP": 0.006735907339029651,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 34,
+   "fp": 2461,
+   "fc": 1802,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "H-only (harmony/context)"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "retime",
+  "errors": 0,
+  "hyps": 4536,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 4536,
+   "fc": 1896,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "H-only (harmony/context)"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "duration",
+  "errors": 1889,
+  "hyps": 6867,
+  "AP": 0.061181696313101774,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 698,
+   "fp": 6169,
+   "fc": 2472,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "H-only (harmony/context)"
+ },
+ {
+  "subset": "synth design",
+  "kind": "delete",
+  "errors": 377,
+  "hyps": 1864,
+  "AP": 0.6735020307180272,
+  "op": {
+   "tp": 265,
+   "fp": 60,
+   "fc": 7,
+   "var": 5,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.002652519893899204,
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.7586206896551724,
+   "tp": 286,
+   "fp": 71,
+   "fc": 12,
+   "var": 5,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.002652519893899204,
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 316,
+   "fp": 1548,
+   "fc": 1377,
+   "var": 27,
+   "expr": 0
+  },
+  "variant": "A-only (local audio)"
+ },
+ {
+  "subset": "synth design",
+  "kind": "insert",
+  "errors": 389,
+  "hyps": 7912,
+  "AP": 0.27533615049848015,
+  "op": {
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.002570694087403599,
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.002570694087403599,
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.002570694087403599,
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 336,
+   "fp": 7576,
+   "fc": 7576,
+   "var": 58,
+   "expr": 0
+  },
+  "variant": "A-only (local audio)"
+ },
+ {
+  "subset": "synth design",
+  "kind": "octave",
+  "errors": 213,
+  "hyps": 2875,
+  "AP": 0.6985284906134933,
+  "op": {
+   "tp": 40,
+   "fp": 2,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.40375586854460094,
+   "tp": 86,
+   "fp": 9,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.6056338028169014,
+   "tp": 129,
+   "fp": 31,
+   "fc": 9,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.3004694835680751,
+   "tp": 64,
+   "fp": 3,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 184,
+   "fp": 2691,
+   "fc": 2235,
+   "var": 39,
+   "expr": 0
+  },
+  "variant": "A-only (local audio)"
+ },
+ {
+  "subset": "synth design",
+  "kind": "merge",
+  "errors": 326,
+  "hyps": 575,
+  "AP": 0.5238159007550413,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 295,
+   "fp": 280,
+   "fc": 133,
+   "var": 26,
+   "expr": 0
+  },
+  "variant": "A-only (local audio)"
+ },
+ {
+  "subset": "synth design",
+  "kind": "split",
+  "errors": 278,
+  "hyps": 3882,
+  "AP": 0.12206429271059506,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 230,
+   "fp": 3652,
+   "fc": 2954,
+   "var": 90,
+   "expr": 0
+  },
+  "variant": "A-only (local audio)"
+ },
+ {
+  "subset": "synth design",
+  "kind": "retime",
+  "errors": 0,
+  "hyps": 7088,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 7088,
+   "fc": 5546,
+   "var": 78,
+   "expr": 2081
+  },
+  "variant": "A-only (local audio)"
+ },
+ {
+  "subset": "synth design",
+  "kind": "duration",
+  "errors": 568,
+  "hyps": 1892,
+  "AP": 0.262822510146262,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 444,
+   "fp": 1448,
+   "fc": 638,
+   "var": 37,
+   "expr": 0
+  },
+  "variant": "A-only (local audio)"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "delete",
+  "errors": 0,
+  "hyps": 1553,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 5,
+   "fc": 5,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 1553,
+   "fc": 1553,
+   "var": 30,
+   "expr": 0
+  },
+  "variant": "A-only (local audio)"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "insert",
+  "errors": 0,
+  "hyps": 7138,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 7138,
+   "fc": 7138,
+   "var": 53,
+   "expr": 0
+  },
+  "variant": "A-only (local audio)"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "octave",
+  "errors": 0,
+  "hyps": 697,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 697,
+   "fc": 697,
+   "var": 35,
+   "expr": 0
+  },
+  "variant": "A-only (local audio)"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "merge",
+  "errors": 0,
+  "hyps": 706,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 706,
+   "fc": 706,
+   "var": 44,
+   "expr": 0
+  },
+  "variant": "A-only (local audio)"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "split",
+  "errors": 0,
+  "hyps": 1320,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 1320,
+   "fc": 1320,
+   "var": 73,
+   "expr": 0
+  },
+  "variant": "A-only (local audio)"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "retime",
+  "errors": 0,
+  "hyps": 6648,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 6648,
+   "fc": 6648,
+   "var": 92,
+   "expr": 2003
+  },
+  "variant": "A-only (local audio)"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "duration",
+  "errors": 0,
+  "hyps": 292,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 292,
+   "fc": 292,
+   "var": 43,
+   "expr": 0
+  },
+  "variant": "A-only (local audio)"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "delete",
+  "errors": 5432,
+  "hyps": 5321,
+  "AP": 0.4105676118201998,
+  "op": {
+   "tp": 2137,
+   "fp": 204,
+   "fc": 63,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.39985272459499266,
+   "tp": 2172,
+   "fp": 238,
+   "fc": 87,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.4173416789396171,
+   "tp": 2267,
+   "fp": 566,
+   "fc": 360,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.3394698085419735,
+   "tp": 1844,
+   "fp": 97,
+   "fc": 12,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 2321,
+   "fp": 3000,
+   "fc": 2486,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "A-only (local audio)"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "insert",
+  "errors": 711,
+  "hyps": 15829,
+  "AP": 0.0037947465006729353,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 126,
+   "fp": 15703,
+   "fc": 15703,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "A-only (local audio)"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "octave",
+  "errors": 143,
+  "hyps": 3186,
+  "AP": 0.0013040003252501944,
+  "op": {
+   "tp": 0,
+   "fp": 2,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 5,
+   "fp": 3181,
+   "fc": 2294,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "A-only (local audio)"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "merge",
+  "errors": 1480,
+  "hyps": 6414,
+  "AP": 0.35576134797129944,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 1453,
+   "fp": 4961,
+   "fc": 2687,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "A-only (local audio)"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "split",
+  "errors": 154,
+  "hyps": 2495,
+  "AP": 0.006927341606306592,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 34,
+   "fp": 2461,
+   "fc": 1802,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "A-only (local audio)"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "retime",
+  "errors": 0,
+  "hyps": 4536,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 4536,
+   "fc": 1896,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "A-only (local audio)"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "duration",
+  "errors": 1889,
+  "hyps": 6867,
+  "AP": 0.07060050393558231,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 689,
+   "fp": 6178,
+   "fc": 2606,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "A-only (local audio)"
+ },
+ {
+  "subset": "synth design",
+  "kind": "delete",
+  "errors": 377,
+  "hyps": 1864,
+  "AP": 0.5492980826042275,
+  "op": {
+   "tp": 145,
+   "fp": 54,
+   "fc": 42,
+   "var": 2,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.3183023872679045,
+   "tp": 120,
+   "fp": 13,
+   "fc": 10,
+   "var": 1,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.3687002652519894,
+   "tp": 139,
+   "fp": 34,
+   "fc": 25,
+   "var": 2,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.20689655172413793,
+   "tp": 78,
+   "fp": 4,
+   "fc": 4,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 316,
+   "fp": 1548,
+   "fc": 1377,
+   "var": 27,
+   "expr": 0
+  },
+  "variant": "symbolic: heuristics + H"
+ },
+ {
+  "subset": "synth design",
+  "kind": "insert",
+  "errors": 389,
+  "hyps": 7912,
+  "AP": 0.05584301286317721,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 336,
+   "fp": 7576,
+   "fc": 7576,
+   "var": 58,
+   "expr": 0
+  },
+  "variant": "symbolic: heuristics + H"
+ },
+ {
+  "subset": "synth design",
+  "kind": "octave",
+  "errors": 213,
+  "hyps": 2875,
+  "AP": 0.08467459020447964,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 184,
+   "fp": 2691,
+   "fc": 2235,
+   "var": 39,
+   "expr": 0
+  },
+  "variant": "symbolic: heuristics + H"
+ },
+ {
+  "subset": "synth design",
+  "kind": "merge",
+  "errors": 326,
+  "hyps": 575,
+  "AP": 0.8026883408527083,
+  "op": {
+   "tp": 29,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.5276073619631901,
+   "tp": 172,
+   "fp": 19,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.7423312883435583,
+   "tp": 242,
+   "fp": 60,
+   "fc": 2,
+   "var": 4,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.40797546012269936,
+   "tp": 133,
+   "fp": 7,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 295,
+   "fp": 280,
+   "fc": 133,
+   "var": 26,
+   "expr": 0
+  },
+  "variant": "symbolic: heuristics + H"
+ },
+ {
+  "subset": "synth design",
+  "kind": "split",
+  "errors": 278,
+  "hyps": 3882,
+  "AP": 0.2394573582706591,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0035971223021582736,
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0035971223021582736,
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0035971223021582736,
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 230,
+   "fp": 3652,
+   "fc": 2954,
+   "var": 90,
+   "expr": 0
+  },
+  "variant": "symbolic: heuristics + H"
+ },
+ {
+  "subset": "synth design",
+  "kind": "retime",
+  "errors": 0,
+  "hyps": 7088,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 7088,
+   "fc": 5546,
+   "var": 78,
+   "expr": 2081
+  },
+  "variant": "symbolic: heuristics + H"
+ },
+ {
+  "subset": "synth design",
+  "kind": "duration",
+  "errors": 568,
+  "hyps": 1892,
+  "AP": 0.30709108782118544,
+  "op": {
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0017605633802816902,
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.014084507042253521,
+   "tp": 8,
+   "fp": 2,
+   "fc": 1,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0017605633802816902,
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 444,
+   "fp": 1448,
+   "fc": 645,
+   "var": 37,
+   "expr": 0
+  },
+  "variant": "symbolic: heuristics + H"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "delete",
+  "errors": 0,
+  "hyps": 1553,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 13,
+   "fc": 13,
+   "var": 2,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 1553,
+   "fc": 1553,
+   "var": 30,
+   "expr": 0
+  },
+  "variant": "symbolic: heuristics + H"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "insert",
+  "errors": 0,
+  "hyps": 7138,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 7138,
+   "fc": 7138,
+   "var": 53,
+   "expr": 0
+  },
+  "variant": "symbolic: heuristics + H"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "octave",
+  "errors": 0,
+  "hyps": 697,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 697,
+   "fc": 697,
+   "var": 35,
+   "expr": 0
+  },
+  "variant": "symbolic: heuristics + H"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "merge",
+  "errors": 0,
+  "hyps": 706,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 706,
+   "fc": 706,
+   "var": 44,
+   "expr": 0
+  },
+  "variant": "symbolic: heuristics + H"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "split",
+  "errors": 0,
+  "hyps": 1320,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 1320,
+   "fc": 1320,
+   "var": 73,
+   "expr": 0
+  },
+  "variant": "symbolic: heuristics + H"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "retime",
+  "errors": 0,
+  "hyps": 6648,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 6648,
+   "fc": 6648,
+   "var": 92,
+   "expr": 2003
+  },
+  "variant": "symbolic: heuristics + H"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "duration",
+  "errors": 0,
+  "hyps": 292,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 3,
+   "fc": 3,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 292,
+   "fc": 292,
+   "var": 43,
+   "expr": 0
+  },
+  "variant": "symbolic: heuristics + H"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "delete",
+  "errors": 5432,
+  "hyps": 5321,
+  "AP": 0.37747708088881793,
+  "op": {
+   "tp": 350,
+   "fp": 7,
+   "fc": 1,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.21391752577319587,
+   "tp": 1162,
+   "fp": 128,
+   "fc": 86,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.3431516936671576,
+   "tp": 1864,
+   "fp": 465,
+   "fc": 343,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.148379970544919,
+   "tp": 806,
+   "fp": 42,
+   "fc": 25,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 2321,
+   "fp": 3000,
+   "fc": 2486,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "symbolic: heuristics + H"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "insert",
+  "errors": 711,
+  "hyps": 15829,
+  "AP": 0.003994904947526867,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 126,
+   "fp": 15703,
+   "fc": 15703,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "symbolic: heuristics + H"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "octave",
+  "errors": 143,
+  "hyps": 3186,
+  "AP": 0.00019736762177558048,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 5,
+   "fp": 3181,
+   "fc": 2294,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "symbolic: heuristics + H"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "merge",
+  "errors": 1480,
+  "hyps": 6414,
+  "AP": 0.3630227203873244,
+  "op": {
+   "tp": 1,
+   "fp": 3,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 1453,
+   "fp": 4961,
+   "fc": 2687,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "symbolic: heuristics + H"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "split",
+  "errors": 154,
+  "hyps": 2495,
+  "AP": 0.006735907339029651,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 34,
+   "fp": 2461,
+   "fc": 1802,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "symbolic: heuristics + H"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "retime",
+  "errors": 0,
+  "hyps": 4536,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 4536,
+   "fc": 1896,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "symbolic: heuristics + H"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "duration",
+  "errors": 1889,
+  "hyps": 6867,
+  "AP": 0.05499330848401942,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 689,
+   "fp": 6178,
+   "fc": 2658,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "symbolic: heuristics + H"
+ },
+ {
+  "subset": "synth design",
+  "kind": "delete",
+  "errors": 377,
+  "hyps": 1864,
+  "AP": 0.5453295770388638,
+  "op": {
+   "tp": 143,
+   "fp": 57,
+   "fc": 46,
+   "var": 2,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.3183023872679045,
+   "tp": 120,
+   "fp": 13,
+   "fc": 11,
+   "var": 1,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.3687002652519894,
+   "tp": 139,
+   "fp": 32,
+   "fc": 24,
+   "var": 2,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.20689655172413793,
+   "tp": 78,
+   "fp": 4,
+   "fc": 4,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 316,
+   "fp": 1548,
+   "fc": 1377,
+   "var": 27,
+   "expr": 0
+  },
+  "variant": "symbolic + pattern: + S"
+ },
+ {
+  "subset": "synth design",
+  "kind": "insert",
+  "errors": 389,
+  "hyps": 7912,
+  "AP": 0.228781198138577,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 336,
+   "fp": 7576,
+   "fc": 7576,
+   "var": 58,
+   "expr": 0
+  },
+  "variant": "symbolic + pattern: + S"
+ },
+ {
+  "subset": "synth design",
+  "kind": "octave",
+  "errors": 213,
+  "hyps": 2875,
+  "AP": 0.44269810943040105,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 184,
+   "fp": 2691,
+   "fc": 2235,
+   "var": 39,
+   "expr": 0
+  },
+  "variant": "symbolic + pattern: + S"
+ },
+ {
+  "subset": "synth design",
+  "kind": "merge",
+  "errors": 326,
+  "hyps": 575,
+  "AP": 0.8066234566956955,
+  "op": {
+   "tp": 36,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.5245398773006135,
+   "tp": 171,
+   "fp": 19,
+   "fc": 1,
+   "var": 1,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.7208588957055214,
+   "tp": 235,
+   "fp": 56,
+   "fc": 1,
+   "var": 5,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.4263803680981595,
+   "tp": 139,
+   "fp": 7,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 295,
+   "fp": 280,
+   "fc": 133,
+   "var": 26,
+   "expr": 0
+  },
+  "variant": "symbolic + pattern: + S"
+ },
+ {
+  "subset": "synth design",
+  "kind": "split",
+  "errors": 278,
+  "hyps": 3882,
+  "AP": 0.3622538834943224,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0035971223021582736,
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0035971223021582736,
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0035971223021582736,
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 230,
+   "fp": 3652,
+   "fc": 2954,
+   "var": 90,
+   "expr": 0
+  },
+  "variant": "symbolic + pattern: + S"
+ },
+ {
+  "subset": "synth design",
+  "kind": "retime",
+  "errors": 0,
+  "hyps": 7088,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 7088,
+   "fc": 5546,
+   "var": 78,
+   "expr": 2081
+  },
+  "variant": "symbolic + pattern: + S"
+ },
+ {
+  "subset": "synth design",
+  "kind": "duration",
+  "errors": 568,
+  "hyps": 1892,
+  "AP": 0.32778587665827036,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0017605633802816902,
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.007042253521126761,
+   "tp": 4,
+   "fp": 1,
+   "fc": 1,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0017605633802816902,
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 442,
+   "fp": 1450,
+   "fc": 642,
+   "var": 37,
+   "expr": 0
+  },
+  "variant": "symbolic + pattern: + S"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "delete",
+  "errors": 0,
+  "hyps": 1553,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 16,
+   "fc": 16,
+   "var": 2,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 1553,
+   "fc": 1553,
+   "var": 30,
+   "expr": 0
+  },
+  "variant": "symbolic + pattern: + S"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "insert",
+  "errors": 0,
+  "hyps": 7138,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 7138,
+   "fc": 7138,
+   "var": 53,
+   "expr": 0
+  },
+  "variant": "symbolic + pattern: + S"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "octave",
+  "errors": 0,
+  "hyps": 697,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 697,
+   "fc": 697,
+   "var": 35,
+   "expr": 0
+  },
+  "variant": "symbolic + pattern: + S"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "merge",
+  "errors": 0,
+  "hyps": 706,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 706,
+   "fc": 706,
+   "var": 44,
+   "expr": 0
+  },
+  "variant": "symbolic + pattern: + S"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "split",
+  "errors": 0,
+  "hyps": 1320,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 1320,
+   "fc": 1320,
+   "var": 73,
+   "expr": 0
+  },
+  "variant": "symbolic + pattern: + S"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "retime",
+  "errors": 0,
+  "hyps": 6648,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 6648,
+   "fc": 6648,
+   "var": 92,
+   "expr": 2003
+  },
+  "variant": "symbolic + pattern: + S"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "duration",
+  "errors": 0,
+  "hyps": 292,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 292,
+   "fc": 292,
+   "var": 43,
+   "expr": 0
+  },
+  "variant": "symbolic + pattern: + S"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "delete",
+  "errors": 5432,
+  "hyps": 5321,
+  "AP": 0.37627475323136045,
+  "op": {
+   "tp": 391,
+   "fp": 8,
+   "fc": 1,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.21281296023564064,
+   "tp": 1156,
+   "fp": 127,
+   "fc": 89,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.3241899852724595,
+   "tp": 1761,
+   "fp": 439,
+   "fc": 328,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.15206185567010308,
+   "tp": 826,
+   "fp": 43,
+   "fc": 25,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 2321,
+   "fp": 3000,
+   "fc": 2486,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "symbolic + pattern: + S"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "insert",
+  "errors": 711,
+  "hyps": 15829,
+  "AP": 0.003953870559669277,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 126,
+   "fp": 15703,
+   "fc": 15703,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "symbolic + pattern: + S"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "octave",
+  "errors": 143,
+  "hyps": 3186,
+  "AP": 0.00043360009233738033,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 5,
+   "fp": 3181,
+   "fc": 2294,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "symbolic + pattern: + S"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "merge",
+  "errors": 1480,
+  "hyps": 6414,
+  "AP": 0.3666619006432989,
+  "op": {
+   "tp": 3,
+   "fp": 4,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0006756756756756757,
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0006756756756756757,
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0006756756756756757,
+   "tp": 1,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 1453,
+   "fp": 4961,
+   "fc": 2687,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "symbolic + pattern: + S"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "split",
+  "errors": 154,
+  "hyps": 2495,
+  "AP": 0.007418354374471151,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 34,
+   "fp": 2461,
+   "fc": 1802,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "symbolic + pattern: + S"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "retime",
+  "errors": 0,
+  "hyps": 4536,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 4536,
+   "fc": 1896,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "symbolic + pattern: + S"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "duration",
+  "errors": 1889,
+  "hyps": 6867,
+  "AP": 0.05876382858299441,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 689,
+   "fp": 6178,
+   "fc": 2644,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "symbolic + pattern: + S"
+ },
+ {
+  "subset": "synth design",
+  "kind": "delete",
+  "errors": 377,
+  "hyps": 1864,
+  "AP": 0.7276613618222187,
+  "op": {
+   "tp": 272,
+   "fp": 50,
+   "fc": 13,
+   "var": 3,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.48010610079575594,
+   "tp": 181,
+   "fp": 20,
+   "fc": 3,
+   "var": 3,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.7453580901856764,
+   "tp": 281,
+   "fp": 68,
+   "fc": 20,
+   "var": 3,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.1273209549071618,
+   "tp": 48,
+   "fp": 2,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 316,
+   "fp": 1548,
+   "fc": 1377,
+   "var": 27,
+   "expr": 0
+  },
+  "variant": "audio-assisted: + A"
+ },
+ {
+  "subset": "synth design",
+  "kind": "insert",
+  "errors": 389,
+  "hyps": 7912,
+  "AP": 0.4125041106125372,
+  "op": {
+   "tp": 3,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.007712082262210797,
+   "tp": 3,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.010282776349614395,
+   "tp": 4,
+   "fp": 1,
+   "fc": 1,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.007712082262210797,
+   "tp": 3,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 336,
+   "fp": 7576,
+   "fc": 7576,
+   "var": 58,
+   "expr": 0
+  },
+  "variant": "audio-assisted: + A"
+ },
+ {
+  "subset": "synth design",
+  "kind": "octave",
+  "errors": 213,
+  "hyps": 2875,
+  "AP": 0.7798195783534889,
+  "op": {
+   "tp": 66,
+   "fp": 2,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.6056338028169014,
+   "tp": 129,
+   "fp": 14,
+   "fc": 7,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.6948356807511737,
+   "tp": 148,
+   "fp": 37,
+   "fc": 25,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.4084507042253521,
+   "tp": 87,
+   "fp": 4,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 184,
+   "fp": 2691,
+   "fc": 2235,
+   "var": 39,
+   "expr": 0
+  },
+  "variant": "audio-assisted: + A"
+ },
+ {
+  "subset": "synth design",
+  "kind": "merge",
+  "errors": 326,
+  "hyps": 575,
+  "AP": 0.7516778671815163,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.46932515337423314,
+   "tp": 153,
+   "fp": 17,
+   "fc": 1,
+   "var": 2,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.7392638036809815,
+   "tp": 241,
+   "fp": 60,
+   "fc": 11,
+   "var": 5,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 295,
+   "fp": 280,
+   "fc": 133,
+   "var": 26,
+   "expr": 0
+  },
+  "variant": "audio-assisted: + A"
+ },
+ {
+  "subset": "synth design",
+  "kind": "split",
+  "errors": 278,
+  "hyps": 3882,
+  "AP": 0.38578980606080776,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.007194244604316547,
+   "tp": 2,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.007194244604316547,
+   "tp": 2,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.007194244604316547,
+   "tp": 2,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 230,
+   "fp": 3652,
+   "fc": 2954,
+   "var": 90,
+   "expr": 0
+  },
+  "variant": "audio-assisted: + A"
+ },
+ {
+  "subset": "synth design",
+  "kind": "retime",
+  "errors": 0,
+  "hyps": 7088,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 7088,
+   "fc": 5546,
+   "var": 78,
+   "expr": 2081
+  },
+  "variant": "audio-assisted: + A"
+ },
+ {
+  "subset": "synth design",
+  "kind": "duration",
+  "errors": 568,
+  "hyps": 1892,
+  "AP": 0.3216200295166881,
+  "op": {
+   "tp": 4,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.007042253521126761,
+   "tp": 4,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.014084507042253521,
+   "tp": 8,
+   "fp": 2,
+   "fc": 1,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.007042253521126761,
+   "tp": 4,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 443,
+   "fp": 1449,
+   "fc": 637,
+   "var": 37,
+   "expr": 0
+  },
+  "variant": "audio-assisted: + A"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "delete",
+  "errors": 0,
+  "hyps": 1553,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 9,
+   "fc": 9,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 1553,
+   "fc": 1553,
+   "var": 30,
+   "expr": 0
+  },
+  "variant": "audio-assisted: + A"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "insert",
+  "errors": 0,
+  "hyps": 7138,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 7138,
+   "fc": 7138,
+   "var": 53,
+   "expr": 0
+  },
+  "variant": "audio-assisted: + A"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "octave",
+  "errors": 0,
+  "hyps": 697,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 697,
+   "fc": 697,
+   "var": 35,
+   "expr": 0
+  },
+  "variant": "audio-assisted: + A"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "merge",
+  "errors": 0,
+  "hyps": 706,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 706,
+   "fc": 706,
+   "var": 44,
+   "expr": 0
+  },
+  "variant": "audio-assisted: + A"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "split",
+  "errors": 0,
+  "hyps": 1320,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 1320,
+   "fc": 1320,
+   "var": 73,
+   "expr": 0
+  },
+  "variant": "audio-assisted: + A"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "retime",
+  "errors": 0,
+  "hyps": 6648,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 6648,
+   "fc": 6648,
+   "var": 92,
+   "expr": 2003
+  },
+  "variant": "audio-assisted: + A"
+ },
+ {
+  "subset": "synth clean (variations only)",
+  "kind": "duration",
+  "errors": 0,
+  "hyps": 292,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 292,
+   "fc": 292,
+   "var": 43,
+   "expr": 0
+  },
+  "variant": "audio-assisted: + A"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "delete",
+  "errors": 5432,
+  "hyps": 5321,
+  "AP": 0.41722588302402364,
+  "op": {
+   "tp": 2218,
+   "fp": 222,
+   "fc": 83,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.41255522827687774,
+   "tp": 2241,
+   "fp": 249,
+   "fc": 104,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.4252577319587629,
+   "tp": 2310,
+   "fp": 521,
+   "fc": 318,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.36726804123711343,
+   "tp": 1995,
+   "fp": 105,
+   "fc": 8,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 2321,
+   "fp": 3000,
+   "fc": 2486,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "audio-assisted: + A"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "insert",
+  "errors": 711,
+  "hyps": 15829,
+  "AP": 0.06490774963010121,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.005625879043600563,
+   "tp": 4,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.040787623066104076,
+   "tp": 29,
+   "fp": 7,
+   "fc": 7,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.005625879043600563,
+   "tp": 4,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 126,
+   "fp": 15703,
+   "fc": 15703,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "audio-assisted: + A"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "octave",
+  "errors": 143,
+  "hyps": 3186,
+  "AP": 0.001765744017964055,
+  "op": {
+   "tp": 0,
+   "fp": 5,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 5,
+   "fp": 3181,
+   "fc": 2294,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "audio-assisted: + A"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "merge",
+  "errors": 1480,
+  "hyps": 6414,
+  "AP": 0.39564108012278704,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 1453,
+   "fp": 4961,
+   "fc": 2687,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "audio-assisted: + A"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "split",
+  "errors": 154,
+  "hyps": 2495,
+  "AP": 0.013087328804997505,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 34,
+   "fp": 2461,
+   "fc": 1802,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "audio-assisted: + A"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "retime",
+  "errors": 0,
+  "hyps": 4536,
+  "AP": null,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 0,
+   "fp": 4536,
+   "fc": 1896,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "audio-assisted: + A"
+ },
+ {
+  "subset": "Basic Pitch (V2+V3 dev)",
+  "kind": "duration",
+  "errors": 1889,
+  "hyps": 6867,
+  "AP": 0.06786697897756543,
+  "op": {
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P90": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P80": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "@P95": {
+   "recall": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fc": 0,
+   "var": 0,
+   "expr": 0
+  },
+  "all": {
+   "tp": 689,
+   "fp": 6178,
+   "fc": 2640,
+   "var": 0,
+   "expr": 0
+  },
+  "variant": "audio-assisted: + A"
+ }
+]

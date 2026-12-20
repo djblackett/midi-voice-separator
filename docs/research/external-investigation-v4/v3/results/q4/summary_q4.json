@@ -1,0 +1,1442 @@
+[
+ {
+  "key": [
+   "basicpitch-choir",
+   "raw",
+   "M1-exact",
+   "motif<=20"
+  ],
+  "queries": 8,
+  "positives": 49,
+  "recall_any": 0.10204081632653061,
+  "precision_any": 1.0,
+  "R@P90": 0.10204081632653061,
+  "R@P95": 0.10204081632653061,
+  "maxF1": 0.1851851851851852,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 5
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "raw",
+   "M1-exact",
+   "motif<=20"
+  ],
+  "queries": 8,
+  "positives": 49,
+  "recall_any": 0.10204081632653061,
+  "precision_any": 1.0,
+  "R@P90": 0.10204081632653061,
+  "R@P95": 0.10204081632653061,
+  "maxF1": 0.1851851851851852,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 5
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "raw",
+   "M1-exact",
+   "section>80"
+  ],
+  "queries": 14,
+  "positives": 24,
+  "recall_any": 0.041666666666666664,
+  "precision_any": 1.0,
+  "R@P90": 0.041666666666666664,
+  "R@P95": 0.041666666666666664,
+  "maxF1": 0.07999999999999999,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 1
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "raw",
+   "M1-exact",
+   "section>80"
+  ],
+  "queries": 14,
+  "positives": 24,
+  "recall_any": 0.25,
+  "precision_any": 1.0,
+  "R@P90": 0.25,
+  "R@P95": 0.25,
+  "maxF1": 0.4,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 6
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "raw",
+   "M1-exact",
+   "theme<=80"
+  ],
+  "queries": 5,
+  "positives": 29,
+  "recall_any": 0.034482758620689655,
+  "precision_any": 1.0,
+  "R@P90": 0.034482758620689655,
+  "R@P95": 0.034482758620689655,
+  "maxF1": 0.06666666666666667,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 1
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "raw",
+   "M1-exact",
+   "theme<=80"
+  ],
+  "queries": 5,
+  "positives": 29,
+  "recall_any": 0.2413793103448276,
+  "precision_any": 1.0,
+  "R@P90": 0.2413793103448276,
+  "R@P95": 0.2413793103448276,
+  "maxF1": 0.3888888888888889,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 7
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "raw",
+   "M2-transposed",
+   "motif<=20"
+  ],
+  "queries": 8,
+  "positives": 49,
+  "recall_any": 0.24489795918367346,
+  "precision_any": 1.0,
+  "R@P90": 0.24489795918367346,
+  "R@P95": 0.24489795918367346,
+  "maxF1": 0.39344262295081966,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 12
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "raw",
+   "M2-transposed",
+   "motif<=20"
+  ],
+  "queries": 8,
+  "positives": 49,
+  "recall_any": 0.24489795918367346,
+  "precision_any": 1.0,
+  "R@P90": 0.24489795918367346,
+  "R@P95": 0.24489795918367346,
+  "maxF1": 0.39344262295081966,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 12
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "raw",
+   "M2-transposed",
+   "section>80"
+  ],
+  "queries": 14,
+  "positives": 24,
+  "recall_any": 0.041666666666666664,
+  "precision_any": 1.0,
+  "R@P90": 0.041666666666666664,
+  "R@P95": 0.041666666666666664,
+  "maxF1": 0.07999999999999999,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 1
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "raw",
+   "M2-transposed",
+   "section>80"
+  ],
+  "queries": 14,
+  "positives": 24,
+  "recall_any": 0.25,
+  "precision_any": 1.0,
+  "R@P90": 0.25,
+  "R@P95": 0.25,
+  "maxF1": 0.4,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 6
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "raw",
+   "M2-transposed",
+   "theme<=80"
+  ],
+  "queries": 5,
+  "positives": 29,
+  "recall_any": 0.034482758620689655,
+  "precision_any": 1.0,
+  "R@P90": 0.034482758620689655,
+  "R@P95": 0.034482758620689655,
+  "maxF1": 0.06666666666666667,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 1
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "raw",
+   "M2-transposed",
+   "theme<=80"
+  ],
+  "queries": 5,
+  "positives": 29,
+  "recall_any": 0.2413793103448276,
+  "precision_any": 1.0,
+  "R@P90": 0.2413793103448276,
+  "R@P95": 0.2413793103448276,
+  "maxF1": 0.3888888888888889,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 7
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "raw",
+   "M3-tolerant",
+   "motif<=20"
+  ],
+  "queries": 8,
+  "positives": 49,
+  "recall_any": 0.673469387755102,
+  "precision_any": 0.4024390243902439,
+  "R@P90": 0.42857142857142855,
+  "R@P95": 0.40816326530612246,
+  "maxF1": 0.6419753086419753,
+  "FP/min": 3.591151402943148,
+  "fp": 49,
+  "tp": 33
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "raw",
+   "M3-tolerant",
+   "motif<=20"
+  ],
+  "queries": 8,
+  "positives": 49,
+  "recall_any": 0.8163265306122449,
+  "precision_any": 0.3225806451612903,
+  "R@P90": 0.3673469387755102,
+  "R@P95": 0.24489795918367346,
+  "maxF1": 0.6888888888888889,
+  "FP/min": 6.157045385169828,
+  "fp": 84,
+  "tp": 40
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "raw",
+   "M3-tolerant",
+   "section>80"
+  ],
+  "queries": 14,
+  "positives": 24,
+  "recall_any": 1.0,
+  "precision_any": 0.8571428571428571,
+  "R@P90": 0.9583333333333334,
+  "R@P95": 0.9583333333333334,
+  "maxF1": 0.9787234042553191,
+  "FP/min": 0.06700954445166167,
+  "fp": 4,
+  "tp": 24
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "raw",
+   "M3-tolerant",
+   "section>80"
+  ],
+  "queries": 14,
+  "positives": 24,
+  "recall_any": 1.0,
+  "precision_any": 0.8275862068965517,
+  "R@P90": 0.9583333333333334,
+  "R@P95": 0.9583333333333334,
+  "maxF1": 0.9787234042553191,
+  "FP/min": 0.08376247361015943,
+  "fp": 5,
+  "tp": 24
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "raw",
+   "M3-tolerant",
+   "theme<=80"
+  ],
+  "queries": 5,
+  "positives": 29,
+  "recall_any": 1.0,
+  "precision_any": 1.0,
+  "R@P90": 1.0,
+  "R@P95": 1.0,
+  "maxF1": 1.0,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 29
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "raw",
+   "M3-tolerant",
+   "theme<=80"
+  ],
+  "queries": 5,
+  "positives": 29,
+  "recall_any": 1.0,
+  "precision_any": 1.0,
+  "R@P90": 1.0,
+  "R@P95": 1.0,
+  "maxF1": 1.0,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 29
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "raw",
+   "M4-align",
+   "motif<=20"
+  ],
+  "queries": 8,
+  "positives": 49,
+  "recall_any": 0.6938775510204082,
+  "precision_any": 0.5862068965517241,
+  "R@P90": 0.5102040816326531,
+  "R@P95": 0.4897959183673469,
+  "maxF1": 0.7391304347826086,
+  "FP/min": 1.7589312994007258,
+  "fp": 24,
+  "tp": 34
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "raw",
+   "M4-align",
+   "motif<=20"
+  ],
+  "queries": 8,
+  "positives": 49,
+  "recall_any": 0.7755102040816326,
+  "precision_any": 0.5,
+  "R@P90": 0.3877551020408163,
+  "R@P95": 0.32653061224489793,
+  "maxF1": 0.75,
+  "FP/min": 2.7853300551958746,
+  "fp": 38,
+  "tp": 38
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "raw",
+   "M4-align",
+   "theme<=80"
+  ],
+  "queries": 3,
+  "positives": 19,
+  "recall_any": 0.42105263157894735,
+  "precision_any": 1.0,
+  "R@P90": 0.42105263157894735,
+  "R@P95": 0.42105263157894735,
+  "maxF1": 0.5925925925925926,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 8
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "raw",
+   "M4-align",
+   "theme<=80"
+  ],
+  "queries": 3,
+  "positives": 19,
+  "recall_any": 0.5789473684210527,
+  "precision_any": 1.0,
+  "R@P90": 0.5789473684210527,
+  "R@P95": 0.5789473684210527,
+  "maxF1": 0.7333333333333334,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 11
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "raw",
+   "M5-hybrid",
+   "motif<=20"
+  ],
+  "queries": 8,
+  "positives": 49,
+  "recall_any": 0.6938775510204082,
+  "precision_any": 0.41975308641975306,
+  "R@P90": 0.42857142857142855,
+  "R@P95": 0.40816326530612246,
+  "maxF1": 0.6585365853658536,
+  "FP/min": 3.4445737946597546,
+  "fp": 47,
+  "tp": 34
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "raw",
+   "M5-hybrid",
+   "motif<=20"
+  ],
+  "queries": 8,
+  "positives": 49,
+  "recall_any": 0.7959183673469388,
+  "precision_any": 0.39,
+  "R@P90": 0.3673469387755102,
+  "R@P95": 0.24489795918367346,
+  "maxF1": 0.6966292134831462,
+  "FP/min": 4.471187720182852,
+  "fp": 61,
+  "tp": 39
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "raw",
+   "M5-hybrid",
+   "section>80"
+  ],
+  "queries": 14,
+  "positives": 24,
+  "recall_any": 1.0,
+  "precision_any": 0.8571428571428571,
+  "R@P90": 0.9583333333333334,
+  "R@P95": 0.9583333333333334,
+  "maxF1": 0.9787234042553191,
+  "FP/min": 0.06700954445166167,
+  "fp": 4,
+  "tp": 24
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "raw",
+   "M5-hybrid",
+   "section>80"
+  ],
+  "queries": 14,
+  "positives": 24,
+  "recall_any": 1.0,
+  "precision_any": 0.8275862068965517,
+  "R@P90": 0.9583333333333334,
+  "R@P95": 0.9583333333333334,
+  "maxF1": 0.9787234042553191,
+  "FP/min": 0.08376247361015943,
+  "fp": 5,
+  "tp": 24
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "raw",
+   "M5-hybrid",
+   "theme<=80"
+  ],
+  "queries": 5,
+  "positives": 29,
+  "recall_any": 1.0,
+  "precision_any": 1.0,
+  "R@P90": 1.0,
+  "R@P95": 1.0,
+  "maxF1": 1.0,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 29
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "raw",
+   "M5-hybrid",
+   "theme<=80"
+  ],
+  "queries": 5,
+  "positives": 29,
+  "recall_any": 1.0,
+  "precision_any": 1.0,
+  "R@P90": 1.0,
+  "R@P95": 1.0,
+  "maxF1": 1.0,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 29
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "raw",
+   "M5c-hybrid-calibrated",
+   "motif<=20"
+  ],
+  "queries": 8,
+  "positives": 49,
+  "recall_any": 0.5510204081632653,
+  "precision_any": 0.8181818181818182,
+  "R@P90": 0.42857142857142855,
+  "R@P95": 0.40816326530612246,
+  "maxF1": 0.6585365853658536,
+  "FP/min": 0.43973282485018145,
+  "fp": 6,
+  "tp": 27
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "raw",
+   "M5c-hybrid-calibrated",
+   "motif<=20"
+  ],
+  "queries": 8,
+  "positives": 49,
+  "recall_any": 0.5918367346938775,
+  "precision_any": 0.7631578947368421,
+  "R@P90": 0.3673469387755102,
+  "R@P95": 0.24489795918367346,
+  "maxF1": 0.7073170731707316,
+  "FP/min": 0.6596834341253387,
+  "fp": 9,
+  "tp": 29
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "raw",
+   "M5c-hybrid-calibrated",
+   "section>80"
+  ],
+  "queries": 14,
+  "positives": 24,
+  "recall_any": 1.0,
+  "precision_any": 0.8571428571428571,
+  "R@P90": 0.9583333333333334,
+  "R@P95": 0.9583333333333334,
+  "maxF1": 0.9787234042553191,
+  "FP/min": 0.06700954445166167,
+  "fp": 4,
+  "tp": 24
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "raw",
+   "M5c-hybrid-calibrated",
+   "section>80"
+  ],
+  "queries": 14,
+  "positives": 24,
+  "recall_any": 1.0,
+  "precision_any": 0.8275862068965517,
+  "R@P90": 0.9583333333333334,
+  "R@P95": 0.9583333333333334,
+  "maxF1": 0.9787234042553191,
+  "FP/min": 0.08376247361015943,
+  "fp": 5,
+  "tp": 24
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "raw",
+   "M5c-hybrid-calibrated",
+   "theme<=80"
+  ],
+  "queries": 5,
+  "positives": 29,
+  "recall_any": 1.0,
+  "precision_any": 1.0,
+  "R@P90": 1.0,
+  "R@P95": 1.0,
+  "maxF1": 1.0,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 29
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "raw",
+   "M5c-hybrid-calibrated",
+   "theme<=80"
+  ],
+  "queries": 5,
+  "positives": 29,
+  "recall_any": 1.0,
+  "precision_any": 1.0,
+  "R@P90": 1.0,
+  "R@P95": 1.0,
+  "maxF1": 1.0,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 29
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "raw",
+   "M5s-hybrid-scale",
+   "motif<=20"
+  ],
+  "queries": 8,
+  "positives": 49,
+  "recall_any": 0.6938775510204082,
+  "precision_any": 0.35789473684210527,
+  "R@P90": 0.42857142857142855,
+  "R@P95": 0.40816326530612246,
+  "maxF1": 0.6506024096385542,
+  "FP/min": 4.470617052643512,
+  "fp": 61,
+  "tp": 34
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "raw",
+   "M5s-hybrid-scale",
+   "motif<=20"
+  ],
+  "queries": 8,
+  "positives": 49,
+  "recall_any": 0.7755102040816326,
+  "precision_any": 0.3486238532110092,
+  "R@P90": 0.3673469387755102,
+  "R@P95": 0.24489795918367346,
+  "maxF1": 0.6818181818181818,
+  "FP/min": 5.204169313655449,
+  "fp": 71,
+  "tp": 38
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "raw",
+   "M5s-hybrid-scale",
+   "section>80"
+  ],
+  "queries": 14,
+  "positives": 24,
+  "recall_any": 1.0,
+  "precision_any": 0.8571428571428571,
+  "R@P90": 0.9583333333333334,
+  "R@P95": 0.9583333333333334,
+  "maxF1": 0.9787234042553191,
+  "FP/min": 0.06700954445166167,
+  "fp": 4,
+  "tp": 24
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "raw",
+   "M5s-hybrid-scale",
+   "section>80"
+  ],
+  "queries": 14,
+  "positives": 24,
+  "recall_any": 1.0,
+  "precision_any": 0.8275862068965517,
+  "R@P90": 0.9583333333333334,
+  "R@P95": 0.9583333333333334,
+  "maxF1": 0.9787234042553191,
+  "FP/min": 0.08376247361015943,
+  "fp": 5,
+  "tp": 24
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "raw",
+   "M5s-hybrid-scale",
+   "theme<=80"
+  ],
+  "queries": 5,
+  "positives": 29,
+  "recall_any": 1.0,
+  "precision_any": 1.0,
+  "R@P90": 1.0,
+  "R@P95": 1.0,
+  "maxF1": 1.0,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 29
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "raw",
+   "M5s-hybrid-scale",
+   "theme<=80"
+  ],
+  "queries": 5,
+  "positives": 29,
+  "recall_any": 1.0,
+  "precision_any": 1.0,
+  "R@P90": 1.0,
+  "R@P95": 1.0,
+  "maxF1": 1.0,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 29
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "snap4",
+   "M1-exact",
+   "motif<=20"
+  ],
+  "queries": 8,
+  "positives": 49,
+  "recall_any": 0.10204081632653061,
+  "precision_any": 1.0,
+  "R@P90": 0.10204081632653061,
+  "R@P95": 0.10204081632653061,
+  "maxF1": 0.1851851851851852,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 5
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "snap4",
+   "M1-exact",
+   "motif<=20"
+  ],
+  "queries": 8,
+  "positives": 49,
+  "recall_any": 0.10204081632653061,
+  "precision_any": 1.0,
+  "R@P90": 0.10204081632653061,
+  "R@P95": 0.10204081632653061,
+  "maxF1": 0.1851851851851852,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 5
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "snap4",
+   "M1-exact",
+   "section>80"
+  ],
+  "queries": 14,
+  "positives": 24,
+  "recall_any": 0.041666666666666664,
+  "precision_any": 1.0,
+  "R@P90": 0.041666666666666664,
+  "R@P95": 0.041666666666666664,
+  "maxF1": 0.07999999999999999,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 1
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "snap4",
+   "M1-exact",
+   "section>80"
+  ],
+  "queries": 14,
+  "positives": 24,
+  "recall_any": 0.25,
+  "precision_any": 1.0,
+  "R@P90": 0.25,
+  "R@P95": 0.25,
+  "maxF1": 0.4,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 6
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "snap4",
+   "M1-exact",
+   "theme<=80"
+  ],
+  "queries": 5,
+  "positives": 29,
+  "recall_any": 0.034482758620689655,
+  "precision_any": 1.0,
+  "R@P90": 0.034482758620689655,
+  "R@P95": 0.034482758620689655,
+  "maxF1": 0.06666666666666667,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 1
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "snap4",
+   "M1-exact",
+   "theme<=80"
+  ],
+  "queries": 5,
+  "positives": 29,
+  "recall_any": 0.2413793103448276,
+  "precision_any": 1.0,
+  "R@P90": 0.2413793103448276,
+  "R@P95": 0.2413793103448276,
+  "maxF1": 0.3888888888888889,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 7
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "snap4",
+   "M2-transposed",
+   "motif<=20"
+  ],
+  "queries": 8,
+  "positives": 49,
+  "recall_any": 0.24489795918367346,
+  "precision_any": 1.0,
+  "R@P90": 0.24489795918367346,
+  "R@P95": 0.24489795918367346,
+  "maxF1": 0.39344262295081966,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 12
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "snap4",
+   "M2-transposed",
+   "motif<=20"
+  ],
+  "queries": 8,
+  "positives": 49,
+  "recall_any": 0.24489795918367346,
+  "precision_any": 1.0,
+  "R@P90": 0.24489795918367346,
+  "R@P95": 0.24489795918367346,
+  "maxF1": 0.39344262295081966,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 12
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "snap4",
+   "M2-transposed",
+   "section>80"
+  ],
+  "queries": 14,
+  "positives": 24,
+  "recall_any": 0.041666666666666664,
+  "precision_any": 1.0,
+  "R@P90": 0.041666666666666664,
+  "R@P95": 0.041666666666666664,
+  "maxF1": 0.07999999999999999,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 1
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "snap4",
+   "M2-transposed",
+   "section>80"
+  ],
+  "queries": 14,
+  "positives": 24,
+  "recall_any": 0.25,
+  "precision_any": 1.0,
+  "R@P90": 0.25,
+  "R@P95": 0.25,
+  "maxF1": 0.4,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 6
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "snap4",
+   "M2-transposed",
+   "theme<=80"
+  ],
+  "queries": 5,
+  "positives": 29,
+  "recall_any": 0.034482758620689655,
+  "precision_any": 1.0,
+  "R@P90": 0.034482758620689655,
+  "R@P95": 0.034482758620689655,
+  "maxF1": 0.06666666666666667,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 1
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "snap4",
+   "M2-transposed",
+   "theme<=80"
+  ],
+  "queries": 5,
+  "positives": 29,
+  "recall_any": 0.2413793103448276,
+  "precision_any": 1.0,
+  "R@P90": 0.2413793103448276,
+  "R@P95": 0.2413793103448276,
+  "maxF1": 0.3888888888888889,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 7
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "snap4",
+   "M3-tolerant",
+   "motif<=20"
+  ],
+  "queries": 8,
+  "positives": 49,
+  "recall_any": 0.6938775510204082,
+  "precision_any": 0.4,
+  "R@P90": 0.3877551020408163,
+  "R@P95": 0.3877551020408163,
+  "maxF1": 0.6585365853658536,
+  "FP/min": 3.7362637362637363,
+  "fp": 51,
+  "tp": 34
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "snap4",
+   "M3-tolerant",
+   "motif<=20"
+  ],
+  "queries": 8,
+  "positives": 49,
+  "recall_any": 0.8163265306122449,
+  "precision_any": 0.30303030303030304,
+  "R@P90": 0.24489795918367346,
+  "R@P95": 0.24489795918367346,
+  "maxF1": 0.6593406593406593,
+  "FP/min": 6.73992673992674,
+  "fp": 92,
+  "tp": 40
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "snap4",
+   "M3-tolerant",
+   "section>80"
+  ],
+  "queries": 14,
+  "positives": 24,
+  "recall_any": 1.0,
+  "precision_any": 0.8571428571428571,
+  "R@P90": 0.9583333333333334,
+  "R@P95": 0.9583333333333334,
+  "maxF1": 0.9787234042553191,
+  "FP/min": 0.06700167504187604,
+  "fp": 4,
+  "tp": 24
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "snap4",
+   "M3-tolerant",
+   "section>80"
+  ],
+  "queries": 14,
+  "positives": 24,
+  "recall_any": 1.0,
+  "precision_any": 0.8275862068965517,
+  "R@P90": 0.9583333333333334,
+  "R@P95": 0.9583333333333334,
+  "maxF1": 0.9787234042553191,
+  "FP/min": 0.08375209380234505,
+  "fp": 5,
+  "tp": 24
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "snap4",
+   "M3-tolerant",
+   "theme<=80"
+  ],
+  "queries": 5,
+  "positives": 29,
+  "recall_any": 1.0,
+  "precision_any": 1.0,
+  "R@P90": 1.0,
+  "R@P95": 1.0,
+  "maxF1": 1.0,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 29
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "snap4",
+   "M3-tolerant",
+   "theme<=80"
+  ],
+  "queries": 5,
+  "positives": 29,
+  "recall_any": 1.0,
+  "precision_any": 1.0,
+  "R@P90": 1.0,
+  "R@P95": 1.0,
+  "maxF1": 1.0,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 29
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "snap4",
+   "M4-align",
+   "motif<=20"
+  ],
+  "queries": 8,
+  "positives": 49,
+  "recall_any": 0.673469387755102,
+  "precision_any": 0.5076923076923077,
+  "R@P90": 0.4897959183673469,
+  "R@P95": 0.40816326530612246,
+  "maxF1": 0.7191011235955055,
+  "FP/min": 2.3443223443223444,
+  "fp": 32,
+  "tp": 33
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "snap4",
+   "M4-align",
+   "motif<=20"
+  ],
+  "queries": 8,
+  "positives": 49,
+  "recall_any": 0.8367346938775511,
+  "precision_any": 0.41,
+  "R@P90": 0.3673469387755102,
+  "R@P95": 0.24489795918367346,
+  "maxF1": 0.7252747252747253,
+  "FP/min": 4.322344322344322,
+  "fp": 59,
+  "tp": 41
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "snap4",
+   "M4-align",
+   "theme<=80"
+  ],
+  "queries": 3,
+  "positives": 19,
+  "recall_any": 0.6842105263157895,
+  "precision_any": 1.0,
+  "R@P90": 0.6842105263157895,
+  "R@P95": 0.6842105263157895,
+  "maxF1": 0.8125000000000001,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 13
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "snap4",
+   "M4-align",
+   "theme<=80"
+  ],
+  "queries": 3,
+  "positives": 19,
+  "recall_any": 0.6842105263157895,
+  "precision_any": 1.0,
+  "R@P90": 0.6842105263157895,
+  "R@P95": 0.6842105263157895,
+  "maxF1": 0.8125000000000001,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 13
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "snap4",
+   "M5-hybrid",
+   "motif<=20"
+  ],
+  "queries": 8,
+  "positives": 49,
+  "recall_any": 0.6938775510204082,
+  "precision_any": 0.4146341463414634,
+  "R@P90": 0.3877551020408163,
+  "R@P95": 0.3877551020408163,
+  "maxF1": 0.6585365853658536,
+  "FP/min": 3.5164835164835164,
+  "fp": 48,
+  "tp": 34
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "snap4",
+   "M5-hybrid",
+   "motif<=20"
+  ],
+  "queries": 8,
+  "positives": 49,
+  "recall_any": 0.7755102040816326,
+  "precision_any": 0.34545454545454546,
+  "R@P90": 0.24489795918367346,
+  "R@P95": 0.24489795918367346,
+  "maxF1": 0.6593406593406593,
+  "FP/min": 5.274725274725275,
+  "fp": 72,
+  "tp": 38
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "snap4",
+   "M5-hybrid",
+   "section>80"
+  ],
+  "queries": 14,
+  "positives": 24,
+  "recall_any": 1.0,
+  "precision_any": 0.8571428571428571,
+  "R@P90": 0.9583333333333334,
+  "R@P95": 0.9583333333333334,
+  "maxF1": 0.9787234042553191,
+  "FP/min": 0.06700167504187604,
+  "fp": 4,
+  "tp": 24
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "snap4",
+   "M5-hybrid",
+   "section>80"
+  ],
+  "queries": 14,
+  "positives": 24,
+  "recall_any": 1.0,
+  "precision_any": 0.8275862068965517,
+  "R@P90": 0.9583333333333334,
+  "R@P95": 0.9583333333333334,
+  "maxF1": 0.9787234042553191,
+  "FP/min": 0.08375209380234505,
+  "fp": 5,
+  "tp": 24
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "snap4",
+   "M5-hybrid",
+   "theme<=80"
+  ],
+  "queries": 5,
+  "positives": 29,
+  "recall_any": 1.0,
+  "precision_any": 1.0,
+  "R@P90": 1.0,
+  "R@P95": 1.0,
+  "maxF1": 1.0,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 29
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "snap4",
+   "M5-hybrid",
+   "theme<=80"
+  ],
+  "queries": 5,
+  "positives": 29,
+  "recall_any": 1.0,
+  "precision_any": 1.0,
+  "R@P90": 1.0,
+  "R@P95": 1.0,
+  "maxF1": 1.0,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 29
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "snap4",
+   "M5c-hybrid-calibrated",
+   "motif<=20"
+  ],
+  "queries": 8,
+  "positives": 49,
+  "recall_any": 0.46938775510204084,
+  "precision_any": 0.9583333333333334,
+  "R@P90": 0.46938775510204084,
+  "R@P95": 0.46938775510204084,
+  "maxF1": 0.6301369863013699,
+  "FP/min": 0.07326007326007326,
+  "fp": 1,
+  "tp": 23
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "snap4",
+   "M5c-hybrid-calibrated",
+   "motif<=20"
+  ],
+  "queries": 8,
+  "positives": 49,
+  "recall_any": 0.5102040816326531,
+  "precision_any": 0.7142857142857143,
+  "R@P90": 0.24489795918367346,
+  "R@P95": 0.24489795918367346,
+  "maxF1": 0.6075949367088609,
+  "FP/min": 0.7326007326007326,
+  "fp": 10,
+  "tp": 25
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "snap4",
+   "M5c-hybrid-calibrated",
+   "section>80"
+  ],
+  "queries": 14,
+  "positives": 24,
+  "recall_any": 1.0,
+  "precision_any": 0.8571428571428571,
+  "R@P90": 0.9583333333333334,
+  "R@P95": 0.9583333333333334,
+  "maxF1": 0.9787234042553191,
+  "FP/min": 0.06700167504187604,
+  "fp": 4,
+  "tp": 24
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "snap4",
+   "M5c-hybrid-calibrated",
+   "section>80"
+  ],
+  "queries": 14,
+  "positives": 24,
+  "recall_any": 1.0,
+  "precision_any": 0.8275862068965517,
+  "R@P90": 0.9583333333333334,
+  "R@P95": 0.9583333333333334,
+  "maxF1": 0.9787234042553191,
+  "FP/min": 0.08375209380234505,
+  "fp": 5,
+  "tp": 24
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "snap4",
+   "M5c-hybrid-calibrated",
+   "theme<=80"
+  ],
+  "queries": 5,
+  "positives": 29,
+  "recall_any": 1.0,
+  "precision_any": 1.0,
+  "R@P90": 1.0,
+  "R@P95": 1.0,
+  "maxF1": 1.0,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 29
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "snap4",
+   "M5c-hybrid-calibrated",
+   "theme<=80"
+  ],
+  "queries": 5,
+  "positives": 29,
+  "recall_any": 1.0,
+  "precision_any": 1.0,
+  "R@P90": 1.0,
+  "R@P95": 1.0,
+  "maxF1": 1.0,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 29
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "snap4",
+   "M5s-hybrid-scale",
+   "motif<=20"
+  ],
+  "queries": 8,
+  "positives": 49,
+  "recall_any": 0.6938775510204082,
+  "precision_any": 0.35051546391752575,
+  "R@P90": 0.3877551020408163,
+  "R@P95": 0.3877551020408163,
+  "maxF1": 0.6506024096385542,
+  "FP/min": 4.615384615384615,
+  "fp": 63,
+  "tp": 34
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "snap4",
+   "M5s-hybrid-scale",
+   "motif<=20"
+  ],
+  "queries": 8,
+  "positives": 49,
+  "recall_any": 0.7755102040816326,
+  "precision_any": 0.2878787878787879,
+  "R@P90": 0.24489795918367346,
+  "R@P95": 0.24489795918367346,
+  "maxF1": 0.6021505376344085,
+  "FP/min": 6.886446886446886,
+  "fp": 94,
+  "tp": 38
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "snap4",
+   "M5s-hybrid-scale",
+   "section>80"
+  ],
+  "queries": 14,
+  "positives": 24,
+  "recall_any": 1.0,
+  "precision_any": 0.8571428571428571,
+  "R@P90": 0.9583333333333334,
+  "R@P95": 0.9583333333333334,
+  "maxF1": 0.9787234042553191,
+  "FP/min": 0.06700167504187604,
+  "fp": 4,
+  "tp": 24
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "snap4",
+   "M5s-hybrid-scale",
+   "section>80"
+  ],
+  "queries": 14,
+  "positives": 24,
+  "recall_any": 1.0,
+  "precision_any": 0.8275862068965517,
+  "R@P90": 0.9583333333333334,
+  "R@P95": 0.9583333333333334,
+  "maxF1": 0.9787234042553191,
+  "FP/min": 0.08375209380234505,
+  "fp": 5,
+  "tp": 24
+ },
+ {
+  "key": [
+   "basicpitch-choir",
+   "snap4",
+   "M5s-hybrid-scale",
+   "theme<=80"
+  ],
+  "queries": 5,
+  "positives": 29,
+  "recall_any": 1.0,
+  "precision_any": 1.0,
+  "R@P90": 1.0,
+  "R@P95": 1.0,
+  "maxF1": 1.0,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 29
+ },
+ {
+  "key": [
+   "basicpitch-piano",
+   "snap4",
+   "M5s-hybrid-scale",
+   "theme<=80"
+  ],
+  "queries": 5,
+  "positives": 29,
+  "recall_any": 1.0,
+  "precision_any": 1.0,
+  "R@P90": 1.0,
+  "R@P95": 1.0,
+  "maxF1": 1.0,
+  "FP/min": 0.0,
+  "fp": 0,
+  "tp": 29
+ }
+]

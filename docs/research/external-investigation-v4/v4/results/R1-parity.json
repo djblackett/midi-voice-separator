@@ -1,0 +1,19 @@
+{
+ "Basic Pitch held-out": {
+  "suggested": 182,
+  "correct": 158,
+  "by_source": {
+   "B7-ghost|True": 158,
+   "B7-ghost|False": 24
+  }
+ },
+ "synth clean": {
+  "suggested": 19,
+  "correct": 0,
+  "by_source": {
+   "B7-ghost|False": 13,
+   "B5-harmony|False": 5,
+   "B2-merge|False": 1
+  }
+ }
+}

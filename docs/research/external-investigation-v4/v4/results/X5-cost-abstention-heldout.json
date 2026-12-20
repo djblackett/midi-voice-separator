@@ -1,0 +1,924 @@
+{
+ "net": [
+  {
+   "subset": "synth design",
+   "kind": "delete",
+   "variant": "symbolic: heuristics + H",
+   "tp": 131,
+   "fp": 36,
+   "net1": 95,
+   "net2": 59,
+   "net5": -49
+  },
+  {
+   "subset": "synth design",
+   "kind": "octave",
+   "variant": "symbolic: heuristics + H",
+   "tp": 0,
+   "fp": 0,
+   "net1": 0,
+   "net2": 0,
+   "net5": 0
+  },
+  {
+   "subset": "synth design",
+   "kind": "merge",
+   "variant": "symbolic: heuristics + H",
+   "tp": 30,
+   "fp": 2,
+   "net1": 28,
+   "net2": 26,
+   "net5": 20
+  },
+  {
+   "subset": "synth held-out families",
+   "kind": "delete",
+   "variant": "symbolic: heuristics + H",
+   "tp": 958,
+   "fp": 25,
+   "net1": 933,
+   "net2": 908,
+   "net5": 833
+  },
+  {
+   "subset": "synth held-out families",
+   "kind": "octave",
+   "variant": "symbolic: heuristics + H",
+   "tp": 0,
+   "fp": 0,
+   "net1": 0,
+   "net2": 0,
+   "net5": 0
+  },
+  {
+   "subset": "synth held-out families",
+   "kind": "merge",
+   "variant": "symbolic: heuristics + H",
+   "tp": 22,
+   "fp": 87,
+   "net1": -65,
+   "net2": -152,
+   "net5": -413
+  },
+  {
+   "subset": "synth clean (variations only)",
+   "kind": "delete",
+   "variant": "symbolic: heuristics + H",
+   "tp": 0,
+   "fp": 19,
+   "net1": -19,
+   "net2": -38,
+   "net5": -95
+  },
+  {
+   "subset": "synth clean (variations only)",
+   "kind": "octave",
+   "variant": "symbolic: heuristics + H",
+   "tp": 0,
+   "fp": 0,
+   "net1": 0,
+   "net2": 0,
+   "net5": 0
+  },
+  {
+   "subset": "synth clean (variations only)",
+   "kind": "merge",
+   "variant": "symbolic: heuristics + H",
+   "tp": 0,
+   "fp": 1,
+   "net1": -1,
+   "net2": -2,
+   "net5": -5
+  },
+  {
+   "subset": "Basic Pitch held-out pieces",
+   "kind": "delete",
+   "variant": "symbolic: heuristics + H",
+   "tp": 163,
+   "fp": 25,
+   "net1": 138,
+   "net2": 113,
+   "net5": 38
+  },
+  {
+   "subset": "Basic Pitch held-out pieces",
+   "kind": "octave",
+   "variant": "symbolic: heuristics + H",
+   "tp": 0,
+   "fp": 0,
+   "net1": 0,
+   "net2": 0,
+   "net5": 0
+  },
+  {
+   "subset": "Basic Pitch held-out pieces",
+   "kind": "merge",
+   "variant": "symbolic: heuristics + H",
+   "tp": 0,
+   "fp": 0,
+   "net1": 0,
+   "net2": 0,
+   "net5": 0
+  },
+  {
+   "subset": "held-out pieces, design corruption",
+   "kind": "delete",
+   "variant": "symbolic: heuristics + H",
+   "tp": 68,
+   "fp": 18,
+   "net1": 50,
+   "net2": 32,
+   "net5": -22
+  },
+  {
+   "subset": "held-out pieces, design corruption",
+   "kind": "octave",
+   "variant": "symbolic: heuristics + H",
+   "tp": 0,
+   "fp": 0,
+   "net1": 0,
+   "net2": 0,
+   "net5": 0
+  },
+  {
+   "subset": "held-out pieces, design corruption",
+   "kind": "merge",
+   "variant": "symbolic: heuristics + H",
+   "tp": 9,
+   "fp": 7,
+   "net1": 2,
+   "net2": -5,
+   "net5": -26
+  },
+  {
+   "subset": "held-out pieces, held-out families",
+   "kind": "delete",
+   "variant": "symbolic: heuristics + H",
+   "tp": 258,
+   "fp": 21,
+   "net1": 237,
+   "net2": 216,
+   "net5": 153
+  },
+  {
+   "subset": "held-out pieces, held-out families",
+   "kind": "octave",
+   "variant": "symbolic: heuristics + H",
+   "tp": 0,
+   "fp": 0,
+   "net1": 0,
+   "net2": 0,
+   "net5": 0
+  },
+  {
+   "subset": "held-out pieces, held-out families",
+   "kind": "merge",
+   "variant": "symbolic: heuristics + H",
+   "tp": 7,
+   "fp": 50,
+   "net1": -43,
+   "net2": -93,
+   "net5": -243
+  },
+  {
+   "subset": "synth design",
+   "kind": "delete",
+   "variant": "symbolic + pattern: + S",
+   "tp": 135,
+   "fp": 42,
+   "net1": 93,
+   "net2": 51,
+   "net5": -75
+  },
+  {
+   "subset": "synth design",
+   "kind": "octave",
+   "variant": "symbolic + pattern: + S",
+   "tp": 0,
+   "fp": 0,
+   "net1": 0,
+   "net2": 0,
+   "net5": 0
+  },
+  {
+   "subset": "synth design",
+   "kind": "merge",
+   "variant": "symbolic + pattern: + S",
+   "tp": 29,
+   "fp": 2,
+   "net1": 27,
+   "net2": 25,
+   "net5": 19
+  },
+  {
+   "subset": "synth held-out families",
+   "kind": "delete",
+   "variant": "symbolic + pattern: + S",
+   "tp": 992,
+   "fp": 56,
+   "net1": 936,
+   "net2": 880,
+   "net5": 712
+  },
+  {
+   "subset": "synth held-out families",
+   "kind": "octave",
+   "variant": "symbolic + pattern: + S",
+   "tp": 0,
+   "fp": 0,
+   "net1": 0,
+   "net2": 0,
+   "net5": 0
+  },
+  {
+   "subset": "synth held-out families",
+   "kind": "merge",
+   "variant": "symbolic + pattern: + S",
+   "tp": 17,
+   "fp": 69,
+   "net1": -52,
+   "net2": -121,
+   "net5": -328
+  },
+  {
+   "subset": "synth clean (variations only)",
+   "kind": "delete",
+   "variant": "symbolic + pattern: + S",
+   "tp": 0,
+   "fp": 19,
+   "net1": -19,
+   "net2": -38,
+   "net5": -95
+  },
+  {
+   "subset": "synth clean (variations only)",
+   "kind": "octave",
+   "variant": "symbolic + pattern: + S",
+   "tp": 0,
+   "fp": 0,
+   "net1": 0,
+   "net2": 0,
+   "net5": 0
+  },
+  {
+   "subset": "synth clean (variations only)",
+   "kind": "merge",
+   "variant": "symbolic + pattern: + S",
+   "tp": 0,
+   "fp": 1,
+   "net1": -1,
+   "net2": -2,
+   "net5": -5
+  },
+  {
+   "subset": "Basic Pitch held-out pieces",
+   "kind": "delete",
+   "variant": "symbolic + pattern: + S",
+   "tp": 176,
+   "fp": 35,
+   "net1": 141,
+   "net2": 106,
+   "net5": 1
+  },
+  {
+   "subset": "Basic Pitch held-out pieces",
+   "kind": "octave",
+   "variant": "symbolic + pattern: + S",
+   "tp": 0,
+   "fp": 0,
+   "net1": 0,
+   "net2": 0,
+   "net5": 0
+  },
+  {
+   "subset": "Basic Pitch held-out pieces",
+   "kind": "merge",
+   "variant": "symbolic + pattern: + S",
+   "tp": 0,
+   "fp": 0,
+   "net1": 0,
+   "net2": 0,
+   "net5": 0
+  },
+  {
+   "subset": "held-out pieces, design corruption",
+   "kind": "delete",
+   "variant": "symbolic + pattern: + S",
+   "tp": 75,
+   "fp": 24,
+   "net1": 51,
+   "net2": 27,
+   "net5": -45
+  },
+  {
+   "subset": "held-out pieces, design corruption",
+   "kind": "octave",
+   "variant": "symbolic + pattern: + S",
+   "tp": 0,
+   "fp": 0,
+   "net1": 0,
+   "net2": 0,
+   "net5": 0
+  },
+  {
+   "subset": "held-out pieces, design corruption",
+   "kind": "merge",
+   "variant": "symbolic + pattern: + S",
+   "tp": 2,
+   "fp": 1,
+   "net1": 1,
+   "net2": 0,
+   "net5": -3
+  },
+  {
+   "subset": "held-out pieces, held-out families",
+   "kind": "delete",
+   "variant": "symbolic + pattern: + S",
+   "tp": 303,
+   "fp": 63,
+   "net1": 240,
+   "net2": 177,
+   "net5": -12
+  },
+  {
+   "subset": "held-out pieces, held-out families",
+   "kind": "octave",
+   "variant": "symbolic + pattern: + S",
+   "tp": 0,
+   "fp": 0,
+   "net1": 0,
+   "net2": 0,
+   "net5": 0
+  },
+  {
+   "subset": "held-out pieces, held-out families",
+   "kind": "merge",
+   "variant": "symbolic + pattern: + S",
+   "tp": 7,
+   "fp": 30,
+   "net1": -23,
+   "net2": -53,
+   "net5": -143
+  },
+  {
+   "subset": "synth design",
+   "kind": "delete",
+   "variant": "audio-assisted: + A",
+   "tp": 248,
+   "fp": 48,
+   "net1": 200,
+   "net2": 152,
+   "net5": 8
+  },
+  {
+   "subset": "synth design",
+   "kind": "octave",
+   "variant": "audio-assisted: + A",
+   "tp": 60,
+   "fp": 1,
+   "net1": 59,
+   "net2": 58,
+   "net5": 55
+  },
+  {
+   "subset": "synth design",
+   "kind": "merge",
+   "variant": "audio-assisted: + A",
+   "tp": 0,
+   "fp": 0,
+   "net1": 0,
+   "net2": 0,
+   "net5": 0
+  },
+  {
+   "subset": "synth held-out families",
+   "kind": "delete",
+   "variant": "audio-assisted: + A",
+   "tp": 1830,
+   "fp": 241,
+   "net1": 1589,
+   "net2": 1348,
+   "net5": 625
+  },
+  {
+   "subset": "synth held-out families",
+   "kind": "octave",
+   "variant": "audio-assisted: + A",
+   "tp": 0,
+   "fp": 0,
+   "net1": 0,
+   "net2": 0,
+   "net5": 0
+  },
+  {
+   "subset": "synth held-out families",
+   "kind": "merge",
+   "variant": "audio-assisted: + A",
+   "tp": 0,
+   "fp": 0,
+   "net1": 0,
+   "net2": 0,
+   "net5": 0
+  },
+  {
+   "subset": "synth clean (variations only)",
+   "kind": "delete",
+   "variant": "audio-assisted: + A",
+   "tp": 0,
+   "fp": 10,
+   "net1": -10,
+   "net2": -20,
+   "net5": -50
+  },
+  {
+   "subset": "synth clean (variations only)",
+   "kind": "octave",
+   "variant": "audio-assisted: + A",
+   "tp": 0,
+   "fp": 0,
+   "net1": 0,
+   "net2": 0,
+   "net5": 0
+  },
+  {
+   "subset": "synth clean (variations only)",
+   "kind": "merge",
+   "variant": "audio-assisted: + A",
+   "tp": 0,
+   "fp": 0,
+   "net1": 0,
+   "net2": 0,
+   "net5": 0
+  },
+  {
+   "subset": "Basic Pitch held-out pieces",
+   "kind": "delete",
+   "variant": "audio-assisted: + A",
+   "tp": 673,
+   "fp": 224,
+   "net1": 449,
+   "net2": 225,
+   "net5": -447
+  },
+  {
+   "subset": "Basic Pitch held-out pieces",
+   "kind": "octave",
+   "variant": "audio-assisted: + A",
+   "tp": 0,
+   "fp": 0,
+   "net1": 0,
+   "net2": 0,
+   "net5": 0
+  },
+  {
+   "subset": "Basic Pitch held-out pieces",
+   "kind": "merge",
+   "variant": "audio-assisted: + A",
+   "tp": 0,
+   "fp": 0,
+   "net1": 0,
+   "net2": 0,
+   "net5": 0
+  },
+  {
+   "subset": "held-out pieces, design corruption",
+   "kind": "delete",
+   "variant": "audio-assisted: + A",
+   "tp": 127,
+   "fp": 227,
+   "net1": -100,
+   "net2": -327,
+   "net5": -1008
+  },
+  {
+   "subset": "held-out pieces, design corruption",
+   "kind": "octave",
+   "variant": "audio-assisted: + A",
+   "tp": 2,
+   "fp": 0,
+   "net1": 2,
+   "net2": 2,
+   "net5": 2
+  },
+  {
+   "subset": "held-out pieces, design corruption",
+   "kind": "merge",
+   "variant": "audio-assisted: + A",
+   "tp": 0,
+   "fp": 0,
+   "net1": 0,
+   "net2": 0,
+   "net5": 0
+  },
+  {
+   "subset": "held-out pieces, held-out families",
+   "kind": "delete",
+   "variant": "audio-assisted: + A",
+   "tp": 916,
+   "fp": 355,
+   "net1": 561,
+   "net2": 206,
+   "net5": -859
+  },
+  {
+   "subset": "held-out pieces, held-out families",
+   "kind": "octave",
+   "variant": "audio-assisted: + A",
+   "tp": 0,
+   "fp": 0,
+   "net1": 0,
+   "net2": 0,
+   "net5": 0
+  },
+  {
+   "subset": "held-out pieces, held-out families",
+   "kind": "merge",
+   "variant": "audio-assisted: + A",
+   "tp": 0,
+   "fp": 0,
+   "net1": 0,
+   "net2": 0,
+   "net5": 0
+  }
+ ],
+ "topk": [
+  {
+   "subset": "synth design",
+   "variant": "symbolic: heuristics + H",
+   "k": 5,
+   "precision": 0.8666666666666667,
+   "shown": 150
+  },
+  {
+   "subset": "synth design",
+   "variant": "symbolic: heuristics + H",
+   "k": 10,
+   "precision": 0.7333333333333333,
+   "shown": 300
+  },
+  {
+   "subset": "synth design",
+   "variant": "symbolic: heuristics + H",
+   "k": 20,
+   "precision": 0.59,
+   "shown": 600
+  },
+  {
+   "subset": "synth held-out families",
+   "variant": "symbolic: heuristics + H",
+   "k": 5,
+   "precision": 0.8866666666666667,
+   "shown": 150
+  },
+  {
+   "subset": "synth held-out families",
+   "variant": "symbolic: heuristics + H",
+   "k": 10,
+   "precision": 0.8866666666666667,
+   "shown": 300
+  },
+  {
+   "subset": "synth held-out families",
+   "variant": "symbolic: heuristics + H",
+   "k": 20,
+   "precision": 0.8633333333333333,
+   "shown": 600
+  },
+  {
+   "subset": "synth clean (variations only)",
+   "variant": "symbolic: heuristics + H",
+   "k": 5,
+   "precision": 0.0,
+   "shown": 150
+  },
+  {
+   "subset": "synth clean (variations only)",
+   "variant": "symbolic: heuristics + H",
+   "k": 10,
+   "precision": 0.0,
+   "shown": 300
+  },
+  {
+   "subset": "synth clean (variations only)",
+   "variant": "symbolic: heuristics + H",
+   "k": 20,
+   "precision": 0.0,
+   "shown": 600
+  },
+  {
+   "subset": "Basic Pitch held-out pieces",
+   "variant": "symbolic: heuristics + H",
+   "k": 5,
+   "precision": 0.6636363636363637,
+   "shown": 110
+  },
+  {
+   "subset": "Basic Pitch held-out pieces",
+   "variant": "symbolic: heuristics + H",
+   "k": 10,
+   "precision": 0.6363636363636364,
+   "shown": 220
+  },
+  {
+   "subset": "Basic Pitch held-out pieces",
+   "variant": "symbolic: heuristics + H",
+   "k": 20,
+   "precision": 0.5909090909090909,
+   "shown": 440
+  },
+  {
+   "subset": "held-out pieces, design corruption",
+   "variant": "symbolic: heuristics + H",
+   "k": 5,
+   "precision": 0.8727272727272727,
+   "shown": 55
+  },
+  {
+   "subset": "held-out pieces, design corruption",
+   "variant": "symbolic: heuristics + H",
+   "k": 10,
+   "precision": 0.7,
+   "shown": 110
+  },
+  {
+   "subset": "held-out pieces, design corruption",
+   "variant": "symbolic: heuristics + H",
+   "k": 20,
+   "precision": 0.5363636363636364,
+   "shown": 220
+  },
+  {
+   "subset": "held-out pieces, held-out families",
+   "variant": "symbolic: heuristics + H",
+   "k": 5,
+   "precision": 0.8,
+   "shown": 55
+  },
+  {
+   "subset": "held-out pieces, held-out families",
+   "variant": "symbolic: heuristics + H",
+   "k": 10,
+   "precision": 0.8,
+   "shown": 110
+  },
+  {
+   "subset": "held-out pieces, held-out families",
+   "variant": "symbolic: heuristics + H",
+   "k": 20,
+   "precision": 0.7727272727272727,
+   "shown": 220
+  },
+  {
+   "subset": "synth design",
+   "variant": "symbolic + pattern: + S",
+   "k": 5,
+   "precision": 0.8933333333333333,
+   "shown": 150
+  },
+  {
+   "subset": "synth design",
+   "variant": "symbolic + pattern: + S",
+   "k": 10,
+   "precision": 0.7733333333333333,
+   "shown": 300
+  },
+  {
+   "subset": "synth design",
+   "variant": "symbolic + pattern: + S",
+   "k": 20,
+   "precision": 0.595,
+   "shown": 600
+  },
+  {
+   "subset": "synth held-out families",
+   "variant": "symbolic + pattern: + S",
+   "k": 5,
+   "precision": 0.9,
+   "shown": 150
+  },
+  {
+   "subset": "synth held-out families",
+   "variant": "symbolic + pattern: + S",
+   "k": 10,
+   "precision": 0.9,
+   "shown": 300
+  },
+  {
+   "subset": "synth held-out families",
+   "variant": "symbolic + pattern: + S",
+   "k": 20,
+   "precision": 0.8816666666666667,
+   "shown": 600
+  },
+  {
+   "subset": "synth clean (variations only)",
+   "variant": "symbolic + pattern: + S",
+   "k": 5,
+   "precision": 0.0,
+   "shown": 150
+  },
+  {
+   "subset": "synth clean (variations only)",
+   "variant": "symbolic + pattern: + S",
+   "k": 10,
+   "precision": 0.0,
+   "shown": 300
+  },
+  {
+   "subset": "synth clean (variations only)",
+   "variant": "symbolic + pattern: + S",
+   "k": 20,
+   "precision": 0.0,
+   "shown": 600
+  },
+  {
+   "subset": "Basic Pitch held-out pieces",
+   "variant": "symbolic + pattern: + S",
+   "k": 5,
+   "precision": 0.6636363636363637,
+   "shown": 110
+  },
+  {
+   "subset": "Basic Pitch held-out pieces",
+   "variant": "symbolic + pattern: + S",
+   "k": 10,
+   "precision": 0.6181818181818182,
+   "shown": 220
+  },
+  {
+   "subset": "Basic Pitch held-out pieces",
+   "variant": "symbolic + pattern: + S",
+   "k": 20,
+   "precision": 0.5909090909090909,
+   "shown": 440
+  },
+  {
+   "subset": "held-out pieces, design corruption",
+   "variant": "symbolic + pattern: + S",
+   "k": 5,
+   "precision": 0.8909090909090909,
+   "shown": 55
+  },
+  {
+   "subset": "held-out pieces, design corruption",
+   "variant": "symbolic + pattern: + S",
+   "k": 10,
+   "precision": 0.7,
+   "shown": 110
+  },
+  {
+   "subset": "held-out pieces, design corruption",
+   "variant": "symbolic + pattern: + S",
+   "k": 20,
+   "precision": 0.5272727272727272,
+   "shown": 220
+  },
+  {
+   "subset": "held-out pieces, held-out families",
+   "variant": "symbolic + pattern: + S",
+   "k": 5,
+   "precision": 0.9272727272727272,
+   "shown": 55
+  },
+  {
+   "subset": "held-out pieces, held-out families",
+   "variant": "symbolic + pattern: + S",
+   "k": 10,
+   "precision": 0.9,
+   "shown": 110
+  },
+  {
+   "subset": "held-out pieces, held-out families",
+   "variant": "symbolic + pattern: + S",
+   "k": 20,
+   "precision": 0.8227272727272728,
+   "shown": 220
+  },
+  {
+   "subset": "synth design",
+   "variant": "audio-assisted: + A",
+   "k": 5,
+   "precision": 0.9266666666666666,
+   "shown": 150
+  },
+  {
+   "subset": "synth design",
+   "variant": "audio-assisted: + A",
+   "k": 10,
+   "precision": 0.9166666666666666,
+   "shown": 300
+  },
+  {
+   "subset": "synth design",
+   "variant": "audio-assisted: + A",
+   "k": 20,
+   "precision": 0.885,
+   "shown": 600
+  },
+  {
+   "subset": "synth held-out families",
+   "variant": "audio-assisted: + A",
+   "k": 5,
+   "precision": 1.0,
+   "shown": 150
+  },
+  {
+   "subset": "synth held-out families",
+   "variant": "audio-assisted: + A",
+   "k": 10,
+   "precision": 1.0,
+   "shown": 300
+  },
+  {
+   "subset": "synth held-out families",
+   "variant": "audio-assisted: + A",
+   "k": 20,
+   "precision": 1.0,
+   "shown": 600
+  },
+  {
+   "subset": "synth clean (variations only)",
+   "variant": "audio-assisted: + A",
+   "k": 5,
+   "precision": 0.0,
+   "shown": 150
+  },
+  {
+   "subset": "synth clean (variations only)",
+   "variant": "audio-assisted: + A",
+   "k": 10,
+   "precision": 0.0,
+   "shown": 300
+  },
+  {
+   "subset": "synth clean (variations only)",
+   "variant": "audio-assisted: + A",
+   "k": 20,
+   "precision": 0.0,
+   "shown": 600
+  },
+  {
+   "subset": "Basic Pitch held-out pieces",
+   "variant": "audio-assisted: + A",
+   "k": 5,
+   "precision": 0.8272727272727273,
+   "shown": 110
+  },
+  {
+   "subset": "Basic Pitch held-out pieces",
+   "variant": "audio-assisted: + A",
+   "k": 10,
+   "precision": 0.7727272727272727,
+   "shown": 220
+  },
+  {
+   "subset": "Basic Pitch held-out pieces",
+   "variant": "audio-assisted: + A",
+   "k": 20,
+   "precision": 0.7090909090909091,
+   "shown": 440
+  },
+  {
+   "subset": "held-out pieces, design corruption",
+   "variant": "audio-assisted: + A",
+   "k": 5,
+   "precision": 0.9454545454545454,
+   "shown": 55
+  },
+  {
+   "subset": "held-out pieces, design corruption",
+   "variant": "audio-assisted: + A",
+   "k": 10,
+   "precision": 0.8,
+   "shown": 110
+  },
+  {
+   "subset": "held-out pieces, design corruption",
+   "variant": "audio-assisted: + A",
+   "k": 20,
+   "precision": 0.6590909090909091,
+   "shown": 220
+  },
+  {
+   "subset": "held-out pieces, held-out families",
+   "variant": "audio-assisted: + A",
+   "k": 5,
+   "precision": 1.0,
+   "shown": 55
+  },
+  {
+   "subset": "held-out pieces, held-out families",
+   "variant": "audio-assisted: + A",
+   "k": 10,
+   "precision": 1.0,
+   "shown": 110
+  },
+  {
+   "subset": "held-out pieces, held-out families",
+   "variant": "audio-assisted: + A",
+   "k": 20,
+   "precision": 0.990909090909091,
+   "shown": 220
+  }
+ ]
+}
