@@ -2890,3 +2890,11 @@ test servers during Windows teardown, after the tests finished. The manual
 [E2 checklist](../MANUAL_TEST_CASES.md) covers listening, ergonomics and the
 real native window. Reviewed batch extraction and independent musical
 annotation are the starting points for E3.
+
+## 2026-12-20 · Restore external research archives
+
+Cherry-picked the V1 and V2 documentation archives (`10de57e`, `69736af`) from
+`feat/transcription-robustness` onto the E2 feature branch. Both archives are
+available under `docs/research/` for future research and implementation. Added
+links from the structure-aware separation guide. Verified all 86 archived files
+against the original Git tree.

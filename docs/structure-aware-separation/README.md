@@ -21,6 +21,10 @@ that evidence in assignment.
 
 [Repository investigation](baseline.md) · [Corpus and evaluation](evaluation.md) · [Implementation roadmap](roadmap.md)
 
+External research archives: [V1 voice separation research](../research/external-investigation-v1/README.md)
+and [V2 transcription robustness and timing research](../research/external-investigation-v2/v2/README.md).
+Consult these alongside the implementation roadmap when planning further research and evaluating changes.
+
 **Recommendation** — First test whether independent musical evidence can choose between
 two plausible continuations. Keep the existing import and three search modes as controls.
 Build a small, labelled benchmark before building a new solver. Start with repeated figures
