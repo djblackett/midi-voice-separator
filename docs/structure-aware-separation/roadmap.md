@@ -20,6 +20,14 @@ gate is a useful result. Ship no new default on that basis.
 
 ## Two complementary tracks
 
+The [product vision](../product-vision.md) makes a mature manual workflow sufficient for product
+success. The [consolidated development roadmap](../research/DEVELOPMENT-ROADMAP.md) sets priorities
+across essential workflow improvements, assisted extraction and optional research integration.
+The gates in this document govern the corresponding research milestones and automated capabilities.
+Manual correction, audition, E1 extraction and export have independent usability and engineering
+acceptance criteria. E3–E5 retain their sequence as assisted-extraction enhancements, scheduled
+alongside essential workflow improvements according to observed musician benefit.
+
 Automatic separation (M0–M10 and T0–T2) infers parts from the notes. Interactive
 extraction (E1–E5) lets a musician state them. The two share the engine, the note
 identities and the editor, and neither replaces the other. Interactive work is useful

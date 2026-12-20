@@ -2,6 +2,21 @@
 
 The detailed implementation and evaluation gates remain in the [structure-aware roadmap](../structure-aware-separation/roadmap.md). This is the current prioritization across programmes, with [status](RESEARCH-STATUS.md) and [decisions](DECISIONS.md) as companion records.
 
+## Product priorities
+
+The [product vision](../product-vision.md) establishes a mature manual reconstruction workflow as a successful product in its own right. The following priorities guide feature selection and acceptance across programmes.
+
+| Priority                | Scope                                                                                                                                                                                                                                                                                                 |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Essential workflow      | MIDI import, responsive inspection and audition, note-content correction, manual selection and assignment, E1 part extraction, undo/redo, session persistence and reliable DAW export. Close the existing [manual acceptance checks](../MANUAL_TEST_CASES.md) and address observed workflow friction. |
+| High-value enhancements | Faster selection and correction, better navigation and listening, synchronized source-audio/MIDI inspection where feasible, E2 musician-seeded discovery and E3 reviewed batch extraction. Assess benefit through representative reconstruction sessions.                                             |
+| Optional automation     | E4 destination profiles, E5 constrained separation, symbolic suggestions and narrow acoustic repair proposals. Retain explicit review, abstention, confirmed ownership and reversible acceptance. Their integration depends on demonstrated benefit and the corresponding evidence gates.             |
+| Longer-term research    | M-series and T-series automatic separation experiments, broader symbolic inference, acoustic refinement and independent audio-engine research. Keep their existing research questions, dependencies and validation criteria.                                                                          |
+
+E3 remains the next planned extraction enhancement, with E4 and E5 following it. Prioritize unresolved essential-workflow acceptance and concrete editing friction when scheduling development alongside these milestones. Research gates govern the promotion of the corresponding experimental capabilities, while manual workflow releases can proceed on their own usability and engineering evidence. Commercial demand is a separate question from product success for the composer. This clarification preserves milestone order and research findings while making practical workflow value the deciding factor for product priorities.
+
+## Interactive extraction milestones
+
 | Milestone                    | Status and next gate                                                                                                                                                                                                                    |
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | E1 manual extraction         | Implemented. Confirm real musician workflow and native/audio acceptance.                                                                                                                                                                |

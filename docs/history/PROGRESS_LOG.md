@@ -2919,3 +2919,11 @@ checks. The research experiments were not rerun.
 ## 2026-12-20 — Research consolidation
 
 Indexed the five research programmes and their versions, added task routing, current status, roadmap and decision register, deduplicated exact cumulative narrative chapters, and preserved executable archives and evidence. See [research navigation](../research/README.md) and [validation](../research/VALIDATION.md). Documentation only.
+
+## 2026-12-20 — Product vision and development priorities
+
+Documented the composer's reconstruction workflow and product success criteria in
+[Product vision](../product-vision.md). Linked the vision from the README, agent guidance and
+research navigation. Clarified the roadmap priorities, independent manual acceptance and scope
+of research and commercial gates while retaining the E3–E5 sequence, research milestones and
+historical evidence. Documentation only.

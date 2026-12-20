@@ -2,11 +2,11 @@
 
 ## Purpose
 
-Chiptune Voice Separator turns dense MIDI transcriptions into separate, editable musical
-voices. It imports a Standard MIDI File, normalizes its note data in Rust, runs a heuristic
-that guesses a per-note voice assignment with a confidence score, and gives the user a fast,
-keyboard-and-mouse-driven editor to correct that guess before exporting clean, separated
-tracks.
+Chiptune Voice Separator helps musicians reconstruct independently editable musical parts from
+imperfect MIDI transcriptions of audio arrangements. It imports Standard MIDI Files, supports note
+correction and manual part extraction, offers heuristic voice assignments and pattern search to
+reduce repetitive work, and exports separated tracks for further composition in a DAW.
+See the [product vision](docs/product-vision.md) for the originating workflow and development priorities.
 
 ## Current capabilities
 

@@ -1,5 +1,12 @@
 # Decisions and evidence register
 
+The [product vision](../product-vision.md) establishes practical musician-controlled reconstruction
+as the product success criterion. The manual workflow has independent acceptance criteria,
+including correction efficiency, audition, editing control and export fidelity. Experimental
+integration and commercial decisions retain their respective evidence requirements. See the
+[development roadmap](DEVELOPMENT-ROADMAP.md) for priority categories and the rationale for retaining
+the existing milestone sequence.
+
 | Decision                                                                                           | State                              | Evidence and implications                                                                                                                                                                                                                                                    |
 | -------------------------------------------------------------------------------------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Observations, inferred musical structures and confirmed ownership are separate.                    | Established implementation         | [E1](../part-extraction.md), [E2](../pattern-discovery.md), [symbolic model](symbolic-music-engine-research/05-conceptual-model.md). Immutable base notes and stable IDs; proposals transient until accepted.                                                                |

@@ -4,6 +4,17 @@ This file is the coordination point for AI-assisted work in this repository. Rea
 making changes, and keep updates small enough that another agent can understand and verify them
 quickly. The detailed implementation history is in `docs/history/PROGRESS_LOG.md`.
 
+## Product priorities
+
+Follow the authoritative [product vision](docs/product-vision.md) when planning and implementing work.
+
+- Prioritize the practical, musician-controlled transcription correction, part extraction and DAW export workflow.
+- Keep usability independent of solving open research problems.
+- Prefer automation that reduces manual effort while preserving user control, confirmed edits and reversibility.
+- Evaluate features through practical musical reconstruction, including editing effort, auditioning,
+  responsiveness and export reliability, alongside algorithmic benchmarks where relevant.
+- Consult the product vision and the relevant research documentation when planning significant features.
+
 ## Research retrieval
 
 For research-informed work, consult `docs/research/DEVELOPMENT-ROADMAP.md` and
