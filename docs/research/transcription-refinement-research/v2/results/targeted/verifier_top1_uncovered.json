@@ -1,0 +1,182 @@
+{
+ "bp": {
+  "V1_like (single fit, 1 resolution, +BP)": {
+   "attack": 0.415,
+   "attack_wrong_time": 0.348,
+   "between5": 0.523,
+   "inner": 0.593,
+   "measure": 0.563,
+   "point": 0.611,
+   "point_wrong_pitch": 0.093,
+   "range9": 0.492,
+   "range9_wrong": 0.109
+  },
+  "+attack-constrained fit": {
+   "attack": 0.415,
+   "attack_wrong_time": 0.348,
+   "between5": 0.539,
+   "inner": 0.617,
+   "measure": 0.586,
+   "point": 0.611,
+   "point_wrong_pitch": 0.093,
+   "range9": 0.503,
+   "range9_wrong": 0.109
+  },
+  "+multi-resolution onsets": {
+   "attack": 0.415,
+   "attack_wrong_time": 0.342,
+   "between5": 0.513,
+   "inner": 0.611,
+   "measure": 0.575,
+   "point": 0.617,
+   "point_wrong_pitch": 0.093,
+   "range9": 0.497,
+   "range9_wrong": 0.104
+  },
+  "+durations": {
+   "attack": 0.409,
+   "attack_wrong_time": 0.375,
+   "between5": 0.58,
+   "inner": 0.707,
+   "measure": 0.69,
+   "point": 0.606,
+   "point_wrong_pitch": 0.088,
+   "range9": 0.487,
+   "range9_wrong": 0.104
+  },
+  "+generic templates": {
+   "attack": 0.404,
+   "attack_wrong_time": 0.332,
+   "between5": 0.513,
+   "inner": 0.569,
+   "measure": 0.529,
+   "point": 0.601,
+   "point_wrong_pitch": 0.093,
+   "range9": 0.482,
+   "range9_wrong": 0.098
+  },
+  "full": {
+   "attack": 0.389,
+   "attack_wrong_time": 0.337,
+   "between5": 0.544,
+   "inner": 0.689,
+   "measure": 0.678,
+   "point": 0.622,
+   "point_wrong_pitch": 0.098,
+   "range9": 0.472,
+   "range9_wrong": 0.098
+  },
+  "full without BP posteriors": {
+   "attack": 0.295,
+   "attack_wrong_time": 0.272,
+   "between5": 0.337,
+   "inner": 0.533,
+   "measure": 0.54,
+   "point": 0.472,
+   "point_wrong_pitch": 0.088,
+   "range9": 0.311,
+   "range9_wrong": 0.062
+  },
+  "cheap only (no refit)": {
+   "attack": 0.415,
+   "attack_wrong_time": 0.293,
+   "between5": 0.554,
+   "inner": 0.629,
+   "measure": 0.586,
+   "point": 0.627,
+   "point_wrong_pitch": 0.078,
+   "range9": 0.523,
+   "range9_wrong": 0.114
+  }
+ },
+ "corrupt": {
+  "V1_like (single fit, 1 resolution, +BP)": {
+   "attack": 0.348,
+   "attack_wrong_time": 0.289,
+   "between5": 0.494,
+   "inner": 0.547,
+   "measure": 0.548,
+   "point": 0.551,
+   "point_wrong_pitch": 0.022,
+   "range9": 0.461,
+   "range9_wrong": 0.112
+  },
+  "+attack-constrained fit": {
+   "attack": 0.337,
+   "attack_wrong_time": 0.289,
+   "between5": 0.494,
+   "inner": 0.523,
+   "measure": 0.548,
+   "point": 0.551,
+   "point_wrong_pitch": 0.022,
+   "range9": 0.461,
+   "range9_wrong": 0.112
+  },
+  "+multi-resolution onsets": {
+   "attack": 0.371,
+   "attack_wrong_time": 0.289,
+   "between5": 0.483,
+   "inner": 0.57,
+   "measure": 0.571,
+   "point": 0.584,
+   "point_wrong_pitch": 0.022,
+   "range9": 0.472,
+   "range9_wrong": 0.124
+  },
+  "+durations": {
+   "attack": 0.281,
+   "attack_wrong_time": 0.277,
+   "between5": 0.472,
+   "inner": 0.535,
+   "measure": 0.524,
+   "point": 0.528,
+   "point_wrong_pitch": 0.022,
+   "range9": 0.427,
+   "range9_wrong": 0.101
+  },
+  "+generic templates": {
+   "attack": 0.348,
+   "attack_wrong_time": 0.277,
+   "between5": 0.461,
+   "inner": 0.547,
+   "measure": 0.548,
+   "point": 0.539,
+   "point_wrong_pitch": 0.022,
+   "range9": 0.461,
+   "range9_wrong": 0.112
+  },
+  "full": {
+   "attack": 0.348,
+   "attack_wrong_time": 0.361,
+   "between5": 0.449,
+   "inner": 0.558,
+   "measure": 0.595,
+   "point": 0.539,
+   "point_wrong_pitch": 0.022,
+   "range9": 0.438,
+   "range9_wrong": 0.101
+  },
+  "full without BP posteriors": {
+   "attack": 0.202,
+   "attack_wrong_time": 0.241,
+   "between5": 0.225,
+   "inner": 0.349,
+   "measure": 0.31,
+   "point": 0.393,
+   "point_wrong_pitch": 0.011,
+   "range9": 0.247,
+   "range9_wrong": 0.056
+  },
+  "cheap only (no refit)": {
+   "attack": 0.427,
+   "attack_wrong_time": 0.313,
+   "between5": 0.461,
+   "inner": 0.512,
+   "measure": 0.524,
+   "point": 0.551,
+   "point_wrong_pitch": 0.022,
+   "range9": 0.472,
+   "range9_wrong": 0.112
+  }
+ }
+}

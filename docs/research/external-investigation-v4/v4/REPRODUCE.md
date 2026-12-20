@@ -15,7 +15,7 @@ and V3's `v3/experiments/qbe/qbe.py`, by relative path.
 | Input | How to get it | Environment variable |
 | --- | --- | --- |
 | V2 Basic Pitch transcriptions (dev) | V2 `results/expC/transcriptions.jsonl.gz`, gunzipped, or V2 REPRODUCE §4 | `V2_TRANS` |
-| V3 Basic Pitch transcriptions of JKU-PDD pieces (dev) | V3 REPRODUCE, Q4. **Needs JKU-PDD, which is not redistributed** ([../v3/04-datasets-and-licensing.md](../v3/04-datasets-and-licensing.md)) | `V3_TRANS` |
+| V3 Basic Pitch transcriptions of JKU-PDD pieces (dev) | V3 REPRODUCE, Q4. **Needs JKU-PDD, which is not redistributed** ([../v3/04-datasets-and-licensing.md](../../external-investigation-v3/v3/04-datasets-and-licensing.md)) | `V3_TRANS` |
 | Held-out pieces | `python prepare_heldout.py heldout/pieces.jsonl heldout/ids.txt 96` (music21 10.5.2 corpus) | `HO_PIECES` |
 | Held-out Basic Pitch transcriptions | included: `../results/heldout-transcriptions.jsonl.gz`. To regenerate: `bp/bin/python ../../experiments/expC_audio_roundtrip/synth_transcribe.py heldout/pieces.jsonl heldout/ids.txt heldout/trans.jsonl 100000` | `HO_TRANS` |
 

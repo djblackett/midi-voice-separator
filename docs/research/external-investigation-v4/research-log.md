@@ -32,7 +32,7 @@ Nothing was committed, pushed or changed in the repository. Experiments live in 
 
 ## Sources examined
 
-See `03-literature-review.md` and `09-annotated-bibliography.md`. Each entry there is marked with how it was verified:
+See `../external-investigation-v1/03-literature-review.md` and `../external-investigation-v1/09-annotated-bibliography.md`. Each entry there is marked with how it was verified:
 **read** (full text or substantial portion fetched and read), **abstract** (abstract or publisher page only), or **listed**
 (bibliographic record confirmed, content not read). Papers that could not be accessed are never described beyond their record.
 
@@ -43,7 +43,7 @@ web-fetch tool but rate-limited. Some DOIs are therefore given as publisher or a
 
 | ID | Date | Question | Status | Where |
 | --- | --- | --- | --- | --- |
-| A, A2 | 2026-12-19 | How do the repository's 12 configurations compare with an exact min-cost path cover and a pitch-rank baseline on real, public-domain polyphony with notated voices? | done (v1) | `experiments/expA_real_corpus/`, `07-experimental-findings.md` |
+| A, A2 | 2026-12-19 | How do the repository's 12 configurations compare with an exact min-cost path cover and a pitch-rank baseline on real, public-domain polyphony with notated voices? | done (v1) | `experiments/expA_real_corpus/`, `../external-investigation-v1/07-experimental-findings.md` |
 
 ## Open threads
 

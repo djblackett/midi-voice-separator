@@ -1,8 +1,8 @@
 # V4 · 03 Annotated literature review
 
 The review is scoped to what a repair system for audio-derived MIDI needs. It builds on V1–V3's reviews of voice
-separation and pattern discovery ([../02-literature-review.md](../02-literature-review.md),
-[../v3/02-literature-review.md](../v3/02-literature-review.md)) and does not repeat them.
+separation and pattern discovery ([../02-literature-review.md](../../external-investigation-v2/v2/02-literature-review-v2.md),
+[../v3/02-literature-review.md](../../external-investigation-v3/v3/02-literature-review.md)) and does not repeat them.
 
 **Reading depth is marked on every entry.**
 

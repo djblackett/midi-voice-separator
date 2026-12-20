@@ -12,7 +12,7 @@ separation and repair work already designed. A second, speculative niche is an e
 ear-transcription aid for people who already use Transcribe!.
 
 This document builds on, and does not repeat, [midi-reconstruction-commercial](../midi-reconstruction-commercial/01-executive-summary.md)
-(20 Dec 2026) and [music-software-opportunities](../music-software-opportunities/01-executive-summary.md)
+(20 Dec 2026) and music-software-opportunities (external archive `music-software-opportunities/01-executive-summary.md`, unavailable in this checkout)
 (19 Dec 2026). The latter already scored a "human-in-the-loop transcription workbench" (OPP-45) 14th of
 19 candidates (56 points). Nothing here is new market data: no one was contacted.
 

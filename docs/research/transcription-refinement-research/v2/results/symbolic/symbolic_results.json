@@ -1,0 +1,82 @@
+{
+ "real_bp_input": {
+  "acoustic_sweep": {
+   "requests": 224,
+   "contain_missing": 1.0,
+   "accepted": 128,
+   "accepted_correct": 112,
+   "accepted_false": 16,
+   "precision_of_accepts": 0.875,
+   "new_uncovered_recovered": 20
+  },
+  "human+symbolic": {
+   "requests": 160,
+   "contain_missing": 0.406,
+   "accepted": 94,
+   "accepted_correct": 66,
+   "accepted_false": 28,
+   "precision_of_accepts": 0.702,
+   "new_uncovered_recovered": 1,
+   "target_recovered_rate": 0.05,
+   "target_recovered_rate_uncovered": 0.011,
+   "symbolic_requests_inside_bar_median": 8.0,
+   "target_inside_a_symbolic_request": 0.406
+  },
+  "symbolic": {
+   "requests": 2285,
+   "contain_missing": 0.344,
+   "accepted": 599,
+   "accepted_correct": 248,
+   "accepted_false": 351,
+   "precision_of_accepts": 0.414,
+   "new_uncovered_recovered": 71,
+   "by_generator": {
+    "sym_bass_gap": {
+     "requests": 160,
+     "contain_missing": 0.4,
+     "accepted_correct": 10,
+     "accepted_false": 9
+    },
+    "sym_grid": {
+     "requests": 315,
+     "contain_missing": 0.6,
+     "accepted_correct": 53,
+     "accepted_false": 74
+    },
+    "sym_motif": {
+     "requests": 906,
+     "contain_missing": 0.224,
+     "accepted_correct": 96,
+     "accepted_false": 163
+    },
+    "sym_voice_gap": {
+     "requests": 904,
+     "contain_missing": 0.364,
+     "accepted_correct": 89,
+     "accepted_false": 105
+    }
+   }
+  },
+  "unique_correct_notes_added": {
+   "acoustic_sweep": 112,
+   "human+symbolic": 0,
+   "symbolic": 238
+  }
+ },
+ "adversarial_unplayed_vs_missing": {
+  "M_played_missing_from_midi": {
+   "notes": 188,
+   "asked_by_symbolic": 0.793,
+   "accepted_the_note": 0.372,
+   "accepted_the_note_given_asked": 0.47,
+   "accepted_anything_given_asked": 0.852
+  },
+  "U_unplayed": {
+   "notes": 188,
+   "asked_by_symbolic": 0.793,
+   "accepted_the_note": 0.021,
+   "accepted_the_note_given_asked": 0.027,
+   "accepted_anything_given_asked": 0.49
+  }
+ }
+}

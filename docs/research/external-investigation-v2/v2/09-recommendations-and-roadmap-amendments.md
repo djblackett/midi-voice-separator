@@ -1,7 +1,7 @@
 # V2 · Prioritized recommendations and proposed roadmap amendments
 
 Version 2 · 2026-12-19, against `feat/m4-5-analysis-lab` @ `5848df6`. These amend the repository roadmap (M0–M10)
-and the V1 recommendations (R1–R7, [../08-research-roadmap.md](../08-research-roadmap.md)). Each item: type,
+and the V1 recommendations (R1–R7, [../08-research-roadmap.md](../../external-investigation-v1/08-research-roadmap.md)). Each item: type,
 hypothesis, evidence, falsification, integration, success criterion. "M1.5" and "M5A" were not found in the
 repository or project at the time of writing; below they are read as (M1.5) the real-music benchmark of V1-R1 and
 (M5A) contested-link evidence plus candidate-pool expansion of V1-R2. Nothing here duplicates M5A work.

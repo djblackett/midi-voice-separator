@@ -1,0 +1,347 @@
+{
+ "global_preprocessing_s_per_15s_passage": 3.46,
+ "configs": {
+  "screen only (no refit)": {
+   "measure": {
+    "n_targets": 49,
+    "n_null": 13,
+    "top1": 0.041,
+    "top5": 0.061,
+    "target_vs_null_auc": 0.765,
+    "recovered_at_10pct_null_false_accept": 0.0,
+    "seconds_per_request_median": 0.373,
+    "fits_median": 0.0
+   },
+   "attack": {
+    "n_targets": 105,
+    "n_null": 46,
+    "top1": 0.105,
+    "top5": 0.181,
+    "target_vs_null_auc": 0.586,
+    "recovered_at_10pct_null_false_accept": 0.0,
+    "seconds_per_request_median": 0.06,
+    "fits_median": 0.0
+   }
+  },
+  "K=5, 1 duration, V1-like features": {
+   "measure": {
+    "n_targets": 49,
+    "n_null": 13,
+    "top1": 0.02,
+    "top5": 0.102,
+    "target_vs_null_auc": 0.737,
+    "recovered_at_10pct_null_false_accept": 0.0,
+    "seconds_per_request_median": 0.415,
+    "fits_median": 15.0
+   },
+   "attack": {
+    "n_targets": 105,
+    "n_null": 46,
+    "top1": 0.143,
+    "top5": 0.305,
+    "target_vs_null_auc": 0.692,
+    "recovered_at_10pct_null_false_accept": 0.019,
+    "seconds_per_request_median": 0.096,
+    "fits_median": 15.0
+   }
+  },
+  "K=10, 1 duration, V1-like features": {
+   "measure": {
+    "n_targets": 49,
+    "n_null": 13,
+    "top1": 0.0,
+    "top5": 0.102,
+    "target_vs_null_auc": 0.765,
+    "recovered_at_10pct_null_false_accept": 0.0,
+    "seconds_per_request_median": 0.458,
+    "fits_median": 30.0
+   },
+   "attack": {
+    "n_targets": 105,
+    "n_null": 46,
+    "top1": 0.162,
+    "top5": 0.371,
+    "target_vs_null_auc": 0.705,
+    "recovered_at_10pct_null_false_accept": 0.019,
+    "seconds_per_request_median": 0.126,
+    "fits_median": 30.0
+   }
+  },
+  "K=10, full": {
+   "measure": {
+    "n_targets": 49,
+    "n_null": 13,
+    "top1": 0.0,
+    "top5": 0.122,
+    "target_vs_null_auc": 0.754,
+    "recovered_at_10pct_null_false_accept": 0.0,
+    "seconds_per_request_median": 0.575,
+    "fits_median": 70.0
+   },
+   "attack": {
+    "n_targets": 105,
+    "n_null": 46,
+    "top1": 0.124,
+    "top5": 0.362,
+    "target_vs_null_auc": 0.735,
+    "recovered_at_10pct_null_false_accept": 0.048,
+    "seconds_per_request_median": 0.247,
+    "fits_median": 70.0
+   }
+  },
+  "K=30, full (default)": {
+   "measure": {
+    "n_targets": 49,
+    "n_null": 13,
+    "top1": 0.02,
+    "top5": 0.163,
+    "target_vs_null_auc": 0.761,
+    "recovered_at_10pct_null_false_accept": 0.0,
+    "seconds_per_request_median": 0.968,
+    "fits_median": 210.0
+   },
+   "attack": {
+    "n_targets": 105,
+    "n_null": 46,
+    "top1": 0.095,
+    "top5": 0.343,
+    "target_vs_null_auc": 0.755,
+    "recovered_at_10pct_null_false_accept": 0.048,
+    "seconds_per_request_median": 0.569,
+    "fits_median": 210.0
+   }
+  },
+  "K=60, full": {
+   "measure": {
+    "n_targets": 49,
+    "n_null": 13,
+    "top1": 0.02,
+    "top5": 0.184,
+    "target_vs_null_auc": 0.763,
+    "recovered_at_10pct_null_false_accept": 0.0,
+    "seconds_per_request_median": 1.505,
+    "fits_median": 420.0
+   },
+   "attack": {
+    "n_targets": 105,
+    "n_null": 46,
+    "top1": 0.095,
+    "top5": 0.343,
+    "target_vs_null_auc": 0.754,
+    "recovered_at_10pct_null_false_accept": 0.048,
+    "seconds_per_request_median": 0.987,
+    "fits_median": 420.0
+   }
+  },
+  "K=120, full": {
+   "measure": {
+    "n_targets": 49,
+    "n_null": 13,
+    "top1": 0.02,
+    "top5": 0.184,
+    "target_vs_null_auc": 0.76,
+    "recovered_at_10pct_null_false_accept": 0.0,
+    "seconds_per_request_median": 2.534,
+    "fits_median": 840.0
+   },
+   "attack": {
+    "n_targets": 105,
+    "n_null": 46,
+    "top1": 0.095,
+    "top5": 0.343,
+    "target_vs_null_auc": 0.754,
+    "recovered_at_10pct_null_false_accept": 0.048,
+    "seconds_per_request_median": 1.855,
+    "fits_median": 840.0
+   }
+  },
+  "K=30, full, 30 iterations": {
+   "measure": {
+    "n_targets": 49,
+    "n_null": 13,
+    "top1": 0.02,
+    "top5": 0.163,
+    "target_vs_null_auc": 0.757,
+    "recovered_at_10pct_null_false_accept": 0.0,
+    "seconds_per_request_median": 2.908,
+    "fits_median": 210.0
+   },
+   "attack": {
+    "n_targets": 105,
+    "n_null": 46,
+    "top1": 0.095,
+    "top5": 0.333,
+    "target_vs_null_auc": 0.757,
+    "recovered_at_10pct_null_false_accept": 0.048,
+    "seconds_per_request_median": 2.229,
+    "fits_median": 210.0
+   }
+  },
+  "K=30, full, onset step 10 ms": {
+   "measure": {
+    "n_targets": 49,
+    "n_null": 13,
+    "top1": 0.0,
+    "top5": 0.163,
+    "target_vs_null_auc": 0.778,
+    "recovered_at_10pct_null_false_accept": 0.0,
+    "seconds_per_request_median": 1.353,
+    "fits_median": 210.0
+   },
+   "attack": {
+    "n_targets": 105,
+    "n_null": 46,
+    "top1": 0.076,
+    "top5": 0.343,
+    "target_vs_null_auc": 0.77,
+    "recovered_at_10pct_null_false_accept": 0.038,
+    "seconds_per_request_median": 0.65,
+    "fits_median": 210.0
+   }
+  },
+  "K=30, full, onset step 40 ms": {
+   "measure": {
+    "n_targets": 49,
+    "n_null": 13,
+    "top1": 0.02,
+    "top5": 0.163,
+    "target_vs_null_auc": 0.739,
+    "recovered_at_10pct_null_false_accept": 0.0,
+    "seconds_per_request_median": 0.762,
+    "fits_median": 210.0
+   },
+   "attack": {
+    "n_targets": 105,
+    "n_null": 46,
+    "top1": 0.105,
+    "top5": 0.352,
+    "target_vs_null_auc": 0.738,
+    "recovered_at_10pct_null_false_accept": 0.048,
+    "seconds_per_request_median": 0.497,
+    "fits_median": 210.0
+   }
+  },
+  "K=30, adaptive 40 ms then 20 ms": {
+   "measure": {
+    "n_targets": 49,
+    "n_null": 13,
+    "top1": 0.02,
+    "top5": 0.122,
+    "target_vs_null_auc": 0.76,
+    "recovered_at_10pct_null_false_accept": 0.0,
+    "seconds_per_request_median": 1.689,
+    "fits_median": 570.5
+   },
+   "attack": {
+    "n_targets": 105,
+    "n_null": 46,
+    "top1": 0.086,
+    "top5": 0.219,
+    "target_vs_null_auc": 0.757,
+    "recovered_at_10pct_null_false_accept": 0.038,
+    "seconds_per_request_median": 1.249,
+    "fits_median": 567.0
+   }
+  },
+  "K=30, no generic templates": {
+   "measure": {
+    "n_targets": 49,
+    "n_null": 13,
+    "top1": 0.041,
+    "top5": 0.163,
+    "target_vs_null_auc": 0.739,
+    "recovered_at_10pct_null_false_accept": 0.0,
+    "seconds_per_request_median": 0.85,
+    "fits_median": 180.0
+   },
+   "attack": {
+    "n_targets": 105,
+    "n_null": 46,
+    "top1": 0.095,
+    "top5": 0.362,
+    "target_vs_null_auc": 0.762,
+    "recovered_at_10pct_null_false_accept": 0.048,
+    "seconds_per_request_median": 0.463,
+    "fits_median": 180.0
+   }
+  },
+  "K=30, no multi-resolution": {
+   "measure": {
+    "n_targets": 49,
+    "n_null": 13,
+    "top1": 0.061,
+    "top5": 0.163,
+    "target_vs_null_auc": 0.801,
+    "recovered_at_10pct_null_false_accept": 0.0,
+    "seconds_per_request_median": 0.963,
+    "fits_median": 210.0
+   },
+   "attack": {
+    "n_targets": 105,
+    "n_null": 46,
+    "top1": 0.124,
+    "top5": 0.352,
+    "target_vs_null_auc": 0.735,
+    "recovered_at_10pct_null_false_accept": 0.038,
+    "seconds_per_request_median": 0.558,
+    "fits_median": 210.0
+   }
+  },
+  "K=30, single duration": {
+   "measure": {
+    "n_targets": 49,
+    "n_null": 13,
+    "top1": 0.041,
+    "top5": 0.163,
+    "target_vs_null_auc": 0.737,
+    "recovered_at_10pct_null_false_accept": 0.0,
+    "seconds_per_request_median": 0.602,
+    "fits_median": 90.0
+   },
+   "attack": {
+    "n_targets": 105,
+    "n_null": 46,
+    "top1": 0.133,
+    "top5": 0.324,
+    "target_vs_null_auc": 0.749,
+    "recovered_at_10pct_null_false_accept": 0.048,
+    "seconds_per_request_median": 0.234,
+    "fits_median": 90.0
+   }
+  },
+  "K=30 + Transkun notes as extra candidates": {
+   "measure": {
+    "n_targets": 49,
+    "n_null": 13,
+    "top1": 0.02,
+    "top5": 0.143,
+    "target_vs_null_auc": 0.761,
+    "recovered_at_10pct_null_false_accept": 0.0,
+    "seconds_per_request_median": 1.103,
+    "fits_median": 245.0
+   },
+   "attack": {
+    "n_targets": 105,
+    "n_null": 46,
+    "top1": 0.095,
+    "top5": 0.314,
+    "target_vs_null_auc": 0.755,
+    "recovered_at_10pct_null_false_accept": 0.048,
+    "seconds_per_request_median": 0.583,
+    "fits_median": 217.0
+   }
+  },
+  "refit every cell (exhaustive)": {
+   "attack": {
+    "n_targets": 42,
+    "n_null": 14,
+    "top1": 0.071,
+    "top5": 0.286,
+    "target_vs_null_auc": 0.861,
+    "recovered_at_10pct_null_false_accept": 0.048,
+    "seconds_per_request_median": 5.55,
+    "fits_median": 2733.5
+   }
+  }
+ }
+}

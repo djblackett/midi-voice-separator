@@ -1,6 +1,6 @@
 # V2 · Dataset assessment for audio-derived MIDI
 
-Version 2 · 2026-12-19. Extends [V1 §6](../06-datasets-and-evaluation.md). Licence statements are as read on the
+Version 2 · 2026-12-19. Extends [V1 §6](../../external-investigation-v1/06-datasets-and-evaluation.md). Licence statements are as read on the
 cited page that day; confirm before redistributing anything. "Voices?" asks whether the data identifies which
 monophonic line or part each note belongs to — the ground truth a voice separator needs.
 

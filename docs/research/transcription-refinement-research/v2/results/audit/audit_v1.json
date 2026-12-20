@@ -1,0 +1,548 @@
+{
+ "bp": {
+  "A1_matching": {
+   "greedy_F1": 0.6942,
+   "max_cardinality_F1": 0.6942,
+   "passages_where_counts_differ": 0,
+   "matched_pairs_greedy": 1804,
+   "matched_pairs_max": 1804
+  },
+  "A2_onset_offset": {
+   "onset_only_F1": 0.694,
+   "onset_offset_F1": 0.222,
+   "matched_onset_error_ms_median_abs": 6.3,
+   "matched_onset_error_ms_p90_abs": 17.2,
+   "matched_offset_error_ms_median": 57.3,
+   "matched_offset_error_ms_median_abs": 114.7,
+   "duration_ratio_est_over_ref_median": 1.312,
+   "note": "reference offsets are pedal-extended (Onsets-and-Frames convention), as in V1"
+  },
+  "A3_boundaries": {
+   "matched_pairs_whose_ref_and_est_fall_in_different_windows": 9,
+   "passage_level_rescoring": {
+    "original": {
+     "F1": 0.694,
+     "F1_ci95_piece_bootstrap": [
+      0.61,
+      0.764
+     ],
+     "F1_onset_offset": 0.222,
+     "per_passage_F1": {
+      "0a": 0.595,
+      "0b": 0.675,
+      "1a": 0.706,
+      "1b": 0.65,
+      "2a": 0.837,
+      "2b": 0.803,
+      "3a": 0.764,
+      "3b": 0.728,
+      "4a": 0.534,
+      "4b": 0.411,
+      "5a": 0.76,
+      "5b": 0.847,
+      "6a": 0.74,
+      "6b": 0.789,
+      "7a": 0.777,
+      "7b": 0.672
+     }
+    },
+    "5_acoustic+bp": {
+     "F1": 0.737,
+     "F1_ci95_piece_bootstrap": [
+      0.669,
+      0.794
+     ],
+     "F1_onset_offset": 0.218,
+     "per_passage_F1": {
+      "0a": 0.676,
+      "0b": 0.725,
+      "1a": 0.83,
+      "1b": 0.706,
+      "2a": 0.857,
+      "2b": 0.785,
+      "3a": 0.756,
+      "3b": 0.706,
+      "4a": 0.641,
+      "4b": 0.497,
+      "5a": 0.811,
+      "5b": 0.869,
+      "6a": 0.797,
+      "6b": 0.829,
+      "7a": 0.8,
+      "7b": 0.675
+     }
+    },
+    "5c_thr0.8": {
+     "F1": 0.727,
+     "F1_ci95_piece_bootstrap": [
+      0.652,
+      0.791
+     ],
+     "F1_onset_offset": 0.223,
+     "per_passage_F1": {
+      "0a": 0.627,
+      "0b": 0.682,
+      "1a": 0.796,
+      "1b": 0.693,
+      "2a": 0.849,
+      "2b": 0.808,
+      "3a": 0.778,
+      "3b": 0.736,
+      "4a": 0.601,
+      "4b": 0.469,
+      "5a": 0.805,
+      "5b": 0.86,
+      "6a": 0.788,
+      "6b": 0.816,
+      "7a": 0.794,
+      "7b": 0.694
+     }
+    },
+    "5_acoustic+bp_all_windows": {
+     "F1": 0.737,
+     "F1_ci95_piece_bootstrap": [
+      0.669,
+      0.794
+     ],
+     "F1_onset_offset": 0.218,
+     "per_passage_F1": {
+      "0a": 0.676,
+      "0b": 0.725,
+      "1a": 0.83,
+      "1b": 0.706,
+      "2a": 0.857,
+      "2b": 0.785,
+      "3a": 0.756,
+      "3b": 0.706,
+      "4a": 0.641,
+      "4b": 0.497,
+      "5a": 0.811,
+      "5b": 0.869,
+      "6a": 0.797,
+      "6b": 0.829,
+      "7a": 0.8,
+      "7b": 0.675
+     }
+    }
+   },
+   "passages_improved": 13,
+   "passages_worse": 3,
+   "of": 16
+  }
+ },
+ "tk": {
+  "A1_matching": {
+   "greedy_F1": 0.9847,
+   "max_cardinality_F1": 0.9847,
+   "passages_where_counts_differ": 0,
+   "matched_pairs_greedy": 2889,
+   "matched_pairs_max": 2889
+  },
+  "A2_onset_offset": {
+   "onset_only_F1": 0.985,
+   "onset_offset_F1": 0.553,
+   "matched_onset_error_ms_median_abs": 2.6,
+   "matched_onset_error_ms_p90_abs": 7.3,
+   "matched_offset_error_ms_median": -11.7,
+   "matched_offset_error_ms_median_abs": 16.9,
+   "duration_ratio_est_over_ref_median": 0.88,
+   "note": "reference offsets are pedal-extended (Onsets-and-Frames convention), as in V1"
+  },
+  "A3_boundaries": {
+   "matched_pairs_whose_ref_and_est_fall_in_different_windows": 7,
+   "passage_level_rescoring": {
+    "original": {
+     "F1": 0.985,
+     "F1_ci95_piece_bootstrap": [
+      0.981,
+      0.989
+     ],
+     "F1_onset_offset": 0.553,
+     "per_passage_F1": {
+      "0a": 0.98,
+      "0b": 0.982,
+      "1a": 0.997,
+      "1b": 0.994,
+      "2a": 0.988,
+      "2b": 0.982,
+      "3a": 0.984,
+      "3b": 0.978,
+      "4a": 0.984,
+      "4b": 0.976,
+      "5a": 0.991,
+      "5b": 0.97,
+      "6a": 0.987,
+      "6b": 0.989,
+      "7a": 0.986,
+      "7b": 0.983
+     }
+    },
+    "5_acoustic+bp": {
+     "F1": 0.985,
+     "F1_ci95_piece_bootstrap": [
+      0.981,
+      0.989
+     ],
+     "F1_onset_offset": 0.553,
+     "per_passage_F1": {
+      "0a": 0.98,
+      "0b": 0.982,
+      "1a": 0.997,
+      "1b": 0.994,
+      "2a": 0.988,
+      "2b": 0.982,
+      "3a": 0.984,
+      "3b": 0.978,
+      "4a": 0.984,
+      "4b": 0.976,
+      "5a": 0.991,
+      "5b": 0.97,
+      "6a": 0.987,
+      "6b": 0.989,
+      "7a": 0.986,
+      "7b": 0.983
+     }
+    },
+    "5c_thr0.8": {
+     "F1": 0.985,
+     "F1_ci95_piece_bootstrap": [
+      0.981,
+      0.989
+     ],
+     "F1_onset_offset": 0.553,
+     "per_passage_F1": {
+      "0a": 0.98,
+      "0b": 0.982,
+      "1a": 0.997,
+      "1b": 0.994,
+      "2a": 0.988,
+      "2b": 0.982,
+      "3a": 0.984,
+      "3b": 0.978,
+      "4a": 0.984,
+      "4b": 0.976,
+      "5a": 0.991,
+      "5b": 0.97,
+      "6a": 0.987,
+      "6b": 0.989,
+      "7a": 0.986,
+      "7b": 0.983
+     }
+    },
+    "5_acoustic+bp_all_windows": {
+     "F1": 0.985,
+     "F1_ci95_piece_bootstrap": [
+      0.981,
+      0.989
+     ],
+     "F1_onset_offset": 0.553,
+     "per_passage_F1": {
+      "0a": 0.98,
+      "0b": 0.982,
+      "1a": 0.997,
+      "1b": 0.994,
+      "2a": 0.988,
+      "2b": 0.982,
+      "3a": 0.984,
+      "3b": 0.978,
+      "4a": 0.984,
+      "4b": 0.976,
+      "5a": 0.991,
+      "5b": 0.97,
+      "6a": 0.987,
+      "6b": 0.989,
+      "7a": 0.986,
+      "7b": 0.983
+     }
+    }
+   },
+   "passages_improved": 0,
+   "passages_worse": 0,
+   "of": 16
+  }
+ },
+ "corrupt": {
+  "A1_matching": {
+   "greedy_F1": 0.8251,
+   "max_cardinality_F1": 0.8251,
+   "passages_where_counts_differ": 0,
+   "matched_pairs_greedy": 2307,
+   "matched_pairs_max": 2307
+  },
+  "A2_onset_offset": {
+   "onset_only_F1": 0.825,
+   "onset_offset_F1": 0.764,
+   "matched_onset_error_ms_median_abs": 0.0,
+   "matched_onset_error_ms_p90_abs": 0.0,
+   "matched_offset_error_ms_median": 0.0,
+   "matched_offset_error_ms_median_abs": 0.0,
+   "duration_ratio_est_over_ref_median": 1.0,
+   "note": "reference offsets are pedal-extended (Onsets-and-Frames convention), as in V1"
+  },
+  "A3_boundaries": {
+   "matched_pairs_whose_ref_and_est_fall_in_different_windows": 0,
+   "passage_level_rescoring": {
+    "original": {
+     "F1": 0.825,
+     "F1_ci95_piece_bootstrap": [
+      0.811,
+      0.838
+     ],
+     "F1_onset_offset": 0.764,
+     "per_passage_F1": {
+      "0a": 0.844,
+      "0b": 0.762,
+      "1a": 0.876,
+      "1b": 0.82,
+      "2a": 0.765,
+      "2b": 0.795,
+      "3a": 0.801,
+      "3b": 0.807,
+      "4a": 0.823,
+      "4b": 0.849,
+      "5a": 0.854,
+      "5b": 0.815,
+      "6a": 0.866,
+      "6b": 0.811,
+      "7a": 0.846,
+      "7b": 0.835
+     }
+    },
+    "5_acoustic+bp": {
+     "F1": 0.869,
+     "F1_ci95_piece_bootstrap": [
+      0.855,
+      0.883
+     ],
+     "F1_onset_offset": 0.765,
+     "per_passage_F1": {
+      "0a": 0.866,
+      "0b": 0.82,
+      "1a": 0.926,
+      "1b": 0.858,
+      "2a": 0.82,
+      "2b": 0.87,
+      "3a": 0.845,
+      "3b": 0.863,
+      "4a": 0.871,
+      "4b": 0.876,
+      "5a": 0.913,
+      "5b": 0.886,
+      "6a": 0.932,
+      "6b": 0.852,
+      "7a": 0.894,
+      "7b": 0.799
+     }
+    },
+    "5c_thr0.8": {
+     "F1": 0.856,
+     "F1_ci95_piece_bootstrap": [
+      0.841,
+      0.87
+     ],
+     "F1_onset_offset": 0.771,
+     "per_passage_F1": {
+      "0a": 0.861,
+      "0b": 0.808,
+      "1a": 0.909,
+      "1b": 0.849,
+      "2a": 0.8,
+      "2b": 0.815,
+      "3a": 0.837,
+      "3b": 0.834,
+      "4a": 0.854,
+      "4b": 0.882,
+      "5a": 0.895,
+      "5b": 0.87,
+      "6a": 0.894,
+      "6b": 0.839,
+      "7a": 0.885,
+      "7b": 0.837
+     }
+    },
+    "5_acoustic+bp_all_windows": {
+     "F1": 0.869,
+     "F1_ci95_piece_bootstrap": [
+      0.855,
+      0.883
+     ],
+     "F1_onset_offset": 0.765,
+     "per_passage_F1": {
+      "0a": 0.866,
+      "0b": 0.82,
+      "1a": 0.926,
+      "1b": 0.858,
+      "2a": 0.82,
+      "2b": 0.87,
+      "3a": 0.845,
+      "3b": 0.863,
+      "4a": 0.871,
+      "4b": 0.876,
+      "5a": 0.913,
+      "5b": 0.886,
+      "6a": 0.932,
+      "6b": 0.852,
+      "7a": 0.894,
+      "7b": 0.799
+     }
+    }
+   },
+   "passages_improved": 15,
+   "passages_worse": 1,
+   "of": 16
+  }
+ },
+ "corrupt_syn": {
+  "A1_matching": {
+   "greedy_F1": 0.8251,
+   "max_cardinality_F1": 0.8251,
+   "passages_where_counts_differ": 0,
+   "matched_pairs_greedy": 2307,
+   "matched_pairs_max": 2307
+  },
+  "A2_onset_offset": {
+   "onset_only_F1": 0.825,
+   "onset_offset_F1": 0.764,
+   "matched_onset_error_ms_median_abs": 0.0,
+   "matched_onset_error_ms_p90_abs": 0.0,
+   "matched_offset_error_ms_median": 0.0,
+   "matched_offset_error_ms_median_abs": 0.0,
+   "duration_ratio_est_over_ref_median": 1.0,
+   "note": "reference offsets are pedal-extended (Onsets-and-Frames convention), as in V1"
+  },
+  "A3_boundaries": {
+   "matched_pairs_whose_ref_and_est_fall_in_different_windows": 0,
+   "passage_level_rescoring": {
+    "original": {
+     "F1": 0.825,
+     "F1_ci95_piece_bootstrap": [
+      0.811,
+      0.838
+     ],
+     "F1_onset_offset": 0.764,
+     "per_passage_F1": {
+      "0a": 0.844,
+      "0b": 0.762,
+      "1a": 0.876,
+      "1b": 0.82,
+      "2a": 0.765,
+      "2b": 0.795,
+      "3a": 0.801,
+      "3b": 0.807,
+      "4a": 0.823,
+      "4b": 0.849,
+      "5a": 0.854,
+      "5b": 0.815,
+      "6a": 0.866,
+      "6b": 0.811,
+      "7a": 0.846,
+      "7b": 0.835
+     }
+    },
+    "5_acoustic+bp": {
+     "F1": 0.894,
+     "F1_ci95_piece_bootstrap": [
+      0.877,
+      0.91
+     ],
+     "F1_onset_offset": 0.763,
+     "per_passage_F1": {
+      "0a": 0.888,
+      "0b": 0.874,
+      "1a": 0.957,
+      "1b": 0.875,
+      "2a": 0.832,
+      "2b": 0.849,
+      "3a": 0.878,
+      "3b": 0.874,
+      "4a": 0.889,
+      "4b": 0.889,
+      "5a": 0.945,
+      "5b": 0.93,
+      "6a": 0.948,
+      "6b": 0.886,
+      "7a": 0.913,
+      "7b": 0.876
+     }
+    },
+    "5c_thr0.8": {
+     "F1": 0.877,
+     "F1_ci95_piece_bootstrap": [
+      0.859,
+      0.893
+     ],
+     "F1_onset_offset": 0.771,
+     "per_passage_F1": {
+      "0a": 0.88,
+      "0b": 0.85,
+      "1a": 0.935,
+      "1b": 0.863,
+      "2a": 0.819,
+      "2b": 0.823,
+      "3a": 0.848,
+      "3b": 0.849,
+      "4a": 0.872,
+      "4b": 0.878,
+      "5a": 0.933,
+      "5b": 0.898,
+      "6a": 0.934,
+      "6b": 0.855,
+      "7a": 0.9,
+      "7b": 0.884
+     }
+    },
+    "5_acoustic+bp_all_windows": {
+     "F1": 0.894,
+     "F1_ci95_piece_bootstrap": [
+      0.877,
+      0.91
+     ],
+     "F1_onset_offset": 0.763,
+     "per_passage_F1": {
+      "0a": 0.888,
+      "0b": 0.874,
+      "1a": 0.957,
+      "1b": 0.875,
+      "2a": 0.832,
+      "2b": 0.849,
+      "3a": 0.878,
+      "3b": 0.874,
+      "4a": 0.889,
+      "4b": 0.889,
+      "5a": 0.945,
+      "5b": 0.93,
+      "6a": 0.948,
+      "6b": 0.886,
+      "7a": 0.913,
+      "7b": 0.876
+     }
+    }
+   },
+   "passages_improved": 16,
+   "passages_worse": 0,
+   "of": 16
+  }
+ },
+ "A5_hint_realism_bp_top1": {
+  "centred_range_pm4": {
+   "success": 368,
+   "of": 1059,
+   "rate": 0.347
+  },
+  "random_position_range_9": {
+   "success": 379,
+   "of": 1059,
+   "rate": 0.358
+  },
+  "random_position_range_9+onset_jitter_0.25": {
+   "success": 321,
+   "of": 1059,
+   "rate": 0.303
+  }
+ },
+ "A5_oracle_elements": {
+  "flagged_windows_chosen_with_ground_truth": "112/112 windows (bp)",
+  "human_counts_condition_used_exact_error_counts": true,
+  "pitch_range_hint_centred_on_true_pitch": true
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "N1_offsets": {
+  "bp, pedal up at key release": {
+   "n": 303,
+   "acoustic_end_minus_key_release_ms_median_abs": 276.3,
+   "acoustic_end_minus_sounding_end_ms_median_abs": 276.3,
+   "input_off_minus_key_release_ms_median_abs": 133.3,
+   "input_off_minus_sounding_end_ms_median_abs": 133.3,
+   "sounding_minus_key_release_ms_median": 0.0
+  },
+  "bp, pedal down at key release": {
+   "n": 390,
+   "acoustic_end_minus_key_release_ms_median_abs": 365.4,
+   "acoustic_end_minus_sounding_end_ms_median_abs": 206.8,
+   "input_off_minus_key_release_ms_median_abs": 220.7,
+   "input_off_minus_sounding_end_ms_median_abs": 118.9,
+   "sounding_minus_key_release_ms_median": 314.1
+  },
+  "tk, pedal up at key release": {
+   "n": 413,
+   "acoustic_end_minus_key_release_ms_median_abs": 257.6,
+   "acoustic_end_minus_sounding_end_ms_median_abs": 257.6,
+   "input_off_minus_key_release_ms_median_abs": 5.5,
+   "input_off_minus_sounding_end_ms_median_abs": 5.5,
+   "sounding_minus_key_release_ms_median": 0.0
+  },
+  "tk, pedal down at key release": {
+   "n": 563,
+   "acoustic_end_minus_key_release_ms_median_abs": 316.2,
+   "acoustic_end_minus_sounding_end_ms_median_abs": 168.6,
+   "input_off_minus_key_release_ms_median_abs": 23.4,
+   "input_off_minus_sounding_end_ms_median_abs": 330.2,
+   "sounding_minus_key_release_ms_median": 314.6
+  }
+ },
+ "N2_restrike_scan_inside_long_bp_notes": {
+  "notes_scanned": 1649,
+  "with_true_restrike": 320,
+  "auc": 0.599,
+  "flag@0.3": {
+   "flagged": 500,
+   "precision": 0.28,
+   "recall": 0.438,
+   "location_correct_given_true_flag": 0.75
+  },
+  "flag@0.5": {
+   "flagged": 67,
+   "precision": 0.448,
+   "recall": 0.094,
+   "location_correct_given_true_flag": 0.833
+  },
+  "flag@0.7": {
+   "flagged": 2,
+   "precision": 0.5,
+   "recall": 0.003,
+   "location_correct_given_true_flag": 1.0
+  }
+ },
+ "N3_same_pitch_note_following_a_sounding_note": {
+  "n": 715,
+  "false_split_notes": 211,
+  "true_repeated_notes": 504,
+  "v1_removal_auc": 0.735,
+  "removed_at_p05": {
+   "false": 65,
+   "true_wrongly": 56
+  }
+ },
+ "N4_recovered_notes": {
+  "n": 420,
+  "onset_error_ms_median_abs": 18.9,
+  "onset_error_ms_p90_abs": 43.5,
+  "duration_class_vs_reference": {
+   "0.15s": {
+    "n": 368,
+    "ref_duration_median_s": 0.09
+   },
+   "0.4s": {
+    "n": 25,
+    "ref_duration_median_s": 0.13
+   },
+   "1.0s": {
+    "n": 27,
+    "ref_duration_median_s": 0.1
+   }
+  }
+ }
+}

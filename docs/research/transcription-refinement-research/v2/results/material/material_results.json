@@ -1,0 +1,110 @@
+{
+ "note": "models and thresholds trained on real concert-grand recordings, pieces 0-7; no retraining",
+ "conditions": {
+  "electric_piano": {
+   "basic_pitch_F1": 0.719,
+   "attack": {
+    "n_missing": 120,
+    "n_null": 86,
+    "top1": 0.383,
+    "auc_missing_vs_null": 0.839,
+    "recovered_with_transferred_threshold": 0.308,
+    "null_false_accept_with_transferred_threshold": 0.081,
+    "recovered_with_threshold_recalibrated_on_this_condition": 0.308
+   },
+   "range9": {
+    "n_missing": 120,
+    "n_null": 86,
+    "top1": 0.558,
+    "auc_missing_vs_null": 0.802,
+    "recovered_with_transferred_threshold": 0.35,
+    "null_false_accept_with_transferred_threshold": 0.047,
+    "recovered_with_threshold_recalibrated_on_this_condition": 0.4
+   }
+  },
+  "grand_real": {
+   "basic_pitch_F1": 0.654,
+   "attack": {
+    "n_missing": 125,
+    "n_null": 71,
+    "top1": 0.152,
+    "auc_missing_vs_null": 0.706,
+    "recovered_with_transferred_threshold": 0.104,
+    "null_false_accept_with_transferred_threshold": 0.099,
+    "recovered_with_threshold_recalibrated_on_this_condition": 0.12
+   },
+   "range9": {
+    "n_missing": 125,
+    "n_null": 71,
+    "top1": 0.272,
+    "auc_missing_vs_null": 0.662,
+    "recovered_with_transferred_threshold": 0.16,
+    "null_false_accept_with_transferred_threshold": 0.099,
+    "recovered_with_threshold_recalibrated_on_this_condition": 0.16
+   }
+  },
+  "home_degraded": {
+   "basic_pitch_F1": 0.593,
+   "attack": {
+    "n_missing": 128,
+    "n_null": 70,
+    "top1": 0.148,
+    "auc_missing_vs_null": 0.8,
+    "recovered_with_transferred_threshold": 0.078,
+    "null_false_accept_with_transferred_threshold": 0.043,
+    "recovered_with_threshold_recalibrated_on_this_condition": 0.109
+   },
+   "range9": {
+    "n_missing": 128,
+    "n_null": 70,
+    "top1": 0.289,
+    "auc_missing_vs_null": 0.734,
+    "recovered_with_transferred_threshold": 0.125,
+    "null_false_accept_with_transferred_threshold": 0.043,
+    "recovered_with_threshold_recalibrated_on_this_condition": 0.148
+   }
+  },
+  "plucked_synth": {
+   "basic_pitch_F1": 0.507,
+   "attack": {
+    "n_missing": 128,
+    "n_null": 72,
+    "top1": 0.156,
+    "auc_missing_vs_null": 0.741,
+    "recovered_with_transferred_threshold": 0.102,
+    "null_false_accept_with_transferred_threshold": 0.264,
+    "recovered_with_threshold_recalibrated_on_this_condition": 0.062
+   },
+   "range9": {
+    "n_missing": 128,
+    "n_null": 72,
+    "top1": 0.281,
+    "auc_missing_vs_null": 0.812,
+    "recovered_with_transferred_threshold": 0.133,
+    "null_false_accept_with_transferred_threshold": 0.0,
+    "recovered_with_threshold_recalibrated_on_this_condition": 0.195
+   }
+  },
+  "sampled_piano": {
+   "basic_pitch_F1": 0.722,
+   "attack": {
+    "n_missing": 126,
+    "n_null": 74,
+    "top1": 0.286,
+    "auc_missing_vs_null": 0.756,
+    "recovered_with_transferred_threshold": 0.198,
+    "null_false_accept_with_transferred_threshold": 0.081,
+    "recovered_with_threshold_recalibrated_on_this_condition": 0.23
+   },
+   "range9": {
+    "n_missing": 126,
+    "n_null": 74,
+    "top1": 0.437,
+    "auc_missing_vs_null": 0.715,
+    "recovered_with_transferred_threshold": 0.294,
+    "null_false_accept_with_transferred_threshold": 0.054,
+    "recovered_with_threshold_recalibrated_on_this_condition": 0.302
+   }
+  }
+ }
+}

@@ -2915,3 +2915,7 @@ prototype and its Wasm probe remain independent Cargo packages.
 Windows verification passed ESLint, Prettier, Cargo workspace metadata checks,
 the five symbolic prototype tests, and Python syntax and archive integrity
 checks. The research experiments were not rerun.
+
+## 2026-12-20 — Research consolidation
+
+Indexed the five research programmes and their versions, added task routing, current status, roadmap and decision register, deduplicated exact cumulative narrative chapters, and preserved executable archives and evidence. See [research navigation](../research/README.md) and [validation](../research/VALIDATION.md). Documentation only.

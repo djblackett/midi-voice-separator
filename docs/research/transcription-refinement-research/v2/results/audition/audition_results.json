@@ -1,0 +1,115 @@
+{
+ "real_bp_point_requests": {
+  "n_played": 376,
+  "n_not_played": 128,
+  "renderings": {
+   "original": {
+    "auc_played_vs_not": 0.696,
+    "played_contrast_db_median": 1.73,
+    "not_played_contrast_db_median": -0.34,
+    "misleading_not_played_with_3db_attack": 0.109
+   },
+   "bandpass": {
+    "auc_played_vs_not": 0.717,
+    "played_contrast_db_median": 2.72,
+    "not_played_contrast_db_median": -0.44,
+    "misleading_not_played_with_3db_attack": 0.164
+   },
+   "comb": {
+    "auc_played_vs_not": 0.695,
+    "played_contrast_db_median": 1.82,
+    "not_played_contrast_db_median": -0.38,
+    "misleading_not_played_with_3db_attack": 0.117
+   },
+   "unshared": {
+    "auc_played_vs_not": 0.702,
+    "played_contrast_db_median": 1.43,
+    "not_played_contrast_db_median": -0.31,
+    "misleading_not_played_with_3db_attack": 0.117
+   },
+   "residual": {
+    "auc_played_vs_not": 0.695,
+    "played_contrast_db_median": 2.45,
+    "not_played_contrast_db_median": 0.17,
+    "misleading_not_played_with_3db_attack": 0.203
+   }
+  },
+  "uncovered_only_auc": {
+   "original": 0.652,
+   "bandpass": 0.692,
+   "comb": 0.651,
+   "unshared": 0.66,
+   "residual": 0.626
+  }
+ },
+ "synthetic_deleted_notes": {
+  "n_played": 128,
+  "n_not_played": 115,
+  "renderings": {
+   "original": {
+    "auc_played_vs_not": 0.752,
+    "played_contrast_db_median": 2.9,
+    "not_played_contrast_db_median": -0.44,
+    "misleading_not_played_with_3db_attack": 0.183,
+    "sdr_db_median_vs_true_stem": -13.32
+   },
+   "bandpass": {
+    "auc_played_vs_not": 0.746,
+    "played_contrast_db_median": 4.0,
+    "not_played_contrast_db_median": -0.11,
+    "misleading_not_played_with_3db_attack": 0.209,
+    "sdr_db_median_vs_true_stem": -7.9
+   },
+   "comb": {
+    "auc_played_vs_not": 0.752,
+    "played_contrast_db_median": 2.9,
+    "not_played_contrast_db_median": -0.47,
+    "misleading_not_played_with_3db_attack": 0.183,
+    "sdr_db_median_vs_true_stem": -4.88
+   },
+   "unshared": {
+    "auc_played_vs_not": 0.719,
+    "played_contrast_db_median": 1.58,
+    "not_played_contrast_db_median": 0.0,
+    "misleading_not_played_with_3db_attack": 0.13,
+    "sdr_db_median_vs_true_stem": -7.35
+   },
+   "residual": {
+    "auc_played_vs_not": 0.772,
+    "played_contrast_db_median": 4.71,
+    "not_played_contrast_db_median": -0.16,
+    "misleading_not_played_with_3db_attack": 0.209,
+    "sdr_db_median_vs_true_stem": -9.84
+   }
+  }
+ },
+ "examples_written": [
+  "case1_missing_note_p59_original.wav",
+  "case1_missing_note_p59_bandpass.wav",
+  "case1_missing_note_p59_comb.wav",
+  "case1_missing_note_p59_unshared.wav",
+  "case1_missing_note_p59_residual.wav",
+  "case1_missing_note_p59_slowed_x0.5.wav",
+  "case1_missing_note_p59_original+candidate_note.wav",
+  "case1_missing_note_p59_midi_A_imported.wav",
+  "case1_missing_note_p59_midi_B_with_candidate.wav",
+  "case2_missing_note_p71_original.wav",
+  "case2_missing_note_p71_bandpass.wav",
+  "case2_missing_note_p71_comb.wav",
+  "case2_missing_note_p71_unshared.wav",
+  "case2_missing_note_p71_residual.wav",
+  "case2_missing_note_p71_slowed_x0.5.wav",
+  "case2_missing_note_p71_original+candidate_note.wav",
+  "case2_missing_note_p71_midi_A_imported.wav",
+  "case2_missing_note_p71_midi_B_with_candidate.wav",
+  "case3_not_played_p63_original.wav",
+  "case3_not_played_p63_bandpass.wav",
+  "case3_not_played_p63_comb.wav",
+  "case3_not_played_p63_unshared.wav",
+  "case3_not_played_p63_residual.wav",
+  "case3_not_played_p63_slowed_x0.5.wav",
+  "case3_not_played_p63_original+candidate_note.wav",
+  "case3_not_played_p63_midi_A_imported.wav",
+  "case3_not_played_p63_midi_B_with_candidate.wav"
+ ]
+}

@@ -1,0 +1,17 @@
+pid	piece	composer	title	year	start_s	duration_s	n_reference_notes
+8a	8	Ludwig van Beethoven	Sonata No. 5 in C Minor, Op. 10 No. 1, I. Allegro molto e con brio	2015	10.0	15.0	134
+8b	8	Ludwig van Beethoven	Sonata No. 5 in C Minor, Op. 10 No. 1, I. Allegro molto e con brio	2015	129.8	15.0	132
+9a	9	Franz Liszt	Concert Etude No. 2, "Gnomenreigen", S. 145/2	2011	10.0	15.0	319
+9b	9	Franz Liszt	Concert Etude No. 2, "Gnomenreigen", S. 145/2	2011	85.2	15.0	229
+10a	10	Robert Schumann	Toccata in C Major, Op. 7	2014	10.0	15.0	410
+10b	10	Robert Schumann	Toccata in C Major, Op. 7	2014	160.9	15.0	408
+11a	11	Alexander Scriabin	Etude Op. 42, Nos. 4 & 5	2009	10.0	15.0	94
+11b	11	Alexander Scriabin	Etude Op. 42, Nos. 4 & 5	2009	75.0	15.0	98
+12a	12	Frédéric Chopin	Etude Op. 10 No. 12	2015	10.0	15.0	274
+12b	12	Frédéric Chopin	Etude Op. 10 No. 12	2015	74.9	15.0	269
+13a	13	Johann Sebastian Bach	Prelude and Fugue in E Minor WTC I, BWV 855	2015	10.0	15.0	97
+13b	13	Johann Sebastian Bach	Prelude and Fugue in E Minor WTC I, BWV 855	2015	111.0	15.0	240
+14a	14	Franz Schubert	"Gretchen am Spinnrade"	2009	10.0	15.0	163
+14b	14	Franz Schubert	"Gretchen am Spinnrade"	2009	130.0	15.0	74
+15a	15	Claude Debussy	Jardins sous la pluie from Estampes	2011	10.0	15.0	198
+15b	15	Claude Debussy	Jardins sous la pluie from Estampes	2011	114.0	15.0	148

@@ -1,6 +1,6 @@
 # V2 · Literature review: transcription errors, evaluation and functional parts
 
-Version 2 · 2026-12-19. Extends the [V1 review](../03-literature-review.md), which covers symbolic voice separation,
+Version 2 · 2026-12-19. Extends the [V1 review](../../external-investigation-v1/03-literature-review.md), which covers symbolic voice separation,
 perception and computational theory; that material is not repeated. Marks as in V1: **[read]**, **[abstract]**,
 **[listed]**. Full entries are in [03-annotated-bibliography-v2.md](03-annotated-bibliography-v2.md).
 

@@ -4,6 +4,14 @@ This file is the coordination point for AI-assisted work in this repository. Rea
 making changes, and keep updates small enough that another agent can understand and verify them
 quickly. The detailed implementation history is in `docs/history/PROGRESS_LOG.md`.
 
+## Research retrieval
+
+For research-informed work, consult `docs/research/DEVELOPMENT-ROADMAP.md` and
+`docs/research/README.md`, then `docs/research/TASK-GUIDE.md` for the assigned task.
+Read only the referenced reports and implementation seams; verify historical claims against current code.
+Update `RESEARCH-STATUS.md` and `DECISIONS.md` when milestones or evidence change.
+For new archives, follow the inventory, provenance and conservative deduplication guidance in the research index.
+
 ## Repository
 
 `chiptune-voice-separator` imports Standard MIDI Files, assigns notes to editable chiptune-style

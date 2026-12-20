@@ -1,7 +1,7 @@
 # V2 · Annotated bibliography (additions to V1)
 
 Marks: **[read]** text fetched and read; **[abstract]**; **[listed]** record seen only. V1 entries are in
-[../09-annotated-bibliography.md](../09-annotated-bibliography.md) and still apply.
+[../09-annotated-bibliography.md](../../external-investigation-v1/09-annotated-bibliography.md) and still apply.
 
 ## Transcription systems and evaluation
 

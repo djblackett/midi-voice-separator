@@ -4,7 +4,7 @@
 engine *asks questions of*, not as a second transcriber. It owns the audio, a per-recording acoustic
 model and the local hypothesis search, and it answers with **evidence records** keyed to note ids and
 time spans. It never edits notes. Accepted changes go through the repair layer already designed in V4
-([V4 07](../midi-voice-research/v4/07-repair-architecture.md)), which keeps imported notes as immutable
+([V4 07](../external-investigation-v4/v4/07-repair-architecture.md)), which keeps imported notes as immutable
 observations and derives effective notes. This keeps the hardest research (joint acoustic–symbolic
 inference) out of the critical path: every module below is useful on its own.
 

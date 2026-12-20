@@ -1,0 +1,68 @@
+{
+ "n_requests": 186,
+ "n_null": 26,
+ "true_hypotheses_in_top6": 426,
+ "exhaustive_cost": {
+  "fits_per_request": 70.0,
+  "seconds_per_request_median": 0.37
+ },
+ "objectives": {
+  "A": {
+   "params": {
+    "tuned_on_fold1": {
+     "lam": 0.01
+    },
+    "tuned_on_fold0": {
+     "lam": 0.01
+    }
+   },
+   "held_out": {
+    "P": 0.743,
+    "R": 0.685,
+    "F1": 0.713,
+    "exact_subset": 0.29,
+    "correct_no_correction_on_nulls": "13/26"
+   }
+  },
+  "B": {
+   "params": {
+    "tuned_on_fold1": {
+     "beta": 1,
+     "kappa": 0
+    },
+    "tuned_on_fold0": {
+     "beta": 1,
+     "kappa": 50
+    }
+   },
+   "held_out": {
+    "P": 0.729,
+    "R": 0.688,
+    "F1": 0.708,
+    "exact_subset": 0.296,
+    "correct_no_correction_on_nulls": "21/26"
+   }
+  },
+  "I": {
+   "params": {
+    "tuned_on_fold1": {
+     "thr": 0.7
+    },
+    "tuned_on_fold0": {
+     "thr": 0.7
+    }
+   },
+   "held_out": {
+    "P": 0.677,
+    "R": 0.798,
+    "F1": 0.733,
+    "exact_subset": 0.29,
+    "correct_no_correction_on_nulls": "16/26"
+   }
+  }
+ },
+ "distinct_interpretations_top3_under_B": {
+  "mean_jaccard_distance_from_best": 0.524,
+  "truth_subset_in_top3": "59/160"
+ }
+}

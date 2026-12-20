@@ -1,0 +1,103 @@
+# Cleanup eats the time between conversion and arrangement
+
+*Part of the `midi-reconstruction-commercial` research archive (first half). Research date 2026-12-20. Built only from `research_notes/` and earlier local research; no software was tested and no workflow was timed by this research. Every timing is labelled **observed** (with its source) or **assumption**. Evidence IDs (E-nnn) refer to `data/evidence_register.csv`.*
+
+Across all ten segments the observed pipeline is the same. It runs from audio, through optional stem separation, audio-to-MIDI conversion and manual cleanup in a piano roll or notation editor, to optional part separation and arrangement, then notation or DAW export, with analysis occasionally bolted on. It routinely spans **two to five applications**. Time is lost consistently at **cleanup** (extra notes, octave and duration errors, timing) and at **part separation** (everything lands on one track or clip). These are the two steps the proposed product addresses. But **no guide, review or vendor states how long cleanup takes**. The only time figures in the evidence are four anecdotes: about half an hour for 30–40 horn chords by ear, "several minutes" of processing for long pieces, "another 30 bars" transcribed by ear while an AI tool failed to install, and pausing "every 10 seconds". So every comparison of the product against existing tools in this file is a design for measurement, not a result. Against the four representative tasks, the best existing combinations partly solve melody/accompaniment extraction and defect correction. They do not solve recurring-pattern recovery or coherent polyphonic accompaniment parts. Today's product can demonstrate two of the four tasks (A and C).
+
+## The common chain and where each step's tools come from
+
+The generic pipeline below is assembled from the sources cited in each cell. Tools named for a step are those users or documentation describe at that step, not a complete market list.
+
+| Step | Typical tools observed | Where time or quality is lost | Source |
+|---|---|---|---|
+| 1. Audio in | Own recording; commercial track; game audio | Legal status of the audio (see `13-ip-and-licensing.md`) | — |
+| 2. Stem separation | Logic Stem Splitter, Cubase 16 Pro, Studio Pro, Live, RipX, SpectraLayers, Demucs, Spleeter, LALAL.AI/UVR | Separation artefacts ("a bit rough and warbly"); Demucs piano stem "not working great"; recommended as a prerequisite | [KVR](https://www.kvraudio.com/forum/viewtopic.php?p=8241846); [Demucs](https://github.com/facebookresearch/demucs); [SOS](https://www.soundonsound.com/techniques/studio-pro-note-extraction) |
+| 3. Transcription | Melodyne editor/studio, NeuralNote, Basic Pitch, MT3, Omnizart, Live Convert Harmony, Studio Pro Extract Notes, VariAudio, Klangio, Songscription, RipX | Paywalls (Melodyne Essential lacks MIDI conversion); everything lands on one track or clip; processing of long pieces "will take several minutes" (**observed**, press) | [Steinberg](https://forums.steinberg.net/t/getting-the-cleanest-audio-to-midi-conversion/1034555); [Ableton](https://www.ableton.com/en/live-manual/12/converting-audio-to-midi/); [SOS](https://www.soundonsound.com/techniques/studio-pro-note-extraction) |
+| 4. MIDI correction | DAW piano roll; Melodyne Note Assignment; RipX Filter Notes; Live Join; Studio Pro Merge; user-written filters | Extra notes and overtones, octave errors, split sustains, false trills, timing; "a lot of work" | [GitHub #170](https://www.github.com/spotify/basic-pitch/issues/170); [Celemony](https://helpcenter.celemony.com/M5/doc/melodyneEditor5/en/M5tour_NA_Mode_1?env=live); [RipX](https://hitnmix.com/?p=6938) |
+| 5. Part separation | Cubase Logical Editor / Explode; Pro Tools Select/Split; Logic Separate MIDI Events; RipX Layers; Melodyne studio multitrack copy; MuseScore/Dorico Explode; hand cut-and-paste | Only range, chord-rank, channel or instrument splits; Explode drops or scatters notes; four-note limit reported in Cubase | [Steinberg help](https://steinberg.help/nuendo/v12/en/cubase_nuendo/topics/logical_editor_transformer_and_input_transformer/logical_editor_chords_filter_r.html); [MuseScore handbook](https://handbook.musescore.org/notation/instruments-staves-and-systems/implode-and-explode); [Steinberg forum](https://forums.steinberg.net/t/still-no-way-to-select-top-note-in-chord-with-more-than-four-notes-as-of-12-0-70/871888) |
+| 6. Arrangement | DAW; Songscription difficulty-level arrangements; Klangio Arrangement Mode | Hand-splitting, thinning middle voices (vendor description) | [Songscription](https://www.songscription.ai/blog/how-to-make-a-piano-cover) |
+| 7. Notation / DAW | MuseScore, Dorico, Reaper-to-MusicXML, trackers | Notation of AI output "unusable"; trackers refuse MIDI import | [MuseScore forum](https://musescore.org/en/node/347954); [Furnace](https://tildearrow.org/furnace/doc/latest/1-intro/faq.html) |
+| 8. Analysis | Melodyne Chord Track, Logic Chord ID, Studio Pro Chord Track, Capo, Moises, Scaler Detector | Chords stay in-app or export only as lead-sheet MIDI; cannot be steered | [Celemony](https://helpcenter.celemony.com/M5/doc/melodyneStudio5/en/M5tour_ChordTrackAndDetection); [Moises](https://help.moises.ai/hc/en-us/articles/17065260809116-Can-I-Export-Chords-or-Sheet-Music-from-the-App); [RipX forum](https://hitnmix.com/community/ripx-daw-forum/workflow-to-extract-chords-from-a-rip) |
+
+A single hobby repository illustrates how many tools the full chain can take. It recommends "`demucs + basic pitch + omnizart drum + omnizart chord + all-in-one (+ sheet sage chords)`" glued with `mido` scripts, midisox or Ableton. It hits a resolution mismatch between tools, 480 versus 220 ([GitHub](https://www.github.com/vpavlenko/study-music/blob/main/parts/transcription.md)).
+
+## Per-segment chains show the same bottleneck behind different exits
+
+The chains below are reconstructed from first-person threads and reviews. "Time lost" names the step that sources describe as slow or painful. A number appears only where a source gave one.
+
+| Segment | Observed chain | Time lost at | Timings | Sources |
+|---|---|---|---|---|
+| S1 Composers, own recordings | Record → VariAudio / Melodyne / NeuralNote → hand-edit → quantize → score editor | Hand-editing for score; paid upgrade for conversion | None stated ("always a fair amount of hand-editing") | [Steinberg 1034555](https://forums.steinberg.net/t/getting-the-cleanest-audio-to-midi-conversion/1034555); [Cakewalk](https://discuss.cakewalk.com/topic/11114-converting-audio-to-midi-in-cakewalk) |
+| S2 Arrangers / paid transcribers | Ear + slow-down; AI draft (Melodyne, Flex Pitch, NeuralNote, Klang.io, MT3) checked by ear | Checking and correcting AI drafts; installing research models | **Observed (vendor):** "did another 30 bars" by ear while MT3 would not run; no duration given | [Arranger For Hire 2025](https://arrangerforhire.com/audio-to-midi-transcription-in-2025-how-good-is-it-really/); [2023](https://arrangerforhire.com/we-compared-automatic-audio-to-midi-transcription-tools-to-aural-transcription-by-a-music-arranger/) |
+| S3 Pianists / cover makers | Logic stem split → piano to MIDI → notation; or AnthemScore/AudioScore; or Klangio / Songscription / MuseScore beta | Removing extraneous notes; timing and bar lines; hand split | None stated ("Long way around") | [MetaFilter](https://ask.metafilter.com/381424/Is-there-good-software-for-transcribing-music-from-a-recording-yet); [MuseScore forum](https://musescore.org/en/node/347954) |
+| S4 Jazz / solo transcribers | Transcribe! or slow-down → write by ear; or Reaper slow-down → draw MIDI by ear → MusicXML → MuseScore | Listening passes (by choice) | **Observed (users):** about half an hour for a short horn section of 30–40 chords ("I'd not do this again") | [jazzguitar.be](https://www.jazzguitar.be/forum/ear-training-transcribing-reading/96036-transcribing-software-2023-a.html); [KVR](https://www.kvraudio.com/forum/viewtopic.php?p=8241846) |
+| S5 Educators | AI app → notation editor → format for ensemble | "Extensive editing and formatting" | None stated | [MusicRadar](https://www.musicradar.com/music-tech/klang-io-promises-to-turn-audio-into-notated-transcriptions-lead-sheets-and-guitar-tabs-but-does-it-actually-work-klang-io-transcription-studio-review) |
+| S6 Orchestrators | Not evidenced | — | — | — |
+| S7 Producers | Stem split (SpectraLayers, RipX, Demucs) → Melodyne / VariAudio / NeuralNote / Studio Pro → piano-roll cleanup → own instrument; sometimes a round-trip through another DAW | Pulling one part out of merged MIDI; extra notes | None stated ("a lot of work") | [Steinberg 909323](https://forums.steinberg.net/t/full-audio-mix-to-midi/909323); [KVR](https://www.kvraudio.com/forum/viewtopic.php?p=8889017); [Steinberg 1022813](https://forums.steinberg.net/t/audio-to-midi-conversion-tempo-detection-next-generation-needed/1022813) |
+| S8 Lawful arrangers | Presumed same as S2, then licensed sale via ArrangeMe/Musicnotes (inference; no first-person workflow found) | Unknown | None | [ArrangeMe](https://blog.arrangeme.com/blog/common-questions-about-copyrighted-arrangements) |
+| S9 Researchers | Demucs + Basic Pitch + Omnizart + scripts → merge in Ableton | Tool glue, resolution mismatch | None stated | [GitHub](https://www.github.com/vpavlenko/study-music/blob/main/parts/transcription.md) |
+| S10 Chiptune / VGM | Ear, or audio-to-MIDI (Melodyne, NeuralNote, web converter) → delete low-velocity harmonics → redraw by ear → assign one tracker channel per line; or SPC rip → Anvil / Sekaiju / Domino | Arpeggios defeat converters; channel reduction by hand; nothing reusable across files | **Observed (user):** pausing "every 10 seconds"; "very time-consuming", no number | [Renoise](https://forum.renoise.com/t/best-audio-to-midi-extractor-maybe-aiaiaiai/77115); [OC ReMix](https://ocremix.org/community/topic/52653-what-do-you-use-for-your-transcriptionsgeneration-of-midi); [MIDI.org](https://midi.org/community/creating-with-midi/cleaning-up-converted-midi-files-spc-to-midi); [NESdev](https://nesdev.nes.science/f6/t8007.xhtml) |
+
+The written guides fill in step 4 without numbers. Songscription's six-step checklist is quantize, fix octave errors ("check the bass first"), delete short strays, trim overlaps, split parts and set tempo, then export ([Songscription](https://www.songscription.ai/blog/clean-up-midi-after-conversion)). Sound On Sound adds merging same-pitch fragments ([SOS 2026](https://www.soundonsound.com/techniques/studio-pro-note-extraction)) and processing hexaphonic strings one at a time ([SOS 2014](https://www.soundonsound.com/techniques/taking-notes)). Hit'n'Mix's own tutorial says to move misplaced notes to another Layer and delete or filter the rest ([RipX](https://hitnmix.com/?p=8386)). The perception gap is itself evidence. Vendors present cleanup as "a few notes by hand" ([Songscription](https://www.songscription.ai/blog/producers-audio-to-midi-recreate-sounds)). Independent users call it "a lot of work", and one Cubase user observed that "YouTube videos always make it look easy" ([Steinberg](https://forums.steinberg.net/t/getting-the-cleanest-audio-to-midi-conversion/1034555)). Video tutorials, where step timings would most likely appear, could not be read because YouTube refused fetching.
+
+## Four representative tasks against the best existing combinations
+
+The step lists come from documentation, not from testing. "Product today" describes what the repository at `ad856d3` (2026-12-19) implements, as verified in code by the local notes. "Planned" items are design and offline prototype only. **All baseline and product timings are assumptions** until someone observes them. The V3 musician-benefit protocol defines how to observe them (6 excerpts of 16–32 bars, 15-minute limit per excerpt, conditions C1–C6), but its human study was not run ([V3 09](../external-investigation-v3/v3/09-musician-benefit-protocol.md)).
+
+### Task A: extract melody and accompaniment from a dense transcription
+
+| Step | Cubase Pro (dense MIDI) | Pro Tools | RipX DAW / Melodyne (from audio) | Product today |
+|---|---|---|---|---|
+| 1 | Open part in Logical Editor | Select/Split Notes | Rip audio into Layers (RipX) or analyse (Melodyne editor/studio) | Import the transcription MIDI (Basic Pitch, Melodyne, NeuralNote) |
+| 2 | Filter "Highest in Chord from at Least n Notes" / "Note Number in Chord" / "Voice" | "Top" = highest note of each chord | Move melody notes to their own Layer by hand; or correct in Note Assignment and copy between tracks (studio) | Create destination tracks; box/lasso/paint or rapid extraction (`R`) sends unassigned notes to a track; or run automatic separation and correct |
+| 3 | Cut and paste to a new track | Split to new track (options not on page read) | Apply Filter Notes | Work down the Unassigned view until it is empty |
+| 4 | Fix errors by hand | Fix by hand | Export the Layer as MIDI / Save as MIDI | Export parts: one MIDI track per destination, original ticks, lengths, pitch, velocity, channel |
+| Caveat | Four-note limit on Highest in Chord reported 2023–24 (users) | Old (First 12.0) docs only | Manual note reassignment; Melodyne edits lost on algorithm change | Controllers stay on one separate track; MIDI only |
+| Solved well? | Partly: only when the melody is always on top | Partly, same | Partly, manual | Runnable today (V3 conditions C2 and C5); speed vs C1 unmeasured |
+| Timings | Assumption | Assumption | Assumption | Assumption; engine operations on 20,000 notes ran 30–913 ms in automated headless tests on one Windows machine (**observed, not user time**, repo documentation (historical read-only checkout)) |
+
+Sources: [Context Variable](https://steinberg.help/nuendo/v12/en/cubase_nuendo/topics/logical_editor_transformer_and_input_transformer/logical_editor_chords_filter_r.html); [four-note limit](https://forums.steinberg.net/t/still-no-way-to-select-top-note-in-chord-with-more-than-four-notes-as-of-12-0-70/871888); [Avid](https://apps.avid.com/proToolsFirstHelp/version12.0/enu/Pro%20Tools%20First%20Help/Proc3.Operations.38.48.html); [RipX tutorial](https://hitnmix.com/?p=8386); [Melodyne](https://helpcenter.celemony.com/M5/doc/melodyneEditor5/en/M5tour_NA_Mode_1?env=live).
+
+### Task B: recover repeated bass patterns
+
+| Step | Best existing combination | Research alternative | Product today | Product planned |
+|---|---|---|---|---|
+| 1 | Separate a bass stem (Logic, Cubase 16 Pro, Studio Pro, RipX), or select "Lowest in Chord" (Cubase) / "Bottom" (Pro Tools) on dense MIDI | Encode the line in music21 | Manual extraction; exact, bar-aligned repeat propagation only ("a figure that repeats off the barline, or that returns transposed, is not matched") | E2 "Find similar" from one confirmed occurrence of at least five notes; E3 batch extraction |
+| 2 | Convert to MIDI (Live, Studio Pro, NeuralNote) | `noteNameRhythmicSearch` / `approximateNoteSearch`, or Humdrum `themax` / `theloc` / `myank --mark` | — | Confident occurrences listed with their transformation ("up a 4th · 7 of 8 notes") |
+| 3 | Find and Select Notes by Pitch/Time (Live) or Equal Pitch (Cubase): single pitches, not patterns | Requires code and format conversion | — | "Accept all confident" as one undoable gesture |
+| 4 | Copy a clean bar over each repeat by hand | — | — | — |
+| Solved well? | No consumer tool finds every recurrence of a chosen pattern | Primitives only | No | Prototype only: real-motif recall 63.0% at 94.4% precision on clean development material, Basic Pitch renders 55–59% recall; 3% octave errors cut recall to 50.0% (**simulation**, [V3 05](../external-investigation-v3/v3/05-experiments.md)) |
+| Timings | Assumption | Assumption | Assumption | None |
+
+Sources: [music21](https://music21.org/music21docs/moduleReference/moduleSearchBase.html); [Humdrum](https://wiki.ccarh.org/wiki/Humdrum_Lab_3); [Live](https://www.ableton.com/en/manual/editing-midi/); [Cubase Equal Pitch](https://steinberg.help/nuendo/v8/en/cubase_nuendo/topics/midi_editors/midi_editors_note_events_via_select_submenu_selecting_r.html).
+
+### Task C: reconstruct a polyphonic accompaniment track
+
+| Step | Notation path | DAW path | From audio | Product today |
+|---|---|---|---|---|
+| 1 | Import MIDI into MuseScore or Dorico | Split by pitch range (Pro Tools "Notes Between", Live Pitch filter, Logic "by Note Pitch" = one region per note number) | Klangio Multi-Instrument or NeuralNote v2 gives MIDI grouped by instrument; RipX Layers | Create one polyphonic destination track |
+| 2 | Explode (MuseScore: top-down, whole measures, "any extra notes are lost"; Dorico: users report not voice-leading aware) | Delete stray notes by hand | Clean up in a DAW | Box, chord, same-start/same-end selection; identical unisons stay separate notes |
+| 3 | Re-voice by hand | — | — | Export; nested same-pitch notes go to an "(overlap n)" companion track without length change |
+| Solved well? | No | No | No: split by instrument, not by part within an instrument | Runnable today; E4 split-pitch suggestion not built; chord-pattern search not promised (re-voiced chords 0–36% in simulation) |
+| Timings | Assumption | Assumption | Assumption | Assumption |
+
+Sources: [MuseScore handbook](https://handbook.musescore.org/notation/instruments-staves-and-systems/implode-and-explode); [Dorico thread](https://forums.steinberg.net/t/how-smart-is-explode/986668.md); [NeuralNote](https://github.com/DamRsn/NeuralNote); [Klangio review](https://www.musicradar.com/music-tech/klang-io-promises-to-turn-audio-into-notated-transcriptions-lead-sheets-and-guitar-tabs-but-does-it-actually-work-klang-io-transcription-studio-review).
+
+### Task D: correct recurring transcription defects
+
+| Defect handling | Melodyne | RipX | DAW MIDI | Product today | Product planned (V4 R1) |
+|---|---|---|---|---|---|
+| Method | Note Assignment: deactivate ghosts, activate missed notes, fix separations, "Separate Notes as Trills" | Filter Notes by percentage (50% auto on export), Harmonic Editor (PRO), delete | Studio Pro select same-pitch + Merge; Live Join; Cubase Logical Editor length presets (inferred) | Manual Note repair stored as a sparse layer over the immutable import; each fix one undo step; carried into parts export | Suggestions only for likely octave ghosts, isolated short harmony-foreign notes, same-pitch fragments under 40 ms |
+| Scope | Per source, manual; all edits lost if algorithm changes | Global threshold | Global rules also remove real quiet notes | Manual, per note | Inserts, splits, durations, retiming excluded ("never trustworthy") |
+| Evidence | Official docs | Official changelog | Press / docs; preset inferred | Verified in code | **Simulation:** 158 correct / 24 wrong (86.8%) on held-out Basic Pitch; 75% at a threshold tuned to 90% on development data ([V4 08](../external-investigation-v4/v4/08-roadmap-and-milestones.md)) |
+| Timings | Assumption | Assumption | Assumption | Assumption | None |
+
+V4 also emulated DAW-style batch cleanup rules: drop notes under 40 ms, join same-pitch gaps under 30 ms, drop duplicates. On Basic Pitch output these lowered note F1 from 0.786 to 0.644 ([V4 01](../external-investigation-v4/v4/01-executive-summary.md)). That is a simulation of rules, not a measurement of any named DAW. Like every V3/V4 figure, it **is not evidence of productivity, demand or willingness to pay**.
+
+## Where the product sits in the chain
+
+The product occupies steps 4 and 5, between any transcriber and any DAW or notation program. It takes MIDI from whatever converter the user already runs and ships no audio models. That avoids the model-weight licence questions in `13-ip-and-licensing.md` and keeps it out of the crowded transcription race. It also means it competes with two moves users already make: separating stems before converting, and accepting the transcriber's own instrument grouping (NeuralNote v2, Klangio Multi-Instrument, RipX Layers). The proposed differentiators (pattern search, anchors, repair suggestions) all live at step 5 or a new step 4b. None of them yet has a user-observed time saving.
+
+## Conclusion
+
+The workflow evidence locates the bottleneck precisely but cannot size it. The single most useful next measurement is cheap. the project owner can time himself, and then three to five target users, doing Tasks A and C on their own Basic Pitch or Melodyne exports, in their own DAW and in E1, under the V3 09 conditions C1, C2 and C5, which are the only ones runnable today. Until such numbers exist, no claim of "minutes saved" can be made. Tasks B and D should be shown only as roadmap, with their simulated caveats attached.

@@ -1,0 +1,55 @@
+signal,l0,l1,policy,step_ratio,hf_excess_db,level_dip_db,inexact,ref_match
+sine 440 Hz,0,256,jump,13.2595,23.32,0.00,0,true
+sine 440 Hz,0,256,crossfade 32,1.0000,1.78,-4.04,31,true
+sine 440 Hz,0,256,crossfade 128,1.0000,-0.21,-6.15,127,true
+sine 440 Hz,0,256,crossfade 512,1.0000,-1.63,-7.24,510,true
+sine 440 Hz,0,256,dip 128,1.0000,0.06,-11.49,127,true
+sine 440 Hz,0,256,dip 512,1.0000,-1.70,-23.96,511,true
+sine 440 Hz,256,0,jump,13.6650,23.31,0.00,0,true
+sine 440 Hz,256,0,crossfade 32,1.4312,2.18,-1.13,31,true
+sine 440 Hz,256,0,crossfade 128,1.0104,0.35,-6.22,127,true
+sine 440 Hz,256,0,crossfade 512,1.0000,-0.87,-7.61,510,true
+sine 440 Hz,256,0,dip 128,1.0000,0.21,-11.37,127,true
+sine 440 Hz,256,0,dip 512,1.0000,-1.56,-22.21,511,true
+sine 440 Hz,100,117,jump,15.4418,25.01,0.00,0,true
+sine 440 Hz,100,117,crossfade 32,1.0000,0.66,0.00,31,true
+sine 440 Hz,100,117,crossfade 128,1.0000,-0.16,-1.51,127,true
+sine 440 Hz,100,117,crossfade 512,1.0000,-0.52,-1.59,511,true
+sine 440 Hz,100,117,dip 128,1.0000,0.18,-10.86,127,true
+sine 440 Hz,100,117,dip 512,1.0000,-1.54,-22.65,511,true
+sine 5 kHz,0,256,jump,2.2990,0.23,0.00,0,true
+sine 5 kHz,0,256,crossfade 32,1.0218,-0.05,-1.26,30,true
+sine 5 kHz,0,256,crossfade 128,1.0055,-0.26,-5.21,122,true
+sine 5 kHz,0,256,crossfade 512,1.0014,-1.23,-6.13,490,true
+sine 5 kHz,0,256,dip 128,1.0000,-0.38,-10.85,127,true
+sine 5 kHz,0,256,dip 512,1.0000,-1.77,-22.89,511,true
+sine 5 kHz,256,0,jump,1.5455,0.20,0.00,0,true
+sine 5 kHz,256,0,crossfade 32,1.0000,-0.08,-1.25,30,true
+sine 5 kHz,256,0,crossfade 128,1.0000,-0.30,-5.01,122,true
+sine 5 kHz,256,0,crossfade 512,1.0000,-1.27,-6.03,490,true
+sine 5 kHz,256,0,dip 128,1.0000,-0.37,-10.55,127,true
+sine 5 kHz,256,0,dip 512,1.0000,-1.75,-22.59,511,true
+sine 5 kHz,100,117,jump,1.6437,0.10,0.00,0,true
+sine 5 kHz,100,117,crossfade 32,1.0284,-0.02,-0.64,31,true
+sine 5 kHz,100,117,crossfade 128,1.0071,-0.14,-2.35,127,true
+sine 5 kHz,100,117,crossfade 512,1.0018,-0.66,-2.59,511,true
+sine 5 kHz,100,117,dip 128,1.0000,-0.38,-10.98,127,true
+sine 5 kHz,100,117,dip 512,1.0000,-1.77,-23.02,511,true
+noise,0,256,jump,1.0000,0.01,0.00,0,true
+noise,0,256,crossfade 32,1.0000,-0.06,-0.90,31,true
+noise,0,256,crossfade 128,1.0000,-0.21,-2.83,127,true
+noise,0,256,crossfade 512,0.9749,-0.77,-2.81,511,true
+noise,0,256,dip 128,1.0000,-0.41,-9.44,127,true
+noise,0,256,dip 512,0.9749,-1.81,-22.02,511,true
+noise,256,0,jump,1.0000,0.00,0.00,0,true
+noise,256,0,crossfade 32,1.0000,-0.06,-0.92,31,true
+noise,256,0,crossfade 128,0.9855,-0.30,-3.65,127,true
+noise,256,0,crossfade 512,0.9855,-0.85,-3.90,511,true
+noise,256,0,dip 128,0.9855,-0.48,-11.42,127,true
+noise,256,0,dip 512,0.9855,-1.78,-23.62,511,true
+noise,100,117,jump,1.0000,-0.01,0.00,0,true
+noise,100,117,crossfade 32,1.0000,-0.03,-0.70,31,true
+noise,100,117,crossfade 128,1.0000,-0.19,-3.16,127,true
+noise,100,117,crossfade 512,0.9749,-0.80,-4.16,511,true
+noise,100,117,dip 128,1.0000,-0.36,-11.24,127,true
+noise,100,117,dip 512,0.9749,-1.82,-23.06,511,true
