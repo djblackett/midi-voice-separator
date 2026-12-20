@@ -305,6 +305,8 @@ Keep the project working under those constraints:
   and view state. `App.tsx` retains the current import's viewport and playhead over editor visits.
   `ArrangementPane.tsx`, `ExtractionRoll.tsx` and `drawExtraction.ts` implement the canvases.
   `extractionTestMaterial.ts` generates test music and has an independent MIDI reader.
+  `lengthSplit.ts` (pure) and `LengthSplitStrip.tsx` narrow a selection to its long or short notes;
+  a selection aid only, never a separator heuristic.
 - `crates/voice-engine/src/midi/patterns.rs`, `operations/patterns.rs`:
   musician-seeded point-set retrieval over the Rust timeline. Both hosts expose
   the bounded read-only operation. `src/domain/midi/patternProposals.ts` binds
