@@ -56,6 +56,8 @@ export type ExtractionCommandId =
   | "cycleVisibility"
   | "newDestinationTrack"
   | "newTrackFromSelection"
+  | "keepShortNotes"
+  | "keepLongNotes"
   | "previousDestination"
   | "nextDestination"
   | "pickDestination1"
@@ -314,6 +316,8 @@ const extractionSpecs: readonly CommandSpec[] = [
   }),
   extractionSpec("previousDestination", "[", "Previous destination track", { repeatable: true }),
   extractionSpec("nextDestination", "]", "Next destination track", { repeatable: true }),
+  extractionSpec("keepShortNotes", ",", "Keep only the short notes of the selection"),
+  extractionSpec("keepLongNotes", ".", "Keep only the long notes of the selection"),
   ...Array.from(
     { length: 9 },
     (_, index): CommandSpec => ({

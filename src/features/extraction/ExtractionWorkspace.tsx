@@ -75,6 +75,7 @@ import {
   zoomWindow,
   type TimelineWindow,
 } from "./timeline";
+import { splitByLength, suggestLengthThreshold } from "./lengthSplit";
 import { useElementSize } from "./useCanvas";
 
 /** Track headers above; the roll's tool panel plus its pitch gutter below. */
@@ -816,6 +817,26 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     );
   }
 
+  /** Narrows the selection to its long or short notes; changes nothing else. */
+  function keepByLength(side: "long" | "short", thresholdTicks?: number): void {
+    if (rapid) {
+      setStatus("Leave rapid extraction to select notes");
+      return;
+    }
+    const threshold = thresholdTicks ?? suggestLengthThreshold(selectedNotes);
+    if (threshold === null) {
+      setStatus(
+        selectedNotes.length === 0
+          ? "Select some notes first"
+          : "Every selected note has the same length",
+      );
+      return;
+    }
+    const kept = splitByLength(selectedNotes, threshold)[side];
+    setSelection(new Set(idsOf(kept)));
+    setStatus(`Kept ${plural(kept.length, `${side} note`)}`);
+  }
+
   function runCommand(command: ExtractionCommandId): void {
     switch (command) {
       case "extractSelection":
@@ -877,6 +898,10 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
         return panTime(timeWidth * 0.8);
       case "revealPlayhead":
         return centreTime(currentTick);
+      case "keepShortNotes":
+        return keepByLength("short");
+      case "keepLongNotes":
+        return keepByLength("long");
       case "leaveSelectionOrRapid":
         if (selectedNotes.length > 0) {
           setSelection(NO_IDS);

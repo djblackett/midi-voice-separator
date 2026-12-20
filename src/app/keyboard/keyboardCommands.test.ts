@@ -226,6 +226,14 @@ describe("the command registry as a catalogue", () => {
     ).toEqual({ available: true });
   });
 
+  it("maps keep short/long notes in the extraction workspace only", () => {
+    const extraction = context({ extractionOpen: true });
+    expect(resolveKeyboardCommand(key({ key: "," }), extraction)).toBe("keepShortNotes");
+    expect(resolveKeyboardCommand(key({ key: "." }), extraction)).toBe("keepLongNotes");
+    expect(resolveKeyboardCommand(key({ key: "," }), context())).not.toBe("keepShortNotes");
+    expect(resolveKeyboardCommand(key({ key: "." }), context())).not.toBe("keepLongNotes");
+  });
+
   it("agrees with the resolver for every command in a given context", () => {
     // The catalogue exists to describe the keyboard, so a command it calls
     // available must be one the resolver actually returns for its own chord.
