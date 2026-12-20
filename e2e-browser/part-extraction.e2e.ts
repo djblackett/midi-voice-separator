@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import type { Page } from "@playwright/test";
 import {
   encodeMaterial,
@@ -207,6 +207,38 @@ test("leaves unassigned notes out of an export only when told to, and says so", 
   await page.getByRole("button", { name: "Export parts" }).click();
   const written = parseMidiFile(await readFile(await (await download).path()));
   expect(noteFacts(written.tracks.flatMap((track) => track.notes))).toEqual(noteFacts(bass));
+});
+
+test("sustain and pitch bend survive a parts export untouched", async ({ page }, testInfo) => {
+  const controls = [
+    { tick: 0, bytes: [0xc0, 4] },
+    { tick: 10, bytes: [0xb0, 64, 127] },
+    { tick: 1000, bytes: [0xe0, 0x12, 0x43] },
+    { tick: 1900, bytes: [0xb0, 64, 0] },
+  ];
+  const source = testInfo.outputPath("with-controls.mid");
+  await writeFile(source, encodeMaterial(material, controls));
+  await page.goto("/");
+  await chooseFile(page, () => page.getByRole("button", { name: "Import MIDI" }).click(), source);
+  await page.getByRole("button", { name: "Part extraction" }).click();
+  await expect(page.getByText(/4 controller events will be exported/)).toBeVisible();
+  await page.keyboard.press("0");
+  await dragPitches(page, 50, 34);
+  await page.keyboard.press("Shift+N");
+
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export parts" }).click();
+  const written = parseMidiFile(await readFile(await (await download).path()));
+  const withControls = written.tracks.filter((track) => track.controllers.length > 0);
+  expect(withControls).toHaveLength(1);
+  expect(withControls[0].name).toBe("Controllers");
+  expect(withControls[0].notes).toHaveLength(0);
+  expect(withControls[0].controllers).toEqual(
+    controls.map(({ tick, bytes }) => `${tick}:${bytes.join(",")}`),
+  );
+  expect(noteFacts(written.tracks.flatMap((track) => track.notes))).toEqual(
+    noteFacts(material.notes),
+  );
 });
 
 test("a cancelled gesture changes nothing, and selections can be refined", async ({ page }) => {

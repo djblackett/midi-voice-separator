@@ -11,6 +11,20 @@ export interface MidiProject {
   warnings: MidiWarning[];
   separationSummary: SeparationSummary;
   strategySuggestion: StrategySuggestion;
+  /** Absent when the file has none, and in sessions saved before this existed. */
+  controlTracks?: ControlTrack[];
+}
+
+/**
+ * One source track's channel messages other than notes, such as sustain and
+ * pitch bend, kept exactly as imported. They act on a channel rather than on a
+ * note, so nothing here decides which part they belong to.
+ */
+export interface ControlTrack {
+  readonly sourceTrackIndex: number;
+  readonly name: string;
+  /** `[tick, status, data1, data2]`. */
+  readonly events: readonly (readonly [number, number, number, number])[];
 }
 
 export type AssignmentReason =

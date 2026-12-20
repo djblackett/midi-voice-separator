@@ -611,7 +611,10 @@ const SHARED_GROUPS: ReadonlySet<KeyboardCommandGroup> = new Set(["Help", "Sessi
  * meanings. Deciding by group means a new command cannot leak into the other
  * workspace by omission.
  */
-function belongsToOpenWorkspace(spec: CommandSpec, extractionOpen: boolean): boolean {
+export function belongsToOpenWorkspace(
+  spec: { readonly group: KeyboardCommandGroup },
+  extractionOpen: boolean,
+): boolean {
   return SHARED_GROUPS.has(spec.group) || (spec.group === "Part extraction") === extractionOpen;
 }
 

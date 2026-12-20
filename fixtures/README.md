@@ -76,3 +76,13 @@ more decisive here (mean confidence 0.91-0.975, ~90-300 low-confidence notes) th
 confirming channel-based separation earns its keep when the channel signal it depends on is
 actually present. `Global` again beat `Greedy` on total cost across all four strategies (up
 to 31% lower on `Balanced`), the largest margin measured on any fixture so far.
+
+## `extraction-transcription.mid`
+
+Original synthetic music generated for this repository and distributed with its source, used
+by the part extraction tests. It imitates a dense transcription: 1,292 notes on one channel,
+with bass, chords, an arpeggio, melody and an inner line that cross in pitch, a pad that encloses
+some notes of the same pitch, uneven timing, and tempo and meter changes. It contains no outside music, recordings or personal
+metadata. [`extractionTestMaterial.ts`](../src/features/extraction/extractionTestMaterial.ts)
+generates it, and `e2e-browser/part-extraction.e2e.ts` checks that the file matches the
+generator byte for byte.

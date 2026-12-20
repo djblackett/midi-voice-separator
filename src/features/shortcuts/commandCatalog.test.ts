@@ -24,6 +24,13 @@ describe("buildCheatsheetSections", () => {
     expect(sections.map((section) => section.group)).toContain("Note repair");
   });
 
+  it("describes only the open workspace, because the two reuse keys", () => {
+    const groupsWhen = (extractionOpen: boolean) =>
+      buildCheatsheetSections(context({ extractionOpen })).map((section) => section.group);
+    expect(groupsWhen(false)).not.toContain("Part extraction");
+    expect(groupsWhen(true)).toEqual(["Help", "Session", "Editing", "Part extraction"]);
+  });
+
   it("lists unavailable commands rather than hiding them", () => {
     // Discovery is the point: someone who has not opened a comparison yet is
     // exactly who needs to learn that Alt+B exists.

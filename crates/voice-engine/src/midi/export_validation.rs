@@ -336,6 +336,7 @@ mod tests {
                 strategy: SeparationStrategy::Balanced,
                 reason: "test fixture".to_string(),
             },
+            control_tracks: Vec::new(),
         }
     }
 

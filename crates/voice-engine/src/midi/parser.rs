@@ -7,9 +7,11 @@ use midly::{Format, MetaMessage, MidiMessage, Smf, Timing, TrackEventKind};
 
 use crate::error::AppError;
 
+use super::control_events::{control_event, control_track_name};
 use super::model::{
-    AssignmentReason, MidiNoteDto, MidiProjectDto, MidiVoiceDto, MidiWarningCode, MidiWarningDto,
-    SeparationStrategy, StrategySuggestionDto, TempoChangeDto, TimeSignatureDto, VoiceRoleDto,
+    AssignmentReason, ControlTrackDto, MidiNoteDto, MidiProjectDto, MidiVoiceDto, MidiWarningCode,
+    MidiWarningDto, SeparationStrategy, StrategySuggestionDto, TempoChangeDto, TimeSignatureDto,
+    VoiceRoleDto,
 };
 use super::voice_assignment::{
     assign_heuristic_voices, summarize_assigned_voices, summarize_separation_quality,
@@ -62,6 +64,7 @@ pub fn parse_midi_project(path: &Path, bytes: &[u8]) -> Result<MidiProjectDto, A
     let mut max_tick = 0_u64;
     let mut sequence = 0_u64;
     let mut exported_voice_tracks = Vec::new();
+    let mut control_tracks = Vec::new();
 
     for (track_index, track) in smf.tracks.iter().enumerate() {
         let track_voice_id = if is_exported_voice_track(track) {
@@ -77,6 +80,7 @@ pub fn parse_midi_project(path: &Path, bytes: &[u8]) -> Result<MidiProjectDto, A
         };
         let mut absolute_tick = 0_u64;
         let mut active_notes: HashMap<NoteKey, VecDeque<ActiveNote>> = HashMap::new();
+        let mut control_events = Vec::new();
 
         for event in track {
             absolute_tick = absolute_tick.saturating_add(u64::from(event.delta.as_int()));
@@ -127,7 +131,7 @@ pub fn parse_midi_project(path: &Path, bytes: &[u8]) -> Result<MidiProjectDto, A
                             absolute_tick,
                         );
                     }
-                    _ => {}
+                    _ => control_events.extend(control_event(absolute_tick, *channel, message)),
                 },
                 TrackEventKind::Meta(MetaMessage::Tempo(microseconds_per_quarter)) => {
                     tempo_changes.push(TempoChangeDto {
@@ -149,6 +153,14 @@ pub fn parse_midi_project(path: &Path, bytes: &[u8]) -> Result<MidiProjectDto, A
                 }
                 _ => {}
             }
+        }
+
+        if !control_events.is_empty() {
+            control_tracks.push(ControlTrackDto {
+                source_track_index: track_index,
+                name: control_track_name(extract_track_name(track)),
+                events: control_events,
+            });
         }
 
         for (note_key, active_queue) in active_notes {
@@ -234,6 +246,7 @@ pub fn parse_midi_project(path: &Path, bytes: &[u8]) -> Result<MidiProjectDto, A
         warnings,
         separation_summary,
         strategy_suggestion,
+        control_tracks,
     })
 }
 
@@ -567,6 +580,7 @@ fn format_name(format: Format) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::midi::model::ControlEventDto;
     use midly::{
         num::{u15, u24, u28, u4, u7},
         Fps, Header, TrackEvent,
@@ -620,6 +634,56 @@ mod tests {
     fn parse_tracks(tracks: Vec<Vec<TrackEvent<'static>>>) -> MidiProjectDto {
         let bytes = bytes_for(Format::Parallel, Timing::Metrical(u15::new(480)), tracks);
         parse_midi_project(&PathBuf::from("test.mid"), &bytes).expect("test MIDI should parse")
+    }
+
+    #[test]
+    fn keeps_channel_messages_that_are_not_notes_per_source_track() {
+        let sustain = |delta, value| {
+            event(
+                delta,
+                TrackEventKind::Midi {
+                    channel: u4::new(2),
+                    message: MidiMessage::Controller {
+                        controller: u7::new(64),
+                        value: u7::new(value),
+                    },
+                },
+            )
+        };
+        let project = parse_tracks(vec![
+            vec![note_on(0, 0, 60, 90), note_off(480, 0, 60)],
+            vec![
+                track_name(b"Piano"),
+                sustain(10, 127),
+                note_on(0, 2, 64, 90),
+                note_off(480, 2, 64),
+                sustain(5, 0),
+            ],
+        ]);
+
+        assert_eq!(
+            project.control_tracks,
+            vec![ControlTrackDto {
+                source_track_index: 1,
+                name: "Controllers: Piano".to_string(),
+                events: vec![
+                    ControlEventDto(10, 0xb2, 64, 127),
+                    ControlEventDto(495, 0xb2, 64, 0),
+                ],
+            }]
+        );
+    }
+
+    #[test]
+    fn a_project_without_controllers_serializes_without_the_field() {
+        let project = parse_tracks(vec![vec![note_on(0, 0, 60, 90), note_off(480, 0, 60)]]);
+        let json = serde_json::to_string(&project).expect("project should serialize");
+
+        assert!(!json.contains("controlTracks"));
+        assert_eq!(
+            serde_json::from_str::<MidiProjectDto>(&json).expect("project should load"),
+            project
+        );
     }
 
     #[test]

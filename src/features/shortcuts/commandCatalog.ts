@@ -10,6 +10,7 @@
 import {
   KEYBOARD_COMMANDS,
   KEYBOARD_COMMAND_GROUPS,
+  belongsToOpenWorkspace,
   describeCommandAvailability,
   formatCommandChords,
   type CommandAvailabilityContext,
@@ -50,7 +51,8 @@ function toRow(
 }
 
 /**
- * The cheatsheet lists every command, grouped and in registry order, including
+ * The cheatsheet lists every command of the open workspace, grouped and in
+ * registry order, including
  * the ones that are unavailable right now -- it is a reference, not a menu, and
  * hiding "Edit side B" until a comparison exists is exactly the discovery
  * problem it exists to solve. Availability still rides along so the view can
@@ -63,7 +65,10 @@ export function buildCheatsheetSections(
   return KEYBOARD_COMMAND_GROUPS.map((group) => ({
     group,
     rows: KEYBOARD_COMMANDS.filter(
-      (descriptor) => descriptor.group === group && !descriptor.hiddenInCheatsheet,
+      (descriptor) =>
+        descriptor.group === group &&
+        !descriptor.hiddenInCheatsheet &&
+        belongsToOpenWorkspace(descriptor, context.extractionOpen ?? false),
     ).map((descriptor) => toRow(descriptor, context, mac, true)),
   })).filter((section) => section.rows.length > 0);
 }

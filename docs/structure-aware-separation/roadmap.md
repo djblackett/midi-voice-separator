@@ -18,7 +18,31 @@ Use a pilot to estimate variance and feasibility, justify any
 revisions in writing, then freeze the gates before confirmatory testing. A failed research
 gate is a useful result. Ship no new default on that basis.
 
+## Two complementary tracks
+
+Automatic separation (M0–M10 and T0–T2) infers parts from the notes. Interactive
+extraction (E1–E5) lets a musician state them. The two share the engine, the note
+identities and the editor, and neither replaces the other. Interactive work is useful
+now, while the automatic research gates stay open, and confirmed extractions show
+where help is worth building.
+
+| Step | Scope                                                                        | State       |
+| ---- | ---------------------------------------------------------------------------- | ----------- |
+| E1   | [Manual extraction workspace](../part-extraction.md)                         | Implemented |
+| E2   | Musician-seeded pattern search: suggest where a few extracted notes continue | Proposed    |
+| E3   | Reviewed and assisted batch extraction                                       | Proposed    |
+| E4   | Destination-track profiles and proposed continuations                        | Proposed    |
+| E5   | Automatic separation constrained by the notes the musician has confirmed     | Proposed    |
+
+E2 is the recommended next step, and M5C can wait for it. The order of E3–E5 should follow
+what E2 shows. Suggestions must stay distinguishable from confirmed assignments and change
+nothing until accepted. E1 changes no separation algorithm, default, research threshold or
+reserved evaluation material. Extractions made in the app are not reference labels unless they
+pass the [evaluation protocol](evaluation.md).
+
 ## Order of work
+
+This is the automatic track.
 
 ```text
 M0 freeze → M1 synthetic controls → M1.5 real development and sealed reserve

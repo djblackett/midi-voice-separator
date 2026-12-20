@@ -8,8 +8,9 @@ use midly::{
 use crate::error::AppError;
 
 use super::{
+    control_events::control_message,
     export_validation::validate_export_project,
-    model::{MidiProjectDto, VoiceRoleDto},
+    model::{ControlTrackDto, MidiProjectDto, VoiceRoleDto},
     EXPORTED_VOICE_ROLE_MELODIC_MARKER, EXPORTED_VOICE_ROLE_PERCUSSION_MARKER,
     EXPORTED_VOICE_TRACK_MARKER,
 };
@@ -59,6 +60,11 @@ fn build_export_smf(project: &MidiProjectDto) -> Result<Smf<'_>, AppError> {
     // caller receives the same validation, not only the Tauri command.
     let _preflight = validate_export_project(project)?;
     let mut tracks: Vec<Vec<TrackEvent<'_>>> = vec![build_conductor_track(project)?];
+    // Before the notes, so a controller still takes effect ahead of a note at
+    // the same tick when a player merges the tracks in order.
+    for control_track in &project.control_tracks {
+        tracks.push(build_control_track(control_track, project.duration_ticks)?);
+    }
     let voice_ids: HashSet<&str> = project
         .voices
         .iter()
@@ -131,6 +137,33 @@ fn build_conductor_track(project: &MidiProjectDto) -> Result<Vec<TrackEvent<'sta
     }
 
     events_to_track(events, project.duration_ticks)
+}
+
+fn build_control_track(
+    track: &ControlTrackDto,
+    duration_ticks: u64,
+) -> Result<Vec<TrackEvent<'_>>, AppError> {
+    let mut events = Vec::with_capacity(track.events.len());
+    for event in &track.events {
+        let (channel, message) = control_message(event).ok_or_else(|| {
+            AppError::invalid_export_project(format!(
+                "Controller event at tick {} is not a valid MIDI channel message.",
+                event.0
+            ))
+        })?;
+        events.push(AbsoluteEvent {
+            tick: event.0,
+            order: 0,
+            note_id: String::new(),
+            kind: TrackEventKind::Midi { channel, message },
+        });
+    }
+    let mut encoded = vec![TrackEvent {
+        delta: u28::new(0),
+        kind: TrackEventKind::Meta(MetaMessage::TrackName(track.name.as_bytes())),
+    }];
+    encoded.extend(events_to_track(events, duration_ticks)?);
+    Ok(encoded)
 }
 
 fn build_voice_track<'a>(
@@ -260,9 +293,9 @@ mod tests {
     use super::*;
     use crate::midi::content_matching::MatchDocument;
     use crate::midi::model::{
-        AssignmentReason, MidiNoteDto, MidiProjectDto, MidiVoiceDto, SeparationStrategy,
-        SeparationSummaryDto, StrategySuggestionDto, TempoChangeDto, TimeSignatureDto,
-        VoiceRoleDto,
+        AssignmentReason, ControlEventDto, MidiNoteDto, MidiProjectDto, MidiVoiceDto,
+        SeparationStrategy, SeparationSummaryDto, StrategySuggestionDto, TempoChangeDto,
+        TimeSignatureDto, VoiceRoleDto,
     };
     use crate::midi::parser::parse_midi_project;
     use crate::midi::round_trip_verification::{
@@ -334,6 +367,7 @@ mod tests {
                 strategy: SeparationStrategy::Balanced,
                 reason: "test fixture".to_string(),
             },
+            control_tracks: Vec::new(),
         }
     }
 
@@ -624,5 +658,52 @@ mod tests {
         let smf = build_export_smf(&project).expect("project should export");
 
         assert_eq!(smf.tracks.len(), project.voices.len() + 2);
+    }
+
+    fn control_project() -> MidiProjectDto {
+        let mut project = project();
+        project.control_tracks = vec![ControlTrackDto {
+            source_track_index: 1,
+            name: "Controllers: Piano".to_string(),
+            events: vec![
+                ControlEventDto(0, 0xc3, 12, 0),
+                ControlEventDto(0, 0xb3, 64, 127),
+                ControlEventDto(240, 0xe3, 0x01, 0x40),
+                ControlEventDto(241, 0xa3, 60, 33),
+                ControlEventDto(242, 0xd3, 90, 0),
+                ControlEventDto(480, 0xb3, 64, 0),
+            ],
+        }];
+        project
+    }
+
+    #[test]
+    fn control_events_round_trip_in_their_own_track_without_touching_notes() {
+        let project = control_project();
+        let bytes = export_midi_bytes(&project).expect("project should export");
+        let reimported = parse_midi_project(Path::new("controls.mid"), &bytes)
+            .expect("exported MIDI should reimport");
+
+        assert_eq!(
+            reimported.control_tracks[0].events,
+            project.control_tracks[0].events
+        );
+        assert_eq!(reimported.control_tracks[0].name, "Controllers: Piano");
+        assert_eq!(reimported.notes.len(), project.notes.len());
+        assert_eq!(reimported.voices.len(), project.voices.len());
+        assert!(strict_content_report(&project).content_preserved);
+    }
+
+    #[test]
+    fn rejects_stored_control_bytes_that_are_not_channel_messages() {
+        for event in [
+            ControlEventDto(0, 0x90, 60, 100),
+            ControlEventDto(0, 0xf0, 0, 0),
+            ControlEventDto(0, 0xb0, 200, 0),
+        ] {
+            let mut project = control_project();
+            project.control_tracks[0].events = vec![event];
+            assert!(export_midi_bytes(&project).is_err());
+        }
     }
 }

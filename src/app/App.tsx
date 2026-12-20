@@ -2040,7 +2040,8 @@ export default function App() {
             editorDocument.extraction,
             extractionWorkspace.exportUnassigned,
           ).project
-        : displayedProject;
+        : // The corrected-voices export writes notes only, as it always has.
+          { ...displayedProject, controlTracks: undefined };
 
     const exportTarget = currentEditorRevision();
 

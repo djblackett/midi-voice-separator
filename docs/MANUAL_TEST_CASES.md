@@ -573,3 +573,19 @@ results here when done.
   selection, voice assignments, save status, undo and export remain normal.
 - Open the laboratory in the real native window, check UI responsiveness during analysis,
   then save and inspect a local report with a user observation.
+
+## E1 Interactive part extraction — manual acceptance
+
+Not yet performed. Use a real transcription, such as a polyphonic Melodyne export. See the
+[guide](part-extraction.md) for the controls.
+
+- Extract a bass line, a chord part and a melody. Check that finding and selecting each part
+  is comfortable at a normal window size, and that rapid extraction is never on by surprise.
+- Listen in each of the five listening modes. Confirm that tracks plus unassigned notes sounds
+  the same as the original apart from tone, with no doubled, missing or stuck notes.
+- Extract, undo and redo while listening. Confirm that nothing stops, clicks or sounds twice.
+- Mute and solo several tracks, then switch listening mode and back.
+- Export parts and open the file in a DAW. Compare track names, positions, tempo and meter with
+  the original. If it has sustain or pitch bend, check the separate Controllers track.
+- Repeat import, extraction, save, reopen and export in the native window, including the file
+  dialogs and the prompt for unsaved changes.

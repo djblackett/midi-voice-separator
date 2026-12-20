@@ -2836,3 +2836,28 @@ a 60-second timeout. Stopped the test servers during Windows teardown.
 Native format, Clippy, check and Cargo tests passed with zero native tests.
 No native WebDriver or listening pass, fresh Basic Pitch inference,
 reserved families or changes to production workflows.
+
+## 2026-12-19 · E1 interactive part extraction
+
+From `c3e2167`, added a workspace for moving notes from a dense import onto named destination
+tracks without changing them. The [guide](../part-extraction.md) covers use, decisions,
+invariants, export policy, limits and E2 starting points. The
+[roadmap](../structure-aware-separation/roadmap.md) now lists E1 as implemented and E2-E5 as
+proposed beside the automatic track. E2 is the recommended next step.
+
+Shared behavior that changed: the undo limit is 500 steps instead of 50, sessions with
+destination tracks are written as format 3, and the engine keeps non-note channel messages.
+Only the parts export writes those messages. Separation algorithms, defaults, the voices
+export, the research packages and reserved data are unchanged.
+
+Windows validation: lint, format check, 1,079 Vitest tests, build, Rust format and Clippy, 257
+Rust tests, 251 mocked-host and 20 real-browser Playwright tests, and native format and Clippy
+all passed. The rendered workspace was inspected at 900x560, 1440x900 and 2560x1300.
+No listening test and no native window or WebDriver run. The manual cases are listed in
+[MANUAL_TEST_CASES.md](../MANUAL_TEST_CASES.md).
+
+Found and left alone: in `e2e-browser/real-engine.e2e.ts`, the test "manual reassignment, export,
+download and reimport preserve the edit" reimports from a download path with no `.mid`
+extension, which the app refuses. Its assertions already hold before the reimport, so it can
+pass without checking it. The new extraction test saves the file as `.mid` and compares
+every note.

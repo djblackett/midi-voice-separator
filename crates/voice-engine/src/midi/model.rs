@@ -46,7 +46,31 @@ pub struct MidiProjectDto {
     pub warnings: Vec<MidiWarningDto>,
     pub separation_summary: SeparationSummaryDto,
     pub strategy_suggestion: StrategySuggestionDto,
+    /// Absent from the JSON when the file has none, so documents without
+    /// controllers are unchanged and older sessions still load.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub control_tracks: Vec<ControlTrackDto>,
 }
+
+/// One source track's channel messages other than notes (sustain and other
+/// controllers, pitch bend, program changes, aftertouch), kept verbatim.
+///
+/// They apply to a whole channel, not to a note, so which part they belong to
+/// after notes are separated is a musical decision this model does not make.
+#[derive(Debug, Clone, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct ControlTrackDto {
+    pub source_track_index: usize,
+    /// The name an export gives the track, derived from the source track name.
+    pub name: String,
+    pub events: Vec<ControlEventDto>,
+}
+
+/// `(absolute tick, status byte, first data byte, second data byte)`. Serialized
+/// as a bare array, because transcriptions can hold very many pitch bends.
+/// The second byte is 0 for messages that have only one.
+#[derive(Debug, Clone, Copy, Deserialize, Serialize, PartialEq, Eq)]
+pub struct ControlEventDto(pub u64, pub u8, pub u8, pub u8);
 
 /// Which `SeparationStrategy` the import analysis recommends for this
 /// file, with a human-readable reason — computed once at parse time from

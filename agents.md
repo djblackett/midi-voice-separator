@@ -276,6 +276,15 @@ Keep the project working under those constraints:
   moment piano is selected, and guards the now-async `startFrom` with a
   request-id so a pause/stop/newer-play issued during a slow first sample
   load can't start stale playback afterwards).
+- `src/domain/midi/partExtraction.ts`, `noteOwnership.ts`: musician-confirmed destination tracks, a
+  layer beside voices that holds track metadata and note ids only. Never store note content or
+  unconfirmed suggestions in it. Read `docs/part-extraction.md` before changing it.
+- `src/features/extraction/`: the part extraction workspace. `timeline.ts` (shared time axis and
+  bar grid) and `extractionView.ts` (visibility, playback choice, selection) are pure. The
+  `.tsx` files and `drawExtraction.ts` are its canvases, separate from `PianoRoll.tsx`.
+  `extractionTestMaterial.ts` generates test music and has an independent MIDI reader.
+- `crates/voice-engine/src/midi/control_events.rs`: non-note channel messages, kept verbatim per
+  source track. Only the parts export writes them; `App.tsx` drops them for the voices export.
 - `e2e/`: permanent Playwright end-to-end suite (`*.e2e.ts`, run via
   `npm run test:e2e`; config at repo-root `playwright.config.ts`, `testDir:
 "./e2e"`/`testMatch: "**/*.e2e.ts"` so vitest's own default `*.spec.ts`/
@@ -318,9 +327,12 @@ split comparison, keyboard commands, voice-lane editing parity (Feature 6), cont
 matching (Feature 7), cross-import diffing (Feature 8), export round-trip verification
 (Feature 9), session persistence, the manual-assignment UX slices, and note repair (A1-E2).
 
+Interactive part extraction (E1) is implemented. Its successors E2-E5 are proposed in
+`docs/structure-aware-separation/roadmap.md`.
+
 Outstanding work is manual acceptance only, recorded in `docs/MANUAL_TEST_CASES.md`: the
-Feature 6 audio/ergonomics pass, Feature 8/9 native "D2" evidence, and the note-repair manual
-pass. These need a person (listening to audio, a real native window) and cannot be claimed from
+Feature 6 audio/ergonomics pass, Feature 8/9 native "D2" evidence, the note-repair manual
+pass, and the part extraction pass. These need a person (listening to audio, a real native window) and cannot be claimed from
 automation.
 
 Browser mode was added during the offline-portability preparation: the engine was split into

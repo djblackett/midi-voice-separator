@@ -740,6 +740,10 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     [zoomTime, fitTime],
   );
 
+  const controlEventCount = useMemo(
+    () => (project.controlTracks ?? []).reduce((sum, track) => sum + track.events.length, 0),
+    [project.controlTracks],
+  );
   const playheadX = tickToPixel(currentTick, view, timeWidth);
   const extractedCount = project.notes.length - partition.unassigned.length;
   const extractedPercent =
@@ -835,6 +839,15 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
             {props.isExporting ? "Exporting…" : "Export parts"}
           </button>
         </span>
+        {controlEventCount > 0 ? (
+          <p
+            className="extraction-export-note"
+            title="Sustain, pitch bend, program and similar messages act on a whole channel, so they are not divided among your parts. Playback here does not apply them."
+          >
+            {plural(controlEventCount, "controller event")} will be exported unchanged on a separate
+            track.
+          </p>
+        ) : null}
         {!settings.exportUnassigned && partition.unassigned.length > 0 ? (
           <p className="extraction-export-warning">
             Export will leave out {plural(partition.unassigned.length, "unassigned note")}.

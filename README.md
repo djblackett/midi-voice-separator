@@ -286,6 +286,11 @@ tracks.
 - Recent sessions: the empty state lists recently saved/opened sessions with their source
   file, note and voice counts, and timestamp. Entries whose file no longer exists are dropped
   rather than offered as dead links.
+- Interactive part extraction: a separate workspace for pulling parts out of a dense file by
+  hand. Create destination tracks, select notes in the roll and move them across, or use rapid
+  extraction to do both in one gesture. Notes keep their exact position, pitch, length and
+  velocity, each belongs to at most one track, and everything can be undone, saved and exported
+  with one MIDI track per part. See the [part extraction guide](docs/part-extraction.md).
 - Frontend (Vitest) and Rust (`cargo test`) test suites, plus a permanent Playwright
   end-to-end suite (`npm run test:e2e`) driving the real dev-server bundle against a faked Tauri
   IPC boundary, and an unmocked browser-mode suite (`npm run test:browser`) that runs the real
@@ -309,8 +314,9 @@ exited explicitly before switching views; nothing silently changes tool or view 
 
 Session persistence does not save undo/redo history. Named snapshots are the durable restore
 mechanism; a reopened session starts with an empty undo stack, as in every comparable editor.
-The `.cvsproj` format is versioned (currently 2): a file written by a newer build is refused with
-an explanation rather than partially read, version 1 files remain readable, and unknown enum
+The `.cvsproj` format is versioned (currently 3, or 2 for a session without destination tracks, so
+builds from before part extraction can still open it): a file written by a newer build is refused with
+an explanation rather than partially read, earlier versions remain readable, and unknown enum
 values and stale note-edit entries in an older or hand-edited file degrade to defaults instead of
 failing the whole load. A malformed _delta_ is the one exception that never degrades — it yields
 no project at all rather than plausible-looking but wrong note data. There is
@@ -404,6 +410,7 @@ To use a system Chrome/Chromium with Playwright instead of Playwright's cached b
 - `src-tauri/`: the native host; thin command wrappers over the engine.
 - `e2e/`, `e2e-browser/`, `native-e2e/`: mocked-IPC, real browser-mode and native test suites.
 - `fixtures/`: MIDI test fixtures with provenance; `public/samples/`: bundled piano samples.
+- `docs/part-extraction.md`: the part extraction workspace, for users and developers.
 - `docs/MANUAL_TEST_CASES.md`: manual acceptance checklist. `docs/history/`: completed plans
   and the implementation log.
 - `agents.md`: instructions for AI coding agents working in this repository.
@@ -517,7 +524,8 @@ per voice.
 Everything listed under "Current capabilities" is implemented and covered by automated tests:
 the correction workflow, snapshots and diff, A/B editing and split comparison, voice-lane
 editing parity, content-based note matching, cross-import comparison, export round-trip
-verification, session persistence, the manual-assignment tools and note repair. What remains is
+verification, session persistence, the manual-assignment tools, note repair and interactive part
+extraction. What remains is
 manual acceptance that automation cannot provide (listening to playback, native-window
 ergonomics), tracked in `docs/MANUAL_TEST_CASES.md`. Design records for each feature are in
 `docs/history/`.

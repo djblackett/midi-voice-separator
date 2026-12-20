@@ -160,6 +160,14 @@ describe("deriveProject refuses anything it cannot express losslessly", () => {
     ["durationTicks", { durationTicks: 1920 }],
     ["trackCount", { trackCount: 3 }],
     ["tempoChanges", { tempoChanges: [{ tick: 480, microsecondsPerQuarter: 400000 }] }],
+    [
+      "controlTracks",
+      {
+        controlTracks: [
+          { sourceTrackIndex: 0, name: "Controllers", events: [[0, 176, 64, 127] as const] },
+        ],
+      },
+    ],
     ["timeSignatures", { timeSignatures: [{ tick: 0, numerator: 3, denominator: 4 }] }],
     ["warnings", { warnings: [{ code: "X", message: "m", trackIndex: null, tick: null }] }],
   ])("refuses a project whose %s differs", (_field, override) => {
