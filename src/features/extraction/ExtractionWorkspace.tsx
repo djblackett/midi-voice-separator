@@ -925,9 +925,9 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       case "revealPlayhead":
         return centreTime(currentTick);
       case "keepShortNotes":
-        return keepByLength("short");
+        return keepByLength("short", splitThreshold ?? undefined);
       case "keepLongNotes":
-        return keepByLength("long");
+        return keepByLength("long", splitThreshold ?? undefined);
       case "leaveSelectionOrRapid":
         if (selectedNotes.length > 0) {
           setSelection(NO_IDS);

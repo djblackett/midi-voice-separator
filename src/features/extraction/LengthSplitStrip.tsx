@@ -51,6 +51,14 @@ export function LengthSplitStrip(props: LengthSplitStripProps) {
         value={index}
         disabled={durations.length <= 2}
         onChange={(event) => onThreshold(durations[Number(event.target.value)])}
+        // The app ignores shortcuts while an input has focus; the slider keeps
+        // its own two, so keep-after-drag still acts on the divider shown.
+        onKeyDown={(event) => {
+          if (event.key === "." || event.key === ",") {
+            event.preventDefault();
+            onKeep(event.key === "." ? "long" : "short");
+          }
+        }}
       />
       <span className="length-split-label">{`long ≥ ${beats(thresholdTicks)}`}</span>
       <button type="button" onClick={() => onKeep("long")} title="Keep only the long notes (.)">
