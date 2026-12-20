@@ -43,6 +43,8 @@ export interface RollDrawing {
   readonly contents: RollContents;
   readonly selectedNoteIds: ReadonlySet<string>;
   readonly previewNotes: readonly MidiNote[];
+  /** Selected notes a pending length split would drop, drawn faded. */
+  readonly dimmedNoteIds: ReadonlySet<string>;
 }
 
 /** Same rectangles as the shared piano geometry, which hit testing uses. */
@@ -123,11 +125,13 @@ export function drawRoll(context: CanvasRenderingContext2D, drawing: RollDrawing
     const left = ROLL_GUTTER + tickToPixel(note.startTick, window, rollWidth);
     const noteWidth = Math.max(2, note.durationTicks * pixelsPerTick);
     const top = (highestPitch - note.pitch) * rowHeight + 1;
+    context.globalAlpha = drawing.dimmedNoteIds.has(note.id) ? 0.3 : 1;
     context.fillStyle = "#f97316";
     context.fillRect(left - 2, top - 2, noteWidth + 4, noteHeight + 4);
     context.fillStyle = SELECTED_FILL;
     drawNote(note, true, canLabel && noteWidth > 30);
   }
+  context.globalAlpha = 1;
   // Proposals are a separate visual layer and never participate in hit testing.
   for (const note of drawing.previewNotes) {
     if (!isVisible(note, window)) continue;

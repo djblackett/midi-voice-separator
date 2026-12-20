@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { DestinationTrack } from "../../domain/midi/partExtraction";
 import { VISIBILITY_MODES, type VisibilityMode } from "./extractionSettings";
 
@@ -15,6 +16,11 @@ interface EditorControlsProps {
   readonly onSearch: () => void;
   readonly extractSelection: () => void;
   readonly onUnassign: () => void;
+  readonly canSplitByLength: boolean;
+  readonly splitOpen: boolean;
+  readonly toggleSplit: () => void;
+  /** The open length-split strip, shown under the selection actions. */
+  readonly splitStrip: ReactNode;
 }
 
 /** Contextual controls belong beside the piano roll and operate on its current selection. */
@@ -33,6 +39,10 @@ export function ReconstructionEditorControls(props: EditorControlsProps) {
     onSearch,
     extractSelection,
     onUnassign,
+    canSplitByLength,
+    splitOpen,
+    toggleSplit,
+    splitStrip,
   } = props;
   const activeTrackId = activeTrack?.id ?? null;
   return (
@@ -89,6 +99,15 @@ export function ReconstructionEditorControls(props: EditorControlsProps) {
         </p>
         <button
           type="button"
+          aria-pressed={splitOpen}
+          disabled={!canSplitByLength}
+          title="Keep only the long or only the short notes of the selection (. / ,)"
+          onClick={toggleSplit}
+        >
+          Split by length
+        </button>
+        <button
+          type="button"
           disabled={rapid || searching || selectionCount < 3 || selectionCount > 64}
           title="Search the entire piece using 3–64 selected pitched notes"
           onClick={onSearch}
@@ -123,6 +142,7 @@ export function ReconstructionEditorControls(props: EditorControlsProps) {
         >
           Unassign <kbd>U</kbd>
         </button>
+        {splitStrip}
       </div>
     </div>
   );

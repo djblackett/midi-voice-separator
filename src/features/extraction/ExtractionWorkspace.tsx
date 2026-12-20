@@ -76,6 +76,7 @@ import {
   type TimelineWindow,
 } from "./timeline";
 import { splitByLength, suggestLengthThreshold } from "./lengthSplit";
+import { LengthSplitStrip } from "./LengthSplitStrip";
 import { useElementSize } from "./useCanvas";
 
 /** Track headers above; the roll's tool panel plus its pitch gutter below. */
@@ -225,6 +226,30 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   useEffect(() => {
     if (selection.size !== selectedNoteIds.size) setSelection(selectedNoteIds);
   }, [selection, selectedNoteIds]);
+
+  // Length split: a transient selection aid. A moved divider belongs to the
+  // selection it was set on; any new selection gets a fresh suggestion.
+  const [splitRequested, setSplitRequested] = useState(false);
+  const [thresholdOverride, setThresholdOverride] = useState<{
+    readonly ids: ReadonlySet<string>;
+    readonly ticks: number;
+  } | null>(null);
+  const suggestedThreshold = useMemo(() => suggestLengthThreshold(selectedNotes), [selectedNotes]);
+  const splitThreshold =
+    thresholdOverride !== null && thresholdOverride.ids === selectedNoteIds
+      ? thresholdOverride.ticks
+      : suggestedThreshold;
+  const splitOpen = splitRequested && splitThreshold !== null && !rapid;
+  const dimmedNoteIds = useMemo(
+    () =>
+      splitOpen && splitThreshold !== null
+        ? new Set(idsOf(splitByLength(selectedNotes, splitThreshold).short))
+        : NO_IDS,
+    [splitOpen, splitThreshold, selectedNotes],
+  );
+  useEffect(() => {
+    if (splitRequested && !splitOpen) setSplitRequested(false);
+  }, [splitRequested, splitOpen]);
 
   // Pattern proposals are transient and independent of selection and ownership.
   const [patternOpen, setPatternOpen] = useState(false);
@@ -833,6 +858,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       return;
     }
     const kept = splitByLength(selectedNotes, threshold)[side];
+    setSplitRequested(false);
     setSelection(new Set(idsOf(kept)));
     setStatus(`Kept ${plural(kept.length, `${side} note`)}`);
   }
@@ -1231,6 +1257,21 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
               onSearch={() => void runPatternSearch(idsOf(selectedNotes), variation)}
               extractSelection={extractSelection}
               onUnassign={() => runCommand("returnToUnassigned")}
+              canSplitByLength={suggestedThreshold !== null && !rapid}
+              splitOpen={splitOpen}
+              toggleSplit={() => setSplitRequested((open) => !open)}
+              splitStrip={
+                splitOpen && splitThreshold !== null ? (
+                  <LengthSplitStrip
+                    notes={selectedNotes}
+                    ppq={ppq}
+                    thresholdTicks={splitThreshold}
+                    onThreshold={(ticks) => setThresholdOverride({ ids: selectedNoteIds, ticks })}
+                    onKeep={(side) => keepByLength(side, splitThreshold)}
+                    onClose={() => setSplitRequested(false)}
+                  />
+                ) : null
+              }
             />
             <div className="extraction-roll-pane" ref={rollRef}>
               <aside className="extraction-tools" aria-label="Pitch and time navigation">
@@ -1339,6 +1380,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                 contents={contents}
                 selectedNoteIds={selectedNoteIds}
                 previewNotes={previewNotes}
+                dimmedNoteIds={dimmedNoteIds}
                 rapid={rapid}
                 onGesture={stable.onGesture}
                 onWheel={stable.onRollWheel}
