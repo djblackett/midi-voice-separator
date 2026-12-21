@@ -333,7 +333,11 @@ Keep the project working under those constraints:
   overlaps, invert. W2 note editing: `noteEditing.ts` (pure snap, move/resize/draw/join/split
   planning and overlap reports), the edit gestures in `ExtractionRoll.tsx`, `NoteInspector.tsx`, and
   the `compound` editor command so one gesture is one undo entry. Usage:
-  `docs/reconstruction-workspace.md#editing-notes-w2`.
+  `docs/reconstruction-workspace.md#editing-notes-w2`. W2.5: `trackFocus.ts` (pure: entering,
+  switching and leaving the focused view of one track, and what leaving restores), `MoveToMenu.tsx`
+  (give a selection to any owner), and `selectionModes`/`marqueeEffect`/`resolveFocusContents` in
+  `extractionView.ts`. Focus and ghost notes are view state only. Usage:
+  `docs/reconstruction-workspace.md#refining-a-part-w25`.
 - `crates/voice-engine/src/midi/patterns.rs`, `operations/patterns.rs`:
   musician-seeded point-set retrieval over the Rust timeline. Both hosts expose
   the bounded read-only operation. `src/domain/midi/patternProposals.ts` binds
@@ -387,15 +391,16 @@ matching (Feature 7), cross-import diffing (Feature 8), export round-trip verifi
 
 Interactive part extraction (E1), musician-seeded pattern discovery (E2), W1 reconstruction
 workspace navigation/layout, and W2 integrated note editing with its interaction foundations
-(crash recovery, labelled undo restoring the selection, selection refinement, lookahead playback)
+(crash recovery, labelled undo restoring the selection, selection refinement, lookahead playback),
+and W2.5 workflow refinement (ownership moves, subtractive selection, track focus, ghost notes)
 are implemented. The current priority is the W1–W6 manual-workflow programme in
 `docs/research/DEVELOPMENT-ROADMAP.md`; W3 (looping and passage listening) is next. E3–E5 remain
 proposed and are paused while manual workflow maturity is prioritized.
 
 Outstanding acceptance for implemented milestones is manual, recorded in `docs/MANUAL_TEST_CASES.md`: the
 Feature 6 audio/ergonomics pass, Feature 8/9 native "D2" evidence, the note-repair manual
-pass, the part extraction pass, E2 pattern discovery, W1 reconstruction workspace, and W2 with
-native-window crash recovery. These need a person (listening to audio, a real native window) and cannot be claimed from
+pass, the part extraction pass, E2 pattern discovery, W1 reconstruction workspace, W2 with
+native-window crash recovery, and W2.5. These need a person (listening to audio, a real native window) and cannot be claimed from
 automation.
 
 Browser mode was added during the offline-portability preparation: the engine was split into
