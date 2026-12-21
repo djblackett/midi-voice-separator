@@ -89,6 +89,7 @@ export type ExtractionCommandId =
   | "previousTimelinePage"
   | "nextTimelinePage"
   | "revealPlayhead"
+  | "reselectPrevious"
   | "leaveSelectionOrRapid";
 
 /** A modifier of `undefined` means "don't care"; `true`/`false` must match. */
@@ -384,6 +385,10 @@ const extractionSpecs: readonly CommandSpec[] = [
   extractionSpec("previousTimelinePage", "PageUp", "Previous timeline page", { repeatable: true }),
   extractionSpec("nextTimelinePage", "PageDown", "Next timeline page", { repeatable: true }),
   extractionSpec("revealPlayhead", "Home", "Center the timeline on the playhead"),
+  extractionSpec("reselectPrevious", "d", "Reselect the previous selection", {
+    ctrlOrMeta: true,
+    shift: true,
+  }),
   extractionSpec("leaveSelectionOrRapid", "Escape", "Clear selection, or leave rapid extraction"),
 ];
 

@@ -8,6 +8,7 @@ import {
   type RefObject,
 } from "react";
 import type { ExtractionCommandId } from "../../app/keyboard/keyboardCommands";
+import type { HistoryEntryMeta, SelectionMemento } from "../../app/editorHistory";
 import { formatPitchName, type MidiNote, type MidiProject } from "../../domain/midi/midiProject";
 import { ownerOf } from "../../domain/midi/noteOwnership";
 import {
@@ -88,6 +89,7 @@ import {
 import { planAuditionStart, windowForAuditionStart } from "./auditionStart";
 import { splitByLength, suggestLengthThreshold } from "./lengthSplit";
 import { LengthSplitStrip } from "./LengthSplitStrip";
+import { createTrackLabel, ownershipMoveLabel, patternAcceptLabel } from "./historyLabels";
 import { PITCH_SCROLLBAR_WIDTH, PitchScrollbar } from "./PitchScrollbar";
 import { useElementSize } from "./useCanvas";
 import { arrangementPanPixels, interpretRollWheel } from "./wheelNavigation";
@@ -125,14 +127,27 @@ interface ExtractionWorkspaceProps {
   readonly extraction: ExtractionState;
   readonly settings: ExtractionWorkspaceSettings;
   readonly onSettingsChange: (change: Partial<ExtractionWorkspaceSettings>) => void;
-  readonly dispatch: (command: ExtractionCommand) => void;
+  /** Every document change, with the history label and selection around it. */
+  readonly dispatch: (command: ExtractionCommand, meta: HistoryEntryMeta) => void;
   readonly instrument: Instrument;
   readonly onInstrumentChange: (instrument: Instrument) => void;
   readonly isExporting: boolean;
   readonly onExport: () => void;
   /** The app's keyboard handler and palette run commands through this. */
   readonly commandRef: RefObject<((command: ExtractionCommandId) => void) | null>;
+  /** Undo and redo put the selection back through this. */
+  readonly selectionRef?: RefObject<ExtractionSelectionHandle | null>;
 }
+
+export interface ExtractionSelectionHandle {
+  /**
+   * Replaces the selection after undo or redo. `selection` undefined leaves it
+   * as it is; `message` goes to the status line either way.
+   */
+  readonly restore: (selection: SelectionMemento | undefined, message: string) => void;
+}
+
+const EMPTY_SELECTION: SelectionMemento = { noteIds: [], anchorId: null };
 
 function plural(count: number, noun: string): string {
   return `${count.toLocaleString()} ${noun}${count === 1 ? "" : "s"}`;
@@ -246,9 +261,100 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     [selectedNotes],
   );
 
+  // No invisible selection: a selected note that leaves the view is deselected,
+  // and the musician is told, because the next command would otherwise act on
+  // fewer notes than they chose. Reselect Previous brings them back.
   useEffect(() => {
-    if (selection.size !== selectedNoteIds.size) setSelection(selectedNoteIds);
+    if (selection.size === selectedNoteIds.size) return;
+    const dropped = selection.size - selectedNoteIds.size;
+    setSelection(selectedNoteIds);
+    setStatus((current) => {
+      const notice = `${plural(dropped, "selected note")} left the view and ${
+        dropped === 1 ? "was" : "were"
+      } deselected (Ctrl+Shift+D reselects)`;
+      return current ? `${current}. ${notice}` : notice;
+    });
   }, [selection, selectedNoteIds]);
+
+  // Reselect Previous: the last non-empty selection that was cleared or replaced.
+  const previousSelection = useRef<SelectionMemento | null>(null);
+  const lastSelection = useRef<SelectionMemento>(EMPTY_SELECTION);
+  useEffect(() => {
+    const before = lastSelection.current;
+    const same =
+      before.noteIds.length === selection.size && before.noteIds.every((id) => selection.has(id));
+    if (!same) {
+      if (before.noteIds.length > 0) previousSelection.current = before;
+      lastSelection.current = { noteIds: [...selection], anchorId };
+    } else if (before.anchorId !== anchorId) {
+      lastSelection.current = { ...before, anchorId };
+    }
+  }, [selection, anchorId]);
+
+  function selectionMemento(): SelectionMemento {
+    return selectedNotes.length === 0
+      ? EMPTY_SELECTION
+      : {
+          noteIds: idsOf(selectedNotes),
+          anchorId: anchorId !== null && selectedNoteIds.has(anchorId) ? anchorId : null,
+        };
+  }
+
+  /** One undoable document change; selection after it defaults to empty. */
+  function commitChange(
+    command: ExtractionCommand,
+    label: string,
+    selectionAfter: SelectionMemento = EMPTY_SELECTION,
+  ) {
+    dispatch(command, { label, selectionBefore: selectionMemento(), selectionAfter });
+  }
+
+  function restoreSelection(memento: SelectionMemento) {
+    setSelection(memento.noteIds.length === 0 ? NO_IDS : new Set(memento.noteIds));
+    setAnchorId(memento.anchorId);
+  }
+
+  function restoreAfterHistory(memento: SelectionMemento | undefined, message: string) {
+    // Rapid extraction never holds a selection, so restoring one would be invisible.
+    // Undo changes the document and the selection only: an open pattern
+    // review, the view and the listening state stay as they are.
+    if (memento && !rapid) restoreSelection(memento);
+    setStatus(message);
+  }
+
+  function reselectPrevious() {
+    if (rapid) {
+      setStatus("Leave rapid extraction to select notes");
+      return;
+    }
+    const previous = previousSelection.current;
+    if (!previous) {
+      setStatus("No earlier selection to bring back");
+      return;
+    }
+    const selectable = new Set(idsOf(contents.selectable));
+    const shown = previous.noteIds.filter((id) => selectable.has(id));
+    const hidden = previous.noteIds.length - shown.length;
+    if (shown.length === 0) {
+      setStatus(
+        `The previous selection's ${plural(hidden, "note")} ${
+          hidden === 1 ? "is" : "are"
+        } not shown in this view; press V to show more`,
+      );
+      return;
+    }
+    restoreSelection({
+      noteIds: shown,
+      anchorId:
+        previous.anchorId !== null && selectable.has(previous.anchorId) ? previous.anchorId : null,
+    });
+    setStatus(
+      `Reselected ${plural(shown.length, "note")}` +
+        (hidden > 0
+          ? `; ${hidden} not shown in this view ${hidden === 1 ? "was" : "were"} left out`
+          : ""),
+    );
+  }
 
   // Length split: a transient selection aid. A moved divider belongs to the
   // selection it was set on; any new selection gets a fresh suggestion.
@@ -650,7 +756,16 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   }
 
   // --- Extraction ---
-  function assign(noteIds: readonly string[], trackId: string | null, protectExisting = false) {
+  function trackName(trackId: string): string {
+    return findTrack(extraction, trackId)?.name ?? "a deleted track";
+  }
+
+  function assign(
+    noteIds: readonly string[],
+    trackId: string | null,
+    protectExisting = false,
+    label?: string,
+  ) {
     const name = trackId === null ? "Unassigned" : findTrack(extraction, trackId)?.name;
     if (name === undefined) {
       return;
@@ -660,12 +775,22 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       setStatus(noteIds.length === 0 ? "Select some notes first" : `Already in ${name}`);
       return;
     }
-    dispatch({
-      kind: "assignNotes",
-      noteIds: protectExisting ? noteIds : changed,
-      trackId,
-      protectExisting,
-    });
+    commitChange(
+      {
+        kind: "assignNotes",
+        noteIds: protectExisting ? noteIds : changed,
+        trackId,
+        protectExisting,
+      },
+      label ??
+        ownershipMoveLabel(
+          changed.map((id) => ownerOf(extraction.ownership, id)),
+          trackId === null ? null : name,
+          trackName,
+        ),
+    );
+    // Cleared, as before: the next gesture starts a new selection. Undo brings
+    // this one back, and so does Reselect Previous.
     setSelection(NO_IDS);
     setStatus(`Moved ${plural(changed.length, "note")} to ${name}`);
   }
@@ -777,10 +902,15 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       return;
     }
     // The reducer checks the entire proposed write set atomically as well.
+    const targets = activeMatch.pairs.map((pair) => pair.targetId);
     assign(
-      activeMatch.pairs.map((pair) => pair.targetId),
+      targets,
       activeTrackId,
       true,
+      patternAcceptLabel(
+        targets.filter((id) => ownerOf(extraction.ownership, id) !== activeTrackId).length,
+        trackName(activeTrackId),
+      ),
     );
     stopExcerpt();
     setPreview(null);
@@ -799,7 +929,11 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       setStatus("Select some notes first");
       return;
     }
-    dispatch({ kind: "createTrack", noteIds: fromSelection ? idsOf(selectedNotes) : [] });
+    const noteIds = fromSelection ? idsOf(selectedNotes) : [];
+    commitChange(
+      { kind: "createTrack", noteIds },
+      createTrackLabel(`Track ${extraction.nextTrackNumber}`, noteIds.length),
+    );
     onSettingsChange({ activeTrackId: nextTrackId(extraction) });
     setSelection(NO_IDS);
     setStatus(
@@ -834,7 +968,14 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       const free = gesture.noteIds.filter((id) => ownerOf(extraction.ownership, id) === null);
       const taken = gesture.noteIds.length - free.length;
       if (free.length > 0) {
-        dispatch({ kind: "assignNotes", noteIds: free, trackId: activeTrack.id });
+        commitChange(
+          { kind: "assignNotes", noteIds: free, trackId: activeTrack.id },
+          ownershipMoveLabel(
+            free.map(() => null),
+            activeTrack.name,
+            trackName,
+          ),
+        );
         setStatus(
           `Moved ${plural(free.length, "note")} to ${activeTrack.name}` +
             (taken > 0 ? `; ${taken} already extracted left in place` : ""),
@@ -882,7 +1023,8 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   function activate(trackId: string) {
     const track = findTrack(extraction, trackId);
     if (track && trackId !== activeTrackId) {
-      if (settings.visibility === "active") setSelection(NO_IDS);
+      // In "Active track" visibility the old destination's notes leave the view;
+      // the prune above deselects them and says so.
       onSettingsChange({ activeTrackId: trackId });
       setStatus(`Destination: ${track.name}`);
     }
@@ -918,13 +1060,28 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     setListening(hearMix);
   }
 
+  /** Rename, recolour or reorder a track; the selection is left alone. */
+  function editTrack(
+    command: Extract<ExtractionCommand, { kind: "renameTrack" | "recolorTrack" | "moveTrack" }>,
+  ) {
+    const name = trackName(command.trackId);
+    const label =
+      command.kind === "renameTrack"
+        ? `Rename ${name} to "${command.name}"`
+        : command.kind === "recolorTrack"
+          ? `Change the colour of ${name}`
+          : `Move ${name} ${command.direction < 0 ? "up" : "down"}`;
+    const kept = selectionMemento();
+    commitChange(command, label, kept);
+  }
+
   function deleteTrack(trackId: string) {
     const track = findTrack(extraction, trackId);
     if (!track) {
       return;
     }
     const count = notesOfTrack(partition, trackId).length;
-    dispatch({ kind: "deleteTrack", trackId });
+    commitChange({ kind: "deleteTrack", trackId }, `Delete ${track.name}`, selectionMemento());
     // Otherwise a solo on a track that is gone would silence everything.
     setSoloed((current) => applySelectionGesture(current, { noteIds: [trackId], mode: "remove" }));
     setStatus(
@@ -1032,6 +1189,8 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
         return keepByLength("short", splitThreshold ?? undefined);
       case "keepLongNotes":
         return keepByLength("long", splitThreshold ?? undefined);
+      case "reselectPrevious":
+        return reselectPrevious();
       case "leaveSelectionOrRapid":
         if (selectedNotes.length > 0) {
           setSelection(NO_IDS);
@@ -1068,6 +1227,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   // of the latest render.
   const latest = useRef({
     runCommand,
+    restoreAfterHistory,
     onGesture,
     onRollWheel,
     onPitchBarWheel,
@@ -1079,10 +1239,12 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     activate,
     describeHover,
     sendSelection: (trackId: string | null) => assign(idsOf(selectedNotes), trackId),
+    editTrack,
     seek: playback.seek,
   });
   latest.current = {
     runCommand,
+    restoreAfterHistory,
     onGesture,
     onRollWheel,
     onPitchBarWheel,
@@ -1094,6 +1256,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     activate,
     describeHover,
     sendSelection: (trackId) => assign(idsOf(selectedNotes), trackId),
+    editTrack,
     seek: playback.seek,
   };
   const stable = useMemo(
@@ -1118,13 +1281,14 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   );
   const trackEdits = useMemo(
     () => ({
-      onRename: (trackId: string, name: string) => dispatch({ kind: "renameTrack", trackId, name }),
+      onRename: (trackId: string, name: string) =>
+        latest.current.editTrack({ kind: "renameTrack", trackId, name }),
       onRecolor: (trackId: string, color: string) =>
-        dispatch({ kind: "recolorTrack", trackId, color }),
+        latest.current.editTrack({ kind: "recolorTrack", trackId, color }),
       onMove: (trackId: string, direction: -1 | 1) =>
-        dispatch({ kind: "moveTrack", trackId, direction }),
+        latest.current.editTrack({ kind: "moveTrack", trackId, direction }),
     }),
-    [dispatch],
+    [],
   );
 
   useEffect(() => {
@@ -1133,6 +1297,17 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       commandRef.current = null;
     };
   }, [commandRef]);
+
+  const { selectionRef } = props;
+  useEffect(() => {
+    if (!selectionRef) return;
+    selectionRef.current = {
+      restore: (memento, message) => latest.current.restoreAfterHistory(memento, message),
+    };
+    return () => {
+      selectionRef.current = null;
+    };
+  }, [selectionRef]);
 
   const unassignedLayer = useMemo(
     () => ({

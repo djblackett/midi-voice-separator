@@ -4,8 +4,10 @@ import {
   redoHistory,
   undoHistory,
   type EditorHistoryState,
+  type HistoryEntryMeta,
 } from "../editorHistory";
 import { applyEditorCommand, type EditorCommand } from "./editorCommand";
+import { describeEditorCommand } from "./describeEditorCommand";
 import type { EditorDocument } from "./editorDocument";
 
 export type BranchId = "A" | "B";
@@ -25,12 +27,27 @@ export function createEditorBranch(
   return { branchId, present, history: createEditorHistory<EditorDocument>(), forkedFrom };
 }
 
-/** Applies one editor command and records the preceding document for undo. */
-export function commit(branch: EditorBranch, command: EditorCommand): EditorBranch {
+/**
+ * Applies one editor command and records the preceding document for undo,
+ * labelled with `meta` or, failing that, a description of the command.
+ */
+export function commit(
+  branch: EditorBranch,
+  command: EditorCommand,
+  meta?: HistoryEntryMeta,
+): EditorBranch {
   const present = applyEditorCommand(branch.present, command);
   return present === branch.present
     ? branch
-    : { ...branch, present, history: pushHistory(branch.history, branch.present) };
+    : {
+        ...branch,
+        present,
+        history: pushHistory(
+          branch.history,
+          branch.present,
+          meta ?? describeEditorCommand(command),
+        ),
+      };
 }
 
 export function undo(branch: EditorBranch): EditorBranch {

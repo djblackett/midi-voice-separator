@@ -270,8 +270,11 @@ import {
 } from "../features/extraction/extractionSettings";
 import {
   ExtractionWorkspace,
+  type ExtractionSelectionHandle,
   type ReconstructionViewport,
 } from "../features/extraction/ExtractionWorkspace";
+import { historyStatus } from "../features/extraction/historyLabels";
+import { nextRedoMeta, nextUndoMeta, type HistoryEntryMeta } from "./editorHistory";
 import { usePlaybackEngine, type PlaybackSource } from "../features/playback/usePlaybackEngine";
 import {
   toLoopRegion,
@@ -442,6 +445,7 @@ export default function App() {
   const [extractionWorkspaceKey, setExtractionWorkspaceKey] = useState(0);
   const extractionViewportRef = useRef<ReconstructionViewport | null>(null);
   const extractionCommandRef = useRef<((command: ExtractionCommandId) => void) | null>(null);
+  const extractionSelectionRef = useRef<ExtractionSelectionHandle | null>(null);
   const [namedSnapshots, setNamedSnapshots] = useState<NamedSnapshot[]>([]);
   const [snapshotNameDraft, setSnapshotNameDraft] = useState("");
   const [diffTargetId, setDiffTargetId] = useState("");
@@ -511,6 +515,12 @@ export default function App() {
   const { project, noteEdits, voiceOverrides, voiceOrder, voiceLabels, rangeAssignedNoteIds } =
     editorDocument;
   const history = editorBranch.history;
+  const undoMeta = nextUndoMeta(history);
+  const redoMeta = nextRedoMeta(history);
+  const undoTitle = undoMeta ? `Undo: ${undoMeta.label} (Ctrl+Z)` : "Nothing to undo (Ctrl+Z)";
+  const redoTitle = redoMeta
+    ? `Redo: ${redoMeta.label} (Ctrl+Shift+Z)`
+    : "Nothing to redo (Ctrl+Shift+Z)";
   const currentExportTarget = {
     branchId: editorBranch.branchId,
     documentId: editorDocument.documentId,
@@ -531,8 +541,8 @@ export default function App() {
   const isExtractionOpen =
     extractionWorkspace.isOpen && displayedProject !== null && compareState === null;
   const dispatchExtraction = useCallback(
-    (command: ExtractionCommand) => {
-      dispatchEditorCommand({ kind: "extraction", command });
+    (command: ExtractionCommand, meta: HistoryEntryMeta) => {
+      dispatchEditorCommand({ kind: "extraction", command }, meta);
       setExportResult(null);
     },
     [dispatchEditorCommand],
@@ -2300,19 +2310,30 @@ export default function App() {
   function handleUndo() {
     // Undo/redo are authorized against the active side; a read-only view (the
     // diff) cannot mutate any branch (M14 -- closes the read-only undo leak).
-    if (isCompareReadOnly || !undoEditorBranch()) {
+    const undone = isCompareReadOnly ? null : undoEditorBranch();
+    if (!undone) {
       return;
     }
     setSkippedReviewNoteIds(new Set());
     setExportResult(null);
+    // Undo returns the musician to the selection they had before the change.
+    extractionSelectionRef.current?.restore(
+      undone.selectionBefore,
+      historyStatus("undo", undone.label),
+    );
   }
 
   function handleRedo() {
-    if (isCompareReadOnly || !redoEditorBranch()) {
+    const redone = isCompareReadOnly ? null : redoEditorBranch();
+    if (!redone) {
       return;
     }
     setSkippedReviewNoteIds(new Set());
     setExportResult(null);
+    extractionSelectionRef.current?.restore(
+      redone.selectionAfter,
+      historyStatus("redo", redone.label),
+    );
   }
 
   function handleSaveSnapshot() {
@@ -3614,7 +3635,7 @@ export default function App() {
           <span className="extraction-header-actions">
             <button
               type="button"
-              title="Undo (Ctrl+Z)"
+              title={undoTitle}
               disabled={history.past.length === 0}
               onClick={handleUndo}
             >
@@ -3622,7 +3643,7 @@ export default function App() {
             </button>
             <button
               type="button"
-              title="Redo (Ctrl+Shift+Z)"
+              title={redoTitle}
               disabled={history.future.length === 0}
               onClick={handleRedo}
             >
@@ -3692,6 +3713,7 @@ export default function App() {
           isExporting={isExporting}
           onExport={() => void handleExport("parts")}
           commandRef={extractionCommandRef}
+          selectionRef={extractionSelectionRef}
         />
         {keyboardOverlays}
       </main>
@@ -3726,6 +3748,7 @@ export default function App() {
           <button
             type="button"
             className="secondary-button"
+            title={undoTitle}
             onClick={handleUndo}
             disabled={history.past.length === 0 || isReassigning || isCompareReadOnly}
           >
@@ -3734,6 +3757,7 @@ export default function App() {
           <button
             type="button"
             className="secondary-button"
+            title={redoTitle}
             onClick={handleRedo}
             disabled={history.future.length === 0 || isReassigning || isCompareReadOnly}
           >

@@ -9,6 +9,7 @@ import {
 import { materializeEditorProject } from "../../domain/midi/editorMaterialization";
 import { correspondVoices, type VoiceCorrespondence } from "../../domain/midi/voiceCorrespondence";
 import type { EditorCommand } from "./editorCommand";
+import type { HistoryEntryMeta } from "../editorHistory";
 import type { EditorDocument } from "./editorDocument";
 
 /**
@@ -118,8 +119,9 @@ function replaceActive(branches: ComparisonBranches, next: EditorBranch): Compar
 export function commitActive(
   branches: ComparisonBranches,
   command: EditorCommand,
+  meta?: HistoryEntryMeta,
 ): ComparisonBranches {
-  return replaceActive(branches, commit(activeBranch(branches), command));
+  return replaceActive(branches, commit(activeBranch(branches), command, meta));
 }
 
 export function undoActive(branches: ComparisonBranches): ComparisonBranches {

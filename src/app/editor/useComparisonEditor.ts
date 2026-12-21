@@ -15,6 +15,7 @@ import {
 import { createEditorBranch, type BranchId, type EditorBranch } from "./editorBranch";
 import type { EditorCommand } from "./editorCommand";
 import { emptyEditorDocumentState, type EditorDocument } from "./editorDocument";
+import { nextRedoMeta, nextUndoMeta, type HistoryEntryMeta } from "../editorHistory";
 
 function emptyDocument(): EditorDocument {
   return {
@@ -37,9 +38,11 @@ export function useComparisonEditor(): {
   branchA: EditorBranch;
   branchB: EditorBranch | null;
   correspondence: ComparisonBranches["correspondence"];
-  dispatch: (command: EditorCommand) => void;
-  undo: () => boolean;
-  redo: () => boolean;
+  dispatch: (command: EditorCommand, meta?: HistoryEntryMeta) => void;
+  /** Undoes the active side's last entry; returns what it undid, or null. */
+  undo: () => HistoryEntryMeta | null;
+  /** Redoes the active side's next entry; returns what it redid, or null. */
+  redo: () => HistoryEntryMeta | null;
   reset: (document: EditorDocument) => void;
   restore: (a: EditorBranch, b: EditorBranch | null, activeSide: BranchId) => void;
   forkB: (document: EditorDocument, forkedFrom: string | null) => void;
@@ -67,14 +70,20 @@ export function useComparisonEditor(): {
   );
 
   const dispatch = useCallback(
-    (command: EditorCommand) => {
-      applyTransition((current) => commitActive(current, command));
+    (command: EditorCommand, meta?: HistoryEntryMeta) => {
+      applyTransition((current) => commitActive(current, command, meta));
     },
     [applyTransition],
   );
 
-  const undo = useCallback(() => applyTransition(undoActive), [applyTransition]);
-  const redo = useCallback(() => applyTransition(redoActive), [applyTransition]);
+  const undo = useCallback(() => {
+    const meta = nextUndoMeta(selectActiveBranch(branchesRef.current).history);
+    return applyTransition(undoActive) ? meta : null;
+  }, [applyTransition]);
+  const redo = useCallback(() => {
+    const meta = nextRedoMeta(selectActiveBranch(branchesRef.current).history);
+    return applyTransition(redoActive) ? meta : null;
+  }, [applyTransition]);
 
   const reset = useCallback(
     (document: EditorDocument) => {

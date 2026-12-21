@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { emptyNoteEdits } from "../../domain/midi/noteEdits";
 import { commit, createEditorBranch, redo, undo } from "./editorBranch";
+import { describeEditorCommand } from "./describeEditorCommand";
 import type { EditorDocument } from "./editorDocument";
 import { EMPTY_EXTRACTION } from "../../domain/midi/partExtraction";
 
@@ -84,5 +85,25 @@ describe("EditorBranch", () => {
 
     expect(undo(initial)).toBe(initial);
     expect(redo(initial)).toBe(initial);
+  });
+});
+
+describe("history labels", () => {
+  it("labels a commit from its command when the caller gives no label", () => {
+    expect(
+      describeEditorCommand({ kind: "transposeNotes", noteIds: ["a", "b"], semitones: -12 }).label,
+    ).toBe("Transpose 2 notes down 1 octave");
+    expect(
+      describeEditorCommand({ kind: "transposeNotes", noteIds: ["a"], semitones: 3 }).label,
+    ).toBe("Transpose 1 note up 3 semitones");
+    expect(describeEditorCommand({ kind: "deleteNotes", noteIds: ["a", "b", "c"] }).label).toBe(
+      "Delete 3 notes",
+    );
+    expect(
+      describeEditorCommand({
+        kind: "extraction",
+        command: { kind: "assignNotes", noteIds: ["a"], trackId: null },
+      }).label,
+    ).toBe("Return 1 note to Unassigned");
   });
 });
