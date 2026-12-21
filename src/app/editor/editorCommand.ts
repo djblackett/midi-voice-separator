@@ -270,8 +270,33 @@ export function applyEditorCommand(doc: EditorDocument, command: EditorCommand):
         setNoteVelocity(doc.project, doc.noteEdits, command.noteIds, command.velocity),
       );
 
-    case "deleteNotes":
-      return applyNoteRepair(doc, deleteNotes(doc.project, doc.noteEdits, command.noteIds));
+    case "deleteNotes": {
+      const noteEdits = deleteNotes(doc.project, doc.noteEdits, command.noteIds);
+      if (sameNoteEdits(doc.noteEdits, noteEdits)) {
+        return doc;
+      }
+      // Every layer drops its reference to a deleted note, so no track owns a
+      // note that does not exist and a reused created id starts clean. Undo
+      // restores the whole document, references included.
+      const after = { ...doc, noteEdits };
+      const gone = command.noteIds.filter((noteId) => !isLiveNote(after, noteId));
+      const ownership = withOwner(doc.extraction.ownership, gone, null);
+      const voiceOverrides = { ...doc.voiceOverrides };
+      const rangeAssignedNoteIds = new Set(doc.rangeAssignedNoteIds);
+      for (const noteId of gone) {
+        delete voiceOverrides[noteId];
+        rangeAssignedNoteIds.delete(noteId);
+      }
+      return commitDocument(doc, {
+        noteEdits,
+        voiceOverrides,
+        rangeAssignedNoteIds,
+        extraction:
+          ownership === doc.extraction.ownership
+            ? doc.extraction
+            : { ...doc.extraction, ownership },
+      });
+    }
 
     case "createNote": {
       // A created note is content *and* an assignment: it is immediately locked

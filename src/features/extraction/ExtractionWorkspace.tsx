@@ -45,6 +45,7 @@ import {
   applyAudition,
   AUDITION_MODES,
   NORMAL_AUDITION,
+  audibleAheadCount,
   silentAuditionReason,
   type AuditionMode,
   type AuditionState,
@@ -555,7 +556,11 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       );
       return;
     }
-    const silent = silentAuditionReason(audition, audibleNotes.length, audibleNotes.length);
+    const silent = silentAuditionReason(
+      audition,
+      audibleNotes.length,
+      audibleAheadCount(audition.mode, audibleNotes, currentTick),
+    );
     if (silent) {
       setStatus(silent);
       return;
@@ -1039,8 +1044,16 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     activate(tracks[(start + offset + tracks.length) % tracks.length].id);
   }
 
-  const hearMix = (current: ListeningMode): ListeningMode =>
-    listeningHonoursMuteAndSolo(current) ? current : "all";
+  /**
+   * Mute and solo shape the mixes, so using one means wanting to hear it: a
+   * source that ignores them switches to All notes. Said aloud, never silent.
+   */
+  function hearMix(control: "mute" | "solo") {
+    if (listeningHonoursMuteAndSolo(listening)) return;
+    setListening("all");
+    const from = LISTENING_MODES.find(({ id }) => id === listening)?.label ?? listening;
+    setStatus(`Listening switched from ${from} to All notes so the ${control} is heard`);
+  }
 
   function toggleMute(laneId: string) {
     const known = settings.mutedLaneIds.filter(
@@ -1051,13 +1064,12 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
         ? known.filter((id) => id !== laneId)
         : [...known, laneId],
     });
-    // Mute and solo shape the mixes, so using one means wanting to hear it.
-    setListening(hearMix);
+    hearMix("mute");
   }
 
   function toggleSolo(laneId: string) {
     setSoloed((current) => applySelectionGesture(current, { noteIds: [laneId], mode: "toggle" }));
-    setListening(hearMix);
+    hearMix("solo");
   }
 
   /** Rename, recolour or reorder a track; the selection is left alone. */

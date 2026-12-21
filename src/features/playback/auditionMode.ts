@@ -70,6 +70,23 @@ export function applyAudition<T extends { readonly id: string }>(
 }
 
 /**
+ * How many of the audible notes Play would reach. Selected only moves the
+ * playhead to the selection when nothing selected lies ahead, so every audible
+ * note counts; the other modes play from the playhead, so only notes still
+ * sounding after it count.
+ */
+export function audibleAheadCount(
+  mode: AuditionMode,
+  audible: readonly { readonly endTick: number }[],
+  playheadTick: number,
+): number {
+  if (mode === "selected") return audible.length;
+  let ahead = 0;
+  for (const note of audible) if (note.endTick > playheadTick) ahead += 1;
+  return ahead;
+}
+
+/**
  * Why a selection mode would be silent, or `null` when something would sound.
  * `audibleInPiece` counts the scheduled notes that pass the filter anywhere in
  * the piece; `audibleAhead` counts only those still to sound after the playhead.

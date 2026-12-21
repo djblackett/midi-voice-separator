@@ -1,0 +1,129 @@
+# Keyboard shortcuts
+
+<!-- Generated from src/app/keyboard/keyboardCommands.ts. Do not edit by hand: run
+     `npm run docs:shortcuts` after changing a binding. A unit test fails when this
+     file is out of date. -->
+
+Ctrl means Cmd on macOS, and Alt means Option. Letter keys are matched by the
+character they type, so on a non-QWERTY layout they follow the printed letter;
+punctuation keys (`[`, `]`, `,`, `.`, `=`) may need Shift or AltGr there.
+Shortcuts never fire while a text field has focus.
+
+## Both workspaces
+
+### Help
+
+| Keys | Command |
+| --- | --- |
+| ? | Keyboard shortcuts |
+| Ctrl+K | Command palette |
+
+### Session
+
+| Keys | Command |
+| --- | --- |
+| Ctrl+S | Save session |
+
+### Editing
+
+| Keys | Command |
+| --- | --- |
+| Ctrl+Shift+Z | Redo |
+| Ctrl+Z | Undo |
+
+## Separation editor
+
+### Selection & review
+
+| Keys | Command |
+| --- | --- |
+| Esc | Clear selection, or leave paint mode |
+| Shift+Tab | Previous flagged note |
+| Tab | Next flagged note |
+| E | Expand selection to the next musical object |
+| Shift+E | Contract selection back down |
+
+### Paint tools
+
+| Keys | Command |
+| --- | --- |
+| P | Pencil tool |
+| B | Brush tool |
+| L | Lasso tool |
+| W | Magic wand tool |
+| F | Follow-line brush |
+| [ | Smaller brush |
+| ] | Larger brush |
+
+### Voices
+
+| Keys | Command |
+| --- | --- |
+| 1 ... 9 | Assign selection to a voice (or pick the paint voice) |
+
+### Note repair
+
+| Keys | Command |
+| --- | --- |
+| Up | Transpose note up a semitone |
+| Down | Transpose note down a semitone |
+| Left | Nudge note earlier |
+| Right | Nudge note later |
+| Shift+Left | Shorten note |
+| Shift+Right | Lengthen note |
+| Del or Backspace | Delete note |
+
+### View
+
+| Keys | Command |
+| --- | --- |
+| H | Toggle the confidence heatmap |
+| A | Toggle arpeggio figures |
+| T | Toggle voice threads |
+
+### Comparison
+
+| Keys | Command |
+| --- | --- |
+| Alt+A | Edit side A |
+| Alt+B | Edit side B |
+
+## Reconstruction workspace
+
+### Part extraction
+
+| Keys | Command |
+| --- | --- |
+| X | Extract selection to the active destination |
+| U | Return selection to unassigned |
+| R | Toggle rapid extraction |
+| V | Next visibility mode |
+| N | New destination track |
+| Shift+N | New destination track from selection |
+| [ | Previous destination track |
+| ] | Next destination track |
+| , | Keep only the short notes of the selection |
+| . | Keep only the long notes of the selection |
+| 1 ... 9 | Make a track the destination |
+| M | Mute the destination track |
+| S | Solo the destination track |
+| Space | Play or pause |
+| I | Hear only the selected notes (again to return) |
+| O | Hear all but the selected notes (again to return) |
+| Ctrl+A | Select every selectable note shown |
+| Left | Select the previous note |
+| Right | Select the next note |
+| Up | Select the next higher sounding note |
+| Down | Select the next lower sounding note |
+| Shift+Left | Extend selection to the previous note |
+| Shift+Right | Extend selection to the next note |
+| Shift+Up | Extend selection to a higher sounding note |
+| Shift+Down | Extend selection to a lower sounding note |
+| = or + | Zoom in on time |
+| - | Zoom out on time |
+| 0 | Show the whole piece |
+| PageUp | Previous timeline page |
+| PageDown | Next timeline page |
+| Home | Center the timeline on the playhead |
+| Ctrl+Shift+D | Reselect the previous selection |
+| Esc | Clear selection, or leave rapid extraction |

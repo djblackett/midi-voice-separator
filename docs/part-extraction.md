@@ -93,25 +93,14 @@ automatic voices as before and ignores your tracks.
 
 ## Keys and mouse
 
-Press **?** in the workspace for this list, or **Ctrl+K** to search it.
+Press **?** in the workspace for the key list, or **Ctrl+K** to search it. The complete
+list, generated from the same registry, is in [keyboard-shortcuts.md](keyboard-shortcuts.md).
+Two keys are not registry commands:
 
-| Key                         | Action                                                 |
-| --------------------------- | ------------------------------------------------------ |
-| X / U                       | Extract to the destination / return to unassigned      |
-| R                           | Rapid extraction on or off                             |
-| V                           | Next view                                              |
-| N / Shift+N                 | New track / new track from the selection               |
-| [ and ], or 1–9             | Choose the destination                                 |
-| M / S                       | Mute / solo the destination                            |
-| Space                       | Play or pause                                          |
-| Ctrl+A                      | Select every selectable note (not in rapid extraction) |
-| Arrows, Shift+arrows        | Step to a neighbouring note / extend the selection     |
-| + / - / 0                   | Zoom in / zoom out / show the whole piece              |
-| Page Up / Page Down         | Pan the time window backward / forward by 80%          |
-| Home                        | Center the time window on the playhead                 |
-| Arrows on a focused divider | Resize arrangement or pattern dock in 24px steps       |
-| Escape                      | Cancel a drag, clear the selection, then leave rapid   |
-| Ctrl+Z, Ctrl+Shift+Z        | Undo, redo                                             |
+| Key                         | Action                                                       |
+| --------------------------- | ------------------------------------------------------------ |
+| Arrows on a focused divider | Resize arrangement or pattern dock in 24px steps             |
+| Escape during a drag        | Cancel the drag (otherwise Escape clears, then leaves rapid) |
 
 | Mouse on the roll             | Action                                              |
 | ----------------------------- | --------------------------------------------------- |

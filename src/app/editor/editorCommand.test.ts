@@ -4,6 +4,7 @@ import type { MidiNote, MidiProject } from "../../domain/midi/midiProject";
 import { applyEditorCommand, type EditorCommand } from "./editorCommand";
 import type { AssignmentProvenance, EditorDocument } from "./editorDocument";
 import { EMPTY_EXTRACTION } from "../../domain/midi/partExtraction";
+import { ownerOf } from "../../domain/midi/noteOwnership";
 
 function note(id: string, voiceId: string): MidiNote {
   return {
@@ -300,6 +301,25 @@ describe("applyEditorCommand", () => {
 
     expect(after.noteEdits.createdById).toEqual({});
     expect(after.noteEdits.deletedNoteIds.has(createdNote.id)).toBe(false);
+  });
+
+  it("drops every reference to a deleted note, and undo's snapshot keeps them", () => {
+    const withTrack = applyEditorCommand(
+      { ...document({ a: "voice-2" }), rangeAssignedNoteIds: new Set(["a"]) },
+      { kind: "extraction", command: { kind: "createTrack", noteIds: ["a", "b"] } },
+    );
+    expect(ownerOf(withTrack.extraction.ownership, "a")).toBe("track-1");
+
+    const after = applyEditorCommand(withTrack, { kind: "deleteNotes", noteIds: ["a"] });
+
+    expect(after.noteEdits.deletedNoteIds.has("a")).toBe(true);
+    expect(ownerOf(after.extraction.ownership, "a")).toBeNull();
+    expect(ownerOf(after.extraction.ownership, "b")).toBe("track-1");
+    expect(after.voiceOverrides).not.toHaveProperty("a");
+    expect(after.rangeAssignedNoteIds.has("a")).toBe(false);
+    // The earlier document, which undo restores, is untouched.
+    expect(ownerOf(withTrack.extraction.ownership, "a")).toBe("track-1");
+    expect(withTrack.voiceOverrides).toHaveProperty("a", "voice-2");
   });
 
   it("replaces only the base project, order, and actual provenance while retaining corrections", () => {

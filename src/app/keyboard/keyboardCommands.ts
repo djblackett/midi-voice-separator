@@ -826,3 +826,54 @@ export function formatCommandChords(
   }
   return descriptor.chords.map((chord) => formatKeyChord(chord, mac)).join(" or ");
 }
+
+/** Which workspace a binding can fire in: one of them, or both. */
+function bindingScope(group: KeyboardCommandGroup): "both" | "extraction" | "editor" {
+  if (SHARED_GROUPS.has(group)) return "both";
+  return group === "Part extraction" ? "extraction" : "editor";
+}
+
+function modifiersOverlap(a: boolean | undefined, b: boolean | undefined): boolean {
+  return a === undefined || b === undefined || a === b;
+}
+
+/** Whether one key event could match both chords. */
+function chordsOverlap(a: KeyChord, b: KeyChord): boolean {
+  return (
+    a.key.toLowerCase() === b.key.toLowerCase() &&
+    modifiersOverlap(a.ctrlOrMeta, b.ctrlOrMeta) &&
+    modifiersOverlap(a.shift, b.shift) &&
+    modifiersOverlap(a.alt, b.alt)
+  );
+}
+
+export interface KeyboardConflict {
+  readonly chord: string;
+  /** The command that wins, by registry order. */
+  readonly winner: KeyboardCommandId;
+  /** The command that the same key event can never reach when the winner is permitted. */
+  readonly shadowed: KeyboardCommandId;
+}
+
+/**
+ * Pairs of different commands that one key event could resolve to in the same
+ * workspace. The resolver takes the first permitted spec, so such a pair means
+ * one command silently hides the other. Gates that differ (repair mode,
+ * comparison) do not excuse a pair: a gate only lets the second command fire
+ * when the first is unavailable, which is exactly the hard-to-learn case.
+ */
+export function findKeyboardConflicts(
+  specs: readonly Pick<CommandSpec, "id" | "chord" | "group">[] = COMMAND_SPECS,
+): readonly KeyboardConflict[] {
+  const conflicts: KeyboardConflict[] = [];
+  specs.forEach((first, index) => {
+    for (const second of specs.slice(index + 1)) {
+      if (first.id === second.id || !chordsOverlap(first.chord, second.chord)) continue;
+      const a = bindingScope(first.group);
+      const b = bindingScope(second.group);
+      if (a !== "both" && b !== "both" && a !== b) continue;
+      conflicts.push({ chord: formatKeyChord(first.chord), winner: first.id, shadowed: second.id });
+    }
+  });
+  return conflicts;
+}

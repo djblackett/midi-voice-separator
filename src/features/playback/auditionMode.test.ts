@@ -5,6 +5,7 @@ import {
   applyAudition,
   isNoteAudible,
   NORMAL_AUDITION,
+  audibleAheadCount,
   silentAuditionReason,
   type AuditionState,
 } from "./auditionMode";
@@ -187,5 +188,25 @@ describe("silent audition reasons", () => {
   it("explains an exclusion that leaves nothing, anywhere or from here", () => {
     expect(silentAuditionReason(state("exclude", "a"), 0, 0)).toMatch(/Everything left/);
     expect(silentAuditionReason(state("exclude", "a"), 3, 0)).toMatch(/from here on/);
+  });
+});
+
+describe("audibleAheadCount", () => {
+  const notes = [{ endTick: 100 }, { endTick: 200 }, { endTick: 300 }];
+
+  it("counts only notes still sounding after the playhead outside Selected only", () => {
+    expect(audibleAheadCount("exclude", notes, 150)).toBe(2);
+    expect(audibleAheadCount("normal", notes, 300)).toBe(0);
+  });
+
+  it("counts every selected note, because Play goes to the selection", () => {
+    expect(audibleAheadCount("selected", notes, 1000)).toBe(3);
+  });
+
+  it("lets the Play check tell 'nothing from here' from 'nothing anywhere'", () => {
+    const state = { mode: "exclude" as const, noteIds: new Set(["x"]) };
+    expect(silentAuditionReason(state, 3, audibleAheadCount("exclude", notes, 400))).toBe(
+      "Everything from here on is selected",
+    );
   });
 });

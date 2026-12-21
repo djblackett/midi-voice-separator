@@ -22,6 +22,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "docs:shortcuts": "vitest run src/app/keyboard/shortcutReference.test.ts --update",
     "tauri": "tauri",
     "rust:fmt": "cargo fmt --all -- --check",
     "rust:check": "cargo check --workspace --all-targets",

@@ -1,0 +1,85 @@
+# Interaction architecture
+
+How the editing workspaces divide their state, and the rules that keep musical work predictable.
+This document is for contributors: read it before adding a command, a control or a persisted
+setting. Undo, autosave and export are only as trustworthy as these boundaries.
+
+## Five kinds of state
+
+| Kind      | What it is                                                                                                                     | Where it lives                                                                                                            | Saved in a session | Undoable                      |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----------------------------- |
+| Document  | The musician's work: the imported project, note-content edits, voice corrections, destination tracks and note ownership        | `EditorDocument` (`src/app/editor/editorDocument.ts`), changed only through `applyEditorCommand`                          | Yes                | Yes, one entry per command    |
+| Selection | Which notes the next command acts on, and the anchor for keyboard stepping                                                     | Local to each workspace (`ExtractionWorkspace`'s `selection`/`anchorId`; the editor's `selectedNoteIds`)                  | No                 | Rides along with undo entries |
+| View      | Time and pitch windows, visibility mode, panel sizes, the active destination, which workspace is open                          | Component state, plus `ExtractionWorkspaceSettings`, which persists the view preferences a musician expects to find again | Partly             | No                            |
+| Listening | The listening source, the audition mode (Normal, Selected only, Exclude selected), mute, solo, the instrument, the transport   | `ExtractionWorkspace` and `usePlaybackEngine`; mute is in `ExtractionWorkspaceSettings`                                   | Mute only          | No                            |
+| Proposals | Suggestions the musician has not accepted: pattern matches, smart-fix suggestions, the length-split preview, disagreement maps | Transient component state, bound to the project snapshot they were computed from (`proposalIsCurrent`)                    | No                 | No                            |
+
+## Invariants
+
+1. **Listening never changes the document.** Playback reads a materialized project. No playback
+   path dispatches an editor command.
+2. **Mute and solo never affect export.** Export materializes the document. Mute lives in workspace
+   settings and solo in component state, and neither is read by the exporter.
+3. **Proposals need explicit acceptance.** A proposal is bound to the `project.notes` identity it
+   was computed from. Any content edit makes it stale, and accepting a stale proposal is refused.
+   Acceptance goes through the ordinary guarded `assignNotes` command with `protectExisting`, so
+   it can never take notes that another track owns.
+4. **Ownership changes never change timing or pitch.** `ExtractionCommand` touches tracks and the
+   ownership map only. Note content is changed only by note commands on `noteEdits`.
+5. **One owner per note.** Ownership is a map from note id to one track id, and absence means
+   Unassigned. No note can be in two tracks.
+6. **Undo stays coherent.** Every document change is one `applyEditorCommand`, and therefore one
+   history entry. Selection, view, listening and proposals never create entries. Undo restores
+   the document and the selection from before the entry, and redo restores the selection after
+   it.
+7. **No invisible selection.** A selected note that leaves the view (a visibility change, a track
+   switch in Active-track view, undo) is deselected, and the status line says how many.
+   **Ctrl+Shift+D** reselects them.
+8. **Nothing is silently switched.** When an action changes another control (mute or solo moving
+   "Listen to" back to All notes), the status line says so.
+
+## Playback semantics (unchanged by W2)
+
+- **Normal** plays the listening source with mute and solo applied.
+- **Selected only** is a temporary note-level solo. It plays the selected notes whatever the
+  source, mute and solo say. Play moves to the selection when none of it lies ahead.
+- **Exclude selected** plays the source minus the selection.
+- Changing mode or selection while playing re-decides audibility in place
+  (`PlaybackEngine.setAudible`). It never restarts, seeks or moves the view.
+
+## Keyboard
+
+- Every shortcut is declared once in `src/app/keyboard/keyboardCommands.ts`. The key handler, the
+  cheatsheet (**?**), the command palette (**Ctrl+K**) and
+  [keyboard-shortcuts.md](keyboard-shortcuts.md) are all generated from that one list.
+- `findKeyboardConflicts` reports any key event that could reach two commands in one workspace.
+  The unit test requires it to find none. The two workspaces may reuse a key, because they are
+  never open together.
+- Focus follows `src/app/keyboard/focusPolicy.ts`. A control keeps only the keys it needs. After a
+  mouse click, Space belongs to the transport, not the clicked button. Shortcuts never fire while
+  a text field has focus.
+- Keys are matched on `event.key`, the character typed, so letter shortcuts follow the printed
+  letter on non-QWERTY layouts. Punctuation shortcuts may need a modifier there. This is a known
+  limitation.
+
+## Ownership direction
+
+There is one authoritative document. Voices (the separator's automatic assignment, corrected in
+the separation editor) and destination tracks (the musician's extracted parts) are two bounded
+layers over the same notes. Each has its own commands and its own export.
+
+- The two layers are not migrated into one model wholesale.
+- Adapters between them stay small and explicit (for example, a future "start tracks from
+  voices" command).
+- Neither layer may hold note content.
+
+When a note is deleted, every layer drops its reference to it, so nothing dangles.
+
+## Adding a command: checklist
+
+1. Express the change as an `EditorCommand`, or an `ExtractionCommand` wrapped in one.
+2. Dispatch it with a history label in the musician's terms, and with the selection before and
+   after.
+3. If it has a key, declare it in the registry and run `npm run docs:shortcuts`.
+4. Test it through undo and redo, through save and reopen, and, if it changes notes, through
+   export with the independent parser.
