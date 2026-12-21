@@ -234,6 +234,23 @@ describe("the command registry as a catalogue", () => {
     expect(resolveKeyboardCommand(key({ key: "." }), context())).not.toBe("keepLongNotes");
   });
 
+  it("maps the audition shortcuts in the extraction workspace only, without touching the editor", () => {
+    const extraction = context({ extractionOpen: true });
+    expect(resolveKeyboardCommand(key({ key: "i" }), extraction)).toBe("auditionSelectedOnly");
+    expect(resolveKeyboardCommand(key({ key: "o" }), extraction)).toBe("auditionExcludeSelected");
+    expect(resolveKeyboardCommand(key({ key: "i" }), context())).not.toBe("auditionSelectedOnly");
+    expect(resolveKeyboardCommand(key({ key: "o" }), context())).not.toBe(
+      "auditionExcludeSelected",
+    );
+    // Typing into a field never auditions.
+    expect(
+      resolveKeyboardCommand(
+        key({ key: "i" }),
+        context({ extractionOpen: true, focusInEditableField: true }),
+      ),
+    ).toBeNull();
+  });
+
   it("agrees with the resolver for every command in a given context", () => {
     // The catalogue exists to describe the keyboard, so a command it calls
     // available must be one the resolver actually returns for its own chord.

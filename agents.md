@@ -265,6 +265,12 @@ Keep the project working under those constraints:
   (`buildTempoMap`, `tickToSeconds`, `secondsToTick`) — a piecewise-linear
   map built from a project's `tempoChanges`, defaulting to 120 BPM if none
   exists at tick 0. Used by both the time readout and playback scheduling.
+- `src/features/playback/auditionMode.ts`: selection auditioning (W1.2) — `AuditionMode`
+  (`normal | selected | exclude`) and the single predicate behind N, N ∩ S and N − S. A transient
+  listening state owned by `ExtractionWorkspace`, never document state. `usePlaybackEngine` takes
+  it as a third argument and reads it through a ref; `PlaybackEngine.setAudible` re-decides
+  audibility of the running schedule in place (per-note nodes, fade-out cuts, mid-note entry).
+  Keys `I`/`O` in the Part extraction group. Design: `docs/superpowers/specs/2026-12-20-selection-audition-design.md`.
 - `src/features/playback/`: the playback feature, frontend-only (Web Audio,
   no Rust/Tauri involvement). Pure and unit-tested: `frequency.ts`
   (`midiPitchToFrequency`), `scheduledNotes.ts` (`buildScheduledNotes` —

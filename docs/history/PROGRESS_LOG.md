@@ -2943,3 +2943,21 @@ note lengths with an adjustable long/short divider, seeded at the widest length 
 history are untouched until the musician extracts. Design and plan:
 `docs/superpowers/specs/2026-12-20-split-selection-by-length-design.md`,
 `docs/superpowers/plans/2026-12-20-split-selection-by-length.md`. Musician acceptance pending.
+
+## 2026-12-20 — Selection-based auditioning (W1.2)
+
+Added a transient **Normal / Selected only / Exclude selected** control to the reconstruction
+transport (keys `I` and `O`), an early, narrow delivery of part of W3 requested after manual use
+showed a selection could not be heard before extraction. With N the notes the existing Listen to
+scope, mute and solo allow and S the selection, the modes play N, N ∩ S and N − S through one
+predicate (`src/features/playback/auditionMode.ts`). The hook schedules all of N once; the engine
+keeps per-note nodes and `PlaybackEngine.setAudible` adjusts the running schedule in place when the
+mode or selection changes, so the playhead never moves and notes audible before and after are not
+retriggered. Notes leaving fade over about 15 ms; notes becoming audible mid-note enter at the
+playhead with their remaining length and a fresh attack (documented limit). Audition state is local
+to the workspace and resets on import, session open and leaving the workspace; it touches no
+ownership, history, session, export or pattern proposals. Playback has never applied sustain or
+other controllers, so none are carried. Design:
+`docs/superpowers/specs/2026-12-20-selection-audition-design.md`. Automated evidence is
+event-level (fake `AudioContext` unit tests; real-engine Chromium tests recording every oscillator's
+pitch, start and stop). Human listening acceptance is pending.

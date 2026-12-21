@@ -154,6 +154,63 @@ export function transcriptionMaterial(bars = 40, seed = 7): Material {
   };
 }
 
+/**
+ * A small, fully hand-specified scene for listening-filter tests, at a constant
+ * 120 BPM in 4/4 (one tick is 1/960 s). Every note is placed by rule, so a test
+ * can say exactly which notes any filter should leave sounding:
+ *
+ * - Bass: pitch 36 then 43, a half note each, every bar.
+ * - Harmony: pitches 55, 59 and 62 held a whole bar plus 90 ticks, so each chord
+ *   overlaps the next and the same pitch overlaps itself (on alternating tracks).
+ * - Ornament: four sixteenths (79, 81, 83, 84) on beats 2 and 4.
+ * - Problem: one pitch-61 note held across bar 3 beat 2 into bar 4, a semitone
+ *   from the chord's 62 and 59.
+ */
+export function auditionMaterial(bars = 10): Material {
+  const BAR = 4 * PPQ;
+  const notes: MaterialNote[] = [];
+  const add = (
+    part: string,
+    pitch: number,
+    startTick: number,
+    length: number,
+    velocity: number,
+    sourceTrack = 1,
+  ) =>
+    notes.push({
+      part,
+      sourceTrack,
+      channel: 0,
+      pitch,
+      velocity,
+      startTick,
+      endTick: startTick + length,
+    });
+  for (let bar = 0; bar < bars; bar += 1) {
+    const at = bar * BAR;
+    add("Bass", 36, at, 2 * PPQ - 60, 96);
+    add("Bass", 43, at + 2 * PPQ, 2 * PPQ - 60, 90);
+    for (const pitch of [55, 59, 62]) {
+      // Alternate source tracks, so a chord that rings into the next bar overlaps
+      // its own pitch without making one track's note pairing ambiguous.
+      add("Harmony", pitch, at, BAR + 90, 60, 2 + (bar % 2));
+    }
+    for (const beat of [1, 3]) {
+      [79, 81, 83, 84].forEach((pitch, step) =>
+        add("Ornament", pitch, at + beat * PPQ + step * (PPQ / 4), PPQ / 4 - 20, 100),
+      );
+    }
+  }
+  add("Problem", 61, 2 * BAR + PPQ, BAR - PPQ + 700, 70);
+  return {
+    fileName: "audition-scene.mid",
+    ppq: PPQ,
+    notes,
+    tempoChanges: [{ tick: 0, microsecondsPerQuarter: 500_000 }],
+    timeSignatures: [{ tick: 0, numerator: 4, denominator: 4 }],
+  };
+}
+
 /** Uniformly dense polyphony for timing the workspace, not for listening. */
 export function stressMaterial(noteCount: number, seed = 11): Material {
   const random = seededRandom(seed);

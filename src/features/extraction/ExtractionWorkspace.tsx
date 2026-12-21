@@ -40,6 +40,14 @@ import {
 } from "../piano-roll/pitchViewportWindow";
 import { formatPlaybackTime } from "../playback/formatPlaybackTime";
 import type { Instrument } from "../playback/playbackEngine";
+import {
+  applyAudition,
+  AUDITION_MODES,
+  NORMAL_AUDITION,
+  silentAuditionReason,
+  type AuditionMode,
+  type AuditionState,
+} from "../playback/auditionMode";
 import { FULL_VOICE_MIX, type PlaybackScope } from "../playback/scheduledNotes";
 import { usePlaybackEngine, type PlaybackSource } from "../playback/usePlaybackEngine";
 import { ArrangementPane, fitArrangementHeight } from "./ArrangementPane";
@@ -203,6 +211,10 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   }, [activeTrack, rapidRequested]);
   const [status, setStatus] = useState("");
   const [listening, setListening] = useState<ListeningMode>("mix");
+  // A transient listening state, not part of the document: it is never saved,
+  // never undoable, and starts at Normal whenever this workspace is opened (a new
+  // import, a reopened session or a return from the editor all remount it).
+  const [auditionMode, setAuditionMode] = useState<AuditionMode>("normal");
   const [soloed, setSoloed] = useState(NO_IDS);
   const gestureActive = useRef(false);
   const hoverRef = useRef<HTMLSpanElement>(null);
@@ -361,7 +373,19 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     keyOf,
     excerpt,
   ]);
-  const playback = usePlaybackEngine(playbackSource, props.instrument);
+  // The pattern preview plays its own excerpt, so selection auditioning does not apply to it.
+  const audition = useMemo<AuditionState>(
+    () =>
+      excerpt || auditionMode === "normal"
+        ? NORMAL_AUDITION
+        : { mode: auditionMode, noteIds: selectedNoteIds },
+    [excerpt, auditionMode, selectedNoteIds],
+  );
+  const auditionCounts = useMemo(() => {
+    const normal = playbackSource.notes.length;
+    return { normal, audible: applyAudition(playbackSource.notes, audition).length };
+  }, [playbackSource.notes, audition]);
+  const playback = usePlaybackEngine(playbackSource, props.instrument, audition);
   const { currentTick, isPlaying } = playback;
   useEffect(() => {
     if (resumeTick.current !== null) {
@@ -400,6 +424,11 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     }
     if (excerpt) {
       playback.playFrom(Math.min(...excerpt.map((note) => note.startTick)));
+      return;
+    }
+    const silent = silentAuditionReason(audition, auditionCounts.audible, auditionCounts.audible);
+    if (silent) {
+      setStatus(silent);
       return;
     }
     if (playbackSource.notes.length === 0) {
@@ -863,6 +892,15 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     setStatus(`Kept ${plural(kept.length, `${side} note`)}`);
   }
 
+  function chooseAudition(mode: AuditionMode) {
+    if (excerpt) {
+      setStatus("Pattern preview plays its own notes; stop it to audition the selection");
+      return;
+    }
+    setAuditionMode(mode);
+    setStatus(AUDITION_MODES.find(({ id }) => id === mode)?.label ?? "");
+  }
+
   function runCommand(command: ExtractionCommandId): void {
     switch (command) {
       case "extractSelection":
@@ -891,6 +929,10 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
         return activeTrackId === null ? undefined : toggleSolo(activeTrackId);
       case "toggleExtractionPlayback":
         return togglePlayback();
+      case "auditionSelectedOnly":
+        return chooseAudition(auditionMode === "selected" ? "normal" : "selected");
+      case "auditionExcludeSelected":
+        return chooseAudition(auditionMode === "exclude" ? "normal" : "exclude");
       case "selectAllVisible":
         // Rapid mode moves notes only through a gesture on the roll.
         return rapid
@@ -1123,6 +1165,35 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
             </option>
           ))}
         </select>
+        <div
+          className="audition-control"
+          role="group"
+          aria-label="Audition selection"
+          title="Audition changes only what you hear. It does not touch tracks, mute or solo, or your notes."
+        >
+          {AUDITION_MODES.map((mode) => (
+            <button
+              key={mode.id}
+              type="button"
+              aria-pressed={audition.mode === mode.id}
+              className={audition.mode === mode.id ? "active" : undefined}
+              disabled={excerpt !== null}
+              title={excerpt ? "Pattern preview plays its own notes" : mode.hint}
+              onClick={() => chooseAudition(mode.id)}
+            >
+              {mode.label}
+            </button>
+          ))}
+          {audition.mode !== "normal" ? (
+            <output
+              className="audition-count"
+              data-testid="audition-count"
+              aria-label={`${auditionCounts.audible} of ${auditionCounts.normal} notes audible`}
+            >
+              {auditionCounts.audible.toLocaleString()}/{auditionCounts.normal.toLocaleString()}
+            </output>
+          ) : null}
+        </div>
         <select
           aria-label="Playback sound"
           value={props.instrument}

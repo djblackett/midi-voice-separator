@@ -910,3 +910,37 @@
   font-variant-numeric: tabular-nums;
   color: #cbd5e1;
 }
+
+/* Selection auditioning: a segmented listening filter. Violet is used for nothing
+   else in the workspace, so it cannot be mistaken for a track colour, the white
+   selection highlight or a pattern preview. */
+.audition-control {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 0;
+  border: 1px solid #3b4a63;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.extraction-shell .audition-control button {
+  border: 0;
+  border-radius: 0;
+  border-right: 1px solid #3b4a63;
+  padding: 4px 8px;
+  white-space: nowrap;
+}
+.extraction-shell .audition-control button.active {
+  background: #5b3fd6;
+  color: #fff;
+}
+.extraction-shell .audition-control button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.audition-count {
+  align-self: center;
+  padding: 0 8px;
+  color: #c4b5fd;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}

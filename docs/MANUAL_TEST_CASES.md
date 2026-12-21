@@ -582,6 +582,24 @@ Pending musician acceptance.
 - Reselect the remainder and press `,` (keep short) and `.` (keep long). Where the automatic divider is wrong, drag the **Length threshold** slider and confirm the faded/bright preview and the Keep counts follow it.
 - Confirm a selection whose notes all share one length disables **Split by length**, and that rapid extraction disables it.
 
+## Selection auditioning (W1.2) — manual acceptance
+
+Pending musician listening acceptance. Automated tests verify which notes the playback engine
+schedules and stops, not how it sounds; nothing here has been confirmed by ear.
+
+Diagnostic exercise:
+
+1. Import a polyphonic transcription with dense bass and harmonic material and open **Part extraction**.
+2. Marquee-select a suspected bass line. Press `I` (or **Selected only**) and **Play**: you should hear only those notes, at their original times with the silences kept.
+3. Press `O` (or **Exclude selected**): the rest of the music, without the bass.
+4. While it keeps playing, alternate **Normal**, **Selected only** and **Exclude selected** (including by key). The playhead must not jump or restart. Listen for hanging notes, doubled attacks and clicks at each switch, and note that a long note that joins part-way gets a new attack.
+5. Refine the selection while it plays (**Split by length**, then `,` or `.`, or draw a new marquee) and confirm the audition follows without a restart. Clear it with `Esc`: Selected only goes quiet and the status says to select notes.
+6. Use the comparison to identify a problem note or grouping (for example a sustained note that clashes with the harmony).
+7. Extract the wanted material (`X` or **New from selection**). Before this step confirm the lane counts, **Undo** (disabled), and the exported MIDI are unchanged by auditioning.
+8. Repeat with a track muted or soloed: Selected only plays only the audible selected notes (it says so when none are audible); Exclude selected never revives a muted note.
+9. With the pattern dock open, change modes and confirm the pattern results do not change. At 1280×720 the three buttons must fit on the transport row.
+10. Switch to the separation editor and back, and import another file: the mode returns to **Normal**.
+
 ## E1 Interactive part extraction — manual acceptance
 
 Not yet performed. Use a real transcription, such as a polyphonic Melodyne export. See the

@@ -29,6 +29,25 @@ The arrangement and piano roll share one horizontal tick scale. Ownership colors
 
 The current import retains its time window, pitch window and stopped playhead when opening or closing tools or visiting the separation editor. A deliberate pattern match or seed preview navigates to the relevant region. New imports and reopened sessions start at the opening passage and restore the persisted track, visibility, arrangement height and mute settings.
 
+## Auditioning a selection (W1.2)
+
+The transport carries a compact **Normal / Selected only / Exclude selected** control (keys `I` and
+`O`; pressing the active mode's key returns to Normal). With N the notes the _Listen to_ choice, mute
+and solo make audible and S the selection, the modes play N, N ∩ S and N − S. Onset times, lengths,
+velocities and the tempo map are unchanged and the silences are kept. Switching mode or changing
+the selection while playing adjusts the running notes in place: notes audible before and after are
+untouched, the rest fade out (about 15 ms), and notes that become audible join at the playhead with
+only their remaining length and a fresh attack. The playhead is never moved.
+
+It is a transient listening state in `ExtractionWorkspace` alone: no tracks, ownership, undo entries,
+session data, export or pattern proposals are involved, and it resets to Normal on a new import, a
+reopened session or leaving the workspace. Selected only with nothing to hear says why instead of
+playing everything. Pattern preview has its own excerpt, so the control is disabled during it. The
+chip beside the control shows audible/eligible notes. See the
+[design](superpowers/specs/2026-12-20-selection-audition-design.md) for limits and rationale.
+Future passage looping can reuse the engine's per-note run and `setAudible`; a looped pass restarts
+the run and re-reads the live audition state, so a loop needs no change to the filter.
+
 ## Implementation and W2 dependencies
 
 - `ExtractionWorkspace.tsx` coordinates the documented view, selection, transport and proposal state. `ReconstructionEditorControls.tsx` is the contextual editing strip, `ArrangementPane.tsx` is the track/ruler/overview surface, `ExtractionRoll.tsx` owns pointer gestures, and `PatternPanel.tsx` presents advisory evidence. Both application hosts share these components.
@@ -36,7 +55,7 @@ The current import retains its time window, pitch window and stopped playhead wh
 - The pointer gesture stores a musical tick/pitch origin. Horizontal edge scrolling uses a short dwell and bounded pan increments. At commit, an expanded virtual viewport retains the original pixel scale for the shared hit test, including notes scrolled off the leading edge. The ordinary selection or rapid extraction command receives a single ID set. Pitch navigation is available by wheel, keyboard note stepping and buttons. Vertical drag autoscroll is a future refinement.
 - App state holds a small ephemeral viewport cache keyed to the import/session visit. It resets on another import or session open. Existing session schema and undoable document state retain authority over actual musical edits. `partitionNotes`, `noteOwnership`, track operations, guarded E2 proposal acceptance and export continue to use existing stable IDs and commands.
 - W2 should integrate `noteEdits.ts`, `noteTransforms.ts`, `noteRepairGeometry.ts` and `noteRepairGesture.ts` through existing editor document commands, with extraction consuming the materialized project. Reuse tick/pitch geometry and distinguish selection from move, resize and draw intents. Surviving notes keep their ID and ownership. New notes start unassigned and deleted notes leave ownership through existing reconciliation. One gesture should yield one undo history entry spanning content and ownership when relevant. Invalidate E2 proposals when their observed notes change.
-- W2 should give the rail/contextual editing strip explicit edit modes, a snap/pitch grid policy and a compact selected-note inspector. W3 can use the current shared playback hook and timeline for passage ranges, loops and repeated audition. W4 can insert a waveform pane in the vertical stack using the existing time/tempo mapping and explicit audio alignment. W5 can add gesture and keyboard improvements based on observed workflow friction. The existing document store serves all these milestones.
+- W2 should give the rail/contextual editing strip explicit edit modes, a snap/pitch grid policy and a compact selected-note inspector. W3 can use the current shared playback hook and timeline for passage ranges, loops and repeated audition; selection auditioning (`auditionMode.ts`, `PlaybackEngine.setAudible`) is already delivered and note edits in W2 should keep notes' stable IDs so a running audition survives them. W4 can insert a waveform pane in the vertical stack using the existing time/tempo mapping and explicit audio alignment. W5 can add gesture and keyboard improvements based on observed workflow friction. The existing document store serves all these milestones.
 
 ## Validation and screenshots
 

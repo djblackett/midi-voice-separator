@@ -8,6 +8,13 @@ import {
 } from "../../domain/midi/tempoMap";
 import { AUDIO_UNAVAILABLE_MESSAGE, PlaybackEngine, type Instrument } from "./playbackEngine";
 import {
+  applyAudition,
+  isNoteAudible,
+  NORMAL_AUDITION,
+  silentAuditionReason,
+  type AuditionState,
+} from "./auditionMode";
+import {
   buildAuditionNotes,
   buildScheduledNotes,
   filterNotesForPlaybackScope,
@@ -54,9 +61,22 @@ export interface PlaybackSource {
   readonly loop: LoopRegion | null;
 }
 
+/** How many of the notes the transport would normally play pass the audition filter, anywhere. */
+function audibleInPiece(source: PlaybackSource, audition: AuditionState): number {
+  const normal = filterNotesForPlaybackScope(source.notes, 0, source.mix, source.scope).notes;
+  return applyAudition(normal, audition).length;
+}
+
+/**
+ * `auditionFilter` is a transient listening filter over `source.notes`. It is read
+ * through a ref, so changing it (or the selection it carries) while playing
+ * adjusts the running notes in place: the transport is neither restarted nor
+ * rescheduled, and the playhead keeps moving.
+ */
 export function usePlaybackEngine(
   source: PlaybackSource | null,
   instrument: Instrument = "chiptune",
+  auditionFilter: AuditionState = NORMAL_AUDITION,
 ): PlaybackControls {
   const engineRef = useRef<PlaybackEngine | null>(null);
   const tempoMapRef = useRef<TempoMap | null>(null);
@@ -73,6 +93,10 @@ export function usePlaybackEngine(
   const currentTickRef = useRef(0);
   currentTickRef.current = currentTick;
   const previousSourceRef = useRef<{ lineageId: string; sourceId: string } | null>(null);
+  const auditionRef = useRef(auditionFilter);
+  auditionRef.current = auditionFilter;
+  // One stable predicate for the engine: it always answers for the latest state.
+  const isAudibleRef = useRef((noteId: string) => isNoteAudible(auditionRef.current, noteId));
 
   function getEngine(): PlaybackEngine {
     if (!engineRef.current) {
@@ -123,6 +147,18 @@ export function usePlaybackEngine(
       setIsPlaying(false);
       return;
     }
+    const silent = silentAuditionReason(
+      auditionRef.current,
+      audibleInPiece(source, auditionRef.current),
+      applyAudition(scopeResult.notes, auditionRef.current).length,
+    );
+    if (silent) {
+      setBlockedReason(silent);
+      setIsPlaying(false);
+      return;
+    }
+    // The schedule is every note of N; the audition filter is applied by the
+    // engine, which is what lets it change mid-run without a reschedule.
     const scheduledNotes = buildScheduledNotes(source.notes, tempoMap, {
       startTick: tick,
       endTick: source.loop?.endTick,
@@ -131,7 +167,7 @@ export function usePlaybackEngine(
       presentationKeyByVoiceId: source.presentationKeyByVoiceId,
     });
     try {
-      engine.play(scheduledNotes, instrument);
+      engine.play(scheduledNotes, instrument, isAudibleRef.current);
     } catch {
       // No usable audio output. Report it next to the transport and stay
       // stopped; nothing else in the editor depends on audio.
@@ -225,6 +261,25 @@ export function usePlaybackEngine(
   useEffect(() => {
     setBlockedReason(null);
   }, [source?.scope, source?.mix]);
+  // A new audition mode or selection while playing re-decides which notes of the
+  // running schedule are audible. The transport itself is left alone, so the
+  // playhead does not move and notes audible before and after are not retriggered.
+  useEffect(() => {
+    if (!isPlayingRef.current || !source) {
+      return;
+    }
+    engineRef.current?.setAudible(isAudibleRef.current);
+    // Keep running silently rather than stop mid-comparison, but say why it is quiet.
+    const tick = currentTickRef.current;
+    const ahead = filterNotesForPlaybackScope(source.notes, tick, source.mix, source.scope).notes;
+    setBlockedReason(
+      silentAuditionReason(
+        auditionRef.current,
+        audibleInPiece(source, auditionRef.current),
+        applyAudition(ahead, auditionRef.current).length,
+      ),
+    );
+  }, [auditionFilter.mode, auditionFilter.noteIds]);
   // Changing the mix or the loop while playing takes effect immediately, from
   // the current position -- muting a voice you are listening to and waiting for
   // the next Play would defeat the point of the control.

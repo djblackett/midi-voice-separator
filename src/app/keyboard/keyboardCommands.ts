@@ -72,6 +72,8 @@ export type ExtractionCommandId =
   | "muteDestination"
   | "soloDestination"
   | "toggleExtractionPlayback"
+  | "auditionSelectedOnly"
+  | "auditionExcludeSelected"
   | "selectAllVisible"
   | "stepNoteEarlier"
   | "stepNoteLater"
@@ -334,6 +336,12 @@ const extractionSpecs: readonly CommandSpec[] = [
   extractionSpec("muteDestination", "m", "Mute the destination track"),
   extractionSpec("soloDestination", "s", "Solo the destination track"),
   extractionSpec("toggleExtractionPlayback", " ", "Play or pause"),
+  extractionSpec("auditionSelectedOnly", "i", "Hear only the selected notes (again to return)"),
+  extractionSpec(
+    "auditionExcludeSelected",
+    "o",
+    "Hear all but the selected notes (again to return)",
+  ),
   extractionSpec("selectAllVisible", "a", "Select every selectable note shown", {
     ctrlOrMeta: true,
   }),

@@ -31,7 +31,27 @@ export const AUDIO_UNAVAILABLE_MESSAGE =
 interface ActiveNode {
   source: AudioScheduledSourceNode;
   gain: GainNode;
+  /** The note this node sounds, so a live audition change can find and cut it. */
+  noteId: string;
+  /** Absolute audio-clock time the node starts sounding. */
+  startTime: number;
 }
+
+/** The notes of the current transport run, kept so audibility can change mid-run. */
+interface Run {
+  /** The audio-clock time that `startSeconds` 0 maps to. */
+  readonly originTime: number;
+  readonly notes: readonly ScheduledNote[];
+  readonly usePiano: boolean;
+}
+
+/** Fade applied to a note cut while it sounds, so removing it does not click. */
+const CUT_FADE_SECONDS = 0.015;
+/**
+ * A note entering mid-way with less than this left is not worth a new attack:
+ * it would be a click-length blip rather than music.
+ */
+const MIN_ENTRY_SECONDS = 0.03;
 
 /**
  * Thin Web Audio wrapper: makes no decisions about what should play
@@ -45,6 +65,7 @@ export class PlaybackEngine {
   private activeNodes: ActiveNode[] = [];
   private pianoSampler = new PianoSampler();
   private pianoBus: DynamicsCompressorNode | null = null;
+  private run: Run | null = null;
 
   private getAudioContext(): AudioContext {
     if (!this.audioContext) {
@@ -92,8 +113,16 @@ export class PlaybackEngine {
     return this.pianoBus;
   }
 
-  /** Schedules every note in `scheduledNotes`, relative to "now". */
-  play(scheduledNotes: readonly ScheduledNote[], instrument: Instrument = "chiptune"): void {
+  /**
+   * Schedules every audible note in `scheduledNotes`, relative to "now". The
+   * whole list is remembered as the current run: `isAudible` can then be
+   * changed with `setAudible` without restarting anything.
+   */
+  play(
+    scheduledNotes: readonly ScheduledNote[],
+    instrument: Instrument = "chiptune",
+    isAudible: (noteId: string) => boolean = () => true,
+  ): void {
     const context = this.getAudioContext();
     // Chrome's autoplay policy can leave a freshly-created AudioContext
     // suspended even when constructed inside a user-gesture handler (the
@@ -108,20 +137,96 @@ export class PlaybackEngine {
     // If the samples somehow aren't loaded (prepare() failed — e.g. a
     // missing file), fall back to chiptune rather than playing silence.
     const usePiano = instrument === "piano" && this.pianoSampler.isLoaded();
+    this.run = { originTime: now, notes: scheduledNotes, usePiano };
 
     for (const note of scheduledNotes) {
-      const startTime = now + note.startSeconds;
-      const endTime = Math.max(startTime + ATTACK_SECONDS, now + note.endSeconds);
-      const scheduled = usePiano
-        ? this.schedulePianoNote(context, note, startTime, endTime)
-        : this.scheduleChiptuneNote(context, note, startTime, endTime);
+      if (isAudible(note.id)) {
+        this.startNote(context, note, now + note.startSeconds, now + note.endSeconds, usePiano);
+      }
+    }
+  }
 
-      this.activeNodes.push(scheduled);
-      scheduled.source.addEventListener("ended", () => {
-        scheduled.source.disconnect();
-        scheduled.gain.disconnect();
-        this.activeNodes = this.activeNodes.filter((node) => node.source !== scheduled.source);
-      });
+  /**
+   * Changes which notes of the running transport are audible, in place.
+   *
+   * - A sounding note that is no longer audible fades out; a scheduled note that
+   *   is no longer audible is cancelled before it starts.
+   * - A note that becomes audible is scheduled at its original time, or, if it is
+   *   already sounding in the score, enters now with only its remaining length.
+   *   A synthesized or sampled note cannot join part-way through its envelope, so
+   *   it gets a fresh attack at that moment.
+   * - A note that is audible both before and after is not touched: it gets no
+   *   second attack and no gap.
+   *
+   * Idempotent, so rapid successive changes always converge on the latest
+   * predicate. Does nothing when no run is in progress.
+   */
+  setAudible(isAudible: (noteId: string) => boolean): void {
+    const run = this.run;
+    const context = this.audioContext;
+    if (!run || !context) {
+      return;
+    }
+    const now = context.currentTime;
+
+    const kept: ActiveNode[] = [];
+    for (const node of this.activeNodes) {
+      if (isAudible(node.noteId)) {
+        kept.push(node);
+      } else {
+        this.cut(node, now);
+      }
+    }
+    this.activeNodes = kept;
+
+    const alreadyScheduled = new Set(kept.map((node) => node.noteId));
+    for (const note of run.notes) {
+      if (alreadyScheduled.has(note.id) || !isAudible(note.id)) {
+        continue;
+      }
+      const startTime = run.originTime + note.startSeconds;
+      const endTime = run.originTime + note.endSeconds;
+      if (endTime - Math.max(startTime, now) < MIN_ENTRY_SECONDS) {
+        continue; // already over, or about to be
+      }
+      this.startNote(context, note, Math.max(startTime, now), endTime, run.usePiano);
+    }
+  }
+
+  private startNote(
+    context: AudioContext,
+    note: ScheduledNote,
+    startTime: number,
+    rawEndTime: number,
+    usePiano: boolean,
+  ): void {
+    const endTime = Math.max(startTime + ATTACK_SECONDS, rawEndTime);
+    const scheduled = usePiano
+      ? this.schedulePianoNote(context, note, startTime, endTime)
+      : this.scheduleChiptuneNote(context, note, startTime, endTime);
+
+    this.activeNodes.push(scheduled);
+    scheduled.source.addEventListener("ended", () => {
+      scheduled.source.disconnect();
+      scheduled.gain.disconnect();
+      this.activeNodes = this.activeNodes.filter((node) => node.source !== scheduled.source);
+    });
+  }
+
+  /** Silences one node: before its start it is simply cancelled, while sounding it fades. */
+  private cut(node: ActiveNode, now: number): void {
+    try {
+      if (node.startTime > now) {
+        node.source.stop(now);
+        return;
+      }
+      const level = node.gain.gain.value;
+      node.gain.gain.cancelScheduledValues(now);
+      node.gain.gain.setValueAtTime(level, now);
+      node.gain.gain.linearRampToValueAtTime(0, now + CUT_FADE_SECONDS);
+      node.source.stop(now + CUT_FADE_SECONDS + 0.005);
+    } catch {
+      // Already stopped; nothing to do.
     }
   }
 
@@ -149,7 +254,7 @@ export class PlaybackEngine {
     oscillator.start(startTime);
     oscillator.stop(endTime);
 
-    return { source: oscillator, gain };
+    return { source: oscillator, gain, noteId: note.id, startTime };
   }
 
   private schedulePianoNote(
@@ -184,7 +289,7 @@ export class PlaybackEngine {
     source.start(startTime);
     source.stop(endTime + PIANO_RELEASE_SECONDS);
 
-    return { source, gain };
+    return { source, gain, noteId: note.id, startTime };
   }
 
   /** Immediately silences and disconnects every scheduled note, including ones scheduled in the future. */
@@ -200,6 +305,7 @@ export class PlaybackEngine {
       }
     }
     this.activeNodes = [];
+    this.run = null;
   }
 
   dispose(): void {
