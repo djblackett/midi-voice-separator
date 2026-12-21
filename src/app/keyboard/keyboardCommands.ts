@@ -90,6 +90,7 @@ export type ExtractionCommandId =
   | "nextTimelinePage"
   | "revealPlayhead"
   | "reselectPrevious"
+  | "invertSelection"
   | "toggleEditTool"
   | "transposeSelectionUp"
   | "transposeSelectionDown"
@@ -409,6 +410,10 @@ const extractionSpecs: readonly CommandSpec[] = [
   extractionSpec("reselectPrevious", "d", "Reselect the previous selection", {
     ctrlOrMeta: true,
     shift: true,
+  }),
+  extractionSpec("invertSelection", "i", "Invert the selection among the shown notes", {
+    ctrlOrMeta: true,
+    shift: false,
   }),
   extractionSpec("leaveSelectionOrRapid", "Escape", "Clear selection, or leave rapid extraction"),
   ...noteEditingSpecs(),

@@ -37,6 +37,7 @@ interface ExtractionRollProps {
   readonly onPanTime: (pixels: number) => void;
   readonly onHover: (note: MidiNote | null) => void;
   readonly onGestureActive: (active: boolean) => void;
+  readonly silentNoteIds: ReadonlySet<string> | null;
   /** W2: dragging edits note content instead of selecting. */
   readonly editTool: boolean;
   readonly snap: SnapSettings;
@@ -113,6 +114,7 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
         selectedNoteIds,
         previewNotes,
         dimmedNoteIds,
+        silentNoteIds: props.silentNoteIds,
         editPreview,
       }),
     [
@@ -126,6 +128,7 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
       selectedNoteIds,
       previewNotes,
       dimmedNoteIds,
+      props.silentNoteIds,
       editPreview,
     ],
   );

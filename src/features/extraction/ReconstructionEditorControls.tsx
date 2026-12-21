@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { DestinationTrack } from "../../domain/midi/partExtraction";
 import { VISIBILITY_MODES, type VisibilityMode } from "./extractionSettings";
 import { SNAP_DENOMINATORS, type SnapMode, type SnapSettings } from "./noteEditing";
+import { REFINE_KINDS, type RefineKind } from "./refineSelection";
 
 const SNAP_LABELS: Record<SnapMode, string> = {
   off: "Off",
@@ -47,6 +48,11 @@ interface EditorControlsProps {
   readonly onSnap: (snap: SnapSettings) => void;
   /** The selected notes' properties, when something is selected. */
   readonly inspector: ReactNode;
+  readonly onRefine: (kind: RefineKind) => void;
+  /** The open refinement's parameters, shown under the selection actions. */
+  readonly refineStrip: ReactNode;
+  /** "3 Unassigned, 2 Bass" when the selection spans more than one owner. */
+  readonly selectionOwners: string;
 }
 
 /** Contextual controls belong beside the piano roll and operate on its current selection. */
@@ -151,6 +157,11 @@ export function ReconstructionEditorControls(props: EditorControlsProps) {
           <strong>{`${selectionCount.toLocaleString()} note${selectionCount === 1 ? "" : "s"}`}</strong>{" "}
           selected
         </p>
+        {props.selectionOwners ? (
+          <span className="extraction-selection-owners" data-testid="selection-owners">
+            {props.selectionOwners}
+          </span>
+        ) : null}
         <button
           type="button"
           aria-pressed={splitOpen}
@@ -160,6 +171,23 @@ export function ReconstructionEditorControls(props: EditorControlsProps) {
         >
           Split by length
         </button>
+        <select
+          className="extraction-refine"
+          aria-label="Refine selection"
+          title="Narrow the selection by a musical property, or invert it (Ctrl+I)"
+          value=""
+          disabled={rapid || selectionCount === 0}
+          onChange={(event) => props.onRefine(event.target.value as RefineKind)}
+        >
+          <option value="" disabled>
+            Refine…
+          </option>
+          {REFINE_KINDS.map((kind) => (
+            <option key={kind.id} value={kind.id}>
+              {kind.label}
+            </option>
+          ))}
+        </select>
         <button
           type="button"
           disabled={rapid || searching || selectionCount < 3 || selectionCount > 64}
@@ -197,6 +225,7 @@ export function ReconstructionEditorControls(props: EditorControlsProps) {
           Unassign <kbd>U</kbd>
         </button>
         {splitStrip}
+        {props.refineStrip}
         {props.inspector}
       </div>
     </div>

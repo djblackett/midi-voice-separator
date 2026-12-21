@@ -53,6 +53,7 @@ import {
   AUDITION_MODES,
   NORMAL_AUDITION,
   audibleAheadCount,
+  isNoteAudible,
   silentAuditionReason,
   type AuditionMode,
   type AuditionState,
@@ -63,6 +64,15 @@ import { ArrangementPane, fitArrangementHeight } from "./ArrangementPane";
 import { ROLL_GUTTER } from "./drawExtraction";
 import { ExtractionRoll, type RollEdit } from "./ExtractionRoll";
 import { NoteInspector } from "./NoteInspector";
+import { RefineStrip, type RefineRequest } from "./RefineStrip";
+import {
+  invertSelection,
+  keepInRange,
+  keepOuterNotes,
+  keepSamePitchOverlaps,
+  REFINE_KINDS,
+  type RefineKind,
+} from "./refineSelection";
 import {
   DEFAULT_SNAP,
   findOverlaps,
@@ -389,6 +399,9 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   // Length split: a transient selection aid. A moved divider belongs to the
   // selection it was set on; any new selection gets a fresh suggestion.
   const [splitRequested, setSplitRequested] = useState(false);
+  const [refineKind, setRefineKind] = useState<"top" | "bottom" | "pitch" | "velocity" | null>(
+    null,
+  );
   const [thresholdOverride, setThresholdOverride] = useState<{
     readonly ids: ReadonlySet<string>;
     readonly ticks: number;
@@ -533,6 +546,16 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     [playbackSource.notes, audition],
   );
   const auditionCounts = { normal: mixNoteIds.size, audible: audibleNotes.length };
+  // R03: what will not sound is drawn dimmed. Nothing is dimmed while a pattern
+  // excerpt plays its own notes, or when everything is audible.
+  const silentNoteIds = useMemo(() => {
+    if (excerpt || audibleNotes.length === playbackSource.notes.length) return null;
+    const silent = new Set<string>();
+    for (const note of project.notes) {
+      if (!isNoteAudible(audition, note.id)) silent.add(note.id);
+    }
+    return silent;
+  }, [excerpt, audibleNotes.length, playbackSource.notes.length, project.notes, audition]);
   const playback = usePlaybackEngine(playbackSource, props.instrument, audition);
   const { currentTick, isPlaying } = playback;
   useEffect(() => {
@@ -646,6 +669,21 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   const clampHeight = (height: number) =>
     Math.max(MIN_ARRANGEMENT, Math.min(body.height - MIN_ROLL - 8, height));
   const arrangementHeight = clampHeight(draftHeight ?? settings.arrangementHeight);
+  // Collapsing keeps the lane headers in reach; the height before is remembered.
+  const arrangementCollapsed = arrangementHeight <= MIN_ARRANGEMENT + 1;
+  const expandedHeight = useRef<number | null>(null);
+  function toggleArrangement() {
+    if (arrangementCollapsed) {
+      onSettingsChange({
+        arrangementHeight: clampHeight(
+          expandedHeight.current ?? fitArrangementHeight(tracks.length),
+        ),
+      });
+    } else {
+      expandedHeight.current = arrangementHeight;
+      onSettingsChange({ arrangementHeight: MIN_ARRANGEMENT });
+    }
+  }
 
   // --- Navigation ---
   const updateTime = useCallback(
@@ -1132,6 +1170,63 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     );
   }
 
+  /** Narrows (or inverts) the selection by a musical property; changes no note. */
+  function startRefine(kind: RefineKind) {
+    if (rapid) {
+      setStatus("Leave rapid extraction to select notes");
+      return;
+    }
+    if (kind === "overlaps" || kind === "invert") {
+      applyRefine({ kind });
+      return;
+    }
+    if (selectedNotes.length === 0) {
+      setStatus("Select some notes first");
+      return;
+    }
+    setSplitRequested(false);
+    setRefineKind(kind);
+  }
+
+  function applyRefine(request: RefineRequest) {
+    const before = selectedNotes.length;
+    const label = REFINE_KINDS.find(({ id }) => id === request.kind)?.label ?? request.kind;
+    let kept: readonly MidiNote[];
+    switch (request.kind) {
+      case "invert":
+        kept = invertSelection(contents.selectable, selectedNoteIds);
+        break;
+      case "overlaps":
+        kept = keepSamePitchOverlaps(selectedNotes);
+        break;
+      case "top":
+      case "bottom":
+        kept = keepOuterNotes(
+          selectedNotes,
+          request.kind,
+          Math.max(1, Math.round((ppq * 4) / (request.toleranceDenominator ?? 32))),
+        );
+        break;
+      case "pitch":
+      case "velocity":
+        kept = keepInRange(selectedNotes, request.kind, request.low ?? 0, request.high ?? 127);
+        break;
+    }
+    setRefineKind(null);
+    if (kept.length === 0) {
+      // Never clear the selection silently: nothing matched, so nothing changes.
+      setStatus(`No note matches "${label}"; the selection is unchanged`);
+      return;
+    }
+    setSelection(new Set(idsOf(kept)));
+    setAnchorId(null);
+    setStatus(
+      request.kind === "invert"
+        ? `Inverted: ${plural(kept.length, "note")} selected`
+        : `Kept ${kept.length.toLocaleString()} of ${plural(before, "note")}: ${label.toLowerCase()}`,
+    );
+  }
+
   /** Narrows the selection to its long or short notes; changes nothing else. */
   function keepByLength(side: "long" | "short", thresholdTicks?: number): void {
     if (rapid) {
@@ -1559,6 +1654,8 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
         return keepByLength("long", splitThreshold ?? undefined);
       case "reselectPrevious":
         return reselectPrevious();
+      case "invertSelection":
+        return startRefine("invert");
       case "toggleEditTool":
         return toggleEditTool(true);
       case "transposeSelectionUp":
@@ -1657,6 +1754,21 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     applyRollEdit,
     seek: playback.seek,
   };
+  const selectionOwners = useMemo(() => {
+    if (selectedNotes.length === 0) return "";
+    const counts = new Map<string | null, number>();
+    for (const note of selectedNotes) {
+      const owner = ownerOf(extraction.ownership, note.id);
+      counts.set(owner, (counts.get(owner) ?? 0) + 1);
+    }
+    if (counts.size < 2) return "";
+    return [...counts]
+      .map(
+        ([owner, count]) =>
+          `${count.toLocaleString()} ${owner === null ? "Unassigned" : (findTrack(extraction, owner)?.name ?? "deleted track")}`,
+      )
+      .join(", ");
+  }, [selectedNotes, extraction]);
   // The inspector's facts depend on the selection, the split on the playhead.
   const selectionSummary = useMemo(() => summarizeNotes(selectedNotes), [selectedNotes]);
   const editFacts = useMemo(() => {
@@ -1960,6 +2072,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
             aria-valuemin={MIN_ARRANGEMENT}
             aria-valuemax={Math.max(MIN_ARRANGEMENT, body.height - MIN_ROLL - 8)}
             tabIndex={0}
+            onDoubleClick={toggleArrangement}
             onPointerDown={(event) => {
               event.currentTarget.setPointerCapture(event.pointerId);
               setDraftHeight(arrangementHeight);
@@ -1999,9 +2112,35 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
               onUnassign={() => runCommand("returnToUnassigned")}
               canSplitByLength={suggestedThreshold !== null && !rapid}
               splitOpen={splitOpen}
-              toggleSplit={() => setSplitRequested((open) => !open)}
+              toggleSplit={() => {
+                setRefineKind(null);
+                setSplitRequested((open) => !open);
+              }}
               editTool={editTool && !rapid}
               toggleEditTool={() => toggleEditTool()}
+              onRefine={startRefine}
+              selectionOwners={selectionOwners}
+              refineStrip={
+                refineKind && selectedNotes.length > 0 ? (
+                  <RefineStrip
+                    key={`${refineKind}:${selectedNotes.length}`}
+                    kind={refineKind}
+                    range={
+                      refineKind === "velocity"
+                        ? {
+                            low: selectionSummary?.minVelocity ?? 1,
+                            high: selectionSummary?.maxVelocity ?? 127,
+                          }
+                        : {
+                            low: selectionSummary?.lowestPitch ?? 0,
+                            high: selectionSummary?.highestPitch ?? 127,
+                          }
+                    }
+                    onApply={applyRefine}
+                    onClose={() => setRefineKind(null)}
+                  />
+                ) : null
+              }
               snap={snap}
               onSnap={(next) => {
                 setSnap(next);
@@ -2052,17 +2191,32 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                     Teal {preview === "seed" ? "seed" : "match"} preview · review in Pattern search.
                   </p>
                 ) : null}
-                <button
-                  type="button"
-                  title="Fit the arrangement to its current tracks"
-                  onClick={() =>
-                    onSettingsChange({
-                      arrangementHeight: clampHeight(fitArrangementHeight(tracks.length)),
-                    })
-                  }
-                >
-                  Fit tracks
-                </button>
+                <div className="pitch-pan-controls track-height-controls">
+                  <button
+                    type="button"
+                    title="Fit the arrangement to its current tracks"
+                    onClick={() =>
+                      onSettingsChange({
+                        arrangementHeight: clampHeight(fitArrangementHeight(tracks.length)),
+                      })
+                    }
+                  >
+                    Fit tracks
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={arrangementCollapsed}
+                    aria-label={arrangementCollapsed ? "Restore tracks" : "Shrink tracks"}
+                    title={
+                      arrangementCollapsed
+                        ? "Show the track lanes at their earlier height (or double-click the divider)"
+                        : "Shrink the track lanes to give the roll the room (or double-click the divider)"
+                    }
+                    onClick={toggleArrangement}
+                  >
+                    {arrangementCollapsed ? "▾" : "▴"}
+                  </button>
+                </div>
                 <button
                   type="button"
                   onClick={() => centreTime(currentTick)}
@@ -2147,6 +2301,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                 selectedNoteIds={selectedNoteIds}
                 previewNotes={previewNotes}
                 dimmedNoteIds={dimmedNoteIds}
+                silentNoteIds={silentNoteIds}
                 rapid={rapid}
                 onGesture={stable.onGesture}
                 onWheel={stable.onRollWheel}

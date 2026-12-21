@@ -126,6 +126,7 @@ Shortcuts never fire while a text field has focus.
 | PageDown | Next timeline page |
 | Home | Center the timeline on the playhead |
 | Ctrl+Shift+D | Reselect the previous selection |
+| Ctrl+I | Invert the selection among the shown notes |
 | Esc | Clear selection, or leave rapid extraction |
 
 ### Note editing

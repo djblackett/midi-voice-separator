@@ -1029,3 +1029,39 @@
   width: 6ch;
   padding: 2px 4px;
 }
+.refine-strip {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border: 1px solid #334155;
+  border-radius: 4px;
+  background: #0f172a;
+  font-size: 12px;
+}
+.refine-strip label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #b6c3d7;
+}
+.refine-strip input {
+  width: 6ch;
+  padding: 2px 4px;
+}
+.refine-strip-hint,
+.extraction-selection-owners {
+  color: #94a3b8;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.extraction-refine {
+  width: 10ch;
+  padding: 3px 2px;
+}
+.track-height-controls button:last-child {
+  flex: 0 0 auto;
+  min-width: 26px;
+}

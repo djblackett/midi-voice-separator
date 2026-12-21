@@ -44,6 +44,11 @@ export interface RollDrawing {
   readonly previewNotes: readonly MidiNote[];
   /** Selected notes a pending length split would drop, drawn faded. */
   readonly dimmedNoteIds: ReadonlySet<string>;
+  /**
+   * Notes that will not sound with the current listening settings (muted,
+   * outside the source, excluded from an audition): drawn dimmed, never hidden.
+   */
+  readonly silentNoteIds?: ReadonlySet<string> | null;
   /** W2: an edit in progress. Its notes are drawn where they will land. */
   readonly editPreview?: EditPreview | null;
 }
@@ -56,6 +61,8 @@ export interface EditPreview {
 }
 
 const SELECTION_HALO = "#f97316";
+/** Silent notes stay visible and clickable, just quieter on screen. */
+const SILENT_ALPHA = 0.38;
 const SELECTION_OUTLINE = "#f8fafc";
 
 /** Same rectangles as the shared piano geometry, which hit testing uses. */
@@ -132,6 +139,10 @@ export function drawRoll(context: CanvasRenderingContext2D, drawing: RollDrawing
         context.globalAlpha = 1;
       } else if (drawing.selectedNoteIds.has(note.id)) {
         selected.push({ note, color: layer.color });
+      } else if (drawing.silentNoteIds?.has(note.id)) {
+        context.globalAlpha = SILENT_ALPHA;
+        drawNote(note, true, false);
+        context.globalAlpha = 1;
       } else {
         drawNote(note, true, canLabel && note.durationTicks * pixelsPerTick > 30);
       }
@@ -144,7 +155,8 @@ export function drawRoll(context: CanvasRenderingContext2D, drawing: RollDrawing
     const left = ROLL_GUTTER + tickToPixel(note.startTick, window, rollWidth);
     const noteWidth = Math.max(2, note.durationTicks * pixelsPerTick);
     const top = (highestPitch - note.pitch) * rowHeight + 1;
-    context.globalAlpha = drawing.dimmedNoteIds.has(note.id) ? 0.3 : 1;
+    context.globalAlpha =
+      drawing.dimmedNoteIds.has(note.id) || drawing.silentNoteIds?.has(note.id) ? 0.3 : 1;
     context.fillStyle = SELECTION_HALO;
     context.fillRect(left - 2, top - 2, noteWidth + 4, noteHeight + 4);
     context.fillStyle = color;
