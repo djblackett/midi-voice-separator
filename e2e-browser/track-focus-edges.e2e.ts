@@ -269,26 +269,34 @@ test("taking notes out of a selection leaves the arrow keys where they were", as
   await showing(page, "Active track").click();
   await page.keyboard.press("e"); // shows the inspector, which names the note
   const facts = page.getByRole("group", { name: "Selected note properties" });
-  const start = async () => {
-    const view = await geometry(page);
-    const visible = melody.filter((note) => note.endTick < view.end);
-    const later = visible[Math.floor(visible.length / 2)];
-    await box(page, [90, 79], { key: "Control" });
+  for (let step = 0; step < 4; step += 1) await page.keyboard.press("=");
+  // Measured with notes selected: the inspector takes room above the roll.
+  await page.keyboard.press("Control+a");
+  await expect(facts).toBeVisible();
+  const view = await geometry(page);
+  const visible = melody.filter(
+    (note) => note.startTick > view.start && note.endTick < view.end - 480,
+  );
+  const later = visible[visible.length - 2];
+  const at = [view.x((later.startTick + later.endTick) / 2), view.y(later.pitch)] as const;
+  const selectAllThenAnchorLate = async () => {
+    await page.keyboard.press("Control+a");
     await page.keyboard.down("Control");
-    const at = [view.x((later.startTick + later.endTick) / 2), view.y(later.pitch)] as const;
-    await page.mouse.click(...at); // off
-    await page.waitForTimeout(400); // not a double-click
-    await page.mouse.click(...at); // and on again: the anchor
+    await page.mouse.click(...at);
+    await expect(selection(page)).toHaveText(`${count(melody.length - 1)} selected`);
+    await page.waitForTimeout(600); // two clicks, not a double-click
+    await page.mouse.click(...at);
     await page.keyboard.up("Control");
+    await expect(selection(page)).toHaveText(`${count(melody.length)} selected`);
   };
-  await start();
+  await selectAllThenAnchorLate();
   await page.keyboard.press("ArrowRight");
   await expect(selection(page)).toHaveText("1 note selected");
   const next = await facts.textContent();
   await page.keyboard.press("Escape");
-  await start();
-  // Two octaves above the melody: nothing there to remove.
-  await box(page, [100, 95], { key: "Shift" });
+  await selectAllThenAnchorLate();
+  // Below the melody, where this view shows nothing to remove.
+  await box(page, [60, 55], { key: "Shift" });
   await page.keyboard.press("ArrowRight");
   await expect(selection(page)).toHaveText("1 note selected");
   expect(await facts.textContent()).toBe(next);
