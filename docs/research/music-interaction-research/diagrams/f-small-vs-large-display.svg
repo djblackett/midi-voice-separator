@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 660" width="1660" height="660" role="img" aria-labelledby="f-title f-desc" xmlns:c2pa="http://c2pa.org/manifest">
+  <title id="f-title">Wireframe F: small-display and large-display layouts</title>
+  <desc id="f-desc">Three frames drawn to scale: today's layout at 1366 by 768 (estimated, app not run), a proposed 1366 by 768 layout that gives the roll about twice the height, and a proposed 2560 by 1440 layout with owners rail, inspector and a spectrogram pane. Heights are labelled in real pixels.</desc>
+  <defs>
+    <style>
+      .t{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:12px;fill:#1f2937}
+      .s{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:11px;fill:#4b5563}
+      .xs{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:9px;fill:#374151}
+      .h{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:13px;font-weight:600;fill:#111827}
+      .ttl{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:16px;font-weight:600;fill:#111827}
+      .blk{fill:#e5e7eb;stroke:#6b7280;stroke-width:0.8}
+      .chrome{fill:#d1d5db;stroke:#6b7280;stroke-width:0.8}
+      .roll{fill:#ffffff;stroke:#111827;stroke-width:1.5}
+      .side{fill:#f3f4f6;stroke:#6b7280;stroke-width:0.8}
+      .spec{fill:#f3f4f6;stroke:#6b7280;stroke-width:0.8;stroke-dasharray:4 2}
+      .frame{fill:none;stroke:#111827;stroke-width:1.5}
+      .cc{fill:#111827}
+      .cn{font-family:"Segoe UI",system-ui,sans-serif;font-size:12px;font-weight:700;fill:#ffffff;text-anchor:middle}
+    </style>
+    <pattern id="rows" width="10" height="4.3" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="10" y2="0" stroke="#eef0f3" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="1660" height="660" fill="#ffffff"/>
+  <text x="20" y="28" class="ttl">Same task, three screens: where the roll's height goes</text>
+  <text x="20" y="46" class="s">Frames drawn to scale (1366×768 at 0.33; 2560×1440 at 0.25). Labels give real pixels. Today's figures are estimates from the code's fixed sizes; the app was not run.</text>
+
+  <!-- ===== Frame 1: today 1366x768 ===== -->
+  <text x="20" y="74" class="h">Today, 1366×768 (estimate)</text>
+  <rect x="20" y="84" width="451" height="253" class="frame"/>
+  <rect x="20" y="84" width="451" height="10" class="chrome"/><text x="24" y="92" class="xs">window 30</text>
+  <rect x="20" y="94" width="451" height="13" class="blk"/><text x="24" y="104" class="xs">app header ≈40</text>
+  <rect x="20" y="107" width="451" height="12" class="blk"/><text x="24" y="116" class="xs">transport + listening toolbar ≈36</text>
+  <rect x="20" y="119" width="451" height="84" class="blk"/>
+  <text x="24" y="130" class="xs">arrangement: overview 26 + ruler 34 + 5 lanes × 39 ≈ 255</text>
+  <rect x="86" y="134" width="380" height="11" fill="#ffffff" stroke="#9ca3af" stroke-width="0.5"/>
+  <rect x="86" y="147" width="380" height="11" fill="#ffffff" stroke="#9ca3af" stroke-width="0.5"/>
+  <rect x="86" y="160" width="380" height="11" fill="#ffffff" stroke="#9ca3af" stroke-width="0.5"/>
+  <rect x="86" y="173" width="380" height="11" fill="#ffffff" stroke="#9ca3af" stroke-width="0.5"/>
+  <rect x="86" y="186" width="380" height="11" fill="#ffffff" stroke="#9ca3af" stroke-width="0.5"/>
+  <rect x="20" y="203" width="451" height="2" class="chrome"/>
+  <rect x="20" y="205" width="451" height="23" class="blk"/><text x="24" y="219" class="xs">edit bar + selection bar ≈70</text>
+  <rect x="20" y="228" width="50" height="101" class="side"/><text x="23" y="276" class="xs">tool rail</text>
+  <rect x="70" y="228" width="401" height="101" class="roll"/>
+  <rect x="70" y="228" width="401" height="101" fill="url(#rows)"/>
+  <text x="200" y="282" class="t">roll ≈ 300 px</text>
+  <rect x="20" y="329" width="451" height="8" class="blk"/><text x="24" y="336" class="xs">status ≈24</text>
+  <text x="20" y="362" class="t">Roll ≈ 300 px high: about 6 px per semitone over</text>
+  <text x="20" y="378" class="t">four octaves. Pitch names are drawn only when a</text>
+  <text x="20" y="394" class="t">note is at least 11 px high (drawExtraction.ts:108),</text>
+  <text x="20" y="410" class="t">so none show. Each extra track takes 39 px.</text>
+  <text x="20" y="430" class="s">The repo's own docs name this: dense music needs pitch</text>
+  <text x="20" y="446" class="s">zoom or more roll height at low resolutions.</text>
+
+  <!-- ===== Frame 2: proposed 1366x768 ===== -->
+  <text x="510" y="74" class="h">Proposed, 1366×768</text>
+  <rect x="510" y="84" width="451" height="253" class="frame"/>
+  <rect x="510" y="84" width="451" height="10" class="chrome"/><text x="514" y="92" class="xs">window 30</text>
+  <rect x="510" y="94" width="451" height="9" class="blk"/><text x="514" y="101" class="xs">header + labelled undo 28</text>
+  <rect x="510" y="103" width="451" height="6" class="blk"/><text x="600" y="108" class="xs">overview 18 · ruler 20</text>
+  <rect x="523" y="109" width="438" height="7" class="blk"/>
+  <rect x="510" y="109" width="13" height="217" class="side"/><text x="511" y="200" class="xs">1</text><text x="511" y="210" class="xs">2</text><text x="511" y="220" class="xs">U</text>
+  <rect x="523" y="116" width="438" height="210" class="roll"/>
+  <rect x="523" y="116" width="438" height="210" fill="url(#rows)"/>
+  <text x="640" y="206" class="t">roll ≈ 640 px</text>
+  <rect x="880" y="150" width="81" height="96" fill="#ffffff" stroke="#111827" stroke-dasharray="3 2"/>
+  <text x="884" y="164" class="xs">inspector</text><text x="884" y="176" class="xs">drawer, opens</text><text x="884" y="188" class="xs">on demand;</text><text x="884" y="200" class="xs">overlays the</text><text x="884" y="212" class="xs">roll's right edge</text>
+  <rect x="510" y="326" width="451" height="11" class="blk"/><text x="514" y="334" class="xs">listening bar + one-line selection summary + status 32</text>
+  <text x="510" y="362" class="t">Roll ≈ 640 px: about 13 px per semitone over four</text>
+  <text x="510" y="378" class="t">octaves, enough for pitch names. Owners rail collapses</text>
+  <text x="510" y="394" class="t">to digit and swatch (40 px). Track lanes leave the</text>
+  <text x="510" y="410" class="t">stack: the overview strip carries per-owner density.</text>
+  <text x="510" y="430" class="s">The selection summary (count, owners) moves into the</text>
+  <text x="510" y="446" class="s">bottom bar; the full inspector is a drawer.</text>
+
+  <!-- ===== Frame 3: proposed 2560x1440 ===== -->
+  <text x="1000" y="74" class="h">Proposed, 2560×1440</text>
+  <rect x="1000" y="84" width="640" height="360" class="frame"/>
+  <rect x="1000" y="84" width="640" height="8" class="chrome"/><text x="1004" y="91" class="xs">window 30</text>
+  <rect x="1000" y="92" width="640" height="8" class="blk"/><text x="1004" y="99" class="xs">header 32</text>
+  <rect x="1000" y="100" width="640" height="6" class="blk"/><text x="1100" y="105" class="xs">overview 24 · ruler 24</text>
+  <rect x="1000" y="106" width="55" height="314" class="side"/><text x="1004" y="120" class="xs">owners</text><text x="1004" y="130" class="xs">rail 220</text>
+  <rect x="1055" y="106" width="500" height="6" class="blk"/>
+  <rect x="1055" y="112" width="500" height="216" class="roll"/>
+  <rect x="1055" y="112" width="500" height="216" fill="url(#rows)"/>
+  <text x="1200" y="206" class="t">roll ≈ 900 px</text>
+  <text x="1160" y="222" class="s">shared or voice-lane view</text>
+  <rect x="1055" y="328" width="500" height="92" class="spec"/>
+  <text x="1150" y="372" class="t">spectrogram ≈ 360 (toggle)</text>
+  <rect x="1555" y="106" width="85" height="314" class="side"/><text x="1560" y="120" class="xs">inspector 340</text>
+  <text x="1560" y="134" class="xs">selection</text><text x="1560" y="146" class="xs">histograms</text><text x="1560" y="158" class="xs">recipe</text><text x="1560" y="170" class="xs">review list</text><text x="1560" y="182" class="xs">notes</text>
+  <rect x="1000" y="420" width="640" height="10" class="blk"/><text x="1004" y="428" class="xs">listening bar 40</text>
+  <rect x="1000" y="430" width="640" height="6" class="blk"/><text x="1004" y="435" class="xs">status 24</text>
+  <text x="1000" y="468" class="t">With the spectrogram open the roll still gets ≈ 900 px; closed, ≈ 1,260.</text>
+  <text x="1000" y="484" class="t">Owners rail and inspector stay open. Text stays at the same CSS size;</text>
+  <text x="1000" y="500" class="t">density increases through more bars on screen, not smaller type.</text>
+  <text x="1000" y="520" class="s">At devicePixelRatio 2 the roll canvas is about 3,900 × 1,800 device pixels:</text>
+  <text x="1000" y="536" class="s">redraw only the layers that changed (grid, notes, selection, playhead).</text>
+
+  <!-- Callouts -->
+  <circle cx="460" cy="160" r="10" class="cc"/><text x="460" y="164" class="cn">1</text>
+  <circle cx="460" cy="282" r="10" class="cc"/><text x="460" y="286" class="cn">2</text>
+  <circle cx="532" cy="160" r="10" class="cc"/><text x="532" y="164" class="cn">3</text>
+  <circle cx="920" cy="132" r="10" class="cc"/><text x="920" y="136" class="cn">4</text>
+  <circle cx="948" cy="318" r="10" class="cc"/><text x="948" y="322" class="cn">5</text>
+  <circle cx="1540" cy="350" r="10" class="cc"/><text x="1540" y="354" class="cn">6</text>
+  <circle cx="1620" cy="300" r="10" class="cc"/><text x="1620" y="304" class="cn">7</text>
+
+  <text x="20" y="580" class="s">1 Track lanes cost 39 px each and push the roll down. 2 Roll height today, estimated. 3 Owners collapse to a narrow rail of digits and swatches. 4 Inspector as a drawer on small</text>
+  <text x="20" y="596" class="s">screens. 5 One bottom bar merges listening, selection summary and status. 6 Spectrogram pane appears only on request and never takes the roll below a minimum height.</text>
+  <text x="20" y="612" class="s">7 On large screens the inspector and owners rail stay docked; neither floats. Estimates: header, toolbar and bar heights are approximations from CSS and fixed constants</text>
+  <text x="20" y="628" class="s">(ArrangementPane.tsx:22-29, ExtractionWorkspace.tsx:91); real heights depend on fonts, OS scaling and the Tauri window frame.</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpiNjYxMGYxZi1lMmQyLTRhYTItYjgxNC01NDFmYWI0MzdlNjIAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaPoMypzjvXXWPJ0sEphHSxcAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo5NjAyYzUzMy0zYWI5LTQwNTAtOTRiZC0xYWQzYTA5Yzk5YTBscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo4CE80r8+Ul75EG0WnV989QAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggY6V5tIXoOIp9MpF8UPk1w4BHTzqwBRF4uUgGvzkeq0KkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaPOwqONbKwE0NRKoQGuDqk4AAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIByFpMaPNZvTyO4VwVylDH7gZgsSm1EVNfD50i8Ux231ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSiSZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmI2NjEwZjFmLWUyZDItNGFhMi1iODE0LTU0MWZhYjQzN2U2Mi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmVmMTliY2Q2LTlkYzQtNDk4Mi1iYjNjLWM2MDVlMDM1YThlYXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCBjpXm0heg4in0ykXxQ+TXDgEdPOrAFEXi5SAa/OR6rQqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggl7BJybr2MjBAnnpPIE8/lK7bwjQrkEwpRkcgDjuZkN2iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggXTidcuVvyGtpfcZTikAMApoJIJ+FPOeqPsxz3ii2kON0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQBNmrFiDYAVJK6QWcuCssY6RNmWXiGdE7GyxlOhAhgJHBs/XMNrIcNJb4icm+Q8FLfIKHo4az6i6m5ZTuPEn3dQ=</c2pa:manifest></metadata></svg>

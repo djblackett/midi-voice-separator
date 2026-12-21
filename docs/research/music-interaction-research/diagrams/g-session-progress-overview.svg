@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="1200" height="600" role="img" aria-labelledby="g-title g-desc" xmlns:c2pa="http://c2pa.org/manifest">
+  <title id="g-title">Wireframe G: session progress overview</title>
+  <desc id="g-desc">An expanded overview strip for resuming work: counts that include hidden notes, unassigned density per bar, regions marked reviewed, listened-through coverage, ambiguous regions, open notes, asserted key regions, a region with two named variants, a where-I-stopped marker, and lists of checkpoints and open notes.</desc>
+  <defs>
+    <style>
+      .t{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:12px;fill:#1f2937}
+      .s{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:11px;fill:#4b5563}
+      .xs{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:9px;fill:#4b5563}
+      .h{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:13px;font-weight:600;fill:#111827}
+      .big{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:18px;font-weight:600;fill:#111827}
+      .ttl{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:16px;font-weight:600;fill:#111827}
+      .k{font-family:Consolas,"SF Mono",monospace;font-size:11px;fill:#111827}
+      .pane{fill:#f9fafb;stroke:#9ca3af;stroke-width:1}
+      .card{fill:#ffffff;stroke:#9ca3af;stroke-width:1}
+      .lane{fill:#ffffff;stroke:#e5e7eb;stroke-width:1}
+      .cc{fill:#111827}
+      .cn{font-family:"Segoe UI",system-ui,sans-serif;font-size:12px;font-weight:700;fill:#ffffff;text-anchor:middle}
+    </style>
+    <pattern id="stipple" width="5" height="5" patternUnits="userSpaceOnUse">
+      <circle cx="2.5" cy="2.5" r="0.9" fill="#4b5563"/>
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="1200" height="600" fill="#ffffff"/>
+  <text x="20" y="28" class="ttl">Coming back to a piece: what is done, what is left, where I stopped</text>
+
+  <!-- Counters -->
+  <rect x="20" y="42" width="290" height="70" class="card"/>
+  <text x="30" y="62" class="s">Unassigned</text>
+  <text x="30" y="86" class="big">312 of 4,120</text>
+  <text x="30" y="104" class="s">48 of them hidden by the current view</text>
+  <rect x="320" y="42" width="200" height="70" class="card"/>
+  <text x="330" y="62" class="s">Reviewed (marked by you)</text>
+  <text x="330" y="86" class="big">48 of 96 bars</text>
+  <text x="330" y="104" class="s">listened through: 66 bars</text>
+  <rect x="530" y="42" width="160" height="70" class="card"/>
+  <text x="540" y="62" class="s">Open notes</text>
+  <text x="540" y="86" class="big">3</text>
+  <text x="540" y="104" class="s">1 closed</text>
+  <rect x="700" y="42" width="480" height="70" class="card"/>
+  <text x="710" y="62" class="s">Where I stopped (restored on open)</text>
+  <text x="710" y="84" class="t">Bar 52 · view restored · selection "Where I stopped" (37 notes)</text>
+  <text x="710" y="104" class="t">One key each: next unreviewed (bar 57) · next open note (bar 63)</text>
+
+  <!-- Strip panel -->
+  <rect x="20" y="124" width="1160" height="240" class="pane"/>
+  <text x="160" y="140" class="xs">1</text><text x="493" y="140" class="xs">33</text><text x="660" y="140" class="xs">49</text>
+  <text x="826" y="140" class="xs">65</text><text x="993" y="140" class="xs">81</text><text x="1150" y="140" class="xs">96</text>
+
+  <!-- Row 1: unassigned density per bar -->
+  <text x="28" y="161" class="s">Unassigned per bar</text>
+  <rect x="160" y="146" width="1000" height="22" class="lane"/>
+  <rect x="170.4" y="146" width="9.4" height="22" fill="#e5e7eb"/>
+  <rect x="274.6" y="146" width="9.4" height="22" fill="#e5e7eb"/>
+  <rect x="493.3" y="146" width="9.4" height="22" fill="#4b5563"/>
+  <rect x="503.8" y="146" width="9.4" height="22" fill="#111827"/>
+  <rect x="514.2" y="146" width="9.4" height="22" fill="#4b5563"/>
+  <rect x="524.6" y="146" width="9.4" height="22" fill="#9ca3af"/>
+  <rect x="576.7" y="146" width="9.4" height="22" fill="#e5e7eb"/>
+  <rect x="691.3" y="146" width="9.4" height="22" fill="#e5e7eb"/>
+  <rect x="701.7" y="146" width="9.4" height="22" fill="#e5e7eb"/>
+  <rect x="743.3" y="146" width="9.4" height="22" fill="#111827"/>
+  <rect x="753.8" y="146" width="9.4" height="22" fill="#111827"/>
+  <rect x="764.2" y="146" width="9.4" height="22" fill="#4b5563"/>
+  <rect x="774.6" y="146" width="9.4" height="22" fill="#111827"/>
+  <rect x="785.0" y="146" width="9.4" height="22" fill="#4b5563"/>
+  <rect x="795.4" y="146" width="9.4" height="22" fill="#9ca3af"/>
+  <rect x="805.8" y="146" width="9.4" height="22" fill="#4b5563"/>
+  <rect x="816.3" y="146" width="9.4" height="22" fill="#111827"/>
+  <rect x="826.7" y="146" width="9.4" height="22" fill="#4b5563"/>
+  <rect x="837.1" y="146" width="9.4" height="22" fill="#4b5563"/>
+  <rect x="847.5" y="146" width="9.4" height="22" fill="#9ca3af"/>
+  <rect x="857.9" y="146" width="9.4" height="22" fill="#9ca3af"/>
+  <rect x="899.6" y="146" width="9.4" height="22" fill="#e5e7eb"/>
+  <rect x="951.7" y="146" width="9.4" height="22" fill="#4b5563"/>
+  <rect x="962.1" y="146" width="9.4" height="22" fill="#111827"/>
+  <rect x="972.5" y="146" width="9.4" height="22" fill="#4b5563"/>
+  <rect x="982.9" y="146" width="9.4" height="22" fill="#9ca3af"/>
+  <rect x="1035.0" y="146" width="9.4" height="22" fill="#e5e7eb"/>
+  <rect x="1066.3" y="146" width="9.4" height="22" fill="#9ca3af"/>
+  <rect x="1107.9" y="146" width="9.4" height="22" fill="#e5e7eb"/>
+  <rect x="1118.3" y="146" width="9.4" height="22" fill="#e5e7eb"/>
+
+  <!-- Row 2: reviewed -->
+  <text x="28" y="190" class="s">Reviewed (you)</text>
+  <rect x="160" y="176" width="1000" height="20" class="lane"/>
+  <rect x="160" y="179" width="333.3" height="14" fill="#111827"/>
+  <text x="300" y="190" font-family="Segoe UI,system-ui,sans-serif" font-size="10" fill="#ffffff">✓ bars 1–32</text>
+  <rect x="576.7" y="179" width="166.6" height="14" fill="#111827"/>
+  <text x="630" y="190" font-family="Segoe UI,system-ui,sans-serif" font-size="10" fill="#ffffff">✓ 41–56</text>
+
+  <!-- Row 3: listened through -->
+  <text x="28" y="214" class="s">Listened through</text>
+  <rect x="160" y="204" width="1000" height="14" class="lane"/>
+  <rect x="160" y="209" width="625" height="4" fill="#9ca3af"/>
+  <rect x="826.7" y="209" width="62.5" height="4" fill="#9ca3af"/>
+
+  <!-- Row 4: ambiguous regions -->
+  <text x="28" y="238" class="s">Ambiguous (coarse)</text>
+  <rect x="160" y="226" width="1000" height="18" class="lane"/>
+  <rect x="493.3" y="228" width="41.7" height="14" fill="url(#stipple)" stroke="#4b5563"/>
+  <text x="540" y="239" class="xs">2 readings</text>
+  <rect x="951.7" y="228" width="41.6" height="14" fill="url(#stipple)" stroke="#4b5563"/>
+  <text x="998" y="239" class="xs">2 readings</text>
+
+  <!-- Row 5: notes -->
+  <text x="28" y="264" class="s">Notes and flags</text>
+  <rect x="160" y="252" width="1000" height="20" class="lane"/>
+  <circle cx="279" cy="262" r="5" fill="#ffffff" stroke="#4b5563" stroke-width="1.5"/>
+  <circle cx="581" cy="262" r="5" fill="#111827"/>
+  <circle cx="811" cy="262" r="5" fill="#111827"/>
+  <circle cx="1071" cy="262" r="5" fill="#111827"/>
+  <text x="290" y="266" class="xs">closed</text>
+
+  <!-- Row 6: asserted keys -->
+  <text x="28" y="290" class="s">Keys (asserted)</text>
+  <rect x="160" y="280" width="1000" height="18" class="lane"/>
+  <rect x="160" y="282" width="250" height="14" fill="#eef2f7" stroke="#6b7280"/>
+  <text x="166" y="293" class="xs">D minor · 1–24</text>
+  <rect x="410" y="282" width="166.7" height="14" fill="#eef2f7" stroke="#6b7280"/>
+  <text x="416" y="293" class="xs">F major · 25–40</text>
+  <text x="590" y="293" class="xs">not asserted</text>
+
+  <!-- Row 7: variants -->
+  <text x="28" y="318" class="s">Variants</text>
+  <rect x="160" y="306" width="1000" height="22" class="lane"/>
+  <rect x="493.3" y="308" width="166.7" height="18" fill="#ffffff" stroke="#111827"/>
+  <text x="498" y="321" class="xs">A: SATB · B: melody+accomp</text>
+
+  <!-- Row 8: owners (compact) -->
+  <text x="28" y="346" class="s">Owners</text>
+  <rect x="160" y="336" width="1000" height="18" class="lane"/>
+  <rect x="160" y="338" width="740" height="6" fill="#93c5fd"/>
+  <rect x="160" y="346" width="900" height="6" fill="#fcd34d"/>
+
+  <!-- Where I stopped marker -->
+  <line x1="696" y1="142" x2="696" y2="356" stroke="#111827" stroke-width="2" stroke-dasharray="5 3"/>
+  <path d="M690 142 L702 142 L696 150 Z" fill="#111827"/>
+
+  <!-- Lower panels -->
+  <rect x="20" y="376" width="370" height="150" class="pane"/>
+  <text x="30" y="396" class="h">Checkpoints</text>
+  <text x="30" y="418" class="t">Start of sitting 3 · 21 Dec 13:10 (auto)</text>
+  <text x="30" y="438" class="t">Before re-solve bars 33–48 · 20 Dec (auto)</text>
+  <text x="30" y="458" class="t">After bass pass · 20 Dec</text>
+  <text x="30" y="478" class="t">Imported · 18 Dec</text>
+  <text x="30" y="504" class="s">Compare any two; restore is one labelled step.</text>
+
+  <rect x="400" y="376" width="370" height="150" class="pane"/>
+  <text x="410" y="396" class="h">Open notes</text>
+  <text x="410" y="418" class="t">Bar 41 · maybe a hidden inner voice</text>
+  <text x="410" y="438" class="t">Bar 63 · flag while listening: octave?</text>
+  <text x="410" y="458" class="t">Bar 88 · ornament or chord tone?</text>
+  <text x="410" y="484" class="s">Anchored to bars or note ids; the algorithm</text>
+  <text x="410" y="500" class="s">ignores them. Closing keeps the note.</text>
+
+  <rect x="780" y="376" width="400" height="150" class="pane"/>
+  <text x="790" y="396" class="h">Today, for comparison</text>
+  <text x="790" y="418" class="s">Progress readout "x of y notes extracted (p%)" exists.</text>
+  <text x="790" y="436" class="s">Named snapshots exist and include extraction state, but</text>
+  <text x="790" y="452" class="s">are reachable only from the separation editor.</text>
+  <text x="790" y="470" class="s">Not restored on reopening: selection, view, solo,</text>
+  <text x="790" y="486" class="s">listening mode, pattern rejections. Undo history is</text>
+  <text x="790" y="502" class="s">intentionally not saved. No reviewed or notes state.</text>
+
+  <!-- Callouts -->
+  <circle cx="296" cy="56" r="10" class="cc"/><text x="296" y="60" class="cn">1</text>
+  <circle cx="1170" cy="157" r="10" class="cc"/><text x="1170" y="161" class="cn">2</text>
+  <circle cx="1170" cy="186" r="10" class="cc"/><text x="1170" y="190" class="cn">3</text>
+  <circle cx="1170" cy="211" r="10" class="cc"/><text x="1170" y="215" class="cn">4</text>
+  <circle cx="1170" cy="262" r="10" class="cc"/><text x="1170" y="266" class="cn">5</text>
+  <circle cx="1170" cy="317" r="10" class="cc"/><text x="1170" y="321" class="cn">6</text>
+  <circle cx="714" cy="160" r="10" class="cc"/><text x="714" y="164" class="cn">7</text>
+  <circle cx="376" cy="396" r="10" class="cc"/><text x="376" y="400" class="cn">8</text>
+
+  <text x="20" y="550" class="s">1 Counts never depend on the view (hidden notes are counted and said). 2 Where the work is, not only how much. 3 Reviewed is set by the musician; 4 listened-through is</text>
+  <text x="20" y="566" class="s">recorded passively and drawn quieter, so "no flag" is never read as "verified". 5 Notes and flags. 6 Named variants of a region, A/B with one key. 7 Where I stopped, restored on open.</text>
+  <text x="20" y="582" class="s">8 Checkpoints, automatic before every batch or re-solve. Key choices left to 05. Basis for "Today": sessionFile.ts:54-57, App.tsx:2327-2358, 3574-3580, 5877-5894 (read only).</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo3MmY4MWU3OS1lNTQ1LTQwMWYtYTliOS1iYzc4NGRiN2E3NjkAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaI7zU9bSaiZjswANMiQzJz8AAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDozYTk1MWUzOC1jMGRjLTRhMjgtYjljYS04OTY1NGU2ZGM2NmNscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoWBS0UtRB1jtKJ0D5Gw/4ugAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggMx4j1W4X2R5TipZdM/d+iuhOM5gs2ClhLF9KCvU1BuCkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaETpZ9U6zwBkTNct6zC5+awAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIL+g/PYkMg/+Qs44P5IghX8afjtF0vcqrmKdikfV5/1QZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GS2vZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjcyZjgxZTc5LWU1NDUtNDAxZi1hOWI5LWJjNzg0ZGI3YTc2OS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmIwNTE1NGQwLWI0YWQtNGVkZi04NzYwLWYyZWJmODVjZjdjZHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAzHiPVbhfZHlOKll0z936K6E4zmCzYKWEsX0oK9TUG4KJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg4TIAeBjkeUSQCXb0GFEp6WlZVJFj7vNQMz5PbBEdUxyiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggg5nqu32ZTpmGMaynn3yz4XOhLIo//Jddabb6GbGHu6t0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQBk764lpL5fb0nF0JAXrUWAI9nI6GeboZIMkj+B+KMGLR28ov3mYRGfk6XQEbi3nggM9GO7NJ/GQWp/7TyJFD1o=</c2pa:manifest></metadata></svg>

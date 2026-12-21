@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="e-title e-desc" xmlns:c2pa="http://c2pa.org/manifest">
+  <title id="e-title">Wireframe E: comparing MIDI with the recording</title>
+  <desc id="e-desc">A spectrogram under the piano roll on the same time axis, the selected note's harmonic series marked as shared or unshared with other sounding notes, a panel listing the partials, and a listening bar with a MIDI to recording balance, a switch, a loop, slow-down at pitch and an alignment offset.</desc>
+  <defs>
+    <style>
+      .t{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:12px;fill:#1f2937}
+      .s{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:11px;fill:#4b5563}
+      .xs{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:9px;fill:#4b5563}
+      .h{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:13px;font-weight:600;fill:#111827}
+      .ttl{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:16px;font-weight:600;fill:#111827}
+      .k{font-family:Consolas,"SF Mono",monospace;font-size:11px;fill:#111827}
+      .pane{fill:#f9fafb;stroke:#9ca3af;stroke-width:1}
+      .roll{fill:#ffffff;stroke:#9ca3af;stroke-width:1}
+      .na{fill:#93c5fd;stroke:#1d4ed8;stroke-width:1}
+      .nu{fill:#d1d5db;stroke:#6b7280;stroke-width:1}
+      .sel{stroke:#111827;stroke-width:2.5}
+      .bar{stroke:#d1d5db;stroke-width:1}
+      .st{fill:#374151}
+      .cc{fill:#111827}
+      .cn{font-family:"Segoe UI",system-ui,sans-serif;font-size:12px;font-weight:700;fill:#ffffff;text-anchor:middle}
+      .btn{fill:#ffffff;stroke:#9ca3af;stroke-width:1}
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1200" height="800" fill="#ffffff"/>
+  <text x="20" y="30" class="ttl">Checking the MIDI against the recording, on one time axis</text>
+
+  <!-- Roll -->
+  <rect x="20" y="44" width="880" height="266" class="roll"/>
+  <rect x="20" y="44" width="36" height="266" fill="#f3f4f6" stroke="#9ca3af"/>
+  <text x="24" y="54" class="xs">A5</text><text x="24" y="138" class="xs">A4</text>
+  <text x="24" y="222" class="xs">A3</text><text x="24" y="304" class="xs">A2</text>
+  <line x1="478" y1="44" x2="478" y2="310" class="bar"/>
+  <text x="60" y="58" class="xs">12</text><text x="482" y="58" class="xs">13</text>
+  <!-- bar 12: A major -->
+  <rect x="58" y="215" width="416" height="6" class="nu sel"/>
+  <rect x="58" y="187" width="416" height="6" class="nu"/>
+  <rect x="58" y="166" width="416" height="6" class="nu"/>
+  <rect x="58" y="82" width="50" height="6" class="na"/><rect x="163" y="82" width="50" height="6" class="na"/>
+  <rect x="268" y="82" width="50" height="6" class="na"/><rect x="373" y="82" width="50" height="6" class="na"/>
+  <!-- bar 13: D major -->
+  <rect x="480" y="215" width="416" height="6" class="nu"/>
+  <rect x="480" y="180" width="416" height="6" class="nu"/>
+  <rect x="480" y="152" width="416" height="6" class="nu"/>
+  <rect x="480" y="68" width="100" height="6" class="na"/><rect x="690" y="68" width="100" height="6" class="na"/>
+  <text x="300" y="240" class="s">selected: A3, bar 12</text>
+
+  <!-- Spectrogram -->
+  <rect x="20" y="320" width="880" height="304" class="roll"/>
+  <rect x="56" y="322" width="842" height="300" fill="#f3f4f6"/>
+  <rect x="20" y="320" width="36" height="304" fill="#f3f4f6" stroke="#9ca3af"/>
+  <text x="22" y="332" class="xs">3520</text><text x="22" y="379" class="xs">1760</text>
+  <text x="24" y="427" class="xs">880</text><text x="24" y="474" class="xs">440</text>
+  <text x="24" y="522" class="xs">220</text><text x="24" y="569" class="xs">110</text>
+  <text x="28" y="616" class="xs">55</text>
+  <text x="22" y="344" class="xs">Hz</text>
+  <line x1="478" y1="320" x2="478" y2="624" class="bar"/>
+  <!-- bar 12 partial streaks: A3 (220) -->
+  <g class="st">
+    <rect x="58" y="517" width="416" height="3" opacity="0.85"/>
+    <rect x="58" y="470" width="416" height="3" opacity="0.7"/>
+    <rect x="58" y="442" width="416" height="3" opacity="0.75"/>
+    <rect x="58" y="422" width="416" height="3" opacity="0.5"/>
+    <rect x="58" y="407" width="416" height="3" opacity="0.5"/>
+    <rect x="58" y="395" width="416" height="3" opacity="0.6"/>
+    <rect x="58" y="384" width="416" height="3" opacity="0.3"/>
+    <rect x="58" y="375" width="416" height="3" opacity="0.25"/>
+    <!-- C#4 (277) and E4 (330) fundamentals and some partials -->
+    <rect x="58" y="501" width="416" height="3" opacity="0.6"/>
+    <rect x="58" y="489" width="416" height="3" opacity="0.6"/>
+    <rect x="58" y="454" width="416" height="3" opacity="0.4"/>
+    <rect x="58" y="426" width="416" height="3" opacity="0.3"/>
+    <rect x="58" y="414" width="416" height="3" opacity="0.3"/>
+    <!-- E5 melody eighths (660, 1320, 1980) -->
+    <rect x="58" y="441" width="50" height="5" opacity="0.9"/><rect x="163" y="441" width="50" height="5" opacity="0.9"/>
+    <rect x="268" y="441" width="50" height="5" opacity="0.9"/><rect x="373" y="441" width="50" height="5" opacity="0.9"/>
+    <rect x="58" y="394" width="50" height="4" opacity="0.6"/><rect x="163" y="394" width="50" height="4" opacity="0.6"/>
+    <rect x="268" y="394" width="50" height="4" opacity="0.6"/><rect x="373" y="394" width="50" height="4" opacity="0.6"/>
+    <rect x="58" y="367" width="50" height="3" opacity="0.4"/><rect x="163" y="367" width="50" height="3" opacity="0.4"/>
+    <rect x="268" y="367" width="50" height="3" opacity="0.4"/><rect x="373" y="367" width="50" height="3" opacity="0.4"/>
+    <!-- bar 13 D major -->
+    <rect x="480" y="517" width="416" height="3" opacity="0.8"/>
+    <rect x="480" y="510" width="416" height="3" opacity="0.6"/>
+    <rect x="480" y="494" width="416" height="3" opacity="0.6"/>
+    <rect x="480" y="463" width="416" height="3" opacity="0.5"/>
+    <rect x="480" y="447" width="416" height="3" opacity="0.4"/>
+    <rect x="480" y="433" width="416" height="3" opacity="0.4"/>
+    <rect x="480" y="410" width="416" height="3" opacity="0.3"/>
+    <rect x="480" y="430" width="100" height="5" opacity="0.8"/><rect x="690" y="430" width="100" height="5" opacity="0.8"/>
+  </g>
+  <!-- selected note span -->
+  <rect x="58" y="322" width="416" height="300" fill="none" stroke="#111827" stroke-dasharray="5 4"/>
+  <!-- harmonic comb for the selected note: filled = unshared, hollow = shared -->
+  <g>
+    <path d="M478 518.6 l14 -6 l0 12 Z" fill="#1d4ed8"/><text x="496" y="522" class="xs">1</text>
+    <path d="M478 471.1 l14 -6 l0 12 Z" fill="#1d4ed8"/><text x="496" y="475" class="xs">2</text>
+    <circle cx="485" cy="443.4" r="5" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.6"/><text x="496" y="447" class="xs">3 shared</text>
+    <path d="M478 423.7 l14 -6 l0 12 Z" fill="#1d4ed8"/><text x="496" y="427" class="xs">4</text>
+    <circle cx="485" cy="408.4" r="5" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.6"/><text x="496" y="412" class="xs">5 shared</text>
+    <circle cx="485" cy="395.9" r="5" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.6"/><text x="496" y="399" class="xs">6 shared</text>
+    <path d="M478 385.3 l14 -6 l0 12 Z" fill="#1d4ed8"/><text x="496" y="384" class="xs">7</text>
+    <path d="M478 376.2 l14 -6 l0 12 Z" fill="#1d4ed8"/><text x="496" y="372" class="xs">8</text>
+  </g>
+  <line x1="58" y1="310" x2="58" y2="322" stroke="#111827" stroke-dasharray="2 2"/>
+  <line x1="474" y1="310" x2="474" y2="322" stroke="#111827" stroke-dasharray="2 2"/>
+  <line x1="300" y1="44" x2="300" y2="624" stroke="#111827" stroke-width="1"/>
+
+  <!-- Side panel -->
+  <rect x="910" y="44" width="270" height="580" class="pane"/>
+  <text x="920" y="66" class="h">Selected note</text>
+  <text x="920" y="86" class="t">A3 · bar 12, beat 1 · 1 bar</text>
+  <text x="920" y="104" class="s">Owner: Unassigned</text>
+  <text x="920" y="130" class="h">Partials (k × 220 Hz)</text>
+  <text x="920" y="150" class="k">1   220  present, unshared</text>
+  <text x="920" y="168" class="k">2   440  present, unshared</text>
+  <text x="920" y="186" class="k">3   660  shared: E4, E5</text>
+  <text x="920" y="204" class="k">4   880  present, unshared</text>
+  <text x="920" y="222" class="k">5  1100  shared: C#4</text>
+  <text x="920" y="240" class="k">6  1320  shared: E4, E5</text>
+  <text x="920" y="258" class="k">7  1540  weak, unshared</text>
+  <text x="920" y="276" class="k">8  1760  weak, unshared</text>
+  <text x="920" y="304" class="s">Unshared partials carry the evidence for</text>
+  <text x="920" y="320" class="s">this note; shared ones could come from the</text>
+  <text x="920" y="336" class="s">other notes. Shown as facts, not a verdict.</text>
+  <text x="920" y="368" class="h">Missing note? (later, gated)</text>
+  <text x="920" y="388" class="s">Click a key in the gutter while pointing</text>
+  <text x="920" y="404" class="s">"about here": the app proposes a note</text>
+  <text x="920" y="420" class="s">from the audio, or says "can't tell".</text>
+  <text x="920" y="436" class="s">Build only if Melodyne leaves ≥ 5% of</text>
+  <text x="920" y="452" class="s">notes missing on Dave's material.</text>
+  <text x="920" y="484" class="h">Drag a note's pitch or onset</text>
+  <text x="920" y="504" class="s">Snaps to the nearest spectral peak</text>
+  <text x="920" y="520" class="s">(Audacity-style); Shift moves freely.</text>
+  <text x="920" y="552" class="h">Today</text>
+  <text x="920" y="572" class="s">No audio in the workspace. W4 plans a</text>
+  <text x="920" y="588" class="s">waveform pane: it shows where, not</text>
+  <text x="920" y="604" class="s">which pitch.</text>
+
+  <!-- Listening bar -->
+  <rect x="20" y="636" width="1160" height="52" class="pane"/>
+  <text x="32" y="667" class="t">▶ Space</text>
+  <rect x="100" y="652" width="100" height="22" class="btn"/><text x="110" y="667" class="s">Loop bars 12–13</text>
+  <rect x="210" y="652" width="120" height="22" class="btn"/><text x="220" y="667" class="s">Speed 50% at pitch</text>
+  <text x="350" y="667" class="s">MIDI</text>
+  <line x1="384" y1="663" x2="584" y2="663" stroke="#4b5563" stroke-width="2"/>
+  <circle cx="484" cy="663" r="6" fill="#ffffff" stroke="#111827" stroke-width="1.5"/>
+  <text x="592" y="667" class="s">Recording</text>
+  <rect x="660" y="652" width="190" height="22" class="btn"/><text x="670" y="667" class="s">Compare (C): MIDI / recording</text>
+  <text x="866" y="667" class="s">same position, one key</text>
+  <rect x="1010" y="652" width="160" height="22" class="btn"/><text x="1020" y="667" class="s">Audio offset +12 ms</text>
+
+  <!-- Callouts -->
+  <circle cx="886" cy="60" r="10" class="cc"/><text x="886" y="64" class="cn">1</text>
+  <circle cx="886" cy="336" r="10" class="cc"/><text x="886" y="340" class="cn">2</text>
+  <circle cx="300" cy="586" r="10" class="cc"/><text x="300" y="590" class="cn">3</text>
+  <circle cx="560" cy="440" r="10" class="cc"/><text x="560" y="444" class="cn">4</text>
+  <circle cx="1166" cy="130" r="10" class="cc"/><text x="1166" y="134" class="cn">5</text>
+  <circle cx="1166" cy="368" r="10" class="cc"/><text x="1166" y="372" class="cn">6</text>
+  <circle cx="484" cy="645" r="10" class="cc"/><text x="484" y="649" class="cn">7</text>
+  <circle cx="1166" cy="484" r="10" class="cc"/><text x="1166" y="488" class="cn">8</text>
+
+  <text x="20" y="712" class="s">1 Roll and spectrogram share time axis, zoom and playhead (the vertical line). 2 Log-frequency spectrogram; partials are horizontal streaks. 3 Dashed box: the selected</text>
+  <text x="20" y="728" class="s">note's time span. 4 Harmonic comb of the selected note: filled = unshared with other sounding notes, hollow = shared. 5 Partial list in words. 6 Named-pitch hint, gated.</text>
+  <text x="20" y="744" class="s">7 One balance from MIDI only to recording only, plus a switch at the same position, loop, slow-down at pitch and an alignment offset. 8 Snap-to-peak when dragging.</text>
+  <text x="20" y="768" class="s">Schematic: streak positions are computed from equal-tempered partials on a log scale; real spectrograms are noisier. Basis: transcription-refinement research (Dave's archive).</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpiMDJmZGUzZS0xZWMyLTQyNmQtODdiYy02MTFlMGQ0ZDdkMjcAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaA2+PUCE6+V6kl8+9JZnI4sAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpmMzExNTc1NS1lZjMyLTQzMDEtOGFhZC0xNzM2NDIxOTcyNjVscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoruJOIxnxSulMyx7mA9DmxwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg8/B3tPxXNtTKfmdIBKCcxpfkx33td6eCdPB48irpnsCkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaEA0s3PmM3WDefw+BecKbKQAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYICEzQKdrLDQtCjdWbF71av2R3/gbDwNIgLos4YXhkrlSZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GS/BZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmIwMmZkZTNlLTFlYzItNDI2ZC04N2JjLTYxMWUwZDRkN2QyNy9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjAwMzU5MzU5LWQxYmYtNDM1MC1iYmZiLTVmYzBmNzQzYmY5N3JjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCDz8He0/Fc21Mp+Z0gEoJzGl+THfe13p4J08HjyKumewKJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggqhF2RDlceEnPWDcOfJKtrYmlvJVbRrbYChK4AXn3ULGiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggsoiKgp1lchkoQRAhwckSDCobdOv1Jk0ZBx2W1smlePt0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQMBlipaA7NuTeaUXrYm3hyDH3PMO/IHrrsQFpU1djnZvaKMiau8YKDz/6zRyO+J31OHIDSuxqQ6YuyJA947IT3A=</c2pa:manifest></metadata></svg>

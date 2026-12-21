@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" width="1200" height="780" role="img" aria-labelledby="d-title d-desc" xmlns:c2pa="http://c2pa.org/manifest">
+  <title id="d-title">Wireframe D: reviewing pattern matches in context</title>
+  <desc id="d-desc">Find-similar results shown as linked marks on the overview strip and as dashed proposals in the roll, grouped Confident and Also possible with transformation labels and no percentages, reviewed with keys, with a seed inset for hearing the seed then the hit, and an abstention banner for seeds that are too short.</desc>
+  <defs>
+    <style>
+      .t{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:12px;fill:#1f2937}
+      .s{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:11px;fill:#4b5563}
+      .xs{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:9px;fill:#4b5563}
+      .h{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:13px;font-weight:600;fill:#111827}
+      .ttl{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:16px;font-weight:600;fill:#111827}
+      .k{font-family:Consolas,"SF Mono",monospace;font-size:11px;fill:#111827}
+      .lab{font-family:"Segoe UI",system-ui,sans-serif;font-size:9px;font-weight:700;fill:#1d4ed8}
+      .pane{fill:#f9fafb;stroke:#9ca3af;stroke-width:1}
+      .roll{fill:#ffffff;stroke:#9ca3af;stroke-width:1}
+      .na{fill:#93c5fd;stroke:#1d4ed8;stroke-width:1}
+      .nb{fill:#fcd34d;stroke:#b45309;stroke-width:1}
+      .nu{fill:#d1d5db;stroke:#6b7280;stroke-width:1}
+      .sel{stroke:#111827;stroke-width:2.5}
+      .prop{fill:none;stroke:#1d4ed8;stroke-width:1.8;stroke-dasharray:4 3}
+      .bar{stroke:#d1d5db;stroke-width:1}
+      .cc{fill:#111827}
+      .cn{font-family:"Segoe UI",system-ui,sans-serif;font-size:12px;font-weight:700;fill:#ffffff;text-anchor:middle}
+      .row{fill:#ffffff;stroke:#d1d5db;stroke-width:1}
+      .link{fill:none;stroke:#9ca3af;stroke-width:1}
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1200" height="780" fill="#ffffff"/>
+  <text x="20" y="28" class="ttl">Reviewing find-similar results in context</text>
+
+  <!-- Abstention banner (alternate state) -->
+  <rect x="20" y="36" width="840" height="28" fill="#f3f4f6" stroke="#6b7280" stroke-dasharray="4 3"/>
+  <text x="30" y="55" class="t">If the seed were too short: "Seed has 3 notes. Extend it to 5 or more to search." Grow it with E.</text>
+
+  <!-- Overview strip with linked hits -->
+  <rect x="20" y="72" width="840" height="56" class="pane"/>
+  <text x="24" y="124" class="xs">bars 1–64</text>
+  <path d="M138 104 Q184 84 230 106" class="link"/>
+  <path d="M138 104 Q236 76 335 106" class="link"/>
+  <path d="M138 104 Q289 68 440 104" fill="none" stroke="#111827" stroke-width="1.5"/>
+  <path d="M138 104 Q341 62 545 106" class="link"/>
+  <path d="M138 104 Q394 58 650 106" class="link"/>
+  <path d="M138 104 Q446 56 755 106" class="link"/>
+  <path d="M138 104 Q472 54 807 106" class="link"/>
+  <rect x="125" y="104" width="26" height="20" fill="#1d4ed8"/>
+  <rect x="226" y="106" width="9" height="16" fill="#1d4ed8"/>
+  <rect x="331" y="106" width="9" height="16" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <rect x="434" y="103" width="12" height="22" fill="#1d4ed8" stroke="#111827" stroke-width="2"/>
+  <rect x="541" y="106" width="9" height="16" fill="#1d4ed8"/>
+  <rect x="646" y="106" width="9" height="16" fill="#1d4ed8"/>
+  <rect x="751" y="106" width="9" height="16" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <rect x="803" y="106" width="9" height="16" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="96" y="118" class="xs">seed</text>
+
+  <!-- Roll -->
+  <rect x="20" y="134" width="840" height="350" class="roll"/>
+  <rect x="20" y="134" width="36" height="350" fill="#f3f4f6" stroke="#9ca3af"/>
+  <text x="24" y="224" class="xs">G5</text>
+  <text x="24" y="304" class="xs">C5</text>
+  <line x1="324" y1="134" x2="324" y2="484" class="bar"/>
+  <line x1="592" y1="134" x2="592" y2="484" class="bar"/>
+  <text x="60" y="148" class="xs">33</text><text x="328" y="148" class="xs">34</text><text x="596" y="148" class="xs">35</text>
+  <text x="80" y="148" class="t">Hit · bar 33 · +5 · 1 note missing</text>
+
+  <!-- Hit notes (proposed, dashed) with correspondence numbers -->
+  <rect x="58" y="190" width="65" height="9" class="prop"/><text x="61" y="198" class="lab">1</text>
+  <rect x="125" y="160" width="65" height="9" class="prop"/><text x="128" y="168" class="lab">2</text>
+  <rect x="192" y="170" width="32" height="9" class="prop"/><text x="195" y="178" class="lab">3</text>
+  <rect x="226" y="190" width="32" height="9" fill="none" stroke="#6b7280" stroke-width="1" stroke-dasharray="1 2"/>
+  <text x="228" y="214" class="xs">4 missing</text>
+  <rect x="259" y="200" width="65" height="9" class="prop"/><text x="262" y="208" class="lab">5</text>
+  <rect x="326" y="190" width="130" height="9" class="prop"/><text x="329" y="198" class="lab">6</text>
+  <rect x="300" y="180" width="20" height="9" class="nu"/>
+  <text x="300" y="232" class="xs">other note in the interval</text>
+  <line x1="310" y1="190" x2="310" y2="222" stroke="#9ca3af"/>
+
+  <!-- Accompaniment and bass -->
+  <rect x="58" y="320" width="264" height="9" class="nu"/><rect x="58" y="350" width="264" height="9" class="nu"/>
+  <rect x="326" y="330" width="264" height="9" class="nu"/><rect x="326" y="360" width="264" height="9" class="nu"/>
+  <rect x="594" y="320" width="264" height="9" class="nu"/><rect x="594" y="350" width="264" height="9" class="nu"/>
+  <rect x="58" y="440" width="264" height="9" class="nb"/><rect x="326" y="460" width="264" height="9" class="nb"/>
+  <rect x="594" y="440" width="264" height="9" class="nb"/>
+
+  <!-- Seed inset -->
+  <rect x="600" y="160" width="250" height="130" fill="#ffffff" stroke="#111827"/>
+  <text x="608" y="176" class="s">Seed · bars 9–10 · 6 notes · Melody</text>
+  <rect x="610" y="226" width="44" height="8" class="na sel"/><text x="612" y="233" class="lab">1</text>
+  <rect x="656" y="196" width="44" height="8" class="na sel"/><text x="658" y="203" class="lab">2</text>
+  <rect x="702" y="206" width="22" height="8" class="na sel"/><text x="704" y="213" class="lab">3</text>
+  <rect x="726" y="226" width="22" height="8" class="na sel"/><text x="728" y="233" class="lab">4</text>
+  <rect x="750" y="236" width="44" height="8" class="na sel"/><text x="752" y="243" class="lab">5</text>
+  <rect x="796" y="226" width="50" height="8" class="na sel"/><text x="798" y="233" class="lab">6</text>
+  <text x="608" y="266" class="k">hold C</text><text x="660" y="266" class="s">compare seed and this hit</text>
+  <text x="608" y="282" class="k">hold A</text><text x="660" y="282" class="s">this hit alone</text>
+
+  <!-- Review list -->
+  <rect x="870" y="84" width="310" height="520" class="pane"/>
+  <text x="880" y="104" class="h">Find similar · 6-note seed</text>
+  <text x="880" y="122" class="s">Variation: transposition allowed</text>
+  <text x="880" y="146" class="h">Confident (4)</text>
+  <rect x="880" y="154" width="290" height="26" class="row"/><text x="890" y="171" class="t">Bar 17 · exact</text>
+  <rect x="880" y="184" width="290" height="26" fill="#eef2ff" stroke="#111827" stroke-width="2"/><text x="890" y="201" class="t">Bar 33 · transposed +5 · 1 missing</text>
+  <rect x="880" y="214" width="290" height="26" class="row"/><text x="890" y="231" class="t">Bar 41 · exact</text>
+  <rect x="880" y="244" width="290" height="26" class="row"/><text x="890" y="261" class="t">Bar 49 · rhythm varied</text>
+  <rect x="880" y="280" width="270" height="28" fill="#111827"/>
+  <text x="892" y="298" font-family="Segoe UI,system-ui,sans-serif" font-size="12" fill="#ffffff">Accept all confident (4) · one undo step</text>
+  <text x="880" y="334" class="h">Also possible (3)</text>
+  <rect x="880" y="342" width="290" height="26" class="row"/><text x="890" y="359" class="t">Bar 25 · transposed −2 · 1 missing</text>
+  <rect x="880" y="372" width="290" height="26" class="row"/><text x="890" y="389" class="t">Bar 57 · rhythm varied · 1 extra</text>
+  <rect x="880" y="402" width="290" height="26" class="row"/><text x="890" y="419" class="t">Bar 61 · contour only</text>
+  <text x="880" y="452" class="h">Rejected (2)</text>
+  <text x="880" y="470" class="s">Remembered as constraints; not offered again.</text>
+  <text x="880" y="494" class="h">Accepted (0)</text>
+  <text x="880" y="512" class="s">Kept as the named selection "Motif A".</text>
+  <text x="880" y="540" class="s">No percentages. Groups come from calibrated</text>
+  <text x="880" y="556" class="s">chance rates (V3); labels say what was relaxed.</text>
+  <text x="880" y="580" class="s">The view moves only if a hit is off screen.</text>
+
+  <!-- Key strip -->
+  <rect x="20" y="616" width="1160" height="76" class="pane"/>
+  <text x="30" y="638" class="h">Review keys (proposed defaults from 05)</text>
+  <text x="30" y="662" class="k">Tab / Shift+Tab</text><text x="136" y="662" class="t">next / previous</text>
+  <text x="250" y="662" class="k">X</text><text x="266" y="662" class="t">accept hit</text>
+  <text x="350" y="662" class="k">R</text><text x="366" y="662" class="t">reject (remembered)</text>
+  <text x="500" y="662" class="k">Shift+X</text><text x="560" y="662" class="t">accept all confident</text>
+  <text x="710" y="662" class="k">Shift+Space</text><text x="796" y="662" class="t">play hit in context</text>
+  <text x="30" y="684" class="k">Alt+click</text><text x="100" y="684" class="t">drop one note from this hit before accepting (partial match)</text>
+  <text x="560" y="684" class="k">Esc</text><text x="590" y="684" class="t">close; results stay available as a named selection</text>
+
+  <!-- Callouts -->
+  <circle cx="846" cy="55" r="10" class="cc"/><text x="846" y="59" class="cn">1</text>
+  <circle cx="842" cy="100" r="10" class="cc"/><text x="842" y="104" class="cn">2</text>
+  <circle cx="40" cy="250" r="10" class="cc"/><text x="40" y="254" class="cn">3</text>
+  <circle cx="270" cy="240" r="10" class="cc"/><text x="270" y="244" class="cn">4</text>
+  <circle cx="836" cy="300" r="10" class="cc"/><text x="836" y="304" class="cn">5</text>
+  <circle cx="1166" cy="146" r="10" class="cc"/><text x="1166" y="150" class="cn">6</text>
+  <circle cx="1166" cy="294" r="10" class="cc"/><text x="1166" y="298" class="cn">7</text>
+  <circle cx="1166" cy="452" r="10" class="cc"/><text x="1166" y="456" class="cn">8</text>
+  <circle cx="1166" cy="636" r="10" class="cc"/><text x="1166" y="640" class="cn">9</text>
+
+  <text x="20" y="716" class="s">Today, for comparison: enabled from 3 notes with a warning only; ranked list with percentage scores; one result at a time with the mouse; selecting a result</text>
+  <text x="20" y="732" class="s">reframes the view; Audition plays the excerpt only; rejections are lost on re-search; any roll gesture clears the active match (PatternPanel.tsx:54-170;</text>
+  <text x="20" y="748" class="s">ExtractionWorkspace.tsx:266-309, 672-728, 770-773, 1541-1547; Dave's repo, read only).</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTowMDE4ODg2Mi01ZDJhLTRlNzctOTc1ZC0wMDc0NzZjMDRjMjAAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaOP5h6GL5RuXO+CnSjQAmwsAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpmM2UwMzA2NC04ZWEzLTQ3MGEtODNkNy02NzhmNjRhZDlkZjBscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoc5D+91YYAa1T88KWvvB9XgAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggLgQLk0xLoLu0X3DkX5VGoMaLy9YPFSGO1w9WX7SBgCmkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaDdjtlYSbr04JBoqmqSAutoAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIFL4YcBlloc8JgsnZCI4kR+8QEoPCzOqmyeRAtQTheWtZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSu/Zmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjAwMTg4ODYyLTVkMmEtNGU3Ny05NzVkLTAwNzQ3NmMwNGMyMC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmQ1ZmU0NzUxLTYxZDEtNDA1Ny04ZWUzLTRjZTI2ODY0NzFhZXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAuBAuTTEugu7RfcORflUagxovL1g8VIY7XD1ZftIGAKaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg278g1dMR8/Yjd0vSoUf9inSKOuf+V8n+I9Vb5OYWlLiiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggxWzQZmlhh8gjU0kCpJaLzKuq3PU5duqqhItGZBgyUZx0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQKMx5UD17LSy/U4qVH0SNfjjakd533iIsdId959RvV2zyF5PqmdYQ0xRwsq8bC0/1B6s9T0cAZYnBYUKh8Zwfhg=</c2pa:manifest></metadata></svg>

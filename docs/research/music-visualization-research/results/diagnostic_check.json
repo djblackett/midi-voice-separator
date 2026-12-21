@@ -1,0 +1,313 @@
+[
+ {
+  "id": 0,
+  "bar": 1,
+  "pitch": "E3",
+  "truth": "correct",
+  "flags": [
+   "low spacing"
+  ]
+ },
+ {
+  "id": 3,
+  "bar": 1,
+  "pitch": "G3",
+  "truth": "ghost (3rd partial of C2)",
+  "flags": [
+   "low spacing",
+   "partial relation"
+  ]
+ },
+ {
+  "id": 4,
+  "bar": 1,
+  "pitch": "C3",
+  "truth": "ghost (2nd partial of C2)",
+  "flags": [
+   "low spacing",
+   "partial relation"
+  ]
+ },
+ {
+  "id": 17,
+  "bar": 2,
+  "pitch": "A1",
+  "truth": "over-held",
+  "flags": [
+   "held-over",
+   "low spacing"
+  ]
+ },
+ {
+  "id": 25,
+  "bar": 2,
+  "pitch": "E2",
+  "truth": "over-held",
+  "flags": [
+   "held-over",
+   "low spacing"
+  ]
+ },
+ {
+  "id": 29,
+  "bar": 3,
+  "pitch": "F1",
+  "truth": "over-held",
+  "flags": [
+   "held-over",
+   "low spacing"
+  ]
+ },
+ {
+  "id": 32,
+  "bar": 3,
+  "pitch": "F2",
+  "truth": "ghost (2nd partial of F1)",
+  "flags": [
+   "low spacing",
+   "partial relation"
+  ]
+ },
+ {
+  "id": 38,
+  "bar": 3,
+  "pitch": "C2",
+  "truth": "fragment",
+  "flags": [
+   "duplicate",
+   "low spacing"
+  ]
+ },
+ {
+  "id": 39,
+  "bar": 3,
+  "pitch": "D5",
+  "truth": "late onset",
+  "flags": [
+   "off-grid onset"
+  ]
+ },
+ {
+  "id": 41,
+  "bar": 3,
+  "pitch": "C2",
+  "truth": "fragment",
+  "flags": [
+   "duplicate",
+   "held-over",
+   "low spacing",
+   "off-grid onset"
+  ]
+ },
+ {
+  "id": 46,
+  "bar": 4,
+  "pitch": "G1",
+  "truth": "over-held",
+  "flags": [
+   "held-over",
+   "low spacing"
+  ]
+ },
+ {
+  "id": 49,
+  "bar": 4,
+  "pitch": "C#5",
+  "truth": "chromatic neighbour",
+  "flags": [
+   "rare clashing pitch class"
+  ]
+ },
+ {
+  "id": 50,
+  "bar": 4,
+  "pitch": "B3",
+  "truth": "correct",
+  "flags": [
+   "rare clashing pitch class"
+  ]
+ },
+ {
+  "id": 52,
+  "bar": 4,
+  "pitch": "D2",
+  "truth": "over-held",
+  "flags": [
+   "held-over",
+   "low spacing"
+  ]
+ },
+ {
+  "id": 59,
+  "bar": 5,
+  "pitch": "C3",
+  "truth": "ghost (2nd partial of C2)",
+  "flags": [
+   "low spacing",
+   "partial relation"
+  ]
+ },
+ {
+  "id": 60,
+  "bar": 5,
+  "pitch": "C2",
+  "truth": "correct",
+  "flags": [
+   "low spacing"
+  ]
+ },
+ {
+  "id": 61,
+  "bar": 5,
+  "pitch": "E3",
+  "truth": "correct",
+  "flags": [
+   "low spacing"
+  ]
+ },
+ {
+  "id": 73,
+  "bar": 6,
+  "pitch": "E2",
+  "truth": "octave-down",
+  "flags": [
+   "low spacing",
+   "weak audio support"
+  ]
+ },
+ {
+  "id": 75,
+  "bar": 6,
+  "pitch": "A1",
+  "truth": "correct",
+  "flags": [
+   "held-over",
+   "low spacing"
+  ]
+ },
+ {
+  "id": 76,
+  "bar": 6,
+  "pitch": "A2",
+  "truth": "octave-down",
+  "flags": []
+ },
+ {
+  "id": 77,
+  "bar": 6,
+  "pitch": "C3",
+  "truth": "octave-down",
+  "flags": [
+   "weak audio support"
+  ]
+ },
+ {
+  "id": 78,
+  "bar": 6,
+  "pitch": "A2",
+  "truth": "octave-down",
+  "flags": []
+ },
+ {
+  "id": 79,
+  "bar": 6,
+  "pitch": "E2",
+  "truth": "correct",
+  "flags": [
+   "duplicate",
+   "held-over",
+   "low spacing"
+  ]
+ },
+ {
+  "id": 81,
+  "bar": 6,
+  "pitch": "E2",
+  "truth": "octave-down",
+  "flags": [
+   "duplicate"
+  ]
+ },
+ {
+  "id": 82,
+  "bar": 6,
+  "pitch": "A2",
+  "truth": "octave-down",
+  "flags": [
+   "low spacing",
+   "weak audio support"
+  ]
+ },
+ {
+  "id": 83,
+  "bar": 6,
+  "pitch": "C3",
+  "truth": "octave-down",
+  "flags": [
+   "weak audio support"
+  ]
+ },
+ {
+  "id": 84,
+  "bar": 6,
+  "pitch": "A2",
+  "truth": "octave-down",
+  "flags": [
+   "low spacing",
+   "weak audio support"
+  ]
+ },
+ {
+  "id": 88,
+  "bar": 7,
+  "pitch": "F#3",
+  "truth": "semitone",
+  "flags": [
+   "rare clashing pitch class",
+   "weak audio support"
+  ]
+ },
+ {
+  "id": 92,
+  "bar": 7,
+  "pitch": "D3",
+  "truth": "correct",
+  "flags": [
+   "low spacing"
+  ]
+ },
+ {
+  "id": 93,
+  "bar": 7,
+  "pitch": "A2",
+  "truth": "correct",
+  "flags": [
+   "low spacing"
+  ]
+ },
+ {
+  "id": 95,
+  "bar": 7,
+  "pitch": "F#3",
+  "truth": "semitone",
+  "flags": [
+   "weak audio support"
+  ]
+ },
+ {
+  "id": 99,
+  "bar": 8,
+  "pitch": "G2",
+  "truth": "written doubling",
+  "flags": [
+   "partial relation"
+  ]
+ },
+ {
+  "id": 101,
+  "bar": 8,
+  "pitch": "G1",
+  "truth": "written doubling",
+  "flags": []
+ }
+]
