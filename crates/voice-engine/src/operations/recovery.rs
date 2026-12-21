@@ -282,11 +282,14 @@ fn read_discarded_at(dir: &Path, slot_id: &str) -> Option<f64> {
     if !marker.exists() {
         return None;
     }
+    // A marker that cannot be read is dated by the file itself, never as the
+    // epoch: that would expire the slot's work at once.
     Some(
         fs::read_to_string(&marker)
             .ok()
             .and_then(|text| text.trim().parse::<f64>().ok())
-            .unwrap_or(0.0),
+            .or_else(|| modified_epoch_ms(&marker))
+            .unwrap_or_else(now_millis),
     )
 }
 
@@ -409,7 +412,18 @@ pub fn discard_session_recovery(state_dir: &Path, slot_id: &str) -> Result<(), A
     if !current_path(&dir, slot_id).exists() && !previous_path(&dir, slot_id).exists() {
         return Ok(());
     }
-    fs::write(discarded_marker(&dir, slot_id), format!("{}", now_millis())).map_err(|error| {
+    // Written beside the slot and renamed into place, so an interrupted discard
+    // leaves either no marker or a complete one.
+    let temp = dir.join(format!(
+        "{}{}-{}-marker",
+        temp_prefix(slot_id),
+        std::process::id(),
+        TEMP_COUNTER.fetch_add(1, Ordering::Relaxed)
+    ));
+    let result = write_durably(&temp, now_millis().to_string().as_bytes())
+        .and_then(|()| fs::rename(&temp, discarded_marker(&dir, slot_id)));
+    result.map_err(|error| {
+        let _ = fs::remove_file(&temp);
         eprintln!("Failed to discard recovery slot '{slot_id}': {error}");
         AppError::from_session_write_io(&error)
     })
@@ -449,13 +463,17 @@ fn migrate_legacy(state_dir: &Path) {
     }
 }
 
-fn file_age_ms(path: &Path, now: f64) -> f64 {
+/// When `path` was last written, in milliseconds since the epoch.
+fn modified_epoch_ms(path: &Path) -> Option<f64> {
     fs::metadata(path)
         .and_then(|metadata| metadata.modified())
         .ok()
         .and_then(|modified| modified.duration_since(std::time::UNIX_EPOCH).ok())
-        .map(|since| now - since.as_millis() as f64)
-        .unwrap_or(0.0)
+        .map(|since| since.as_millis() as f64)
+}
+
+fn file_age_ms(path: &Path, now: f64) -> f64 {
+    modified_epoch_ms(path).map_or(0.0, |modified| now - modified)
 }
 
 /// Lists every recoverable slot, newest first, applying the retention policy.
@@ -528,7 +546,14 @@ pub fn list_session_recoveries(
                     slot_id: slot_id.clone(),
                     session_path: None,
                     session_path_exists: false,
-                    saved_at: file_age_ms(&current_path(&dir, &slot_id), now).max(0.0),
+                    // Dated by whichever damaged copy was written last.
+                    saved_at: [current_path(&dir, &slot_id), previous_path(&dir, &slot_id)]
+                        .iter()
+                        .filter_map(|path| modified_epoch_ms(path))
+                        .fold(None, |newest: Option<f64>, at| {
+                            Some(newest.map_or(at, |known| known.max(at)))
+                        })
+                        .unwrap_or(now),
                     byte_length: 0,
                     summary: SessionSummary::default(),
                     status: RecoveryStatus::Unreadable,
@@ -545,7 +570,9 @@ pub fn list_session_recoveries(
     // never deleted to make room.
     let mut active_seen = 0;
     listed.retain(|entry| {
-        if entry.discarded_at.is_some() {
+        // Discarded slots have their own retention; unreadable ones are kept
+        // for a person to inspect, never removed to make room.
+        if entry.discarded_at.is_some() || entry.status == RecoveryStatus::Unreadable {
             return true;
         }
         active_seen += 1;
@@ -759,6 +786,55 @@ mod tests {
         }
         // Everything is recent, so nothing is removed despite exceeding the cap.
         assert_eq!(list(&state).len(), MAX_ACTIVE_SLOTS + 3);
+    }
+
+    #[test]
+    fn an_unreadable_slot_is_dated_by_its_file_and_survives_the_cap() {
+        let state = temp_dir("unreadable-cap");
+        for index in 0..(MAX_ACTIVE_SLOTS + 2) {
+            write_session_recovery(&state, &format!("slot-{index}"), None, session(1)).unwrap();
+        }
+        write_session_recovery(&state, "broken", None, session(2)).unwrap();
+        let current = current_path(&recovery_dir(&state), "broken");
+        fs::write(&current, "{ not a record").unwrap();
+        let listed = list(&state);
+        let broken = listed
+            .iter()
+            .find(|entry| entry.slot_id == "broken")
+            .expect("the damaged slot is still listed");
+        assert_eq!(broken.status, RecoveryStatus::Unreadable);
+        // A real timestamp: written moments ago, not an age read as 1970.
+        assert!((now_millis() - broken.saved_at).abs() < DAY_MS);
+        assert!(current.exists());
+    }
+
+    #[test]
+    fn an_unparsable_discard_marker_does_not_expire_the_slot() {
+        let state = temp_dir("marker");
+        write_session_recovery(&state, "slot", None, session(3)).unwrap();
+        // An interrupted marker write from an earlier version left it empty.
+        fs::write(discarded_marker(&recovery_dir(&state), "slot"), "").unwrap();
+        let listed = list(&state);
+        assert_eq!(listed.len(), 1);
+        let at = listed[0].discarded_at.expect("still marked as discarded");
+        assert!((now_millis() - at).abs() < DAY_MS);
+        assert!(read_session_recovery(&state, "slot").unwrap().is_some());
+    }
+
+    #[test]
+    fn discarding_leaves_no_temp_file_behind() {
+        let state = temp_dir("marker-temp");
+        write_session_recovery(&state, "slot", None, session(3)).unwrap();
+        discard_session_recovery(&state, "slot").unwrap();
+        let names: Vec<String> = fs::read_dir(recovery_dir(&state))
+            .unwrap()
+            .flatten()
+            .map(|entry| entry.file_name().to_string_lossy().into_owned())
+            .collect();
+        assert!(
+            names.iter().all(|name| !name.contains(TEMP_MARKER)),
+            "{names:?}"
+        );
     }
 
     #[test]

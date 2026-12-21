@@ -225,6 +225,40 @@ test("importing another file keeps the earlier work restorable", async ({
   await expect(lane(restored, "Bass")).toHaveAccessibleName(`Bass, ${bass.length} notes`);
 });
 
+test("edits made just before an import are kept with the replaced session", async ({
+  page: restored,
+  baseURL,
+}) => {
+  const { page, crash } = await killableSession(baseURL);
+  await openWorkspace(page);
+  await newTrack(page, "Bass", 1);
+  await selectPitches(page, 50, 34);
+  await page.keyboard.press("x");
+  await autosavedAfter(page, Date.now());
+
+  // Edited, then replaced inside the autosave's quiet period: no timed write
+  // has carried this edit yet.
+  await newTrack(page, "Lead", 2);
+  await chooseFile(
+    page,
+    () => page.getByRole("button", { name: "Import MIDI" }).click(),
+    fixturePath("two-note-smoke.mid"),
+  );
+  await expect(page.locator("h1")).toContainText("two-note-smoke.mid");
+  await autosavedAfter(page, Date.now());
+  await crash();
+
+  await reopen(restored);
+  const panel = recoveryPanel(restored);
+  await panel.getByRole("button", { name: /Show discarded work/ }).click();
+  await panel
+    .getByRole("listitem", { name: `Recoverable session ${FILE}` })
+    .getByRole("button", { name: "Restore" })
+    .click();
+  await expect(lane(restored, "Bass")).toHaveAccessibleName(`Bass, ${bass.length} notes`);
+  await expect(lane(restored, "Lead")).toHaveAccessibleName("Lead, 0 notes");
+});
+
 test("an explicit save retires the autosave; later edits are autosaved again", async ({
   page: restored,
   baseURL,

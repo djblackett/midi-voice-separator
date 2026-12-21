@@ -1,4 +1,4 @@
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { formatPitchName } from "../../domain/midi/midiProject";
 import { MAX_EDITABLE_VELOCITY, MIN_EDITABLE_VELOCITY } from "../../domain/midi/noteTransforms";
 import type { SelectionSummary } from "./noteEditing";
@@ -39,6 +39,8 @@ export function NoteInspector(props: NoteInspectorProps) {
     summary.lowestPitch === summary.highestPitch
       ? formatPitchName(summary.lowestPitch)
       : `${formatPitchName(summary.lowestPitch)}–${formatPitchName(summary.highestPitch)}`;
+
+  const blurHandled = useRef(false);
 
   function commitVelocity() {
     const value = Number(draft);
@@ -81,13 +83,24 @@ export function NoteInspector(props: NoteInspectorProps) {
           placeholder={`${summary.minVelocity}–${summary.maxVelocity}`}
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
-          onBlur={commitVelocity}
+          onBlur={() => {
+            // Blur runs before React re-renders, so after Enter or Escape it
+            // would see the stale draft: commit it a second time, or commit
+            // what Escape was meant to cancel.
+            if (blurHandled.current) {
+              blurHandled.current = false;
+              return;
+            }
+            commitVelocity();
+          }}
           onKeyDown={(event) => {
             if (event.key === "Enter") {
               commitVelocity();
+              blurHandled.current = true;
               event.currentTarget.blur();
             } else if (event.key === "Escape") {
               setDraft(shared === null ? "" : String(shared));
+              blurHandled.current = true;
               event.currentTarget.blur();
             }
           }}

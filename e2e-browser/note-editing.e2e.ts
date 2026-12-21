@@ -226,3 +226,54 @@ test("split at the playhead and join restore one note", async ({ page }) => {
   await expect(lane(page, "Bass")).toHaveAccessibleName(`Bass, ${bass.length} notes`);
   await expect(selection(page)).toHaveText("1 note selected");
 });
+
+test("velocity: Escape cancels the typed value, Enter sets it as one undo step", async ({
+  page,
+}) => {
+  await openWithBass(page);
+  await selectPitches(page, 50, 34);
+  await page.keyboard.press("x");
+  await showing(page, "All tracks").click();
+  await page.keyboard.press("Control+Shift+d");
+  await expect(selection(page)).toHaveText(`${bass.length} notes selected`);
+  const extractTitle = await undoButton(page).getAttribute("title");
+  const velocities = [...new Set(bass.map((note) => note.velocity))];
+  const original = velocities.length === 1 ? String(velocities[0]) : "";
+
+  const velocity = page.getByLabel("Velocity of the selected notes");
+  await page.keyboard.press("Alt+Enter");
+  await expect(velocity).toBeFocused();
+  await velocity.fill("20");
+  await page.keyboard.press("Escape");
+  await expect(velocity).not.toBeFocused();
+  await expect(velocity).toHaveValue(original);
+  await expect(undoButton(page)).toHaveAttribute("title", extractTitle!);
+
+  await page.keyboard.press("Alt+Enter");
+  await velocity.fill("20");
+  await page.keyboard.press("Enter");
+  await expect(velocity).toHaveValue("20");
+  await expect(undoButton(page)).toHaveAttribute("title", /^Undo: .*velocity/i);
+  await page.keyboard.press("Control+z");
+  await expect(velocity).toHaveValue(original);
+  // One step back is the extraction again: Enter did not record the edit twice.
+  await expect(undoButton(page)).toHaveAttribute("title", extractTitle!);
+});
+
+test("the edit tool turned on from the palette stays on while typing an e elsewhere", async ({
+  page,
+}) => {
+  await openWithBass(page);
+  await page.keyboard.press("Control+k");
+  await page.getByRole("combobox", { name: "Search commands" }).fill("Edit notes");
+  await page.keyboard.press("Enter");
+  const editButton = page.getByRole("button", { name: /^Edit notes/ });
+  await expect(editButton).toHaveAttribute("aria-pressed", "true");
+  // Well past the hold threshold, an unrelated e typed in a rename field.
+  await page.waitForTimeout(600);
+  await page.getByRole("button", { name: "Rename Bass" }).click();
+  await page.keyboard.type("Lead line");
+  await page.keyboard.press("Enter");
+  await expect(lane(page, "Lead line")).toBeVisible();
+  await expect(editButton).toHaveAttribute("aria-pressed", "true");
+});

@@ -182,8 +182,16 @@ export function useSessionRecovery(input: SessionRecoveryInput): SessionRecovery
   const beginSession = useCallback(() => {
     // The previous session's copy is kept (discarded, so not offered at start-up)
     // for the retention period: replacing the editor is never the moment its
-    // only recoverable copy disappears.
-    void writer.discard(slotId.current).catch(() => {});
+    // only recoverable copy disappears. Edits made since the last autosave (or
+    // whose write is still in flight and could fail) are written first, encoded
+    // now, while the outgoing session is still the one on screen. The writer's
+    // queue keeps the write ahead of the discard.
+    const previous = slotId.current;
+    if (latest.current.isDirty) {
+      const contents = latest.current.encodeSession();
+      void writer.write(previous, latest.current.sessionPath(), () => contents).catch(() => {});
+    }
+    void writer.discard(previous).catch(() => {});
     resetForSlot(newRecoverySlotId());
   }, [resetForSlot, writer]);
 

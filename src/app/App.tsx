@@ -445,7 +445,9 @@ export default function App() {
   /** Remounts the workspace, and so its selection and zoom, for another file. */
   const [extractionWorkspaceKey, setExtractionWorkspaceKey] = useState(0);
   const extractionViewportRef = useRef<ReconstructionViewport | null>(null);
-  const extractionCommandRef = useRef<((command: ExtractionCommandId) => void) | null>(null);
+  const extractionCommandRef = useRef<
+    ((command: ExtractionCommandId, fromKey: boolean) => void) | null
+  >(null);
   const extractionSelectionRef = useRef<ExtractionSelectionHandle | null>(null);
   const [namedSnapshots, setNamedSnapshots] = useState<NamedSnapshot[]>([]);
   const [snapshotNameDraft, setSnapshotNameDraft] = useState("");
@@ -1258,7 +1260,7 @@ export default function App() {
     ) {
       if (isExtractionCommand(command)) {
         event.preventDefault();
-        extractionCommandRef.current?.(command);
+        extractionCommandRef.current?.(command, event instanceof KeyboardEvent);
         return;
       }
       switch (command) {

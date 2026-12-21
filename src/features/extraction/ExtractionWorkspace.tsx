@@ -1,3 +1,4 @@
+import { classifyControl } from "../../app/keyboard/focusPolicy";
 import {
   useCallback,
   useEffect,
@@ -168,7 +169,8 @@ interface ExtractionWorkspaceProps {
   readonly isExporting: boolean;
   readonly onExport: () => void;
   /** The app's keyboard handler and palette run commands through this. */
-  readonly commandRef: RefObject<((command: ExtractionCommandId) => void) | null>;
+  /** `fromKey` is true for a key press, false for the command palette. */
+  readonly commandRef: RefObject<((command: ExtractionCommandId, fromKey: boolean) => void) | null>;
   /** Undo and redo put the selection back through this. */
   readonly selectionRef?: RefObject<ExtractionSelectionHandle | null>;
 }
@@ -1264,18 +1266,33 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   }
 
   // Holding E is momentary: released after a moment, the tool switches back.
+  // The release must be the same key, outside a text field; leaving the window
+  // mid-press (whose key-up never arrives) forgets the press.
   useEffect(() => {
     const onKeyUp = (event: KeyboardEvent) => {
       const pressed = editKeyDown.current;
       if (!pressed || event.key.toLowerCase() !== "e") return;
       editKeyDown.current = null;
+      if (classifyControl(event.target as Element | null) === "text") return;
       if (performance.now() - pressed.at > 400) {
         setEditTool(!pressed.turnedOn);
         setStatus(pressed.turnedOn ? "Edit notes off" : "Edit notes on");
       }
     };
+    const forget = () => {
+      editKeyDown.current = null;
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") forget();
+    };
     window.addEventListener("keyup", onKeyUp);
-    return () => window.removeEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", forget);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", forget);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, []);
 
   /** One undoable note edit, labelled from the command unless a label is given. */
@@ -1583,7 +1600,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     setStatus(AUDITION_MODES.find(({ id }) => id === mode)?.label ?? "");
   }
 
-  function runCommand(command: ExtractionCommandId): void {
+  function runCommand(command: ExtractionCommandId, fromKey = false): void {
     switch (command) {
       case "extractSelection":
         return extractSelection();
@@ -1657,7 +1674,8 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       case "invertSelection":
         return startRefine("invert");
       case "toggleEditTool":
-        return toggleEditTool(true);
+        // Only a real key press can be held; a palette run is a plain toggle.
+        return toggleEditTool(fromKey);
       case "transposeSelectionUp":
         return transposeSelection(1);
       case "transposeSelectionDown":
@@ -1817,7 +1835,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   );
 
   useEffect(() => {
-    commandRef.current = (command) => latest.current.runCommand(command);
+    commandRef.current = (command, fromKey) => latest.current.runCommand(command, fromKey);
     return () => {
       commandRef.current = null;
     };
