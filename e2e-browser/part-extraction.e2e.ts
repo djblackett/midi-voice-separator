@@ -263,9 +263,9 @@ test("a cancelled gesture changes nothing, and selections can be refined", async
 
   // Add a second region, then take part of the first away.
   await dragPitches(page, 79, 90);
-  await page.keyboard.down("Shift");
+  await page.keyboard.down("Control");
   await dragPitches(page, 50, 34);
-  await page.keyboard.up("Shift");
+  await page.keyboard.up("Control");
   await expect(page.getByTestId("selection")).toHaveText(
     `${(melody.length + bass.length).toLocaleString("en-US")} notes selected`,
   );
