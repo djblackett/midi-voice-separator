@@ -213,6 +213,7 @@ import {
   type ExtractionCommandId,
   type KeyboardCommandId,
 } from "./keyboard/keyboardCommands";
+import { claimSpace, installFocusPolicy, keyOwnership } from "./keyboard/focusPolicy";
 import { CommandPalette } from "../features/shortcuts/CommandPalette";
 import { ShortcutCheatsheet } from "../features/shortcuts/ShortcutCheatsheet";
 import { IS_MAC_PLATFORM } from "../features/shortcuts/platform";
@@ -491,6 +492,10 @@ export default function App() {
     firstChangeAt: null,
     lastChangeAt: null,
   });
+
+  // Tracks whether a control was focused by the pointer or the keyboard, which
+  // decides who owns Space (see keyboard/focusPolicy.ts).
+  useEffect(() => installFocusPolicy(), []);
 
   useEffect(() => {
     if (pianoRollViewMode !== "voice-lanes") {
@@ -1438,18 +1443,15 @@ export default function App() {
       if (isShortcutHelpOpen || isCommandPaletteOpen) {
         return;
       }
-      const target = event.target;
-      const focusInEditableField =
-        target instanceof HTMLInputElement ||
-        target instanceof HTMLTextAreaElement ||
-        target instanceof HTMLSelectElement ||
-        (target instanceof HTMLElement && target.isContentEditable);
-      // Space presses a focused button; it must not also start playback.
-      if (event.key === " " && target instanceof HTMLButtonElement) {
-        return;
+      // A focused control keeps only the keys it needs (see focusPolicy.ts).
+      // Space on a control the pointer left focused belongs to the application,
+      // and the control's own Space action is cancelled so nothing runs twice.
+      const ownership = keyOwnership(event);
+      if (ownership.cancelNativeSpace) {
+        claimSpace(event);
       }
       const command = resolveKeyboardCommand(event, {
-        focusInEditableField,
+        focusInEditableField: ownership.controlOwnsKey,
         ...commandAvailabilityContext,
       });
       if (command) {
@@ -3656,6 +3658,7 @@ export default function App() {
           viewportKey={extractionWorkspaceKey}
           viewportRef={extractionViewportRef}
           project={displayedProject}
+          importedNotes={project?.notes}
           extraction={editorDocument.extraction}
           settings={extractionWorkspace}
           onSettingsChange={changeExtractionWorkspace}

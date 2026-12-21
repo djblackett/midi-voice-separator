@@ -62,15 +62,51 @@ export function resolveRollContents(
   }
 }
 
-export type ListeningMode = "mix" | "original" | "unassigned" | "active" | "selection";
+/**
+ * Which notes the transport draws on. This is the *source* only: whether the
+ * selection narrows it further is the separate, orthogonal `AuditionMode`.
+ *
+ * - all:        every note, each track in its own timbre. Mute and solo apply.
+ * - assigned:   the notes of the tracks only. Mute and solo apply.
+ * - unassigned: the remainder only.
+ * - active:     the destination track only.
+ * - reference:  the imported transcription as imported, ignoring tracks, mute,
+ *               solo and any note repairs. A fixed point of comparison, not a mix.
+ *
+ * `all` and `assigned` are the mixes; mute and solo shape only them. The other
+ * three answer a direct question ("what is left?", "what did the file contain?")
+ * that a forgotten mute must not change.
+ */
+export type ListeningMode = "all" | "assigned" | "unassigned" | "active" | "reference";
 
-export const LISTENING_MODES: readonly { readonly id: ListeningMode; readonly label: string }[] = [
-  { id: "mix", label: "Tracks + unassigned" },
-  { id: "original", label: "Original" },
-  { id: "unassigned", label: "Unassigned only" },
-  { id: "active", label: "Active track" },
-  { id: "selection", label: "Selected notes" },
+export const LISTENING_MODES: readonly {
+  readonly id: ListeningMode;
+  readonly label: string;
+  readonly hint: string;
+}[] = [
+  {
+    id: "all",
+    label: "All notes",
+    hint: "Assigned tracks and unassigned notes, with mute and solo",
+  },
+  {
+    id: "assigned",
+    label: "Assigned tracks only",
+    hint: "Only what you have extracted into tracks, with mute and solo",
+  },
+  { id: "unassigned", label: "Unassigned only", hint: "Only the notes not yet in a track" },
+  { id: "active", label: "Active track", hint: "Only the destination track" },
+  {
+    id: "reference",
+    label: "Imported reference",
+    hint: "The transcription as imported: ignores tracks, mute, solo and note repairs",
+  },
 ];
+
+/** Listening modes in which mute and solo shape what is heard. */
+export function listeningHonoursMuteAndSolo(mode: ListeningMode): boolean {
+  return mode === "all" || mode === "assigned";
+}
 
 /**
  * Lanes silenced by the mute and solo buttons. Any solo silences every lane
@@ -94,13 +130,22 @@ function voiced(notes: readonly MidiNote[], voiceId: string): MidiNote[] {
   return notes.map((note) => ({ ...note, voiceId }));
 }
 
+/** The tracks' own notes, minus any silenced lane, each in its track's timbre. */
+function trackNotes(
+  partition: PartitionedNotes,
+  tracks: readonly DestinationTrack[],
+  silenced: ReadonlySet<string>,
+): MidiNote[] {
+  return tracks.flatMap((track, index) =>
+    silenced.has(track.id) ? [] : voiced(notesOfTrack(partition, track.id), `voice-${index + 1}`),
+  );
+}
+
 /**
  * The notes to schedule, each at most once. Extraction groups the original
  * notes instead of copying them, so no listening mode can sound a note together
- * with an extracted duplicate.
- *
- * Mute and solo shape the mix only. The other modes answer a direct question
- * ("what is left?", "what did I select?") that a forgotten mute must not change.
+ * with an extracted duplicate. `referenceNotes` is the imported transcription;
+ * it is used only by `reference`.
  */
 export function resolvePlaybackNotes(
   mode: ListeningMode,
@@ -108,67 +153,71 @@ export function resolvePlaybackNotes(
   partition: PartitionedNotes,
   tracks: readonly DestinationTrack[],
   activeTrackId: string | null,
-  selectedNoteIds: ReadonlySet<string>,
   silenced: ReadonlySet<string>,
+  referenceNotes: readonly MidiNote[] = allNotes,
 ): readonly MidiNote[] {
   switch (mode) {
-    case "original":
-      return voiced(allNotes, NEUTRAL_VOICE);
+    case "reference":
+      return voiced(referenceNotes, NEUTRAL_VOICE);
     case "unassigned":
       return voiced(partition.unassigned, NEUTRAL_VOICE);
     case "active":
       return activeTrackId === null
         ? []
         : voiced(notesOfTrack(partition, activeTrackId), NEUTRAL_VOICE);
-    case "selection":
-      return voiced(
-        allNotes.filter((note) => selectedNoteIds.has(note.id)),
-        NEUTRAL_VOICE,
-      );
-    case "mix":
+    case "assigned":
+      // Never falls back to the remainder: no tracks means silence.
+      return trackNotes(partition, tracks, silenced);
+    case "all":
       return [
         ...(silenced.has(UNASSIGNED_LANE_ID) ? [] : voiced(partition.unassigned, NEUTRAL_VOICE)),
-        ...tracks.flatMap((track, index) =>
-          silenced.has(track.id)
-            ? []
-            : voiced(notesOfTrack(partition, track.id), `voice-${index + 1}`),
-        ),
+        ...trackNotes(partition, tracks, silenced),
       ];
   }
 }
 
 /**
- * The note groups that decide what is heard, for telling whether playback has to
- * be rescheduled. Moving a note between two audible lanes changes only its
- * timbre, so an unsilenced mix is the one group of all notes: extracting while
- * listening never interrupts the music, and a moved note takes its new timbre
- * the next time playback starts.
+ * Every note the transport may sound, each once. The schedule is this whole set
+ * whatever the listening source: the source, mute and solo only decide which of
+ * these are audible (`resolvePlaybackNotes`), and Selected only may override that
+ * for the selection. Tracks keep their own timbre, so a selected note sounds as
+ * its track does; the imported reference is one neutral timbre.
  */
-export function audibleNoteGroups(
+export function scheduleNotes(
   mode: ListeningMode,
   allNotes: readonly MidiNote[],
   partition: PartitionedNotes,
   tracks: readonly DestinationTrack[],
-  activeTrackId: string | null,
-  silenced: ReadonlySet<string>,
-): readonly (readonly MidiNote[])[] {
+  referenceNotes: readonly MidiNote[] = allNotes,
+): readonly MidiNote[] {
+  if (mode === "reference") {
+    return voiced(referenceNotes, NEUTRAL_VOICE);
+  }
+  return [
+    ...voiced(partition.unassigned, NEUTRAL_VOICE),
+    ...trackNotes(partition, tracks, new Set()),
+  ];
+}
+
+/** What to tell the musician when the chosen source has nothing to play. */
+export function silentSourceReason(
+  mode: ListeningMode,
+  activeTrack: boolean,
+  anyTrackHasNotes: boolean,
+): string {
   switch (mode) {
-    case "original":
-    case "selection":
-      return [allNotes];
-    case "unassigned":
-      return [partition.unassigned];
+    case "assigned":
+      return anyTrackHasNotes
+        ? "Mute or solo silences every track with notes"
+        : "No notes are assigned to a track yet";
     case "active":
-      return activeTrackId === null ? [] : [notesOfTrack(partition, activeTrackId)];
-    case "mix":
-      return silenced.size === 0
-        ? [allNotes]
-        : [
-            ...(silenced.has(UNASSIGNED_LANE_ID) ? [] : [partition.unassigned]),
-            ...tracks
-              .filter((track) => !silenced.has(track.id))
-              .map((track) => notesOfTrack(partition, track.id)),
-          ];
+      return activeTrack
+        ? "The active track has no notes"
+        : "Choose a destination track to hear it";
+    case "unassigned":
+      return "Every note has been assigned to a track";
+    default:
+      return "Nothing to play in this listening mode";
   }
 }
 

@@ -29,9 +29,9 @@ import {
 } from "../../domain/midi/partExtraction";
 import { buildTempoMap, tickToSeconds } from "../../domain/midi/tempoMap";
 import { yToPitch } from "../piano-roll/coordinates";
+import { scrollPitchBy } from "../piano-roll/pitchScrollbar";
 import {
   defaultPitchViewportWindow,
-  panPitchBy,
   panPitchToReveal,
   visiblePitchRange,
   zoomPitchAt,
@@ -62,11 +62,13 @@ import {
 } from "./extractionSettings";
 import {
   applySelectionGesture,
-  audibleNoteGroups,
   LISTENING_MODES,
+  listeningHonoursMuteAndSolo,
   resolvePlaybackNotes,
+  scheduleNotes,
   resolveRollContents,
   silencedLanes,
+  silentSourceReason,
   stepNote,
   UNASSIGNED_COLOR,
   type ListeningMode,
@@ -83,9 +85,12 @@ import {
   zoomWindow,
   type TimelineWindow,
 } from "./timeline";
+import { planAuditionStart, windowForAuditionStart } from "./auditionStart";
 import { splitByLength, suggestLengthThreshold } from "./lengthSplit";
 import { LengthSplitStrip } from "./LengthSplitStrip";
+import { PITCH_SCROLLBAR_WIDTH, PitchScrollbar } from "./PitchScrollbar";
 import { useElementSize } from "./useCanvas";
+import { arrangementPanPixels, interpretRollWheel } from "./wheelNavigation";
 
 /** Track headers above; the roll's tool panel plus its pitch gutter below. */
 const HEAD_WIDTH = 200;
@@ -112,6 +117,11 @@ interface ExtractionWorkspaceProps {
   readonly viewportKey: number;
   readonly viewportRef: RefObject<ReconstructionViewport | null>;
   readonly project: MidiProject;
+  /**
+   * The transcription as imported, before any note repair. Only the "Imported
+   * reference" listening source plays it; omitted, it is the same as `project`.
+   */
+  readonly importedNotes?: readonly MidiNote[];
   readonly extraction: ExtractionState;
   readonly settings: ExtractionWorkspaceSettings;
   readonly onSettingsChange: (change: Partial<ExtractionWorkspaceSettings>) => void;
@@ -210,13 +220,14 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     if (activeTrack === null && rapidRequested) setRapidRequested(false);
   }, [activeTrack, rapidRequested]);
   const [status, setStatus] = useState("");
-  const [listening, setListening] = useState<ListeningMode>("mix");
+  const [listening, setListening] = useState<ListeningMode>("all");
   // A transient listening state, not part of the document: it is never saved,
   // never undoable, and starts at Normal whenever this workspace is opened (a new
   // import, a reopened session or a return from the editor all remount it).
   const [auditionMode, setAuditionMode] = useState<AuditionMode>("normal");
   const [soloed, setSoloed] = useState(NO_IDS);
   const gestureActive = useRef(false);
+  const pitchResidual = useRef(0);
   const hoverRef = useRef<HTMLSpanElement>(null);
 
   const contents = useMemo(
@@ -315,6 +326,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     [tracks, muted, soloed],
   );
   const keyOf = useIdentityKeys();
+  const referenceNotes = props.importedNotes ?? project.notes;
   const playbackSource = useMemo<PlaybackSource>(() => {
     if (excerpt) {
       return {
@@ -330,29 +342,17 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
         loop: null,
       };
     }
-    // The transport reschedules its notes only when `sourceId` changes, so it
-    // must change exactly when the set of sounding notes does.
-    const groups = audibleNoteGroups(
-      listening,
-      project.notes,
-      partition,
-      tracks,
-      activeTrackId,
-      silenced,
-    );
-    const keys = listening === "selection" ? [selectedNoteIds] : groups;
+    // The schedule is every note, so it changes only with the notes or the
+    // source's timbre. What is audible (source, mute, solo, selection) is decided
+    // live by the audition filter and never reschedules.
     return {
-      sourceId: [listening, ...keys.map(keyOf)].join(":"),
+      sourceId: [
+        listening === "reference" ? "reference" : "document",
+        keyOf(project.notes),
+        keyOf(referenceNotes),
+      ].join(":"),
       lineageId: project.fileName,
-      notes: resolvePlaybackNotes(
-        listening,
-        project.notes,
-        partition,
-        tracks,
-        activeTrackId,
-        selectedNoteIds,
-        silenced,
-      ),
+      notes: scheduleNotes(listening, project.notes, partition, tracks, referenceNotes),
       ppq,
       tempoChanges: project.tempoChanges,
       durationTicks: project.durationTicks,
@@ -361,30 +361,42 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       presentationKeyByVoiceId: NO_PRESENTATION_KEYS,
       loop: null,
     };
-  }, [
-    listening,
-    project,
-    partition,
-    tracks,
-    activeTrackId,
-    selectedNoteIds,
-    silenced,
-    ppq,
-    keyOf,
-    excerpt,
-  ]);
+  }, [listening, project, partition, tracks, referenceNotes, ppq, keyOf, excerpt]);
+  // N: what the current source, mute and solo play. Only used as a filter.
+  const mixNoteIds = useMemo(
+    () =>
+      new Set(
+        resolvePlaybackNotes(
+          listening,
+          project.notes,
+          partition,
+          tracks,
+          activeTrackId,
+          silenced,
+          referenceNotes,
+        ).map((note) => note.id),
+      ),
+    [listening, project.notes, partition, tracks, activeTrackId, silenced, referenceNotes],
+  );
   // The pattern preview plays its own excerpt, so selection auditioning does not apply to it.
   const audition = useMemo<AuditionState>(
     () =>
-      excerpt || auditionMode === "normal"
+      excerpt
         ? NORMAL_AUDITION
-        : { mode: auditionMode, noteIds: selectedNoteIds },
-    [excerpt, auditionMode, selectedNoteIds],
+        : {
+            mode: auditionMode,
+            // Normal ignores the selection, so editing it must not re-decide audibility.
+            noteIds: auditionMode === "normal" ? NO_IDS : selectedNoteIds,
+            eligibleIds: mixNoteIds,
+          },
+    [excerpt, auditionMode, selectedNoteIds, mixNoteIds],
   );
-  const auditionCounts = useMemo(() => {
-    const normal = playbackSource.notes.length;
-    return { normal, audible: applyAudition(playbackSource.notes, audition).length };
-  }, [playbackSource.notes, audition]);
+  // The one filtering path: the same predicate the engine applies to the running schedule.
+  const audibleNotes = useMemo(
+    () => applyAudition(playbackSource.notes, audition),
+    [playbackSource.notes, audition],
+  );
+  const auditionCounts = { normal: mixNoteIds.size, audible: audibleNotes.length };
   const playback = usePlaybackEngine(playbackSource, props.instrument, audition);
   const { currentTick, isPlaying } = playback;
   useEffect(() => {
@@ -426,28 +438,32 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       playback.playFrom(Math.min(...excerpt.map((note) => note.startTick)));
       return;
     }
-    const silent = silentAuditionReason(audition, auditionCounts.audible, auditionCounts.audible);
+    // Selected only plays the selection whatever the mix, so an empty mix is no reason for silence.
+    if (audition.mode !== "selected" && mixNoteIds.size === 0) {
+      setStatus(
+        silentSourceReason(
+          listening,
+          activeTrack !== null,
+          tracks.some((track) => notesOfTrack(partition, track.id).length > 0),
+        ),
+      );
+      return;
+    }
+    const silent = silentAuditionReason(audition, audibleNotes.length, audibleNotes.length);
     if (silent) {
       setStatus(silent);
       return;
     }
-    if (playbackSource.notes.length === 0) {
-      setStatus(
-        listening === "selection"
-          ? "Select some notes to hear them"
-          : listening === "active" && activeTrack === null
-            ? "Choose a destination track to hear it"
-            : "Nothing to play in this listening mode",
-      );
-      return;
-    }
-    if (listening === "selection") {
-      // The playhead is usually elsewhere, so a selection plays from its start.
-      playback.seek(
-        selectedNotes.reduce((start, note) => Math.min(start, note.startTick), Infinity),
-      );
+    setStatus("");
+    // Starting Selected only goes to the selection, and brings it into view if
+    // its beginning is off screen. Changing mode or selection while playing
+    // never reaches this code, so it cannot move the playhead or the view.
+    const start =
+      audition.mode === "selected" ? planAuditionStart(audibleNotes, currentTick, ppq) : null;
+    if (start !== null && start.action === "seek") {
+      updateTime((current) => windowForAuditionStart(current, start, grid.endTick, ppq));
+      playback.seek(start.startTick);
       playAfterSeek.current = true;
-      setStatus("");
       return;
     }
     playback.play();
@@ -480,7 +496,12 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   const rollPane = useElementSize(rollRef);
   // One content width for every row. The lanes' scrollbar takes space from
   // their client width, and the roll leaves the same space empty.
-  const timeWidth = Math.max(1, lanes.width - HEAD_WIDTH);
+  // The roll keeps a column for its own scrollbar. The track list's scrollbar
+  // already leaves part of that space empty, so only the shortfall is taken.
+  const timeWidth = Math.max(
+    1,
+    lanes.width - HEAD_WIDTH - Math.max(0, PITCH_SCROLLBAR_WIDTH - lanes.scrollbar),
+  );
   const [draftHeight, setDraftHeight] = useState<number | null>(null);
   const clampHeight = (height: number) =>
     Math.max(MIN_ARRANGEMENT, Math.min(body.height - MIN_ROLL - 8, height));
@@ -531,56 +552,94 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     }));
   }
 
-  function zoomTimeAtPointer(event: WheelEvent, left: number) {
-    const x = Math.max(0, event.clientX - left);
+  function zoomTimeAtPointer(direction: "in" | "out", clientX: number, left: number) {
+    const x = Math.max(0, clientX - left);
     zoomTime(
-      event.deltaY < 0 ? WHEEL_ZOOM : 1 / WHEEL_ZOOM,
+      direction === "in" ? WHEEL_ZOOM : 1 / WHEEL_ZOOM,
       view.startTick + (x / timeWidth) * view.spanTicks,
     );
+  }
+
+  function pageSizeOf(event: WheelEvent) {
+    const bounds = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    return { width: bounds.width, height: bounds.height };
   }
 
   function onArrangementWheel(event: WheelEvent) {
     const { left } = (event.currentTarget as HTMLElement).getBoundingClientRect();
     if (event.ctrlKey || event.metaKey) {
       event.preventDefault();
-      zoomTimeAtPointer(event, left + HEAD_WIDTH);
-    } else if (event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
-      event.preventDefault();
-      panTime(event.deltaX !== 0 ? event.deltaX : event.deltaY);
+      zoomTimeAtPointer(event.deltaY < 0 ? "in" : "out", event.clientX, left + HEAD_WIDTH);
+      return;
     }
-    // A plain wheel scrolls the track list natively.
+    const pixels = arrangementPanPixels(event, pageSizeOf(event));
+    if (pixels !== null) {
+      event.preventDefault();
+      panTime(pixels);
+    }
+    // Otherwise a plain vertical wheel scrolls the track list natively.
+  }
+
+  /**
+   * Pitch scrolls in whole semitones. A trackpad reports many small deltas, so
+   * the fraction left over from each event is carried to the next instead of
+   * being rounded away, and a slow, smooth swipe still moves the roll.
+   */
+  function scrollPitchByPixels(pixels: number, rollHeight: number) {
+    const rows = highestPitch - lowestPitch + 1;
+    const total = pitchResidual.current + (-pixels / Math.max(1, rollHeight)) * rows;
+    const whole = Math.trunc(total);
+    pitchResidual.current = total - whole;
+    if (whole !== 0) {
+      setPitchWindow((current) => scrollPitchBy(current, fullPitchSpan, whole));
+    }
   }
 
   function onRollWheel(event: WheelEvent, gutter: number) {
+    // The roll consumes every gesture over it, so the page behind never scrolls.
     event.preventDefault();
     const bounds = (event.currentTarget as HTMLElement).getBoundingClientRect();
-    const delta = event.deltaY !== 0 ? event.deltaY : event.deltaX;
-    const zooming = event.ctrlKey || event.metaKey;
-    if (zooming && event.shiftKey) {
-      const anchorPitch = yToPitch(event.clientY - bounds.top, {
-        width: bounds.width,
-        height: bounds.height,
-        startTick: 0,
-        endTick: 1,
-        lowestPitch,
-        highestPitch,
-      });
-      setPitchWindow((current) =>
-        zoomPitchAt(current, fullPitchSpan, delta < 0 ? WHEEL_ZOOM : 1 / WHEEL_ZOOM, anchorPitch),
-      );
-    } else if (zooming) {
-      zoomTimeAtPointer(event, bounds.left + gutter);
-    } else if (event.shiftKey) {
-      const semitones = -(delta / bounds.height) * (highestPitch - lowestPitch + 1);
-      setPitchWindow((current) =>
-        panPitchBy(
-          { ...current, panPitch: visiblePitchRange(fullPitchSpan, current).lowestPitch },
-          // Whole semitones: a smaller step would round away to nothing.
-          semitones < 0 ? Math.floor(semitones) : Math.ceil(semitones),
-        ),
-      );
-    } else {
-      panTime(event.deltaX !== 0 ? event.deltaX : event.deltaY);
+    const intent = interpretRollWheel(event, { width: bounds.width, height: bounds.height });
+    switch (intent.kind) {
+      case "zoom-pitch": {
+        const anchorPitch = yToPitch(event.clientY - bounds.top, {
+          width: bounds.width,
+          height: bounds.height,
+          startTick: 0,
+          endTick: 1,
+          lowestPitch,
+          highestPitch,
+        });
+        setPitchWindow((current) =>
+          zoomPitchAt(
+            current,
+            fullPitchSpan,
+            intent.direction === "in" ? WHEEL_ZOOM : 1 / WHEEL_ZOOM,
+            anchorPitch,
+          ),
+        );
+        return;
+      }
+      case "zoom-time":
+        return zoomTimeAtPointer(intent.direction, event.clientX, bounds.left + gutter);
+      case "pan":
+        if (intent.timePixels !== 0) panTime(intent.timePixels);
+        if (intent.pitchPixels !== 0) scrollPitchByPixels(intent.pitchPixels, bounds.height);
+        return;
+      case "none":
+        return;
+    }
+  }
+
+  /** Over the pitch scrollbar: the same scrolling, without zoom anchors. */
+  function onPitchBarWheel(event: WheelEvent) {
+    event.preventDefault();
+    const intent = interpretRollWheel(event, pageSizeOf(event));
+    if (intent.kind === "pan") {
+      if (intent.timePixels !== 0) panTime(intent.timePixels);
+      if (intent.pitchPixels !== 0) {
+        scrollPitchByPixels(intent.pitchPixels, rollPane.height);
+      }
     }
   }
 
@@ -838,6 +897,9 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     activate(tracks[(start + offset + tracks.length) % tracks.length].id);
   }
 
+  const hearMix = (current: ListeningMode): ListeningMode =>
+    listeningHonoursMuteAndSolo(current) ? current : "all";
+
   function toggleMute(laneId: string) {
     const known = settings.mutedLaneIds.filter(
       (id) => id === UNASSIGNED_LANE_ID || findTrack(extraction, id) !== null,
@@ -847,13 +909,13 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
         ? known.filter((id) => id !== laneId)
         : [...known, laneId],
     });
-    // Mute and solo shape the mix, so using one means wanting to hear it.
-    setListening("mix");
+    // Mute and solo shape the mixes, so using one means wanting to hear it.
+    setListening(hearMix);
   }
 
   function toggleSolo(laneId: string) {
     setSoloed((current) => applySelectionGesture(current, { noteIds: [laneId], mode: "toggle" }));
-    setListening("mix");
+    setListening(hearMix);
   }
 
   function deleteTrack(trackId: string) {
@@ -1008,6 +1070,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     runCommand,
     onGesture,
     onRollWheel,
+    onPitchBarWheel,
     panTime,
     onArrangementWheel,
     toggleMute,
@@ -1022,6 +1085,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     runCommand,
     onGesture,
     onRollWheel,
+    onPitchBarWheel,
     panTime,
     onArrangementWheel,
     toggleMute,
@@ -1036,6 +1100,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     () => ({
       onGesture: (gesture: SelectionGesture) => latest.current.onGesture(gesture),
       onRollWheel: (event: WheelEvent, gutter: number) => latest.current.onRollWheel(event, gutter),
+      onPitchBarWheel: (event: WheelEvent) => latest.current.onPitchBarWheel(event),
       onPanTime: (pixels: number) => latest.current.panTime(pixels),
       onArrangementWheel: (event: WheelEvent) => latest.current.onArrangementWheel(event),
       onHover: (note: MidiNote | null) => latest.current.describeHover(note),
@@ -1160,7 +1225,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
         >
           {excerpt ? <option value="pattern">Pattern preview</option> : null}
           {LISTENING_MODES.map((mode) => (
-            <option key={mode.id} value={mode.id}>
+            <option key={mode.id} value={mode.id} title={mode.hint}>
               {mode.label}
             </option>
           ))}
@@ -1184,10 +1249,20 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
               {mode.label}
             </button>
           ))}
-          {audition.mode !== "normal" ? (
+          {audition.mode === "selected" ? (
             <output
               className="audition-count"
               data-testid="audition-count"
+              title="Selected only plays the selection, whatever mute, solo and Listen to say"
+              aria-label={`${auditionCounts.audible} selected notes audible`}
+            >
+              {auditionCounts.audible.toLocaleString()} selected
+            </output>
+          ) : audition.mode === "exclude" ? (
+            <output
+              className="audition-count"
+              data-testid="audition-count"
+              title="Notes audible out of the notes the current mix plays"
               aria-label={`${auditionCounts.audible} of ${auditionCounts.normal} notes audible`}
             >
               {auditionCounts.audible.toLocaleString()}/{auditionCounts.normal.toLocaleString()}
@@ -1420,9 +1495,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                     type="button"
                     aria-label="Scroll pitch down"
                     onClick={() =>
-                      setPitchWindow((current) =>
-                        panPitchBy({ ...current, panPitch: lowestPitch }, -6),
-                      )
+                      setPitchWindow((current) => scrollPitchBy(current, fullPitchSpan, -6))
                     }
                   >
                     ↓
@@ -1431,9 +1504,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                     type="button"
                     aria-label="Scroll pitch up"
                     onClick={() =>
-                      setPitchWindow((current) =>
-                        panPitchBy({ ...current, panPitch: lowestPitch }, 6),
-                      )
+                      setPitchWindow((current) => scrollPitchBy(current, fullPitchSpan, 6))
                     }
                   >
                     ↑
@@ -1458,6 +1529,13 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                 onHover={stable.onHover}
                 onPanTime={stable.onPanTime}
                 onGestureActive={stable.onGestureActive}
+              />
+              <PitchScrollbar
+                height={rollPane.height}
+                fullSpan={fullPitchSpan}
+                window={pitchWindow}
+                onChange={setPitchWindow}
+                onWheel={stable.onPitchBarWheel}
               />
               {contents.selectable.length === 0 && previewNotes.length === 0 ? (
                 <p className="extraction-roll-empty">

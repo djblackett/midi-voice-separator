@@ -279,7 +279,7 @@ export function usePlaybackEngine(
         applyAudition(ahead, auditionRef.current).length,
       ),
     );
-  }, [auditionFilter.mode, auditionFilter.noteIds]);
+  }, [auditionFilter.mode, auditionFilter.noteIds, auditionFilter.eligibleIds]);
   // Changing the mix or the loop while playing takes effect immediately, from
   // the current position -- muting a voice you are listening to and waiting for
   // the next Play would defeat the point of the control.

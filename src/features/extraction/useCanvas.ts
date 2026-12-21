@@ -3,20 +3,30 @@ import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "re
 export interface ElementSize {
   readonly width: number;
   readonly height: number;
+  /** Width taken by a vertical scrollbar, 0 when there is none or it overlays. */
+  readonly scrollbar: number;
 }
 
 /** The element's content box, tracked through every layout change. */
 export function useElementSize(ref: RefObject<HTMLElement | null>): ElementSize {
-  const [size, setSize] = useState<ElementSize>({ width: 0, height: 0 });
+  const [size, setSize] = useState<ElementSize>({ width: 0, height: 0, scrollbar: 0 });
   useLayoutEffect(() => {
     const element = ref.current;
     if (!element) {
       return;
     }
     const measure = () => {
-      const next = { width: element.clientWidth, height: element.clientHeight };
+      const next = {
+        width: element.clientWidth,
+        height: element.clientHeight,
+        scrollbar: Math.max(0, element.offsetWidth - element.clientWidth),
+      };
       setSize((current) =>
-        current.width === next.width && current.height === next.height ? current : next,
+        current.width === next.width &&
+        current.height === next.height &&
+        current.scrollbar === next.scrollbar
+          ? current
+          : next,
       );
     };
     measure();

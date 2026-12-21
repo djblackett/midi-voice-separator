@@ -316,11 +316,15 @@ test("ruler, tracks, roll and playhead share one time axis", async ({ page }) =>
   await page.keyboard.up("Control");
   await expect.poll(async () => (await rollGeometry(page)).end).toBeLessThan(first.end);
   const zoomed = await expectAligned();
-  expect(Math.abs(tickAt(zoomed) - tickAt(first))).toBeLessThan(2);
+  // The anchor keeps its place to within half a pixel. Ticks per pixel depend on
+  // the piece and the window, so the tolerance is stated on screen.
+  const halfPixelTicks = (0.5 * (zoomed.end - zoomed.start)) / zoomed.contentWidth;
+  expect(Math.abs(tickAt(zoomed) - tickAt(first))).toBeLessThan(halfPixelTicks);
 
   // Scrolling the roll moves the shared window; the playhead lands on its tick.
+  // A horizontal wheel scrolls time; a vertical one scrolls pitch (wheelNavigation.ts).
   await page.mouse.move(anchorX, zoomed.y(60));
-  await page.mouse.wheel(0, 300);
+  await page.mouse.wheel(300, 0);
   await expect.poll(async () => (await rollGeometry(page)).start).toBeGreaterThan(zoomed.start);
   const scrolled = await expectAligned();
   const rulerBox = (await ruler.boundingBox())!;
@@ -367,12 +371,11 @@ test("extracting while listening neither doubles nor interrupts notes", async ({
   await expect(lane(page, "Track 1")).toHaveAccessibleName(`Track 1, ${bass.length} notes`);
   expect((await log()).started).toBe(total);
 
-  // Soloing it replaces the schedule with that track's remaining notes.
+  // Soloing it silences the other notes in place: nothing is scheduled again, and
+  // only the track's own notes are left sounding.
   await page.getByRole("button", { name: "Solo Track 1" }).click();
-  await expect.poll(async () => (await log()).started).toBeGreaterThan(total);
-  const soloed = (await log()).started - total;
-  expect(soloed).toBeLessThanOrEqual(bass.length);
-  await expect.poll(async () => (await log()).sounding).toBeLessThanOrEqual(soloed);
+  await expect.poll(async () => (await log()).sounding).toBeLessThanOrEqual(bass.length);
+  expect((await log()).started).toBe(total);
 
   await page.getByRole("button", { name: "Stop" }).click();
   await expect.poll(async () => (await log()).sounding).toBe(0);

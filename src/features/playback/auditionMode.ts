@@ -1,16 +1,20 @@
 /**
- * Selection-based auditioning: a transient listening filter laid over whatever
- * the transport would normally play. It is never document state.
+ * Selection-based auditioning: a transient listening filter over the running
+ * schedule. It is never document state, and it never edits mute, solo or the
+ * playback source: the override below lives only in this predicate.
  *
- * With N the notes normally eligible (listening mode, scope, mute and solo
- * already applied) and S the current selection:
+ * With N the notes the current mix normally plays (playback source, mute and
+ * solo already applied) and S the current selection:
  *
- * - normal:  N
- * - selected: N ∩ S   (members of S that are not in N stay silent)
+ * - normal:   N
+ * - selected: S        a temporary note-level solo: it overrides mute, solo and
+ *                      the playback source, so a selected note sounds even when
+ *                      its track is muted or outside the source
  * - exclude:  N − S
  *
- * Both selection modes are one predicate with opposite polarity, so they can
- * never disagree about which notes belong to the selection.
+ * One predicate decides all three, so they cannot disagree about which notes
+ * belong to the selection. The schedule contains every note of the document;
+ * `eligibleIds` is N, and selecting a mode only changes which are audible.
  */
 export type AuditionMode = "normal" | "selected" | "exclude";
 
@@ -18,6 +22,8 @@ export interface AuditionState {
   readonly mode: AuditionMode;
   /** The selection S. Ignored in `normal`. */
   readonly noteIds: ReadonlySet<string>;
+  /** N, the notes the current mix plays. `null` means every scheduled note. */
+  readonly eligibleIds?: ReadonlySet<string> | null;
 }
 
 export const NORMAL_AUDITION: AuditionState = { mode: "normal", noteIds: new Set() };
@@ -27,39 +33,46 @@ export const AUDITION_MODES: readonly {
   readonly label: string;
   readonly hint: string;
 }[] = [
-  { id: "normal", label: "Normal", hint: "Hear everything that Listen to plays" },
-  { id: "selected", label: "Selected only", hint: "Hear only the selected notes (I)" },
+  { id: "normal", label: "Normal", hint: "Hear what Listen to, mute and solo play" },
+  {
+    id: "selected",
+    label: "Selected only",
+    hint: "Hear only the selected notes, even from muted tracks or outside Listen to (I)",
+  },
   {
     id: "exclude",
     label: "Exclude selected",
-    hint: "Hear everything except the selected notes (O)",
+    hint: "Hear what Listen to, mute and solo play, minus the selected notes (O)",
   },
 ];
 
-/** Whether a note that is in N should sound under `state`. */
+/** Whether a scheduled note should sound under `state`. */
 export function isNoteAudible(state: AuditionState, noteId: string): boolean {
+  const eligible = state.eligibleIds == null || state.eligibleIds.has(noteId);
   switch (state.mode) {
     case "normal":
-      return true;
+      return eligible;
     case "selected":
       return state.noteIds.has(noteId);
     case "exclude":
-      return !state.noteIds.has(noteId);
+      return eligible && !state.noteIds.has(noteId);
   }
 }
 
-/** The audible subset of `notes` (which must already be N), in the same order. */
+/** The audible subset of the scheduled `notes`, in the same order. */
 export function applyAudition<T extends { readonly id: string }>(
   notes: readonly T[],
   state: AuditionState,
 ): readonly T[] {
-  return state.mode === "normal" ? notes : notes.filter((note) => isNoteAudible(state, note.id));
+  return state.mode === "normal" && state.eligibleIds == null
+    ? notes
+    : notes.filter((note) => isNoteAudible(state, note.id));
 }
 
 /**
  * Why a selection mode would be silent, or `null` when something would sound.
- * `audibleInPiece` counts the notes of N that pass the filter anywhere in the
- * piece; `audibleAhead` counts only those still to sound after the playhead.
+ * `audibleInPiece` counts the scheduled notes that pass the filter anywhere in
+ * the piece; `audibleAhead` counts only those still to sound after the playhead.
  */
 export function silentAuditionReason(
   state: AuditionState,
@@ -74,7 +87,7 @@ export function silentAuditionReason(
       return "Select some notes to hear them";
     }
     return audibleInPiece === 0
-      ? "The selected notes are not part of what Listen to plays (check mute, solo and Listen to)"
+      ? "The selected notes are not in the piece being played"
       : "No selected notes to play from here";
   }
   return audibleInPiece === 0

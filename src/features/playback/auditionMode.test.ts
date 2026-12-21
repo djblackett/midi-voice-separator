@@ -8,12 +8,7 @@ import {
   silentAuditionReason,
   type AuditionState,
 } from "./auditionMode";
-import {
-  buildScheduledNotes,
-  filterNotesForPlaybackScope,
-  FULL_VOICE_MIX,
-  type VoiceMix,
-} from "./scheduledNotes";
+import { buildScheduledNotes, filterNotesForPlaybackScope, FULL_VOICE_MIX } from "./scheduledNotes";
 
 function note(id: string, pitch: number, startTick: number, endTick: number, voiceId = "voice-1") {
   return {
@@ -46,6 +41,10 @@ const state = (mode: AuditionState["mode"], ...ids: string[]): AuditionState => 
   mode,
   noteIds: new Set(ids),
 });
+const withMix = (audition: AuditionState, ...eligible: string[]): AuditionState => ({
+  ...audition,
+  eligibleIds: new Set(eligible),
+});
 const ids = (notes: readonly { id: string }[]) => notes.map((n) => n.id);
 
 describe("audition filtering", () => {
@@ -54,7 +53,7 @@ describe("audition filtering", () => {
     expect(applyAudition(NOTES, NORMAL_AUDITION)).toBe(NOTES);
   });
 
-  it("selected only plays N ∩ S and keeps the original order", () => {
+  it("selected only plays S and keeps the original order", () => {
     expect(ids(applyAudition(NOTES, state("selected", "odd", "bass-low")))).toEqual([
       "bass-low",
       "odd",
@@ -91,46 +90,64 @@ describe("audition filtering", () => {
     expect(applyAudition(NOTES, state("exclude", ...ALL))).toEqual([]);
   });
 
-  it("ignores selected ids that are not in N", () => {
+  it("ignores selected ids that are not scheduled", () => {
     expect(ids(applyAudition(NOTES, state("selected", "ghost", "odd")))).toEqual(["odd"]);
     expect(ids(applyAudition(NOTES, state("exclude", "ghost")))).toEqual(ALL);
     expect(isNoteAudible(state("selected", "ghost"), "odd")).toBe(false);
   });
 });
 
-describe("audition over scope, mute and solo", () => {
-  const muted = (...voices: string[]): VoiceMix => ({
-    ...FULL_VOICE_MIX,
-    mutedVoiceIds: new Set(voices),
-  });
-  const normal = (mix: VoiceMix, from = 0) => filterNotesForPlaybackScope(NOTES, from, mix).notes;
+describe("audition over the current mix (mute, solo and playback source)", () => {
+  // The mix plays only the melody: the bass and mid notes are muted or outside the source.
+  const mix = ["orn-1", "orn-2", "orn-3", "late"];
 
-  it("selected only never plays a muted voice's notes, even when they are selected", () => {
-    const n = normal(muted("bass"));
-    expect(ids(applyAudition(n, state("selected", "bass-low", "odd")))).toEqual(["odd"]);
+  it("normal plays exactly the mix", () => {
+    expect(ids(applyAudition(NOTES, withMix(state("normal"), ...mix)))).toEqual(mix);
   });
 
-  it("exclude selected removes from what mute left, never resurrecting muted notes", () => {
-    const n = normal(muted("bass"));
-    expect(ids(applyAudition(n, state("exclude", "odd")))).toEqual([
-      "mid-third",
-      "orn-1",
-      "orn-2",
-      "orn-3",
-      "late",
+  it("selected only overrides the mix: muted and out-of-source notes sound", () => {
+    const heard = applyAudition(
+      NOTES,
+      withMix(state("selected", "bass-low", "odd", "orn-2"), ...mix),
+    );
+    expect(ids(heard)).toEqual(["bass-low", "orn-2", "odd"]);
+  });
+
+  it("selected only across the mix boundary is the whole selection, nothing else", () => {
+    expect(ids(applyAudition(NOTES, withMix(state("selected", "bass-low"), ...mix)))).toEqual([
+      "bass-low",
     ]);
+    expect(applyAudition(NOTES, withMix(state("selected"), ...mix))).toEqual([]);
   });
 
-  it("solo narrows N first: selected only is the soloed voice's selected notes", () => {
-    const solo: VoiceMix = { ...FULL_VOICE_MIX, soloVoiceId: "melody" };
-    const n = normal(solo);
-    expect(ids(applyAudition(n, state("selected", "orn-2", "bass-low")))).toEqual(["orn-2"]);
-    expect(ids(applyAudition(n, state("exclude", "orn-2")))).toEqual(["orn-1", "orn-3", "late"]);
+  it("exclude selected removes from the mix and never resurrects muted notes", () => {
+    const heard = applyAudition(NOTES, withMix(state("exclude", "orn-2", "bass-low"), ...mix));
+    expect(ids(heard)).toEqual(["orn-1", "orn-3", "late"]);
   });
 
+  it("leaving selected only restores the mix exactly", () => {
+    const selection = ["bass-low", "odd"];
+    const modes = ["normal", "selected", "exclude", "normal"] as const;
+    const heard = modes.map((mode) =>
+      ids(applyAudition(NOTES, withMix(state(mode, ...selection), ...mix))),
+    );
+    expect(heard[0]).toEqual(mix);
+    expect(heard[1]).toEqual(["bass-low", "odd"]);
+    expect(heard[2]).toEqual(mix);
+    expect(heard[3]).toEqual(heard[0]);
+  });
+
+  it("an eligible set of null means every scheduled note is eligible", () => {
+    expect(ids(applyAudition(NOTES, { ...state("exclude", "odd"), eligibleIds: null }))).toEqual(
+      ALL.filter((id) => id !== "odd"),
+    );
+  });
+});
+
+describe("audition scheduling", () => {
   it("only notes still to play count: a selection wholly in the past is silent from here", () => {
-    const n = normal(FULL_VOICE_MIX, 1500); // bass/third/odd still sound; late is ahead
-    expect(ids(applyAudition(n, state("selected", "orn-1", "orn-2")))).toEqual([]);
+    const ahead = filterNotesForPlaybackScope(NOTES, 1500, FULL_VOICE_MIX).notes;
+    expect(ids(applyAudition(ahead, state("selected", "orn-1", "orn-2")))).toEqual([]);
   });
 
   it("scheduled events keep onset, duration, pitch, velocity-derived gain and tempo mapping", () => {
@@ -163,8 +180,8 @@ describe("silent audition reasons", () => {
   it("asks for a selection rather than silently playing everything", () => {
     expect(silentAuditionReason(state("selected"), 0, 0)).toBe("Select some notes to hear them");
   });
-  it("tells a selection outside Listen to apart from one behind the playhead", () => {
-    expect(silentAuditionReason(state("selected", "a"), 0, 0)).toMatch(/not part of/);
+  it("tells a selection outside the piece apart from one behind the playhead", () => {
+    expect(silentAuditionReason(state("selected", "a"), 0, 0)).toMatch(/not in the piece/);
     expect(silentAuditionReason(state("selected", "a"), 5, 0)).toMatch(/from here/);
   });
   it("explains an exclusion that leaves nothing, anywhere or from here", () => {

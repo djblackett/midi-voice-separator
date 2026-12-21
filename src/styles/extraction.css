@@ -944,3 +944,38 @@
   font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
+
+/* The pitch scrollbar: a conventional vertical bar beside the piano roll. Its
+   column is reserved even when the whole range fits, so the time axis it shares
+   with the arrangement never changes width. */
+.pitch-scrollbar {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  border-left: 1px solid #334155;
+  background: #0b1120;
+  touch-action: none;
+  cursor: default;
+}
+.pitch-scrollbar.inactive {
+  opacity: 0.45;
+}
+.pitch-scrollbar:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: -2px;
+}
+.pitch-scrollbar-thumb {
+  position: absolute;
+  inset-inline: 2px;
+  top: 0;
+  border-radius: 4px;
+  background: #475569;
+  cursor: grab;
+}
+.pitch-scrollbar-thumb:hover,
+.pitch-scrollbar-thumb:active {
+  background: #64748b;
+}
+.pitch-scrollbar-thumb:active {
+  cursor: grabbing;
+}

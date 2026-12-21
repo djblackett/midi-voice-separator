@@ -316,35 +316,196 @@ test("selected only never falls back to playing everything", async ({ page }, te
   await expect(status(page)).toContainText("Everything left to play is selected");
 });
 
-test("mute and solo shape the notes first; the selection only narrows or removes from them", async ({
-  page,
-}, testInfo) => {
-  await openWorkspace(page, testInfo);
+/** Everything the audition must never change: the mix, the source and ownership. */
+async function mixState(page: Page) {
+  return {
+    listen: await page.getByLabel("Listen to").inputValue(),
+    muted: await page.locator('[aria-label^="Mute "][aria-pressed="true"]').allTextContents(),
+    mutedNames: await page
+      .locator('[aria-label^="Mute "][aria-pressed="true"]')
+      .evaluateAll((buttons) => buttons.map((button) => button.getAttribute("aria-label"))),
+    soloedNames: await page
+      .locator('[aria-label^="Solo "][aria-pressed="true"]')
+      .evaluateAll((buttons) => buttons.map((button) => button.getAttribute("aria-label"))),
+    lanes: await page
+      .locator(".extraction-lanes [role=listitem]")
+      .evaluateAll((items) => items.map((item) => item.getAttribute("aria-label"))),
+    undo: await page.getByRole("button", { name: "Undo" }).isEnabled(),
+    redo: await page.getByRole("button", { name: "Redo" }).isEnabled(),
+  };
+}
+
+async function extractBassToTrack(page: Page) {
   await page.keyboard.press("n");
   await selectBass(page);
   await page.keyboard.press("x");
   await expect(lane(page, "Track 1")).toHaveAccessibleName(`Track 1, ${bass.length} notes`);
+}
+
+test("selected only auditions notes from a muted Unassigned lane, then the mix returns", async ({
+  page,
+}, testInfo) => {
+  await openWorkspace(page, testInfo);
+  await extractBassToTrack(page);
+  await page.getByRole("button", { name: "Mute Unassigned" }).click();
+  await selectOrnament(page);
+  await expect(page.getByTestId("selection")).toHaveText(`${ornament.length} notes selected`);
+  const before = await mixState(page);
+
+  // Normal: only the reconstructed bass is heard, as the mix says.
+  const origin = await playUntil(page, 0.8);
+  let heard = await settled(page);
+  expect(heard.keys).toEqual(expectedKeys(bass, origin, heard));
+  const attacks = heard.created;
+
+  // Selected only: the muted, unassigned ornaments sound, and nothing else, with no restart.
+  await page.keyboard.press("i");
+  heard = await settled(page);
+  expect(heard.keys).toEqual(expectedKeys(ornament, origin, heard));
+  expect(new Set(heard.keys).size).toBe(heard.keys.length);
+  // The muted ornaments were never scheduled as sound, so they are started now;
+  // the bass, audible before and not after, is cut rather than restarted.
+  expect(heard.created).toBeGreaterThan(attacks);
+  await expect(page.getByTestId("audition-count")).toHaveText(`${ornament.length} selected`);
+
+  // Exclude selected: the mix minus the selection (the ornaments were not in the mix).
+  await page.keyboard.press("o");
+  heard = await settled(page);
+  expect(heard.keys).toEqual(expectedKeys(bass, origin, heard));
+
+  // Selected only again, then Normal: the original mix is restored at once.
+  await page.keyboard.press("o");
+  await page.keyboard.press("i");
+  heard = await settled(page);
+  expect(heard.keys).toEqual(expectedKeys(ornament, origin, heard));
+  await auditionMode(page, "Normal").click();
+  heard = await settled(page);
+  expect(heard.keys).toEqual(expectedKeys(bass, origin, heard));
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+
+  // Mute, solo, source and ownership were never touched.
+  expect(await mixState(page)).toEqual(before);
+  await expect(page.getByRole("button", { name: "Mute Unassigned" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});
+
+test("selected only auditions notes from a muted assigned track", async ({ page }, testInfo) => {
+  await openWorkspace(page, testInfo);
+  await extractBassToTrack(page);
   await page.getByRole("button", { name: "All tracks" }).click();
   await page.getByRole("button", { name: "Mute Track 1" }).click();
   await selectBass(page);
   await expect(page.getByTestId("selection")).toHaveText(`${bass.length} notes selected`);
+  const before = await mixState(page);
 
-  // The selected notes are muted, so Selected only has nothing to play and says so.
-  await page.keyboard.press("i");
-  await page.keyboard.press("Space");
-  await expect(status(page)).toContainText("not part of what Listen to plays");
-  expect((await snapshot(page)).created).toBe(0);
-
-  // Exclude selected removes nothing further: the muted bass was never in the music.
-  await page.keyboard.press("o");
-  const origin = await playUntil(page, 0.5);
+  const origin = await playUntil(page, 0.8);
   let heard = await settled(page);
   expect(heard.keys).toEqual(expectedKeys(without("Bass"), origin, heard));
 
-  // Selecting the ornaments instead: Selected only is exactly them, with the bass still muted.
-  await selectOrnament(page);
   await page.keyboard.press("i");
   heard = await settled(page);
+  expect(heard.keys).toEqual(expectedKeys(bass, origin, heard));
+
+  // Exclude selected still honours the mute: the bass stays out.
+  await page.keyboard.press("o");
+  heard = await settled(page);
+  expect(heard.keys).toEqual(expectedKeys(without("Bass"), origin, heard));
+
+  await auditionMode(page, "Normal").click();
+  heard = await settled(page);
+  expect(heard.keys).toEqual(expectedKeys(without("Bass"), origin, heard));
+  expect(await mixState(page)).toEqual(before);
+});
+
+test("selected only plays unassigned notes while Assigned tracks only is the source", async ({
+  page,
+}, testInfo) => {
+  await openWorkspace(page, testInfo);
+  await extractBassToTrack(page);
+  await page.getByLabel("Listen to").selectOption({ label: "Assigned tracks only" });
+  await selectOrnament(page);
+  const before = await mixState(page);
+
+  const origin = await playUntil(page, 0.8);
+  let heard = await settled(page);
+  expect(heard.keys).toEqual(expectedKeys(bass, origin, heard));
+
+  await page.keyboard.press("i");
+  heard = await settled(page);
+  expect(heard.keys).toEqual(expectedKeys(ornament, origin, heard));
+
+  await page.keyboard.press("o");
+  heard = await settled(page);
+  expect(heard.keys).toEqual(expectedKeys(bass, origin, heard));
+
+  await auditionMode(page, "Normal").click();
+  heard = await settled(page);
+  expect(heard.keys).toEqual(expectedKeys(bass, origin, heard));
+  expect(await mixState(page)).toEqual(before);
+});
+
+test("selected only reaches notes outside the soloed track, and an emptied selection is silent", async ({
+  page,
+}, testInfo) => {
+  await openWorkspace(page, testInfo);
+  await extractBassToTrack(page);
+  await page.getByRole("button", { name: "Solo Track 1" }).click();
+  await selectOrnament(page);
+  const before = await mixState(page);
+
+  const origin = await playUntil(page, 0.8);
+  let heard = await settled(page);
+  expect(heard.keys).toEqual(expectedKeys(bass, origin, heard));
+  await page.keyboard.press("i");
+  heard = await settled(page);
+  expect(heard.keys).toEqual(expectedKeys(ornament, origin, heard));
+
+  // Clearing the selection under Selected only is silence, not a fallback to the mix.
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("selection")).toHaveText("0 notes selected");
+  heard = await settled(page);
+  expect(heard.keys).toEqual([]);
+  await expect(status(page)).toContainText("Select some notes to hear them");
+
+  await auditionMode(page, "Normal").click();
+  heard = await settled(page);
+  expect(heard.keys).toEqual(expectedKeys(bass, origin, heard));
+  expect(await mixState(page)).toEqual(before);
+});
+
+test("a selection spanning tracks and the remainder sounds in full under Selected only", async ({
+  page,
+}, testInfo) => {
+  await openWorkspace(page, testInfo);
+  await extractBassToTrack(page);
+  await page.getByRole("button", { name: "All tracks" }).click();
+  await page.getByRole("button", { name: "Mute Track 1" }).click();
+  await page.getByRole("button", { name: "Mute Unassigned" }).click();
+  // Bass (Track 1) plus the ornaments (Unassigned): both lanes are muted.
+  await selectPitches(page, 86, 34);
+  const mixed = [...bass, ...part("Harmony"), ...part("Problem"), ...ornament];
+  await expect(page.getByTestId("selection")).toHaveText(`${mixed.length} notes selected`);
+  await page.keyboard.press("i");
+  const origin = await playUntil(page, 0.8);
+  const heard = await settled(page);
+  expect(heard.keys).toEqual(expectedKeys(mixed, origin, heard));
+});
+
+test("starting Selected only with a muted selection plays it, and says nothing is wrong", async ({
+  page,
+}, testInfo) => {
+  await openWorkspace(page, testInfo);
+  await extractBassToTrack(page);
+  await page.getByRole("button", { name: "Mute Unassigned" }).click();
+  await selectOrnament(page);
+  await page.keyboard.press("i");
+  await page.keyboard.press("Space");
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  await expect(status(page)).not.toContainText("not part of");
+  const heard = await settled(page);
+  const origin = await originOfRun(page, 0, 480);
   expect(heard.keys).toEqual(expectedKeys(ornament, origin, heard));
 });
 
@@ -467,9 +628,8 @@ for (const viewport of [
     expect(await page.getByRole("region", { name: "Pattern search" }).innerText()).toBe(
       patternStatus,
     );
-    await expect(page.getByTestId("audition-count")).toHaveText(
-      `${bass.length}/${total}`.replace(/\B(?=(\d{3})+(?!\d))/g, ","),
-    );
+    // Selected only is a note-level solo, so it counts the selection alone.
+    await expect(page.getByTestId("audition-count")).toHaveText(`${bass.length} selected`);
     await page.screenshot({
       path: testInfo.outputPath(`transport-${viewport.width}.png`),
       clip: { x: 0, y: 0, width: viewport.width, height: Math.min(viewport.height, 240) },

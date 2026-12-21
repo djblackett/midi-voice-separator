@@ -11,7 +11,7 @@ import { materialProject, transcriptionMaterial } from "./extractionTestMaterial
 import type { LISTENING_MODES } from "./extractionView";
 import {
   applySelectionGesture,
-  audibleNoteGroups,
+  scheduleNotes,
   resolvePlaybackNotes,
   resolveRollContents,
   silencedLanes,
@@ -56,7 +56,7 @@ describe("resolvePlaybackNotes", () => {
   const play = (
     mode: (typeof LISTENING_MODES)[number]["id"],
     silenced: ReadonlySet<string> = new Set(),
-    selected: ReadonlySet<string> = new Set(),
+    referenceNotes?: typeof project.notes,
   ) =>
     resolvePlaybackNotes(
       mode,
@@ -64,59 +64,109 @@ describe("resolvePlaybackNotes", () => {
       partition,
       state.tracks,
       "track-1",
-      selected,
       silenced,
+      referenceNotes,
     );
+  const lanes = [UNASSIGNED_LANE_ID, "track-1", "track-2"];
+  const trackIds = [...bassIds, ...highIds];
 
-  it("sounds every original note exactly once in the mix", () => {
-    const ids = play("mix").map((note) => note.id);
+  it("sounds every original note exactly once in All notes", () => {
+    const ids = play("all").map((note) => note.id);
     expect(ids).toHaveLength(project.notes.length);
     expect(new Set(ids).size).toBe(project.notes.length);
   });
 
-  it("applies mute and solo to the mix only", () => {
-    const lanes = [UNASSIGNED_LANE_ID, "track-1", "track-2"];
+  it("applies mute and solo to the two mixes only", () => {
     const muted = silencedLanes(lanes, new Set(["track-1"]), new Set());
-    expect(play("mix", muted)).toHaveLength(project.notes.length - bassIds.length);
-    expect(play("original", muted)).toHaveLength(project.notes.length);
+    expect(play("all", muted)).toHaveLength(project.notes.length - bassIds.length);
+    expect(play("assigned", muted).map((note) => note.id)).toEqual(highIds);
+    expect(play("reference", muted)).toHaveLength(project.notes.length);
+    expect(play("unassigned", muted)).toHaveLength(partition.unassigned.length);
     // Solo wins over mute on the same lane.
     const soloed = silencedLanes(lanes, new Set(["track-1"]), new Set(["track-1"]));
-    expect(play("mix", soloed).map((note) => note.id)).toEqual(bassIds);
+    expect(play("all", soloed).map((note) => note.id)).toEqual(bassIds);
+    expect(play("assigned", soloed).map((note) => note.id)).toEqual(bassIds);
   });
 
-  it("plays the remainder, the active track or the selection alone", () => {
+  it("plays exactly the assigned notes, none of the remainder", () => {
+    const ids = play("assigned").map((note) => note.id);
+    expect(ids).toEqual(trackIds);
+    expect(ids.some((id) => partition.unassigned.some((note) => note.id === id))).toBe(false);
+  });
+
+  it("plays each assigned note in its own track's timbre", () => {
+    const voices = new Map(play("assigned").map((note) => [note.id, note.voiceId]));
+    expect(voices.get(bassIds[0])).toBe("voice-1");
+    expect(voices.get(highIds[0])).toBe("voice-2");
+  });
+
+  it("is silent, never everything, when no track has notes", () => {
+    const empty = partitionNotes(project.notes, EMPTY_EXTRACTION);
+    expect(resolvePlaybackNotes("assigned", project.notes, empty, [], null, new Set())).toEqual([]);
+    // Tracks that exist but are empty are silent as well.
+    const emptyTrack = applyExtractionCommand(
+      EMPTY_EXTRACTION,
+      { kind: "createTrack", name: "Empty", noteIds: [] },
+      () => true,
+    );
+    expect(
+      resolvePlaybackNotes(
+        "assigned",
+        project.notes,
+        partitionNotes(project.notes, emptyTrack),
+        emptyTrack.tracks,
+        null,
+        new Set(),
+      ),
+    ).toEqual([]);
+  });
+
+  it("is silent when mute or solo silences every track with notes", () => {
+    const silenced = silencedLanes(lanes, new Set(["track-1", "track-2"]), new Set());
+    expect(play("assigned", silenced)).toEqual([]);
+    const unassignedSoloed = silencedLanes(lanes, new Set(), new Set([UNASSIGNED_LANE_ID]));
+    expect(play("assigned", unassignedSoloed)).toEqual([]);
+  });
+
+  it("plays the remainder or the active track alone", () => {
     expect(play("unassigned")).toHaveLength(partition.unassigned.length);
     expect(play("active").map((note) => note.id)).toEqual(bassIds);
-    expect(play("selection", new Set(), new Set([highIds[0]])).map((note) => note.id)).toEqual([
-      highIds[0],
-    ]);
+  });
+
+  it("plays the imported reference as given, in one timbre, whatever the tracks", () => {
+    const imported = project.notes.slice(0, 5);
+    expect(play("reference", new Set(), imported).map((note) => note.id)).toEqual(
+      imported.map((note) => note.id),
+    );
+    expect(new Set(play("reference").map((note) => note.voiceId)).size).toBe(1);
   });
 });
 
-describe("audibleNoteGroups", () => {
-  const groupsAfterExtracting = (silenced: ReadonlySet<string>) => {
-    const moved = partition.unassigned[0].id;
-    const nextState = applyExtractionCommand(
-      state,
-      { kind: "assignNotes", noteIds: [moved], trackId: "track-1" },
-      () => true,
-    );
-    const next = partitionNotes(project.notes, nextState, partition);
-    return [partition, next].map((current) =>
-      audibleNoteGroups("mix", project.notes, current, state.tracks, null, silenced),
-    );
-  };
-
-  it("does not change when a note moves between audible lanes", () => {
-    const [before, after] = groupsAfterExtracting(new Set());
-    expect(after).toHaveLength(1);
-    expect(after[0]).toBe(before[0]);
+describe("scheduleNotes", () => {
+  it("schedules every note once, whatever the source, mute or solo", () => {
+    for (const mode of ["all", "assigned", "unassigned", "active"] as const) {
+      const ids = scheduleNotes(mode, project.notes, partition, state.tracks).map((n) => n.id);
+      expect(ids).toHaveLength(project.notes.length);
+      expect(new Set(ids).size).toBe(project.notes.length);
+    }
   });
 
-  it("changes when a note moves into or out of a silenced lane", () => {
-    const [before, after] = groupsAfterExtracting(new Set(["track-1"]));
-    expect(after[0]).not.toBe(before[0]);
-    expect(after[1]).toBe(before[1]);
+  it("keeps each note in its own track's timbre", () => {
+    const voices = new Map(
+      scheduleNotes("unassigned", project.notes, partition, state.tracks).map((n) => [
+        n.id,
+        n.voiceId,
+      ]),
+    );
+    expect(voices.get(bassIds[0])).toBe("voice-1");
+    expect(voices.get(highIds[0])).toBe("voice-2");
+  });
+
+  it("schedules the imported reference for the reference source", () => {
+    const imported = project.notes.slice(0, 3);
+    expect(
+      scheduleNotes("reference", project.notes, partition, state.tracks, imported),
+    ).toHaveLength(3);
   });
 });
 
