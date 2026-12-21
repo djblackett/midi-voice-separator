@@ -15,9 +15,11 @@ import {
   TRACK_COLORS,
   type DestinationTrack,
 } from "../../domain/midi/partExtraction";
-import { drawLane, drawOverview, drawRuler } from "./drawExtraction";
+import type { LoopRegion } from "../playback/scheduledNotes";
+import { drawLane, drawOverview } from "./drawExtraction";
 import type { NoteLayer } from "./extractionView";
-import { pixelToTick, type MusicalGrid, type TimelineWindow } from "./timeline";
+import { PassageRuler } from "./PassageRuler";
+import type { MusicalGrid, TimelineWindow } from "./timeline";
 import { useCanvas, useWheel } from "./useCanvas";
 
 function noteCount(count: number): string {
@@ -62,39 +64,17 @@ interface TimeStripProps {
   readonly window: TimelineWindow;
 }
 
-const Ruler = memo(function Ruler(
-  props: TimeStripProps & { readonly onSeek: (tick: number) => void },
-) {
-  const { width, grid, window, onSeek } = props;
-  const draw = useCallback(
-    (context: CanvasRenderingContext2D) => drawRuler(context, width, RULER_HEIGHT, grid, window),
-    [width, grid, window],
-  );
-  const ref = useCanvas(width, RULER_HEIGHT, draw);
-  return (
-    <canvas
-      ref={ref}
-      className="extraction-ruler"
-      style={{ width, height: RULER_HEIGHT }}
-      role="img"
-      aria-label="Bar ruler. Click to move the playhead."
-      onPointerDown={(event) => {
-        const x = event.clientX - event.currentTarget.getBoundingClientRect().left;
-        onSeek(Math.max(0, pixelToTick(x, window, width)));
-      }}
-    />
-  );
-});
-
 interface OverviewProps extends TimeStripProps {
   readonly layers: readonly NoteLayer[];
   readonly lowestPitch: number;
   readonly highestPitch: number;
   readonly onCenter: (tick: number) => void;
+  readonly loop: LoopRegion | null;
+  readonly loopEnabled: boolean;
 }
 
 const Overview = memo(function Overview(props: OverviewProps) {
-  const { width, grid, window, layers, lowestPitch, highestPitch, onCenter } = props;
+  const { width, grid, window, layers, lowestPitch, highestPitch, onCenter, loop } = props;
   const draw = useCallback(
     (context: CanvasRenderingContext2D) =>
       drawOverview(context, width, OVERVIEW_HEIGHT, grid, layers, lowestPitch, highestPitch),
@@ -127,6 +107,15 @@ const Overview = memo(function Overview(props: OverviewProps) {
       }}
     >
       <canvas ref={ref} style={{ width, height: OVERVIEW_HEIGHT }} aria-hidden="true" />
+      {loop ? (
+        <div
+          className={props.loopEnabled ? "extraction-overview-loop on" : "extraction-overview-loop"}
+          style={{
+            left: `${(loop.startTick / grid.endTick) * 100}%`,
+            width: `${((loop.endTick - loop.startTick) / grid.endTick) * 100}%`,
+          }}
+        />
+      ) : null}
       <div
         className="extraction-overview-window"
         style={{
@@ -217,6 +206,13 @@ export interface ArrangementPaneProps {
   readonly lowestPitch: number;
   readonly highestPitch: number;
   readonly timeControls: ReactNode;
+  readonly ppq: number;
+  /** The passage loop as drawn: a drag in progress shows where it would land. */
+  readonly loop: LoopRegion | null;
+  readonly loopEnabled: boolean;
+  readonly onLoopDraft: (region: LoopRegion | null) => void;
+  readonly onLoopCommit: (region: LoopRegion, isNew: boolean) => void;
+  readonly onGestureActive: (active: boolean) => void;
   readonly onSeek: (tick: number) => void;
   readonly onCenter: (tick: number) => void;
   readonly onWheel: (event: WheelEvent) => void;
@@ -323,8 +319,22 @@ export const ArrangementPane = memo(function ArrangementPane(props: ArrangementP
             lowestPitch={props.lowestPitch}
             highestPitch={props.highestPitch}
             onCenter={props.onCenter}
+            loop={props.loop}
+            loopEnabled={props.loopEnabled}
           />
-          <Ruler width={laneWidth} grid={grid} window={view} onSeek={props.onSeek} />
+          <PassageRuler
+            width={laneWidth}
+            height={RULER_HEIGHT}
+            ppq={props.ppq}
+            grid={grid}
+            window={view}
+            loop={props.loop}
+            loopEnabled={props.loopEnabled}
+            onSeek={props.onSeek}
+            onLoopDraft={props.onLoopDraft}
+            onLoopCommit={props.onLoopCommit}
+            onGestureActive={props.onGestureActive}
+          />
         </div>
       </div>
       <div

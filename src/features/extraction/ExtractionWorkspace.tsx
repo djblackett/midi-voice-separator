@@ -60,8 +60,17 @@ import {
   type AuditionMode,
   type AuditionState,
 } from "../playback/auditionMode";
-import { FULL_VOICE_MIX, type PlaybackScope } from "../playback/scheduledNotes";
-import { usePlaybackEngine, type PlaybackSource } from "../playback/usePlaybackEngine";
+import {
+  FULL_VOICE_MIX,
+  resolveLoopedStartTick,
+  type LoopRegion,
+  type PlaybackScope,
+} from "../playback/scheduledNotes";
+import {
+  transportSilence,
+  usePlaybackEngine,
+  type PlaybackSource,
+} from "../playback/usePlaybackEngine";
 import { ArrangementPane, fitArrangementHeight, TIME_STRIP_HEIGHT } from "./ArrangementPane";
 import { ROLL_GUTTER } from "./drawExtraction";
 import { ExtractionRoll, type RollEdit } from "./ExtractionRoll";
@@ -124,6 +133,18 @@ import {
 import { planAuditionStart, windowForAuditionStart } from "./auditionStart";
 import { splitByLength, suggestLengthThreshold } from "./lengthSplit";
 import { LengthSplitStrip } from "./LengthSplitStrip";
+import { LoopControls } from "./LoopControls";
+import {
+  DEFAULT_LOOP_FIT,
+  formatLoop,
+  formatSpeed,
+  loopAroundNotes,
+  LOOP_FITS,
+  PLAYBACK_SPEEDS,
+  stepSpeed,
+  type LoopFit,
+  type PlaybackSpeed,
+} from "./passageLoop";
 import { createTrackLabel, ownershipMoveLabel, patternAcceptLabel } from "./historyLabels";
 import type { MoveTarget } from "./MoveToMenu";
 import {
@@ -148,6 +169,9 @@ const MIN_ROLL = 255;
 /** What a key may still do while a pointer gesture is under way. */
 const DURING_GESTURE: ReadonlySet<ExtractionCommandId> = new Set([
   "toggleExtractionPlayback",
+  "restartPassage",
+  "playSlower",
+  "playFaster",
   "zoomTimeIn",
   "zoomTimeOut",
   "previousTimelinePage",
@@ -169,6 +193,15 @@ export interface ReconstructionViewport {
   /** So a visit to the separation editor comes back to the same focused track. */
   readonly focus: TrackFocusState;
   readonly ghosts: GhostSource;
+  /** Audition preferences: they last while the file is open and are not saved. */
+  readonly speed: PlaybackSpeed;
+  readonly loopFit: LoopFit;
+}
+
+/** The application's one passage loop, shared with the separation editor and saved sessions. */
+export interface PassageLoop {
+  readonly region: LoopRegion | null;
+  readonly enabled: boolean;
 }
 
 interface ExtractionWorkspaceProps {
@@ -191,6 +224,8 @@ interface ExtractionWorkspaceProps {
   readonly documentId: string;
   readonly instrument: Instrument;
   readonly onInstrumentChange: (instrument: Instrument) => void;
+  readonly loop: PassageLoop;
+  readonly onLoopChange: (loop: PassageLoop) => void;
   readonly isExporting: boolean;
   readonly onExport: () => void;
   /** The app's keyboard handler and palette run commands through this. */
@@ -324,6 +359,13 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   // import, a reopened session or a return from the editor all remount it).
   const [auditionMode, setAuditionMode] = useState<AuditionMode>("normal");
   const [soloed, setSoloed] = useState(NO_IDS);
+  // The loop itself belongs to the application; here is only how it is being used.
+  const loopRegion = props.loop.region;
+  /** Where a drag on the ruler would put the loop. Playback follows on release. */
+  const [loopDraft, setLoopDraft] = useState<LoopRegion | null>(null);
+  const shownLoop = loopDraft ?? loopRegion;
+  const [speed, setSpeed] = useState<PlaybackSpeed>(savedViewport?.speed ?? 1);
+  const [loopFit, setLoopFit] = useState<LoopFit>(savedViewport?.loopFit ?? DEFAULT_LOOP_FIT);
   const gestureActive = useRef(false);
   const pitchResidual = useRef(0);
   const hoverRef = useRef<HTMLSpanElement>(null);
@@ -514,6 +556,8 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     return matchNotes(notesById, ids);
   }, [currentProposal, preview, notesById]);
   const excerpt = currentProposal ? auditionNotes : null;
+  // A pattern preview plays its own notes once, wherever they are; the loop waits for it.
+  const activeLoop = props.loop.enabled && !excerpt ? loopRegion : null;
   const pendingExcerpt = useRef<number | null>(null);
 
   // --- Playback ---
@@ -524,6 +568,11 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   );
   const keyOf = useIdentityKeys();
   const referenceNotes = props.importedNotes ?? project.notes;
+  // Apart from the loop, so that changing the loop leaves the notes as they are.
+  const scheduledSource = useMemo(
+    () => scheduleNotes(listening, project.notes, partition, tracks, referenceNotes),
+    [listening, project.notes, partition, tracks, referenceNotes],
+  );
   const playbackSource = useMemo<PlaybackSource>(() => {
     if (excerpt) {
       return {
@@ -549,16 +598,16 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
         keyOf(referenceNotes),
       ].join(":"),
       lineageId: project.fileName,
-      notes: scheduleNotes(listening, project.notes, partition, tracks, referenceNotes),
+      notes: scheduledSource,
       ppq,
       tempoChanges: project.tempoChanges,
       durationTicks: project.durationTicks,
       mix: FULL_VOICE_MIX,
       scope: EVERYTHING,
       presentationKeyByVoiceId: NO_PRESENTATION_KEYS,
-      loop: null,
+      loop: activeLoop,
     };
-  }, [listening, project, partition, tracks, referenceNotes, ppq, keyOf, excerpt]);
+  }, [scheduledSource, project, ppq, excerpt, activeLoop]);
   // N: what the current source, mute and solo play. Only used as a filter.
   // Changing the active track must not re-decide a mix that does not depend on it.
   const heardTrackId = listening === "active" ? activeTrackId : null;
@@ -606,7 +655,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     }
     return silent;
   }, [excerpt, audibleNotes.length, playbackSource.notes.length, project.notes, audition]);
-  const playback = usePlaybackEngine(playbackSource, props.instrument, audition);
+  const playback = usePlaybackEngine(playbackSource, props.instrument, audition, speed);
   const { currentTick, isPlaying } = playback;
   useEffect(() => {
     if (resumeTick.current !== null) {
@@ -622,8 +671,20 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       playheadTick: currentTick,
       focus,
       ghosts,
+      speed,
+      loopFit,
     };
-  }, [props.viewportKey, props.viewportRef, timeWindow, pitchWindow, currentTick, focus, ghosts]);
+  }, [
+    props.viewportKey,
+    props.viewportRef,
+    timeWindow,
+    pitchWindow,
+    currentTick,
+    focus,
+    ghosts,
+    speed,
+    loopFit,
+  ]);
   // `play` starts from the transport's current tick, which a seek only sets on
   // the next render.
   const playAfterSeek = useRef(false);
@@ -660,16 +721,27 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       );
       return;
     }
-    const silent = silentAuditionReason(
-      audition,
-      audibleNotes.length,
-      audibleAheadCount(audition.mode, audibleNotes, currentTick),
-    );
+    const silent = !activeLoop
+      ? silentAuditionReason(
+          audition,
+          audibleNotes.length,
+          audibleAheadCount(audition.mode, audibleNotes, currentTick),
+        )
+      : // An empty loop of the plain mix still plays, and the transport says it is silent.
+        audition.mode === "normal"
+        ? null
+        : transportSilence(playbackSource, audition, currentTick);
     if (silent) {
       setStatus(silent);
       return;
     }
     setStatus("");
+    if (activeLoop) {
+      // The loop says where to play, whatever is selected.
+      revealStart(resolveLoopedStartTick(currentTick, activeLoop));
+      playback.play();
+      return;
+    }
     // Starting Selected only goes to the selection, and brings it into view if
     // its beginning is off screen. Changing mode or selection while playing
     // never reaches this code, so it cannot move the playhead or the view.
@@ -684,6 +756,78 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     playback.play();
   }
 
+  /** Brings the place playback starts from into view, if it is off screen. */
+  function revealStart(tick: number) {
+    const start = { firstOnsetTick: tick, startTick: tick };
+    updateTime((current) => windowForAuditionStart(current, start, grid.endTick, ppq));
+  }
+
+  // --- Passage loop and speed (W3): listening state, never document history ---
+  function commitLoop(region: LoopRegion, isNew: boolean) {
+    // Adjusting a loop that is off leaves it off; making one is asking to hear it.
+    const enabled = isNew || props.loop.enabled;
+    props.onLoopChange({ region, enabled });
+    setStatus(`Loop: ${formatLoop(grid, region)}${enabled ? "" : " (off; C turns it on)"}`);
+  }
+
+  function toggleLoop() {
+    if (!loopRegion) {
+      setStatus("Drag across the bar ruler, or select notes and press Shift+C, to set a loop");
+      return;
+    }
+    const enabled = !props.loop.enabled;
+    props.onLoopChange({ region: loopRegion, enabled });
+    setStatus(`Loop ${enabled ? "on" : "off"}: ${formatLoop(grid, loopRegion)}`);
+  }
+
+  function loopSelection(fit: LoopFit) {
+    const region = loopAroundNotes(selectedNotes, fit, grid, ppq);
+    if (!region) {
+      setStatus("Select some notes first, or drag across the bar ruler to set a loop");
+      return;
+    }
+    setLoopFit(fit);
+    props.onLoopChange({ region, enabled: true });
+    const how = LOOP_FITS.find(({ id }) => id === fit)?.label.toLowerCase();
+    setStatus(`Loop around the selection: ${formatLoop(grid, region)} (${how})`);
+  }
+
+  function clearLoop() {
+    props.onLoopChange({ region: null, enabled: false });
+    setStatus("Loop cleared");
+  }
+
+  function revealLoop() {
+    if (!loopRegion) return;
+    const { startTick, endTick } = loopRegion;
+    updateTime((current) => revealInWindow(current, startTick, endTick, grid.endTick, ppq));
+  }
+
+  function restartPassage() {
+    // From nothing playing it is Play, with the same reasons for not starting.
+    if (!isPlaying && !activeLoop) return togglePlayback();
+    if (activeLoop) revealStart(activeLoop.startTick);
+    playback.restart();
+  }
+
+  function chooseSpeed(next: PlaybackSpeed) {
+    setSpeed(next);
+    const edge =
+      next === PLAYBACK_SPEEDS[0]
+        ? " (slowest)"
+        : next === PLAYBACK_SPEEDS[PLAYBACK_SPEEDS.length - 1]
+          ? " (fastest)"
+          : "";
+    setStatus(`Speed ${formatSpeed(next)}${edge}`);
+  }
+
+  function seekFromRuler(tick: number) {
+    if (isPlaying && activeLoop && resolveLoopedStartTick(tick, activeLoop) !== tick) {
+      setStatus("The loop is on, so playback stays inside it (C turns it off)");
+    }
+    playback.seek(tick);
+  }
+
   // Turn the page only as the playhead crosses the right edge: never while the
   // user drags, and not after they have scrolled elsewhere to keep working.
   const lastTick = useRef(0);
@@ -691,10 +835,12 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     const previous = lastTick.current;
     lastTick.current = currentTick;
     const end = view.startTick + view.spanTicks;
-    if (isPlaying && !gestureActive.current && previous <= end && currentTick > end) {
+    // A loop comes round again, so the view stays where the musician is working.
+    const follows = isPlaying && !activeLoop && !gestureActive.current;
+    if (follows && previous <= end && currentTick > end) {
       setTimeWindow({ ...view, startTick: currentTick - view.spanTicks * 0.05 });
     }
-  }, [currentTick, isPlaying, view]);
+  }, [currentTick, isPlaying, activeLoop, view]);
 
   // --- Layout ---
   const mainRef = useRef<HTMLDivElement>(null);
@@ -1959,6 +2105,16 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
         return activeTrackId === null ? undefined : toggleSolo(activeTrackId);
       case "toggleExtractionPlayback":
         return togglePlayback();
+      case "restartPassage":
+        return restartPassage();
+      case "toggleLoop":
+        return toggleLoop();
+      case "loopSelection":
+        return loopSelection(loopFit);
+      case "playSlower":
+        return chooseSpeed(stepSpeed(speed, -1));
+      case "playFaster":
+        return chooseSpeed(stepSpeed(speed, 1));
       case "auditionSelectedOnly":
         return chooseAudition(auditionMode === "selected" ? "normal" : "selected");
       case "auditionExcludeSelected":
@@ -2090,7 +2246,8 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     explainGhost,
     focusTrack,
     leaveLostTrack,
-    seek: playback.seek,
+    seekFromRuler,
+    commitLoop,
   });
   latest.current = {
     runCommand,
@@ -2112,7 +2269,8 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     explainGhost,
     focusTrack,
     leaveLostTrack,
-    seek: playback.seek,
+    seekFromRuler,
+    commitLoop,
   };
   const ownerCounts = useMemo(() => {
     const counts = new Map<string | null, number>();
@@ -2159,7 +2317,9 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       onGestureActive: (active: boolean) => {
         gestureActive.current = active;
       },
-      onSeek: (tick: number) => latest.current.seek(tick),
+      onSeek: (tick: number) => latest.current.seekFromRuler(tick),
+      onLoopCommit: (region: LoopRegion, isNew: boolean) =>
+        latest.current.commitLoop(region, isNew),
       onActivate: (trackId: string) => latest.current.activate(trackId),
       onToggleMute: (laneId: string) => latest.current.toggleMute(laneId),
       onToggleSolo: (laneId: string) => latest.current.toggleSolo(laneId),
@@ -2279,7 +2439,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
         </button>
         <button
           type="button"
-          title="Stop and return to the start"
+          title={activeLoop ? "Stop and return to the loop start" : "Stop and return to the start"}
           onClick={() => {
             playback.stop();
             stopExcerpt();
@@ -2287,6 +2447,21 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
         >
           Stop
         </button>
+        <LoopControls
+          grid={grid}
+          loop={shownLoop}
+          enabled={props.loop.enabled}
+          waiting={excerpt !== null}
+          fit={loopFit}
+          speed={speed}
+          hasSelection={selectedNotes.length > 0}
+          onToggle={toggleLoop}
+          onLoopSelection={loopSelection}
+          onRestart={restartPassage}
+          onReveal={revealLoop}
+          onClear={clearLoop}
+          onSpeed={chooseSpeed}
+        />
         <select
           aria-label="Listen to"
           value={excerpt ? "pattern" : listening}
@@ -2422,6 +2597,12 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
             highestPitch={fullPitchSpan.highestPitch}
             timeControls={timeControls}
             onSeek={stable.onSeek}
+            ppq={ppq}
+            loop={shownLoop}
+            loopEnabled={activeLoop !== null || loopDraft !== null}
+            onLoopDraft={setLoopDraft}
+            onLoopCommit={stable.onLoopCommit}
+            onGestureActive={stable.onGestureActive}
             onCenter={centreTime}
             onWheel={stable.onArrangementWheel}
             onActivate={stable.onActivate}
@@ -2738,6 +2919,25 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
               ) : null}
             </div>
           </div>
+          {shownLoop && (activeLoop || loopDraft) ? (
+            <div
+              className="extraction-loop-shade"
+              aria-hidden="true"
+              style={{ left: HEAD_WIDTH, width: timeWidth, top: TIME_STRIP_HEIGHT }}
+            >
+              <div
+                data-testid="loop-shade"
+                style={{
+                  // Whole pixels, or a one-pixel edge fades into the bar line beside it.
+                  left: Math.round(tickToPixel(shownLoop.startTick, view, timeWidth)),
+                  width:
+                    Math.round(tickToPixel(shownLoop.endTick, view, timeWidth)) -
+                    Math.round(tickToPixel(shownLoop.startTick, view, timeWidth)) +
+                    1,
+                }}
+              />
+            </div>
+          ) : null}
           {playheadX >= 0 && playheadX <= timeWidth ? (
             <div
               className="extraction-playhead"
@@ -2816,7 +3016,8 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
         ) : null}
       </div>
       <footer className="extraction-status">
-        <span role="status">{playback.blockedReason ?? status}</span>
+        {/* What was just done, then why it is quiet: neither may hide the other. */}
+        <span role="status">{[status, playback.blockedReason].filter(Boolean).join(" · ")}</span>
         <span ref={hoverRef} className="extraction-hover" />
         <span data-testid="progress">
           {extractedCount.toLocaleString()} of {project.notes.length.toLocaleString()} notes

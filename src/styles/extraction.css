@@ -328,7 +328,10 @@
 }
 
 .extraction-ruler {
+  position: relative;
+  overflow: hidden;
   cursor: pointer;
+  touch-action: none;
 }
 
 .extraction-overview {
@@ -1177,4 +1180,135 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* The passage loop: when playback happens. Its amber is used by nothing that is
+   selected, playing or owned, so it cannot be read as one of them. */
+.loop-band {
+  position: absolute;
+  top: 0;
+  height: 12px;
+  box-sizing: border-box;
+  border: 1px dashed #b7791f;
+  background: rgb(245 158 11 / 0.08);
+  pointer-events: none;
+}
+.extraction-ruler.looping .loop-band {
+  border: 0;
+  /* Light enough to read a tempo or meter mark through it. */
+  background: rgb(245 158 11 / 0.32);
+}
+.loop-handle {
+  position: absolute;
+  top: 0;
+  touch-action: none;
+}
+.loop-handle.move {
+  height: 12px;
+  cursor: grab;
+}
+.loop-handle.start,
+.loop-handle.end {
+  bottom: 0;
+  box-sizing: border-box;
+  cursor: ew-resize;
+}
+.loop-handle.start {
+  border-right: 3px solid #b7791f;
+}
+.loop-handle.end {
+  border-left: 3px solid #b7791f;
+}
+.extraction-ruler.looping .loop-handle {
+  border-color: #f59e0b;
+}
+.loop-handle:hover,
+.loop-handle.active {
+  background: rgb(245 158 11 / 0.3);
+}
+.loop-handle:focus-visible {
+  outline: 2px solid #f8fafc;
+  outline-offset: -2px;
+}
+.extraction-ruler.dragging-create {
+  cursor: col-resize;
+}
+.extraction-ruler.dragging-move,
+.extraction-ruler.dragging-move .loop-handle {
+  cursor: grabbing;
+}
+.extraction-ruler.dragging-start,
+.extraction-ruler.dragging-end {
+  cursor: ew-resize;
+}
+.extraction-loop-shade {
+  position: absolute;
+  bottom: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+.extraction-loop-shade > div {
+  position: absolute;
+  inset-block: 0;
+  box-sizing: border-box;
+  border-inline: 1px solid #f59e0b;
+  box-shadow: 0 0 0 10000px rgb(7 12 24 / 0.42);
+}
+.extraction-overview-loop {
+  position: absolute;
+  bottom: 0;
+  height: 3px;
+  min-width: 2px;
+  background: #b7791f;
+  opacity: 0.6;
+  pointer-events: none;
+}
+.extraction-overview-loop.on {
+  background: #f59e0b;
+  opacity: 1;
+}
+.loop-control {
+  display: inline-flex;
+}
+.extraction-shell .loop-control > button:first-child {
+  border-radius: 4px 0 0 4px;
+}
+.extraction-shell .loop-control > .loop-menu-button {
+  margin-left: -1px;
+  padding-inline: 5px;
+  border-radius: 0 4px 4px 0;
+}
+.loop-range {
+  margin-left: 6px;
+  color: #94a3b8;
+  font-variant-numeric: tabular-nums;
+}
+.extraction-shell .loop-control.on > button {
+  border-color: #f59e0b;
+  background: #3b2a0a;
+  color: #fde68a;
+}
+.loop-control.on .loop-range {
+  color: #fde68a;
+}
+.extraction-shell select.speed-changed {
+  border-color: #f59e0b;
+  color: #fde68a;
+}
+.extraction-move-menu hr {
+  width: 100%;
+  margin: 3px 0;
+  border: 0;
+  border-top: 1px solid #334155;
+}
+
+/* The label is the first thing a full transport row can spare. */
+@media (max-width: 1360px) {
+  .reconstruction-transport-label {
+    display: none;
+  }
+  .extraction-toolbar {
+    column-gap: 4px;
+  }
 }

@@ -76,6 +76,11 @@ export type ExtractionCommandId =
   | "muteDestination"
   | "soloDestination"
   | "toggleExtractionPlayback"
+  | "restartPassage"
+  | "toggleLoop"
+  | "loopSelection"
+  | "playSlower"
+  | "playFaster"
   | "auditionSelectedOnly"
   | "auditionExcludeSelected"
   | "selectAllVisible"
@@ -368,7 +373,16 @@ const extractionSpecs: readonly CommandSpec[] = [
   ),
   extractionSpec("muteDestination", "m", "Mute the destination track"),
   extractionSpec("soloDestination", "s", "Solo the destination track"),
-  extractionSpec("toggleExtractionPlayback", " ", "Play or pause"),
+  extractionSpec("toggleExtractionPlayback", " ", "Play or pause", { shift: false }),
+  extractionSpec("restartPassage", " ", "Play again from the start of the loop or passage", {
+    shift: true,
+  }),
+  extractionSpec("toggleLoop", "c", "Loop on or off (cycle); the region is kept", {
+    shift: false,
+  }),
+  extractionSpec("loopSelection", "c", "Loop the selected passage", { shift: true }),
+  extractionSpec("playSlower", "<", "Play slower"),
+  extractionSpec("playFaster", ">", "Play faster"),
   extractionSpec("auditionSelectedOnly", "i", "Hear only the selected notes (again to return)"),
   extractionSpec(
     "auditionExcludeSelected",

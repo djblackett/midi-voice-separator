@@ -112,6 +112,11 @@ Shortcuts never fire while a text field has focus.
 | M | Mute the destination track |
 | S | Solo the destination track |
 | Space | Play or pause |
+| Shift+Space | Play again from the start of the loop or passage |
+| C | Loop on or off (cycle); the region is kept |
+| Shift+C | Loop the selected passage |
+| < | Play slower |
+| > | Play faster |
 | I | Hear only the selected notes (again to return) |
 | O | Hear all but the selected notes (again to return) |
 | Ctrl+A | Select every selectable note shown |

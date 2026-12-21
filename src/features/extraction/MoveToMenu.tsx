@@ -1,7 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { focusOriginOf } from "../../app/keyboard/focusPolicy";
 import type { DestinationTrack } from "../../domain/midi/partExtraction";
 import { UNASSIGNED_COLOR } from "./extractionView";
+import { usePopupMenu } from "./usePopupMenu";
 
 /** Where the selection should go: a track id, nobody, or a new track. */
 export type MoveTarget = { readonly trackId: string | null } | "new";
@@ -31,10 +30,6 @@ interface Item {
  */
 export function MoveToMenu(props: MoveToMenuProps) {
   const { tracks, selectionCount, ownerCounts, open, onOpenChange, onMove } = props;
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const [place, setPlace] = useState({ left: 0, top: 0, maxHeight: 0 });
-
   const items: Item[] = [
     ...tracks.map((track, index) => ({
       key: track.id,
@@ -55,99 +50,26 @@ export function MoveToMenu(props: MoveToMenuProps) {
     { key: "new", hint: "N", label: "New track", color: null, here: 0, target: "new" },
   ];
 
-  const buttons = () => [
-    ...(menuRef.current?.querySelectorAll<HTMLButtonElement>("button:not([aria-disabled=true])") ??
-      []),
-  ];
-
-  useLayoutEffect(() => {
-    if (!open || !buttonRef.current) return;
-    const bounds = buttonRef.current.getBoundingClientRect();
-    setPlace({
-      left: Math.max(8, Math.min(bounds.left, window.innerWidth - 248)),
-      top: bounds.bottom + 4,
-      maxHeight: Math.max(120, window.innerHeight - bounds.bottom - 16),
-    });
-    buttons()[0]?.focus();
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (event: PointerEvent) => {
-      const target = event.target as Node;
-      if (!menuRef.current?.contains(target) && !buttonRef.current?.contains(target)) {
-        onOpenChange(false);
-      }
-    };
-    const close = () => onOpenChange(false);
-    window.addEventListener("pointerdown", onPointerDown, true);
-    window.addEventListener("resize", close);
-    return () => {
-      window.removeEventListener("pointerdown", onPointerDown, true);
-      window.removeEventListener("resize", close);
-    };
-  }, [open, onOpenChange]);
-
-  // Someone tabbing through the bar goes back to the button. After a click or
-  // the shortcut, focus returns to the page so Space plays instead of reopening.
-  const returnToButton = useRef(false);
-  useEffect(() => {
-    // However it closed, the next opening decides afresh.
-    if (!open) returnToButton.current = false;
-  }, [open]);
-
-  function close() {
-    onOpenChange(false);
-    if (returnToButton.current) buttonRef.current?.focus();
-  }
+  const menu = usePopupMenu({
+    open,
+    onOpenChange,
+    onKey: (key) => {
+      const item = items.find(({ hint }) => hint !== "" && hint.toLowerCase() === key);
+      if (item) choose(item);
+      return item !== undefined;
+    },
+  });
 
   function choose(item: Item) {
     if (item.here === selectionCount) return;
-    close();
+    menu.close();
     onMove(item.target);
-  }
-
-  function onKeyDown(event: React.KeyboardEvent) {
-    if (event.ctrlKey || event.metaKey) {
-      close();
-      return;
-    }
-    // While it is open every plain key belongs to the menu.
-    event.stopPropagation();
-    const key = event.key.toLowerCase();
-    if (key === "escape" || key === "tab") {
-      event.preventDefault();
-      close();
-      return;
-    }
-    const list = buttons();
-    const index = list.indexOf(document.activeElement as HTMLButtonElement);
-    const next =
-      key === "arrowdown"
-        ? (index + 1) % list.length
-        : key === "arrowup"
-          ? (index - 1 + list.length) % list.length
-          : key === "home"
-            ? 0
-            : key === "end"
-              ? list.length - 1
-              : null;
-    if (next !== null) {
-      event.preventDefault();
-      list[next]?.focus();
-      return;
-    }
-    const item = items.find(({ hint }) => hint !== "" && hint.toLowerCase() === key);
-    if (item && !event.repeat) {
-      event.preventDefault();
-      choose(item);
-    }
   }
 
   return (
     <>
       <button
-        ref={buttonRef}
+        ref={menu.buttonRef}
         type="button"
         className="extraction-move-to"
         aria-label="Move to…"
@@ -155,23 +77,20 @@ export function MoveToMenu(props: MoveToMenuProps) {
         aria-expanded={open}
         disabled={selectionCount === 0}
         title="Give the selected notes to any track, a new track or Unassigned (T)"
-        onClick={(event) => {
-          returnToButton.current = focusOriginOf(event.currentTarget) === "keyboard";
-          onOpenChange(!open);
-        }}
+        onClick={menu.toggle}
       >
         Move to… <kbd>T</kbd>
       </button>
       {open ? (
         <div
-          ref={menuRef}
+          ref={menu.menuRef}
           className="extraction-move-menu"
           role="menu"
           aria-label="Move the selected notes to"
           // A click on its padding must not send the menu's keys to the page.
           tabIndex={-1}
-          style={place}
-          onKeyDown={onKeyDown}
+          style={menu.place}
+          onKeyDown={menu.onKeyDown}
         >
           {items.map((item) => (
             <button

@@ -271,6 +271,7 @@ import {
 } from "../features/extraction/extractionSettings";
 import {
   ExtractionWorkspace,
+  type PassageLoop,
   type ExtractionSelectionHandle,
   type ReconstructionViewport,
 } from "../features/extraction/ExtractionWorkspace";
@@ -434,6 +435,14 @@ export default function App() {
   const [voiceLevels, setVoiceLevels] = useState<ReadonlyMap<string, number>>(new Map());
   const [loopRegion, setLoopRegion] = useState<LoopRegion | null>(null);
   const [isLoopEnabled, setIsLoopEnabled] = useState(false);
+  const passageLoop = useMemo<PassageLoop>(
+    () => ({ region: loopRegion, enabled: isLoopEnabled && loopRegion !== null }),
+    [loopRegion, isLoopEnabled],
+  );
+  const changePassageLoop = useCallback((loop: PassageLoop) => {
+    setLoopRegion(loop.region);
+    setIsLoopEnabled(loop.enabled && loop.region !== null);
+  }, []);
   const [extractionWorkspace, setExtractionWorkspace] = useState<ExtractionWorkspaceSettings>(
     DEFAULT_EXTRACTION_WORKSPACE,
   );
@@ -1856,6 +1865,8 @@ export default function App() {
     setMonitorOverride(null);
     setInteractionMode("select");
     changeExtractionWorkspace({ activeTrackId: null, mutedLaneIds: [] });
+    // The passage being repeated belongs to the piece that is being replaced.
+    handleClearLoop();
     setExtractionWorkspaceKey((key) => key + 1);
     setPitchMarkers(buildDefaultPitchMarkers(importedProject.notes));
     // Cleared for the same reason the markers are rebuilt: a cascade
@@ -3728,6 +3739,8 @@ export default function App() {
           documentId={editorDocument.documentId}
           instrument={instrument}
           onInstrumentChange={setInstrument}
+          loop={passageLoop}
+          onLoopChange={changePassageLoop}
           isExporting={isExporting}
           onExport={() => void handleExport("parts")}
           commandRef={extractionCommandRef}

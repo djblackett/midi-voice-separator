@@ -1,0 +1,107 @@
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { focusOriginOf } from "../../app/keyboard/focusPolicy";
+
+/** Matches the width in `.extraction-move-menu`, plus a margin. */
+const MENU_WIDTH = 248;
+
+/**
+ * The behaviour shared by the workspace's popup menus: placement under the button,
+ * arrow keys, and closing by Escape, Tab, a press elsewhere or a resize.
+ *
+ * Someone tabbing through the bar goes back to the button when it closes. After a
+ * click or a shortcut, focus returns to the page so Space plays instead of reopening.
+ */
+export function usePopupMenu(options: {
+  readonly open: boolean;
+  readonly onOpenChange: (open: boolean) => void;
+  /** A key the menu itself does not use, in lower case. Returns whether it was used. */
+  readonly onKey?: (key: string) => boolean;
+}) {
+  const { open, onOpenChange, onKey } = options;
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const [place, setPlace] = useState({ left: 0, top: 0, maxHeight: 0 });
+  const returnToButton = useRef(false);
+
+  const buttons = () => [
+    ...(menuRef.current?.querySelectorAll<HTMLButtonElement>("button:not([aria-disabled=true])") ??
+      []),
+  ];
+
+  useLayoutEffect(() => {
+    if (!open || !buttonRef.current) return;
+    const bounds = buttonRef.current.getBoundingClientRect();
+    setPlace({
+      left: Math.max(8, Math.min(bounds.left, window.innerWidth - MENU_WIDTH)),
+      top: bounds.bottom + 4,
+      maxHeight: Math.max(120, window.innerHeight - bounds.bottom - 16),
+    });
+    buttons()[0]?.focus();
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) {
+      // However it closed, the next opening decides afresh.
+      returnToButton.current = false;
+      return;
+    }
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (!menuRef.current?.contains(target) && !buttonRef.current?.contains(target)) {
+        onOpenChange(false);
+      }
+    };
+    const onResize = () => onOpenChange(false);
+    window.addEventListener("pointerdown", onPointerDown, true);
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown, true);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [open, onOpenChange]);
+
+  function close() {
+    onOpenChange(false);
+    if (returnToButton.current) buttonRef.current?.focus();
+  }
+
+  function toggle(event: React.MouseEvent) {
+    returnToButton.current = focusOriginOf(event.currentTarget) === "keyboard";
+    onOpenChange(!open);
+  }
+
+  function onKeyDown(event: React.KeyboardEvent) {
+    if (event.ctrlKey || event.metaKey) {
+      close();
+      return;
+    }
+    // While it is open every plain key belongs to the menu.
+    event.stopPropagation();
+    const key = event.key.toLowerCase();
+    if (key === "escape" || key === "tab") {
+      event.preventDefault();
+      close();
+      return;
+    }
+    const list = buttons();
+    const index = list.indexOf(document.activeElement as HTMLButtonElement);
+    const next =
+      key === "arrowdown"
+        ? (index + 1) % list.length
+        : key === "arrowup"
+          ? (index - 1 + list.length) % list.length
+          : key === "home"
+            ? 0
+            : key === "end"
+              ? list.length - 1
+              : null;
+    if (next !== null) {
+      event.preventDefault();
+      list[next]?.focus();
+      return;
+    }
+    if (!event.repeat && onKey?.(key)) event.preventDefault();
+  }
+
+  return { buttonRef, menuRef, place, close, toggle, onKeyDown };
+}
