@@ -28,10 +28,11 @@ const LANE_BORDER = 1;
 const RULER_HEIGHT = 34;
 const OVERVIEW_HEIGHT = 26;
 
+/** The overview and ruler alone, which is what stays while a track is focused. */
+export const TIME_STRIP_HEIGHT = RULER_HEIGHT + OVERVIEW_HEIGHT + LANE_BORDER;
+
 export function fitArrangementHeight(trackCount: number): number {
-  return (
-    RULER_HEIGHT + OVERVIEW_HEIGHT + LANE_BORDER + (trackCount + 1) * (LANE_HEIGHT + LANE_BORDER)
-  );
+  return TIME_STRIP_HEIGHT + (trackCount + 1) * (LANE_HEIGHT + LANE_BORDER);
 }
 
 interface LaneCanvasProps {
@@ -149,7 +150,10 @@ function TrackName({
       <span
         className="extraction-track-name"
         title={`${track.name} — double-click to rename`}
-        onDoubleClick={() => setDraft(track.name)}
+        onDoubleClick={(event) => {
+          event.stopPropagation();
+          setDraft(track.name);
+        }}
       >
         {track.name}
         <button
@@ -182,6 +186,7 @@ function TrackName({
       autoFocus
       onFocus={(event) => event.currentTarget.select()}
       onClick={(event) => event.stopPropagation()}
+      onDoubleClick={(event) => event.stopPropagation()}
       onChange={(event) => setDraft(event.target.value)}
       onBlur={() => finish(true)}
       onKeyDown={(event) => {
@@ -222,6 +227,9 @@ export interface ArrangementPaneProps {
   readonly onMove: (trackId: string, direction: -1 | 1) => void;
   readonly onDelete: (trackId: string) => void;
   readonly onSendSelection: (trackId: string | null) => void;
+  readonly onFocusTrack: (trackId: string) => void;
+  /** A focused track has the room: the lanes keep their place but are not shown. */
+  readonly lanesHidden: boolean;
 }
 
 /** Track headers and note previews, under one ruler and overview. */
@@ -231,6 +239,11 @@ export const ArrangementPane = memo(function ArrangementPane(props: ArrangementP
   const [palette, setPalette] = useState<{ trackId: string; x: number; y: number } | null>(null);
   const paneRef = useRef<HTMLDivElement>(null);
   useWheel(paneRef, props.onWheel);
+  // Hidden lanes keep their last window, so scrolling a focused track does not
+  // redraw every lane, and they are current again the moment they return.
+  const shownView = useRef(view);
+  if (!props.lanesHidden) shownView.current = view;
+  const laneView = props.lanesHidden ? shownView.current : view;
 
   const { activeTrackId } = props;
   useEffect(() => {
@@ -289,7 +302,12 @@ export const ArrangementPane = memo(function ArrangementPane(props: ArrangementP
           <Ruler width={laneWidth} grid={grid} window={view} onSeek={props.onSeek} />
         </div>
       </div>
-      <div className="extraction-lanes" ref={scrollRef} role="list" aria-label="Tracks">
+      <div
+        className={props.lanesHidden ? "extraction-lanes hidden" : "extraction-lanes"}
+        ref={scrollRef}
+        role="list"
+        aria-label="Tracks"
+      >
         <div
           className={laneClass(unassigned.laneId, "unassigned")}
           role="listitem"
@@ -319,7 +337,7 @@ export const ArrangementPane = memo(function ArrangementPane(props: ArrangementP
           <LaneCanvas
             width={laneWidth}
             grid={grid}
-            window={view}
+            window={laneView}
             notes={unassigned.notes}
             color={unassigned.color}
           />
@@ -334,6 +352,7 @@ export const ArrangementPane = memo(function ArrangementPane(props: ArrangementP
             aria-current={track.id === activeTrackId ? "true" : undefined}
             data-lane-id={track.id}
             onClick={() => props.onActivate(track.id)}
+            onDoubleClick={() => props.onFocusTrack(track.id)}
           >
             <div className="extraction-lane-head">
               <div className="extraction-lane-title">
@@ -353,9 +372,25 @@ export const ArrangementPane = memo(function ArrangementPane(props: ArrangementP
                 <span className="extraction-count">
                   {trackLayers[index].notes.length.toLocaleString()}
                 </span>
+                <button
+                  type="button"
+                  className="extraction-lane-button focus"
+                  aria-label={`Focus ${track.name}`}
+                  title="Edit this track alone in the large piano roll (F, or double-click its lane)"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    props.onFocusTrack(track.id);
+                  }}
+                >
+                  ⤢
+                </button>
               </div>
               {/* These act on their own track without changing the destination. */}
-              <div className="extraction-lane-actions" onClick={(event) => event.stopPropagation()}>
+              <div
+                className="extraction-lane-actions"
+                onClick={(event) => event.stopPropagation()}
+                onDoubleClick={(event) => event.stopPropagation()}
+              >
                 {laneButtons(track.id, track.name)}
                 <button
                   type="button"
@@ -402,7 +437,7 @@ export const ArrangementPane = memo(function ArrangementPane(props: ArrangementP
             <LaneCanvas
               width={laneWidth}
               grid={grid}
-              window={view}
+              window={laneView}
               notes={trackLayers[index].notes}
               color={track.color}
             />

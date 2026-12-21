@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import type { DestinationTrack } from "../../domain/midi/partExtraction";
+import { GHOST_SOURCES, type GhostSource } from "./extractionView";
+import { MoveToMenu, type MoveTarget } from "./MoveToMenu";
 import { VISIBILITY_MODES, type VisibilityMode } from "./extractionSettings";
 import { SNAP_DENOMINATORS, type SnapMode, type SnapSettings } from "./noteEditing";
 import { REFINE_KINDS, type RefineKind } from "./refineSelection";
@@ -53,6 +55,27 @@ interface EditorControlsProps {
   readonly refineStrip: ReactNode;
   /** "3 Unassigned, 2 Bass" when the selection spans more than one owner. */
   readonly selectionOwners: string;
+  readonly ownerCounts: ReadonlyMap<string | null, number>;
+  readonly moveMenuOpen: boolean;
+  readonly onMoveMenu: (open: boolean) => void;
+  readonly onMoveTo: (target: MoveTarget) => void;
+  /** Set while one track is focused in the main editor. */
+  readonly focus: FocusControls | null;
+}
+
+/** The focused track's controls, which take the place of the extraction ones. */
+export interface FocusControls {
+  readonly noteCount: number;
+  readonly ghosts: GhostSource;
+  readonly onGhosts: (source: GhostSource) => void;
+  /** "Listen to" is set to this track alone. */
+  readonly hearingOnly: boolean;
+  readonly toggleHearOnly: () => void;
+  readonly muted: boolean;
+  readonly soloed: boolean;
+  readonly toggleMute: () => void;
+  readonly toggleSolo: () => void;
+  readonly leave: () => void;
 }
 
 /** Contextual controls belong beside the piano roll and operate on its current selection. */
@@ -76,20 +99,34 @@ export function ReconstructionEditorControls(props: EditorControlsProps) {
     toggleSplit,
     splitStrip,
   } = props;
-  const { editTool, snap } = props;
+  const { editTool, snap, focus, ownerCounts } = props;
+  // "Extract" takes notes out of the remainder; with owned notes it is a move.
+  const verb =
+    selectionCount > 0 && (ownerCounts.get(null) ?? 0) < selectionCount ? "Move" : "Extract";
   const activeTrackId = activeTrack?.id ?? null;
   return (
     <div className="reconstruction-controls">
       <div className="reconstruction-edit-bar" role="group" aria-label="Editing controls">
-        <button
-          type="button"
-          className="extraction-rapid"
-          aria-pressed={rapid}
-          title="Every completed click or marquee moves unassigned notes to the destination (R)"
-          onClick={toggleRapid}
-        >
-          {rapid ? "Rapid extraction on" : "Rapid extraction"}
-        </button>
+        {focus ? (
+          <button
+            type="button"
+            className="extraction-focus-leave"
+            title="Return to the reconstruction view, where you left it (F)"
+            onClick={focus.leave}
+          >
+            ← Reconstruction
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="extraction-rapid"
+            aria-pressed={rapid}
+            title="Every completed click or marquee moves unassigned notes to the destination (R)"
+            onClick={toggleRapid}
+          >
+            {rapid ? "Rapid extraction on" : "Rapid extraction"}
+          </button>
+        )}
         <button
           type="button"
           className="extraction-edit-tool"
@@ -118,10 +155,15 @@ export function ReconstructionEditorControls(props: EditorControlsProps) {
           </select>
         </label>
         <label className="extraction-destination" data-testid="destination">
-          <span className="extraction-destination-label">Destination</span>
+          <span className="extraction-destination-label">{focus ? "Editing" : "Destination"}</span>
           <span className="extraction-swatch" style={{ background: "var(--destination)" }} />
           <select
-            aria-label="Destination track"
+            aria-label={focus ? "Focused track" : "Destination track"}
+            title={
+              focus
+                ? "The track being edited; notes you draw go here. Choose another to switch ([ and ], or 1 to 9)"
+                : undefined
+            }
             value={activeTrackId ?? ""}
             onChange={(event) => activate(event.target.value)}
           >
@@ -134,23 +176,82 @@ export function ReconstructionEditorControls(props: EditorControlsProps) {
               </option>
             ))}
           </select>
+          {focus ? (
+            <span className="extraction-count" data-testid="focused-count">
+              {`${focus.noteCount.toLocaleString()} note${focus.noteCount === 1 ? "" : "s"}`}
+            </span>
+          ) : null}
         </label>
-        <button type="button" title="New destination track (N)" onClick={() => createTrack(false)}>
-          + Track
-        </button>
-        <div className="extraction-segments" role="group" aria-label="Visible notes">
-          {VISIBILITY_MODES.map((mode) => (
+        {focus && activeTrack ? (
+          <>
             <button
-              key={mode.id}
               type="button"
-              aria-pressed={visibility === mode.id}
-              title={`${mode.hint} (V cycles)`}
-              onClick={() => onVisibility(mode.id)}
+              className="extraction-lane-button mute"
+              aria-label={`Mute ${activeTrack.name}`}
+              aria-pressed={focus.muted}
+              title="Mute this track in the mix (M). It stays editable, and Selected only still plays it"
+              onClick={focus.toggleMute}
             >
-              {mode.label}
+              M
             </button>
-          ))}
-        </div>
+            <button
+              type="button"
+              className="extraction-lane-button solo"
+              aria-label={`Solo ${activeTrack.name}`}
+              aria-pressed={focus.soloed}
+              title="Solo this track in the mix (S)"
+              onClick={focus.toggleSolo}
+            >
+              S
+            </button>
+            <button
+              type="button"
+              className="extraction-hear-only"
+              aria-pressed={focus.hearingOnly}
+              title={`Switch "Listen to" to this track alone, and back (L)`}
+              onClick={focus.toggleHearOnly}
+            >
+              Hear only this
+            </button>
+            <span className="extraction-ghost-label">Ghost notes</span>
+            <div className="extraction-segments" role="group" aria-label="Ghost notes">
+              {GHOST_SOURCES.map((source) => (
+                <button
+                  key={source.id}
+                  type="button"
+                  aria-pressed={focus.ghosts === source.id}
+                  title={`${source.hint}. Read-only, and separate from what you hear (V cycles, G hides)`}
+                  onClick={() => focus.onGhosts(source.id)}
+                >
+                  {source.label}
+                </button>
+              ))}
+            </div>
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              title="New destination track (N)"
+              onClick={() => createTrack(false)}
+            >
+              + Track
+            </button>
+            <div className="extraction-segments" role="group" aria-label="Visible notes">
+              {VISIBILITY_MODES.map((mode) => (
+                <button
+                  key={mode.id}
+                  type="button"
+                  aria-pressed={visibility === mode.id}
+                  title={`${mode.hint} (V cycles)`}
+                  onClick={() => onVisibility(mode.id)}
+                >
+                  {mode.label}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
       </div>
       <div className="reconstruction-selection-bar" role="group" aria-label="Selection actions">
         <p className="extraction-selection" data-testid="selection">
@@ -196,16 +297,26 @@ export function ReconstructionEditorControls(props: EditorControlsProps) {
         >
           Find similar
         </button>
-        <button
-          type="button"
-          className="extraction-commit"
-          disabled={selectionCount === 0 || activeTrack === null}
-          aria-label={`Extract to ${activeTrack?.name ?? "…"}`}
-          title={`Move the selected notes to ${activeTrack?.name ?? "the destination"} (X)`}
-          onClick={extractSelection}
-        >
-          <span>Extract</span> <kbd>X</kbd>
-        </button>
+        {focus ? null : (
+          <button
+            type="button"
+            className="extraction-commit"
+            disabled={selectionCount === 0 || activeTrack === null}
+            aria-label={`${verb} to ${activeTrack?.name ?? "…"}`}
+            title={`${verb} the selected notes to ${activeTrack?.name ?? "the destination"} (X)`}
+            onClick={extractSelection}
+          >
+            <span>{verb}</span> <kbd>X</kbd>
+          </button>
+        )}
+        <MoveToMenu
+          tracks={tracks}
+          selectionCount={selectionCount}
+          ownerCounts={ownerCounts}
+          open={props.moveMenuOpen}
+          onOpenChange={props.onMoveMenu}
+          onMove={props.onMoveTo}
+        />
         <button
           type="button"
           disabled={selectionCount === 0}

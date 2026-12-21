@@ -94,10 +94,14 @@ Shortcuts never fire while a text field has focus.
 
 | Keys | Command |
 | --- | --- |
-| X | Extract selection to the active destination |
+| X | Extract or move selection to the destination track |
 | U | Return selection to unassigned |
+| T | Move selection to… (choose any track) |
+| F | Focus the active track in the main editor, or return |
+| G | Hide or show ghost notes behind the focused track |
+| L | Hear only the active track (again to return) |
 | R | Toggle rapid extraction |
-| V | Next visibility mode |
+| V | Next visibility mode (in focus: next ghost notes) |
 | N | New destination track |
 | Shift+N | New destination track from selection |
 | [ | Previous destination track |
@@ -127,7 +131,7 @@ Shortcuts never fire while a text field has focus.
 | Home | Center the timeline on the playhead |
 | Ctrl+Shift+D | Reselect the previous selection |
 | Ctrl+I | Invert the selection among the shown notes |
-| Esc | Clear selection, or leave rapid extraction |
+| Esc | Clear selection, then leave rapid extraction, note editing or the focused track |
 
 ### Note editing
 

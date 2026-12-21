@@ -51,6 +51,15 @@ export interface RollDrawing {
   readonly silentNoteIds?: ReadonlySet<string> | null;
   /** W2: an edit in progress. Its notes are drawn where they will land. */
   readonly editPreview?: EditPreview | null;
+  /** The box being dragged: the notes releasing it would pick up or drop. */
+  readonly marquee?: MarqueePreview | null;
+  /** One track fills the roll: context recedes further, a silent track less. */
+  readonly focused?: boolean;
+}
+
+export interface MarqueePreview {
+  readonly noteIds: ReadonlySet<string>;
+  readonly removes: boolean;
 }
 
 export interface EditPreview {
@@ -63,6 +72,11 @@ export interface EditPreview {
 const SELECTION_HALO = "#f97316";
 /** Silent notes stay visible and clickable, just quieter on screen. */
 const SILENT_ALPHA = 0.38;
+/** A muted track in focus is still the one being edited, so it stays dominant. */
+const FOCUSED_SILENT_ALPHA = 0.68;
+const GHOST_ALPHA = 0.27;
+const FOCUSED_GHOST_ALPHA = 0.22;
+const REMOVAL = "#f87171";
 const SELECTION_OUTLINE = "#f8fafc";
 
 /** Same rectangles as the shared piano geometry, which hit testing uses. */
@@ -111,7 +125,20 @@ export function drawRoll(context: CanvasRenderingContext2D, drawing: RollDrawing
     }
   };
 
-  context.globalAlpha = 0.27;
+  // A translucent note over a ghost at the same pitch and time would take on the
+  // ghost's colour, so its place is cleared first and the editable note wins.
+  const clearGhosts = (note: MidiNote) => {
+    if (contents.ghosts.length === 0) return;
+    const fill = context.fillStyle;
+    const alpha = context.globalAlpha;
+    context.fillStyle = BACKGROUND;
+    context.globalAlpha = 1;
+    drawNote(note, false, false);
+    context.fillStyle = fill;
+    context.globalAlpha = alpha;
+  };
+
+  context.globalAlpha = drawing.focused ? FOCUSED_GHOST_ALPHA : GHOST_ALPHA;
   for (const layer of contents.ghosts) {
     context.fillStyle = layer.color;
     for (const note of layer.notes) {
@@ -126,12 +153,16 @@ export function drawRoll(context: CanvasRenderingContext2D, drawing: RollDrawing
   const canLabel = noteHeight >= 11;
   const selected: { note: MidiNote; color: string }[] = [];
   const editing = drawing.editPreview?.hiddenIds;
+  const silentAlpha = drawing.focused ? FOCUSED_SILENT_ALPHA : SILENT_ALPHA;
+  const pending = drawing.marquee;
+  const picking: MidiNote[] = [];
   for (const layer of contents.layers) {
     context.fillStyle = layer.color;
     for (const note of layer.notes) {
       if (!isVisible(note, window) || note.pitch < lowestPitch || note.pitch > highestPitch) {
         continue;
       }
+      if (pending && !pending.removes && pending.noteIds.has(note.id)) picking.push(note);
       if (editing?.has(note.id)) {
         // The original place of a note being edited, faint behind its preview.
         context.globalAlpha = 0.25;
@@ -140,7 +171,8 @@ export function drawRoll(context: CanvasRenderingContext2D, drawing: RollDrawing
       } else if (drawing.selectedNoteIds.has(note.id)) {
         selected.push({ note, color: layer.color });
       } else if (drawing.silentNoteIds?.has(note.id)) {
-        context.globalAlpha = SILENT_ALPHA;
+        clearGhosts(note);
+        context.globalAlpha = silentAlpha;
         drawNote(note, true, false);
         context.globalAlpha = 1;
       } else {
@@ -155,6 +187,20 @@ export function drawRoll(context: CanvasRenderingContext2D, drawing: RollDrawing
     const left = ROLL_GUTTER + tickToPixel(note.startTick, window, rollWidth);
     const noteWidth = Math.max(2, note.durationTicks * pixelsPerTick);
     const top = (highestPitch - note.pitch) * rowHeight + 1;
+    clearGhosts(note);
+    if (pending?.removes && pending.noteIds.has(note.id)) {
+      // About to leave the selection: struck out instead of marked selected.
+      context.globalAlpha = 0.5;
+      context.fillStyle = color;
+      drawNote(note, true, false);
+      context.globalAlpha = 1;
+      context.fillStyle = REMOVAL;
+      context.fillRect(left - 2, top + noteHeight / 2 - 1, noteWidth + 4, 2);
+      context.strokeStyle = REMOVAL;
+      context.lineWidth = 1;
+      context.strokeRect(left - 0.5, top - 0.5, noteWidth + 1, noteHeight + 1);
+      continue;
+    }
     context.globalAlpha =
       drawing.dimmedNoteIds.has(note.id) || drawing.silentNoteIds?.has(note.id) ? 0.3 : 1;
     context.fillStyle = SELECTION_HALO;
@@ -171,6 +217,16 @@ export function drawRoll(context: CanvasRenderingContext2D, drawing: RollDrawing
     );
   }
   context.globalAlpha = 1;
+  if (picking.length > 0) {
+    context.strokeStyle = SELECTION_OUTLINE;
+    context.lineWidth = 2;
+    for (const note of picking) {
+      const left = ROLL_GUTTER + tickToPixel(note.startTick, window, rollWidth);
+      const top = (highestPitch - note.pitch) * rowHeight + 1;
+      const noteWidth = Math.max(2, note.durationTicks * pixelsPerTick);
+      context.strokeRect(left - 1, top - 1, noteWidth + 2, noteHeight + 2);
+    }
+  }
   if (drawing.editPreview) {
     for (const note of drawing.editPreview.notes) {
       if (!isVisible(note, window)) continue;

@@ -6,7 +6,7 @@ import {
   parseMidiFile,
   transcriptionMaterial,
 } from "../src/features/extraction/extractionTestMaterial";
-import { chooseFile, expect, fixturePath, importFixture, test } from "./fixtures";
+import { chooseFile, DATA_DIR, expect, fixturePath, importFixture, test } from "./fixtures";
 
 // Crash recovery against the real browser server and its recovery folder. The
 // first session runs in a browser of its own whose process is killed outright,
@@ -20,7 +20,7 @@ const bass = material.notes.filter((note) => note.pitch <= 50);
 const melody = material.notes.filter((note) => note.pitch >= 79);
 const total = material.notes.length;
 // scripts/browser-e2e-server.mjs serves this throwaway workspace.
-const RECOVERY_DIR = join("target", "browser-e2e-data", "state", "recovery");
+const RECOVERY_DIR = join(DATA_DIR, "state", "recovery");
 
 const roll = (page: Page) => page.getByRole("img", { name: "Extraction piano roll" });
 const lane = (page: Page, name: string) =>

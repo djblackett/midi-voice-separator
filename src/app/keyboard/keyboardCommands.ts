@@ -52,6 +52,10 @@ export type KeyboardCommandId =
 export type ExtractionCommandId =
   | "extractSelection"
   | "returnToUnassigned"
+  | "moveSelectionTo"
+  | "toggleTrackFocus"
+  | "toggleGhostNotes"
+  | "hearActiveTrackOnly"
   | "toggleRapidExtraction"
   | "cycleVisibility"
   | "newDestinationTrack"
@@ -325,12 +329,18 @@ function extractionSpec(
 }
 
 const extractionSpecs: readonly CommandSpec[] = [
-  extractionSpec("extractSelection", "x", "Extract selection to the active destination", {
+  extractionSpec("extractSelection", "x", "Extract or move selection to the destination track", {
     mutating: true,
   }),
   extractionSpec("returnToUnassigned", "u", "Return selection to unassigned", { mutating: true }),
+  extractionSpec("moveSelectionTo", "t", "Move selection to… (choose any track)", {
+    mutating: true,
+  }),
+  extractionSpec("toggleTrackFocus", "f", "Focus the active track in the main editor, or return"),
+  extractionSpec("toggleGhostNotes", "g", "Hide or show ghost notes behind the focused track"),
+  extractionSpec("hearActiveTrackOnly", "l", "Hear only the active track (again to return)"),
   extractionSpec("toggleRapidExtraction", "r", "Toggle rapid extraction"),
-  extractionSpec("cycleVisibility", "v", "Next visibility mode"),
+  extractionSpec("cycleVisibility", "v", "Next visibility mode (in focus: next ghost notes)"),
   extractionSpec("newDestinationTrack", "n", "New destination track", {
     shift: false,
     mutating: true,
@@ -415,7 +425,11 @@ const extractionSpecs: readonly CommandSpec[] = [
     ctrlOrMeta: true,
     shift: false,
   }),
-  extractionSpec("leaveSelectionOrRapid", "Escape", "Clear selection, or leave rapid extraction"),
+  extractionSpec(
+    "leaveSelectionOrRapid",
+    "Escape",
+    "Clear selection, then leave rapid extraction, note editing or the focused track",
+  ),
   ...noteEditingSpecs(),
 ];
 

@@ -2,6 +2,7 @@ import { classifyControl } from "../../app/keyboard/focusPolicy";
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -61,7 +62,7 @@ import {
 } from "../playback/auditionMode";
 import { FULL_VOICE_MIX, type PlaybackScope } from "../playback/scheduledNotes";
 import { usePlaybackEngine, type PlaybackSource } from "../playback/usePlaybackEngine";
-import { ArrangementPane, fitArrangementHeight } from "./ArrangementPane";
+import { ArrangementPane, fitArrangementHeight, TIME_STRIP_HEIGHT } from "./ArrangementPane";
 import { ROLL_GUTTER } from "./drawExtraction";
 import { ExtractionRoll, type RollEdit } from "./ExtractionRoll";
 import { NoteInspector } from "./NoteInspector";
@@ -94,15 +95,18 @@ import {
 } from "./extractionSettings";
 import {
   applySelectionGesture,
+  GHOST_SOURCES,
   LISTENING_MODES,
   listeningHonoursMuteAndSolo,
   resolvePlaybackNotes,
   scheduleNotes,
+  resolveFocusContents,
   resolveRollContents,
   silencedLanes,
   silentSourceReason,
   stepNote,
   UNASSIGNED_COLOR,
+  type GhostSource,
   type ListeningMode,
   type SelectionGesture,
   type StepDirection,
@@ -121,6 +125,15 @@ import { planAuditionStart, windowForAuditionStart } from "./auditionStart";
 import { splitByLength, suggestLengthThreshold } from "./lengthSplit";
 import { LengthSplitStrip } from "./LengthSplitStrip";
 import { createTrackLabel, ownershipMoveLabel, patternAcceptLabel } from "./historyLabels";
+import type { MoveTarget } from "./MoveToMenu";
+import {
+  enterFocus,
+  homeSelection,
+  leaveFocus,
+  NO_TRACK_FOCUS,
+  pitchWindowForNotes,
+  type TrackFocusState,
+} from "./trackFocus";
 import { PITCH_SCROLLBAR_WIDTH, PitchScrollbar } from "./PitchScrollbar";
 import { useElementSize } from "./useCanvas";
 import { arrangementPanPixels, interpretRollWheel } from "./wheelNavigation";
@@ -131,6 +144,15 @@ const WHEEL_ZOOM = 1.2;
 const BUTTON_ZOOM = 1.6;
 const MIN_ARRANGEMENT = 128;
 const MIN_ROLL = 255;
+
+/** What a key may still do while a pointer gesture is under way. */
+const DURING_GESTURE: ReadonlySet<ExtractionCommandId> = new Set([
+  "toggleExtractionPlayback",
+  "zoomTimeIn",
+  "zoomTimeOut",
+  "previousTimelinePage",
+  "nextTimelinePage",
+]);
 
 const EVERYTHING: PlaybackScope = { type: "all" };
 const NO_PRESENTATION_KEYS: ReadonlyMap<string, string> = new Map();
@@ -144,6 +166,9 @@ export interface ReconstructionViewport {
   readonly time: TimelineWindow;
   readonly pitch: PitchViewportWindow;
   readonly playheadTick: number;
+  /** So a visit to the separation editor comes back to the same focused track. */
+  readonly focus: TrackFocusState;
+  readonly ghosts: GhostSource;
 }
 
 interface ExtractionWorkspaceProps {
@@ -211,7 +236,18 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   const { project, extraction, settings, onSettingsChange, dispatch, commandRef } = props;
   const { tracks } = extraction;
   const { ppq } = project;
-  const activeTrack = findTrack(extraction, settings.activeTrackId);
+  const savedViewport =
+    props.viewportRef.current?.key === props.viewportKey ? props.viewportRef.current : null;
+  // W2.5: a focused track is view state. While one is set it *is* the active
+  // track, so drawing, pattern acceptance, mute, solo and "Active track"
+  // listening all follow it. The saved destination is never touched, so it is
+  // simply there again when focus ends.
+  const [focus, setFocus] = useState<TrackFocusState>(savedViewport?.focus ?? NO_TRACK_FOCUS);
+  const [ghosts, setGhosts] = useState<GhostSource>(savedViewport?.ghosts ?? "tracks");
+  const focusedTrack = findTrack(extraction, focus.trackId);
+  const focusedTrackId = focusedTrack?.id ?? null;
+  const destinationId = findTrack(extraction, settings.activeTrackId)?.id ?? null;
+  const activeTrack = focusedTrack ?? findTrack(extraction, settings.activeTrackId);
   const activeTrackId = activeTrack?.id ?? null;
 
   const previousPartition = useRef<PartitionedNotes | null>(null);
@@ -249,8 +285,6 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   }, [project.notes]);
 
   // --- View state: local, because none of it is the musician's work. ---
-  const savedViewport =
-    props.viewportRef.current?.key === props.viewportKey ? props.viewportRef.current : null;
   const [timeWindow, setTimeWindow] = useState<TimelineWindow>(
     () => savedViewport?.time ?? openingWindow(grid),
   );
@@ -288,8 +322,11 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   const hoverRef = useRef<HTMLSpanElement>(null);
 
   const contents = useMemo(
-    () => resolveRollContents(settings.visibility, partition, tracks, activeTrackId),
-    [settings.visibility, partition, tracks, activeTrackId],
+    () =>
+      focusedTrackId === null
+        ? resolveRollContents(settings.visibility, partition, tracks, activeTrackId)
+        : resolveFocusContents(partition, tracks, focusedTrackId, ghosts),
+    [settings.visibility, partition, tracks, activeTrackId, focusedTrackId, ghosts],
   );
   // A selected note that stops being selectable is no longer selected, whether
   // it was extracted, hidden by the visibility mode or removed by undo.
@@ -514,6 +551,8 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     };
   }, [listening, project, partition, tracks, referenceNotes, ppq, keyOf, excerpt]);
   // N: what the current source, mute and solo play. Only used as a filter.
+  // Changing the active track must not re-decide a mix that does not depend on it.
+  const heardTrackId = listening === "active" ? activeTrackId : null;
   const mixNoteIds = useMemo(
     () =>
       new Set(
@@ -522,12 +561,12 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
           project.notes,
           partition,
           tracks,
-          activeTrackId,
+          heardTrackId,
           silenced,
           referenceNotes,
         ).map((note) => note.id),
       ),
-    [listening, project.notes, partition, tracks, activeTrackId, silenced, referenceNotes],
+    [listening, project.notes, partition, tracks, heardTrackId, silenced, referenceNotes],
   );
   // The pattern preview plays its own excerpt, so selection auditioning does not apply to it.
   const audition = useMemo<AuditionState>(
@@ -572,8 +611,10 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       time: timeWindow,
       pitch: pitchWindow,
       playheadTick: currentTick,
+      focus,
+      ghosts,
     };
-  }, [props.viewportKey, props.viewportRef, timeWindow, pitchWindow, currentTick]);
+  }, [props.viewportKey, props.viewportRef, timeWindow, pitchWindow, currentTick, focus, ghosts]);
   // `play` starts from the transport's current tick, which a seek only sets on
   // the next render.
   const playAfterSeek = useRef(false);
@@ -671,6 +712,8 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   const clampHeight = (height: number) =>
     Math.max(MIN_ARRANGEMENT, Math.min(body.height - MIN_ROLL - 8, height));
   const arrangementHeight = clampHeight(draftHeight ?? settings.arrangementHeight);
+  // Only the shared time axis stays above a focused track; the saved height waits.
+  const upperHeight = focusedTrackId === null ? arrangementHeight : TIME_STRIP_HEIGHT;
   // Collapsing keeps the lane headers in reach; the height before is remembered.
   const arrangementCollapsed = arrangementHeight <= MIN_ARRANGEMENT + 1;
   const expandedHeight = useRef<number | null>(null);
@@ -829,7 +872,168 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     );
   }
 
+  function fitPitch() {
+    setPitchWindow(
+      (focusedTrackId === null
+        ? null
+        : pitchWindowForNotes(notesOfTrack(partition, focusedTrackId), fullPitchSpan)) ??
+        defaultPitchViewportWindow(),
+    );
+  }
+
+  // --- Focused track (W2.5) ---
+  /** The listening source to go back to when "Hear only" or focus ends. */
+  const listeningBefore = useRef<ListeningMode | null>(null);
+
+  function chooseListening(mode: ListeningMode) {
+    listeningBefore.current = mode === "active" && listening !== "active" ? listening : null;
+    setListening(mode);
+  }
+
+  function hearingLabel(mode: ListeningMode): string {
+    return LISTENING_MODES.find(({ id }) => id === mode)?.label ?? mode;
+  }
+
+  function toggleHearOnly() {
+    if (activeTrack === null) {
+      setStatus("Choose a destination track to hear it alone");
+      return;
+    }
+    stopExcerpt();
+    if (listening === "active") {
+      const back = listeningBefore.current ?? "all";
+      chooseListening(back);
+      setStatus(`Hearing: ${hearingLabel(back)}`);
+    } else {
+      chooseListening("active");
+      setStatus(`Hearing only ${activeTrack.name}`);
+    }
+  }
+
+  /** Shows one track alone in the roll. Changes no note, owner, mute or history. */
+  function focusTrack(trackId: string, name = findTrack(extraction, trackId)?.name) {
+    if (name === undefined || trackId === focusedTrackId) return;
+    const inTrack = selectedNotes.filter(
+      (note) => ownerOf(extraction.ownership, note.id) === trackId,
+    );
+    const { state, view: next } = enterFocus(
+      focus,
+      trackId,
+      {
+        time: timeWindow,
+        pitch: pitchWindow,
+        selection: selectionMemento(),
+        ownership: extraction.ownership,
+        editTool,
+      },
+      pitchWindowForNotes(notesOfTrack(partition, trackId), fullPitchSpan),
+    );
+    // Only a listening choice made in focus is undone on leaving it.
+    if (focusedTrackId === null) listeningBefore.current = null;
+    setFocus(state);
+    setTimeWindow(next.time);
+    setPitchWindow(next.pitch);
+    setEditTool(next.editTool);
+    setRapidRequested(false);
+    setSplitRequested(false);
+    setRefineKind(null);
+    setMoveMenuOpen(false);
+    setSelection(inTrack.length === 0 ? NO_IDS : new Set(idsOf(inTrack)));
+    setStatus(
+      `Editing ${name} alone${rapid ? "; rapid extraction off" : ""}. Hearing: ${
+        listening === "active" ? `only ${name}` : hearingLabel(listening)
+      }`,
+    );
+  }
+
+  function returnToReconstruction(reason = "") {
+    const { state, home } = leaveFocus(focus, { time: timeWindow, pitch: pitchWindow, editTool });
+    setFocus(state);
+    if (home) {
+      setTimeWindow(home.time);
+      setPitchWindow(home.pitch);
+      setEditTool(home.editTool);
+      // What this view cannot select any more is deselected with the usual notice.
+      restoreSelection(homeSelection(home, project.notes, extraction.ownership));
+    }
+    setSplitRequested(false);
+    setRefineKind(null);
+    setMoveMenuOpen(false);
+    // A listening choice made for the focused track would otherwise turn into
+    // "only the destination", which nobody asked for.
+    const before = listeningBefore.current;
+    if (listening === "active" && before !== null) chooseListening(before);
+    const destination = findTrack(extraction, settings.activeTrackId);
+    setStatus(
+      [
+        reason,
+        `Back to reconstruction${destination ? `; destination: ${destination.name}` : ""}`,
+        listening === "active" && before !== null ? `Hearing: ${hearingLabel(before)}` : "",
+      ]
+        .filter((part) => part !== "")
+        .join(". "),
+    );
+  }
+
+  // Undo can remove the focused track. Leave before the frame is painted, so
+  // the reconstruction view is never drawn with the focused viewport.
+  const focusLost = focus.trackId !== null && focusedTrack === null;
+  useLayoutEffect(() => {
+    if (focusLost) latest.current.returnToReconstruction("The focused track no longer exists");
+  }, [focusLost]);
+
+  function toggleFocus() {
+    if (focusedTrackId !== null) {
+      returnToReconstruction();
+    } else if (activeTrack === null) {
+      setStatus("Choose a track to focus, or press N to create one");
+    } else {
+      focusTrack(activeTrack.id);
+    }
+  }
+
+  /** From a lane. A double-click's first click made the track the destination. */
+  function focusLane(trackId: string) {
+    const activated = lastActivation.current;
+    if (activated?.trackId === trackId && performance.now() - activated.at < 700) {
+      onSettingsChange({ activeTrackId: activated.previousId });
+    }
+    lastActivation.current = null;
+    focusTrack(trackId);
+  }
+  const lastActivation = useRef<{
+    readonly trackId: string;
+    readonly previousId: string | null;
+    readonly at: number;
+  } | null>(null);
+
+  function chooseGhosts(source: GhostSource) {
+    if (source !== "off") shownGhosts.current = source;
+    setGhosts(source);
+    setStatus(
+      source === "off"
+        ? "Ghost notes hidden"
+        : `Ghost notes: ${GHOST_SOURCES.find(({ id }) => id === source)?.label.toLowerCase()} (shown only; what you hear is unchanged)`,
+    );
+  }
+  const shownGhosts = useRef<GhostSource>(ghosts === "off" ? "tracks" : ghosts);
+
   // --- Extraction ---
+  const [moveMenuOpen, setMoveMenuOpen] = useState(false);
+
+  function openMoveMenu() {
+    if (selectedNotes.length === 0) {
+      setStatus("Select some notes first");
+    } else {
+      setMoveMenuOpen(true);
+    }
+  }
+
+  function moveSelectionTo(target: MoveTarget) {
+    if (target === "new") createTrack(true);
+    else assign(idsOf(selectedNotes), target.trackId);
+  }
+
   function trackName(trackId: string): string {
     return findTrack(extraction, trackId)?.name ?? "a deleted track";
   }
@@ -866,7 +1070,11 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     // Cleared, as before: the next gesture starts a new selection. Undo brings
     // this one back, and so does Reselect Previous.
     setSelection(NO_IDS);
-    setStatus(`Moved ${plural(changed.length, "note")} to ${name}`);
+    const already = noteIds.length - changed.length;
+    setStatus(
+      `Moved ${plural(changed.length, "note")} to ${name}` +
+        (already > 0 ? `; ${already.toLocaleString()} already there` : ""),
+    );
   }
 
   function stopExcerpt() {
@@ -991,7 +1199,11 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   }
 
   function extractSelection() {
-    if (activeTrack === null) {
+    // In focus the active track already owns everything selectable, so the
+    // extract key asks where the notes should go instead.
+    if (focusedTrackId !== null) {
+      openMoveMenu();
+    } else if (activeTrack === null) {
       setStatus("Choose a destination track first, or press N to create one");
     } else {
       assign(idsOf(selectedNotes), activeTrack.id);
@@ -1008,7 +1220,14 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       { kind: "createTrack", noteIds },
       createTrackLabel(`Track ${extraction.nextTrackNumber}`, noteIds.length),
     );
-    onSettingsChange({ activeTrackId: nextTrackId(extraction) });
+    // In focus the destination waits unseen, so it must not change there: notes
+    // moved out leave the view on its track, and an empty track is focused.
+    if (focusedTrackId === null) {
+      onSettingsChange({ activeTrackId: nextTrackId(extraction) });
+    } else if (!fromSelection) {
+      focusTrack(nextTrackId(extraction), `Track ${extraction.nextTrackNumber}`);
+      return;
+    }
     setSelection(NO_IDS);
     setStatus(
       fromSelection
@@ -1018,6 +1237,10 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   }
 
   function toggleRapid() {
+    if (focusedTrackId !== null) {
+      setStatus("Rapid extraction takes unassigned notes; return to reconstruction (F) to use it");
+      return;
+    }
     if (activeTrack === null) {
       setStatus("Rapid extraction needs a destination track; press N to create one");
       return;
@@ -1040,6 +1263,13 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     setActiveMatchIndex(null);
     stopExcerpt();
     if (rapid && activeTrack) {
+      if (gesture.mode === "remove") {
+        // Narrowing a selection must never be read as "extract these".
+        if (gesture.noteIds.length > 0) {
+          setStatus("Rapid extraction has no selection to remove notes from; nothing was moved");
+        }
+        return;
+      }
       const free = gesture.noteIds.filter((id) => ownerOf(extraction.ownership, id) === null);
       const taken = gesture.noteIds.length - free.length;
       if (free.length > 0) {
@@ -1062,7 +1292,15 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     }
     setSelection(applySelectionGesture(selectedNoteIds, gesture));
     setAnchorId(gesture.noteIds[0] ?? null);
-    setStatus("");
+    const dropped =
+      gesture.mode === "remove"
+        ? gesture.noteIds.filter((id) => selectedNoteIds.has(id)).length
+        : 0;
+    setStatus(
+      dropped > 0
+        ? `Removed ${plural(dropped, "note")} from the selection; ${(selectedNoteIds.size - dropped).toLocaleString()} still selected`
+        : "",
+    );
     if (gesture.noteIds.length === 1 && gesture.mode !== "remove") {
       playback.audition(contents.selectable.filter(({ id }) => id === gesture.noteIds[0]));
     }
@@ -1096,10 +1334,12 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   }
 
   function activate(trackId: string) {
+    if (focusedTrackId !== null) return focusTrack(trackId);
     const track = findTrack(extraction, trackId);
     if (track && trackId !== activeTrackId) {
       // In "Active track" visibility the old destination's notes leave the view;
       // the prune above deselects them and says so.
+      lastActivation.current = { trackId, previousId: destinationId, at: performance.now() };
       onSettingsChange({ activeTrackId: trackId });
       setStatus(`Destination: ${track.name}`);
     }
@@ -1120,9 +1360,10 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
    */
   function hearMix(control: "mute" | "solo") {
     if (listeningHonoursMuteAndSolo(listening)) return;
-    setListening("all");
-    const from = LISTENING_MODES.find(({ id }) => id === listening)?.label ?? listening;
-    setStatus(`Listening switched from ${from} to All notes so the ${control} is heard`);
+    chooseListening("all");
+    setStatus(
+      `Listening switched from ${hearingLabel(listening)} to All notes so the ${control} is heard`,
+    );
   }
 
   function toggleMute(laneId: string) {
@@ -1508,6 +1749,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
 
   /** Whether a note with this owner can be selected in the current view. */
   function selectableOwner(owner: string | null): boolean {
+    if (focusedTrackId !== null) return owner === focusedTrackId;
     switch (settings.visibility) {
       case "all":
         return true;
@@ -1600,15 +1842,42 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     setStatus(AUDITION_MODES.find(({ id }) => id === mode)?.label ?? "");
   }
 
+  /** Names the track of a context note that this view cannot select. */
+  function explainGhost(note: MidiNote) {
+    const owner = findTrack(extraction, ownerOf(extraction.ownership, note.id));
+    const where = owner?.name ?? "Unassigned";
+    setStatus(
+      focusedTrackId === null
+        ? `That note is in ${where}. Press V for All tracks to select it, or focus ${where} (⤢)`
+        : `That note is in ${where}: context only`,
+    );
+  }
+
   function runCommand(command: ExtractionCommandId, fromKey = false): void {
+    // A drag acts on the selection and view it started with.
+    if (gestureActive.current && !DURING_GESTURE.has(command)) return;
     switch (command) {
       case "extractSelection":
         return extractSelection();
       case "returnToUnassigned":
         return assign(idsOf(selectedNotes), null);
+      case "moveSelectionTo":
+        return openMoveMenu();
+      case "toggleTrackFocus":
+        return toggleFocus();
+      case "toggleGhostNotes":
+        return focusedTrackId === null
+          ? setStatus("Ghost notes appear behind a focused track; press F to focus one")
+          : chooseGhosts(ghosts === "off" ? shownGhosts.current : "off");
+      case "hearActiveTrackOnly":
+        return toggleHearOnly();
       case "toggleRapidExtraction":
         return toggleRapid();
       case "cycleVisibility": {
+        if (focusedTrackId !== null) {
+          const at = GHOST_SOURCES.findIndex(({ id }) => id === ghosts);
+          return chooseGhosts(GHOST_SOURCES[(at + 1) % GHOST_SOURCES.length].id);
+        }
         const index = VISIBILITY_MODES.findIndex(({ id }) => id === settings.visibility);
         const next = VISIBILITY_MODES[(index + 1) % VISIBILITY_MODES.length];
         onSettingsChange({ visibility: next.id });
@@ -1707,6 +1976,8 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
           toggleRapid();
         } else if (editTool) {
           toggleEditTool();
+        } else if (focusedTrackId !== null) {
+          returnToReconstruction();
         }
         return;
       default: {
@@ -1716,7 +1987,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     }
   }
 
-  function describeHover(note: MidiNote | null) {
+  function describeHover(note: MidiNote | null, ghost: boolean) {
     if (!hoverRef.current) {
       return;
     }
@@ -1730,6 +2001,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
             `velocity ${note.velocity}`,
             `channel ${note.channel + 1}`,
             findTrack(extraction, ownerOf(extraction.ownership, note.id))?.name ?? "Unassigned",
+            ...(ghost ? ["context only"] : []),
           ].join(" · ");
   }
 
@@ -1752,6 +2024,9 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     sendSelection: (trackId: string | null) => assign(idsOf(selectedNotes), trackId),
     editTrack,
     applyRollEdit,
+    focusLane,
+    explainGhost,
+    returnToReconstruction,
     seek: playback.seek,
   });
   latest.current = {
@@ -1770,23 +2045,28 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     sendSelection: (trackId) => assign(idsOf(selectedNotes), trackId),
     editTrack,
     applyRollEdit,
+    focusLane,
+    explainGhost,
+    returnToReconstruction,
     seek: playback.seek,
   };
-  const selectionOwners = useMemo(() => {
-    if (selectedNotes.length === 0) return "";
+  const ownerCounts = useMemo(() => {
     const counts = new Map<string | null, number>();
     for (const note of selectedNotes) {
-      const owner = ownerOf(extraction.ownership, note.id);
+      const owner = findTrack(extraction, ownerOf(extraction.ownership, note.id))?.id ?? null;
       counts.set(owner, (counts.get(owner) ?? 0) + 1);
     }
-    if (counts.size < 2) return "";
-    return [...counts]
+    return counts;
+  }, [selectedNotes, extraction]);
+  const selectionOwners = useMemo(() => {
+    if (ownerCounts.size < 2) return "";
+    return [...ownerCounts]
       .map(
         ([owner, count]) =>
-          `${count.toLocaleString()} ${owner === null ? "Unassigned" : (findTrack(extraction, owner)?.name ?? "deleted track")}`,
+          `${count.toLocaleString()} ${owner === null ? "Unassigned" : findTrack(extraction, owner)?.name}`,
       )
       .join(", ");
-  }, [selectedNotes, extraction]);
+  }, [ownerCounts, extraction]);
   // The inspector's facts depend on the selection, the split on the playhead.
   const selectionSummary = useMemo(() => summarizeNotes(selectedNotes), [selectedNotes]);
   const editFacts = useMemo(() => {
@@ -1808,7 +2088,9 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       onPitchBarWheel: (event: WheelEvent) => latest.current.onPitchBarWheel(event),
       onPanTime: (pixels: number) => latest.current.panTime(pixels),
       onArrangementWheel: (event: WheelEvent) => latest.current.onArrangementWheel(event),
-      onHover: (note: MidiNote | null) => latest.current.describeHover(note),
+      onHover: (note: MidiNote | null, ghost: boolean) => latest.current.describeHover(note, ghost),
+      onGhostClick: (note: MidiNote) => latest.current.explainGhost(note),
+      onFocusTrack: (trackId: string) => latest.current.focusLane(trackId),
       onGestureActive: (active: boolean) => {
         gestureActive.current = active;
       },
@@ -1908,13 +2190,13 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
 
   return (
     <section
-      className={
-        rapid
-          ? "extraction-workspace rapid"
-          : editTool
-            ? "extraction-workspace editing"
-            : "extraction-workspace"
-      }
+      className={[
+        "extraction-workspace",
+        rapid ? "rapid" : editTool ? "editing" : "",
+        focusedTrackId === null ? "" : "focused",
+      ]
+        .filter(Boolean)
+        .join(" ")}
       style={
         {
           "--destination": activeTrack?.color ?? "#475569",
@@ -1944,13 +2226,15 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
           value={excerpt ? "pattern" : listening}
           onChange={(event) => {
             stopExcerpt();
-            setListening(event.target.value as ListeningMode);
+            chooseListening(event.target.value as ListeningMode);
           }}
         >
           {excerpt ? <option value="pattern">Pattern preview</option> : null}
           {LISTENING_MODES.map((mode) => (
             <option key={mode.id} value={mode.id} title={mode.hint}>
-              {mode.label}
+              {mode.id === "active" && focusedTrack
+                ? `Focused track: ${focusedTrack.name}`
+                : mode.label}
             </option>
           ))}
         </select>
@@ -2051,7 +2335,9 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
         <div
           className="extraction-body"
           ref={bodyRef}
-          style={{ gridTemplateRows: `${arrangementHeight}px 8px minmax(0, 1fr)` }}
+          style={{
+            gridTemplateRows: `${upperHeight}px ${focusedTrackId === null ? 8 : 0}px minmax(0, 1fr)`,
+          }}
         >
           <ArrangementPane
             scrollRef={lanesRef}
@@ -2061,7 +2347,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
             unassigned={unassignedLayer}
             trackLayers={trackLayers}
             tracks={tracks}
-            activeTrackId={activeTrackId}
+            activeTrackId={destinationId}
             silenced={silenced}
             muted={muted}
             soloed={soloed}
@@ -2080,9 +2366,12 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
             onMove={trackEdits.onMove}
             onDelete={stable.onDelete}
             onSendSelection={stable.onSendSelection}
+            onFocusTrack={stable.onFocusTrack}
+            lanesHidden={focusedTrackId !== null}
           />
           <div
             className="extraction-splitter"
+            style={{ visibility: focusedTrackId === null ? undefined : "hidden" }}
             role="separator"
             aria-orientation="horizontal"
             aria-label="Resize the arrangement and piano roll"
@@ -2138,6 +2427,26 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
               toggleEditTool={() => toggleEditTool()}
               onRefine={startRefine}
               selectionOwners={selectionOwners}
+              ownerCounts={ownerCounts}
+              moveMenuOpen={moveMenuOpen && selectedNotes.length > 0}
+              onMoveMenu={setMoveMenuOpen}
+              onMoveTo={moveSelectionTo}
+              focus={
+                focusedTrackId === null
+                  ? null
+                  : {
+                      noteCount: contents.selectable.length,
+                      ghosts,
+                      onGhosts: chooseGhosts,
+                      hearingOnly: listening === "active",
+                      toggleHearOnly,
+                      muted: muted.has(focusedTrackId),
+                      soloed: soloed.has(focusedTrackId),
+                      toggleMute: () => toggleMute(focusedTrackId),
+                      toggleSolo: () => toggleSolo(focusedTrackId),
+                      leave: () => returnToReconstruction(),
+                    }
+              }
               refineStrip={
                 refineKind && selectedNotes.length > 0 ? (
                   <RefineStrip
@@ -2202,39 +2511,45 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
             />
             <div className="extraction-roll-pane" ref={rollRef}>
               <aside className="extraction-tools" aria-label="Pitch and time navigation">
-                <h2>Piano roll</h2>
-                <p>{VISIBILITY_MODES.find((mode) => mode.id === settings.visibility)?.hint}</p>
+                <h2>{focusedTrack ? focusedTrack.name : "Piano roll"}</h2>
+                <p>
+                  {focusedTrack
+                    ? "Only this track can be selected and edited; notes you draw join it"
+                    : VISIBILITY_MODES.find((mode) => mode.id === settings.visibility)?.hint}
+                </p>
                 {previewNotes.length > 0 ? (
                   <p className="pattern-preview-hint">
                     Teal {preview === "seed" ? "seed" : "match"} preview · review in Pattern search.
                   </p>
                 ) : null}
-                <div className="pitch-pan-controls track-height-controls">
-                  <button
-                    type="button"
-                    title="Fit the arrangement to its current tracks"
-                    onClick={() =>
-                      onSettingsChange({
-                        arrangementHeight: clampHeight(fitArrangementHeight(tracks.length)),
-                      })
-                    }
-                  >
-                    Fit tracks
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={arrangementCollapsed}
-                    aria-label={arrangementCollapsed ? "Restore tracks" : "Shrink tracks"}
-                    title={
-                      arrangementCollapsed
-                        ? "Show the track lanes at their earlier height (or double-click the divider)"
-                        : "Shrink the track lanes to give the roll the room (or double-click the divider)"
-                    }
-                    onClick={toggleArrangement}
-                  >
-                    {arrangementCollapsed ? "▾" : "▴"}
-                  </button>
-                </div>
+                {focusedTrack ? null : (
+                  <div className="pitch-pan-controls track-height-controls">
+                    <button
+                      type="button"
+                      title="Fit the arrangement to its current tracks"
+                      onClick={() =>
+                        onSettingsChange({
+                          arrangementHeight: clampHeight(fitArrangementHeight(tracks.length)),
+                        })
+                      }
+                    >
+                      Fit tracks
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={arrangementCollapsed}
+                      aria-label={arrangementCollapsed ? "Restore tracks" : "Shrink tracks"}
+                      title={
+                        arrangementCollapsed
+                          ? "Show the track lanes at their earlier height (or double-click the divider)"
+                          : "Shrink the track lanes to give the roll the room (or double-click the divider)"
+                      }
+                      onClick={toggleArrangement}
+                    >
+                      {arrangementCollapsed ? "▾" : "▴"}
+                    </button>
+                  </div>
+                )}
                 <button
                   type="button"
                   onClick={() => centreTime(currentTick)}
@@ -2281,7 +2596,8 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setPitchWindow(defaultPitchViewportWindow())}
+                    title={focusedTrack ? "Fit the pitch range to this track" : "Show every pitch"}
+                    onClick={fitPitch}
                   >
                     Fit
                   </button>
@@ -2329,6 +2645,8 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                 editTool={editTool && !rapid}
                 snap={snap}
                 onEdit={stable.onEdit}
+                onGhostClick={stable.onGhostClick}
+                focused={focusedTrackId !== null}
               />
               <PitchScrollbar
                 height={rollPane.height}
@@ -2339,13 +2657,15 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
               />
               {contents.selectable.length === 0 && previewNotes.length === 0 ? (
                 <p className="extraction-roll-empty">
-                  {settings.visibility === "active"
-                    ? activeTrack
-                      ? `${activeTrack.name} has no notes yet.`
-                      : "Choose a destination track to inspect it."
-                    : project.notes.length === 0
-                      ? "This file has no notes."
-                      : "Every note has been extracted."}
+                  {focusedTrack
+                    ? `${focusedTrack.name} has no notes. Turn on Edit notes (E) and drag to draw some.`
+                    : settings.visibility === "active"
+                      ? activeTrack
+                        ? `${activeTrack.name} has no notes yet.`
+                        : "Choose a destination track to inspect it."
+                      : project.notes.length === 0
+                        ? "This file has no notes."
+                        : "Every note has been extracted."}
                 </p>
               ) : null}
             </div>

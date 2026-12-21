@@ -9,8 +9,14 @@ import {
   hitTestNoteAtPoint,
   hitTestNotesInRect,
 } from "../piano-roll/viewGeometry";
-import { drawRoll, ROLL_GUTTER, type EditPreview } from "./drawExtraction";
-import type { RollContents, SelectionGesture, SelectionMode } from "./extractionView";
+import { drawRoll, ROLL_GUTTER, type EditPreview, type MarqueePreview } from "./drawExtraction";
+import {
+  marqueeEffect,
+  selectionModes,
+  type RollContents,
+  type SelectionGesture,
+  type SelectionMode,
+} from "./extractionView";
 import { pixelToTick, tickToPixel, type MusicalGrid, type TimelineWindow } from "./timeline";
 import { useCanvas, useWheel } from "./useCanvas";
 
@@ -35,13 +41,18 @@ interface ExtractionRollProps {
   readonly onGesture: (gesture: SelectionGesture) => void;
   readonly onWheel: (event: WheelEvent, gutter: number) => void;
   readonly onPanTime: (pixels: number) => void;
-  readonly onHover: (note: MidiNote | null) => void;
+  /** `ghost` is true for a context note, which is described but never picked. */
+  readonly onHover: (note: MidiNote | null, ghost: boolean) => void;
+  /** A click landed on a context note. The click itself already acted as empty space. */
+  readonly onGhostClick: (note: MidiNote) => void;
   readonly onGestureActive: (active: boolean) => void;
   readonly silentNoteIds: ReadonlySet<string> | null;
   /** W2: dragging edits note content instead of selecting. */
   readonly editTool: boolean;
   readonly snap: SnapSettings;
   readonly onEdit: (edit: RollEdit) => void;
+  /** One track fills the roll; everything else is read-only context. */
+  readonly focused: boolean;
 }
 
 /** A finished edit gesture, already snapped and limited exactly as previewed. */
@@ -100,6 +111,10 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
   const lastClick = useRef({ time: -Infinity, x: 0, y: 0 });
   const marqueeRef = useRef<HTMLDivElement>(null);
   const [editPreview, setEditPreview] = useState<EditPreview | null>(null);
+  const [marqueePreview, setMarqueePreview] = useState<
+    (MarqueePreview & { readonly sign: string }) | null
+  >(null);
+  const previewFrame = useRef<number | null>(null);
 
   const draw = useCallback(
     (context: CanvasRenderingContext2D) =>
@@ -116,6 +131,8 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
         dimmedNoteIds,
         silentNoteIds: props.silentNoteIds,
         editPreview,
+        marquee: marqueePreview,
+        focused: props.focused,
       }),
     [
       width,
@@ -129,7 +146,9 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
       previewNotes,
       dimmedNoteIds,
       props.silentNoteIds,
+      props.focused,
       editPreview,
+      marqueePreview,
     ],
   );
   const canvasRef = useCanvas(width, height, draw);
@@ -147,16 +166,37 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
     });
   }
 
-  function noteAt(x: number, y: number): MidiNote | null {
+  function noteAt(
+    x: number,
+    y: number,
+    notes: readonly MidiNote[] = latest.current.contents.selectable,
+  ): MidiNote | null {
     const current = latest.current;
     const rollWidth = current.width - ROLL_GUTTER;
     const tick = pixelToTick(x - ROLL_GUTTER, current.window, rollWidth);
     // The shared hit test sorts its input, so hand it only what is near.
     const slack = (3 / rollWidth) * current.window.spanTicks;
-    const near = current.contents.selectable.filter(
+    const near = notes.filter(
       (note) => note.startTick <= tick + slack && note.endTick >= tick - slack,
     );
     return hitTestNoteAtPoint({ x, y }, near, geometry());
+  }
+
+  /** The context note under the pointer, to name it. It is never part of a gesture. */
+  function ghostAt(x: number, y: number): MidiNote | null {
+    const { ghosts } = latest.current.contents;
+    // Later layers are painted over earlier ones.
+    for (let index = ghosts.length - 1; index >= 0; index -= 1) {
+      const note = noteAt(x, y, ghosts[index].notes);
+      if (note) return note;
+    }
+    return null;
+  }
+
+  function hover(x: number, y: number) {
+    const note = noteAt(x, y);
+    const ghost = note === null && x >= ROLL_GUTTER ? ghostAt(x, y) : null;
+    props.onHover(note ?? ghost, ghost !== null);
   }
 
   function marqueeRect(state: Drag) {
@@ -191,6 +231,39 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
     );
   }
 
+  /**
+   * Shows what releasing the box would change, at most once per frame. It lives
+   * in this component alone, so dragging never touches the real selection,
+   * history or playback, and abandoning the drag has nothing to undo.
+   */
+  function schedulePreview() {
+    if (previewFrame.current !== null) return;
+    previewFrame.current = requestAnimationFrame(() => {
+      previewFrame.current = null;
+      const state = drag.current;
+      if (!state?.isMarquee || state.edit) return;
+      const current = latest.current;
+      // Rapid extraction has no selection: a box takes what it covers.
+      const mode = current.rapid && state.marqueeMode !== "remove" ? "replace" : state.marqueeMode;
+      const next = {
+        ...marqueeEffect(
+          current.selectedNoteIds,
+          marqueeNotes(state).map((note) => note.id),
+          mode,
+        ),
+        sign: mode === "remove" ? "−" : mode === "add" ? "+" : "",
+      };
+      setMarqueePreview((previous) =>
+        previous !== null &&
+        previous.removes === next.removes &&
+        previous.noteIds.size === next.noteIds.size &&
+        [...next.noteIds].every((id) => previous.noteIds.has(id))
+          ? previous
+          : next,
+      );
+    });
+  }
+
   function paintMarquee() {
     const element = marqueeRef.current;
     const state = drag.current;
@@ -202,7 +275,9 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
       return;
     }
     const rect = marqueeRect(state);
+    schedulePreview();
     element.hidden = false;
+    element.dataset.mode = state.marqueeMode;
     element.style.left = `${Math.min(rect.x0, rect.x1)}px`;
     element.style.top = `${Math.min(rect.y0, rect.y1)}px`;
     element.style.width = `${Math.abs(rect.x1 - rect.x0)}px`;
@@ -214,6 +289,9 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
     if (state) {
       drag.current = null;
       if (state.edit) setEditPreview(null);
+      if (previewFrame.current !== null) cancelAnimationFrame(previewFrame.current);
+      previewFrame.current = null;
+      setMarqueePreview(null);
       paintMarquee();
       latest.current.onGestureActive(false);
       const canvas = canvasRef.current;
@@ -245,6 +323,13 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
     }, 50);
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(
+    () => () => {
+      if (previewFrame.current !== null) cancelAnimationFrame(previewFrame.current);
+    },
+    [],
+  );
 
   // Escape abandons the gesture before any other Escape binding sees the key.
   useEffect(() => {
@@ -394,17 +479,18 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
         data-highest-pitch={highestPitch}
         data-gutter={ROLL_GUTTER}
         data-preview-count={previewNotes.length}
+        data-ghost-count={contents.ghosts.reduce((sum, layer) => sum + layer.notes.length, 0)}
         onPointerDown={(event) => {
           const { x, y } = position(event);
           if (event.button !== 0 || drag.current || x < ROLL_GUTTER) {
             return;
           }
           const rowHeight = height / (highestPitch - lowestPitch + 1);
-          const additive = event.shiftKey || event.ctrlKey || event.metaKey;
+          const modes = selectionModes(event);
           // The edit tool edits only from a plain press: a modifier keeps the
           // ordinary selection gestures, so selecting never moves a note.
           let edit: EditDrag | null = null;
-          if (props.editTool && !props.rapid && !additive && !event.altKey) {
+          if (props.editTool && !props.rapid && modes.marquee === "replace") {
             const hit = editHit(x, y);
             if (hit) {
               const targets = selectedNoteIds.has(hit.note.id)
@@ -429,8 +515,8 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
             originY: y,
             tick: pixelToTick(x - ROLL_GUTTER, view, width - ROLL_GUTTER),
             pitchFromTop: highestPitch - y / rowHeight,
-            mode: event.altKey ? "remove" : additive ? "toggle" : "replace",
-            marqueeMode: event.altKey ? "remove" : additive ? "add" : "replace",
+            mode: modes.click,
+            marqueeMode: modes.marquee,
             x,
             y,
             isMarquee: false,
@@ -444,7 +530,7 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
           const { x, y } = position(event);
           const state = drag.current;
           if (!state) {
-            props.onHover(noteAt(x, y));
+            hover(x, y);
             if (props.editTool && !props.rapid) {
               const hit = editHit(x, y);
               event.currentTarget.style.cursor =
@@ -509,10 +595,12 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
           }
           const note = noteAt(x, y);
           props.onGesture({ noteIds: note ? [note.id] : [], mode: state.mode });
+          const ghost = note ? null : ghostAt(x, y);
+          if (ghost) props.onGhostClick(ghost);
         }}
         onPointerCancel={endDrag}
         onLostPointerCapture={endDrag}
-        onPointerLeave={() => props.onHover(null)}
+        onPointerLeave={() => props.onHover(null, false)}
         onDoubleClick={(event) => {
           const { x, y } = position(event);
           const anchor = props.rapid ? null : noteAt(x, y);
@@ -527,7 +615,14 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
           }
         }}
       />
-      <div ref={marqueeRef} className="extraction-marquee" hidden />
+      <div ref={marqueeRef} className="extraction-marquee" hidden>
+        {marqueePreview && marqueePreview.noteIds.size > 0 ? (
+          <span className="extraction-marquee-count" data-testid="marquee-count">
+            {marqueePreview.sign}
+            {marqueePreview.noteIds.size.toLocaleString()}
+          </span>
+        ) : null}
+      </div>
     </div>
   );
 });

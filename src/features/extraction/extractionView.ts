@@ -24,6 +24,20 @@ export interface RollContents {
   readonly selectable: readonly MidiNote[];
 }
 
+function noteLayers(partition: PartitionedNotes, tracks: readonly DestinationTrack[]) {
+  const unassigned: NoteLayer = {
+    laneId: UNASSIGNED_LANE_ID,
+    color: UNASSIGNED_COLOR,
+    notes: partition.unassigned,
+  };
+  const trackLayers: NoteLayer[] = tracks.map((track) => ({
+    laneId: track.id,
+    color: track.color,
+    notes: notesOfTrack(partition, track.id),
+  }));
+  return { unassigned, trackLayers };
+}
+
 /**
  * Turns a visibility mode into what is drawn and what can be selected. Keeping
  * both answers in one place is what guarantees a ghost note cannot be picked.
@@ -34,16 +48,7 @@ export function resolveRollContents(
   tracks: readonly DestinationTrack[],
   activeTrackId: string | null,
 ): RollContents {
-  const unassigned: NoteLayer = {
-    laneId: UNASSIGNED_LANE_ID,
-    color: UNASSIGNED_COLOR,
-    notes: partition.unassigned,
-  };
-  const trackLayers = tracks.map((track) => ({
-    laneId: track.id,
-    color: track.color,
-    notes: notesOfTrack(partition, track.id),
-  }));
+  const { unassigned, trackLayers } = noteLayers(partition, tracks);
   const contents = (layers: NoteLayer[], ghosts: NoteLayer[] = []): RollContents => ({
     ghosts,
     layers,
@@ -60,6 +65,44 @@ export function resolveRollContents(
     case "active":
       return contents(trackLayers.filter((layer) => layer.laneId === activeTrackId));
   }
+}
+
+/** Which of the other notes are shown, faint and read-only, behind a focused track. */
+export type GhostSource = "off" | "tracks" | "unassigned" | "both";
+
+export const GHOST_SOURCES: readonly {
+  readonly id: GhostSource;
+  readonly label: string;
+  readonly hint: string;
+}[] = [
+  { id: "off", label: "Off", hint: "Show only the focused track" },
+  { id: "tracks", label: "Tracks", hint: "Show the other tracks faintly behind it" },
+  { id: "unassigned", label: "Unassigned", hint: "Show the unassigned notes faintly behind it" },
+  { id: "both", label: "Both", hint: "Show every other note faintly behind it" },
+];
+
+/**
+ * The roll while one track is focused: that track alone is editable, and the
+ * chosen context sits in `ghosts`, which no gesture or command ever reads.
+ */
+export function resolveFocusContents(
+  partition: PartitionedNotes,
+  tracks: readonly DestinationTrack[],
+  focusedTrackId: string,
+  ghosts: GhostSource,
+): RollContents {
+  const { unassigned, trackLayers } = noteLayers(partition, tracks);
+  const layers = trackLayers.filter((layer) => layer.laneId === focusedTrackId);
+  return {
+    ghosts: [
+      ...(ghosts === "unassigned" || ghosts === "both" ? [unassigned] : []),
+      ...(ghosts === "tracks" || ghosts === "both"
+        ? trackLayers.filter((layer) => layer.laneId !== focusedTrackId)
+        : []),
+    ],
+    layers,
+    selectable: layers[0]?.notes ?? [],
+  };
 }
 
 /**
@@ -287,6 +330,41 @@ export type SelectionMode = "replace" | "add" | "toggle" | "remove";
 export interface SelectionGesture {
   readonly noteIds: readonly string[];
   readonly mode: SelectionMode;
+}
+
+/**
+ * What a press means, read once when it starts. Shift narrows and Ctrl widens
+ * when dragging a box; both toggle a single note. Alt always removes.
+ */
+export function selectionModes(modifiers: {
+  readonly shiftKey: boolean;
+  readonly ctrlKey: boolean;
+  readonly metaKey: boolean;
+  readonly altKey: boolean;
+}): { readonly click: SelectionMode; readonly marquee: SelectionMode } {
+  if (modifiers.altKey) return { click: "remove", marquee: "remove" };
+  if (modifiers.ctrlKey || modifiers.metaKey) return { click: "toggle", marquee: "add" };
+  if (modifiers.shiftKey) return { click: "toggle", marquee: "remove" };
+  return { click: "replace", marquee: "replace" };
+}
+
+/**
+ * What releasing the box now would change, for the preview: the notes to pick
+ * up, or the selected notes to drop. Unselected notes under a subtractive box
+ * are in neither, because nothing will happen to them.
+ */
+export function marqueeEffect(
+  current: ReadonlySet<string>,
+  covered: readonly string[],
+  mode: SelectionMode,
+): { readonly noteIds: ReadonlySet<string>; readonly removes: boolean } {
+  const removes = mode === "remove";
+  return {
+    removes,
+    noteIds: new Set(
+      mode === "replace" ? covered : covered.filter((id) => current.has(id) === removes),
+    ),
+  };
 }
 
 export function applySelectionGesture(

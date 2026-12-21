@@ -6,7 +6,8 @@ import { existsSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
 const port = process.env.BROWSER_E2E_PORT ?? "1431";
-const dataDir = join("target", "browser-e2e-data");
+// One folder per port, so parts of the suite can run side by side.
+const dataDir = join("target", port === "1431" ? "browser-e2e-data" : `browser-e2e-data-${port}`);
 
 if (!existsSync(join("dist", "index.html"))) {
   console.error("dist/ is missing: run `npm run build` (npm run test:browser does this).");

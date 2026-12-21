@@ -3,6 +3,13 @@ import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+/** The server's throwaway workspace; see scripts/browser-e2e-server.mjs. */
+const port = process.env.BROWSER_E2E_PORT ?? "1431";
+export const DATA_DIR = join(
+  "target",
+  port === "1431" ? "browser-e2e-data" : `browser-e2e-data-${port}`,
+);
+
 /**
  * Shared fixture for the real browser-mode suite.
  *
@@ -25,7 +32,7 @@ export const test = base.extend<{
     // Playwright requires the destructuring pattern even when no fixture is used.
     // eslint-disable-next-line no-empty-pattern
     async ({}, use) => {
-      await rm(join("target", "browser-e2e-data", "state", "recovery"), {
+      await rm(join(DATA_DIR, "state", "recovery"), {
         recursive: true,
         force: true,
       });
