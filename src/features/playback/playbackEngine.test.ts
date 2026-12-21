@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PlaybackEngine } from "./playbackEngine";
 import type { ScheduledNote } from "./scheduledNotes";
 
@@ -98,6 +98,9 @@ function live(context: FakeContext, time = context.currentTime): number[] {
     .sort((a, b) => a - b);
 }
 
+/** An engine that schedules the whole run at once, as these audibility tests assume. */
+const wholeRun = () => new PlaybackEngine({ lookaheadSeconds: Infinity });
+
 const hz = (pitch: number) => 440 * Math.pow(2, (pitch - 69) / 12);
 const only = (...ids: string[]) => {
   const set = new Set(ids);
@@ -127,7 +130,7 @@ describe("PlaybackEngine live audibility", () => {
   ];
 
   it("schedules only the audible notes when the run starts", () => {
-    const engine = new PlaybackEngine();
+    const engine = wholeRun();
     engine.play(score, "chiptune", only("bass", "late"));
     const context = FakeContext.current;
     expect(context.oscillators.map((o) => o.frequency.value)).toEqual([hz(36), hz(60)]);
@@ -136,7 +139,7 @@ describe("PlaybackEngine live audibility", () => {
   });
 
   it("switching to a subset cuts the others without a second attack on the kept note", () => {
-    const engine = new PlaybackEngine();
+    const engine = wholeRun();
     engine.play(score, "chiptune");
     const context = FakeContext.current;
     expect(context.oscillators).toHaveLength(5);
@@ -158,7 +161,7 @@ describe("PlaybackEngine live audibility", () => {
   });
 
   it("fades a sounding note to zero over a few milliseconds", () => {
-    const engine = new PlaybackEngine();
+    const engine = wholeRun();
     engine.play([note("a", 60, 0, 4)], "chiptune", () => true);
     const context = FakeContext.current;
     context.currentTime = 11;
@@ -173,7 +176,7 @@ describe("PlaybackEngine live audibility", () => {
   });
 
   it("notes made audible mid-note enter now with only their remaining length", () => {
-    const engine = new PlaybackEngine();
+    const engine = wholeRun();
     engine.play(score, "chiptune", only("bass"));
     const context = FakeContext.current;
     expect(context.oscillators).toHaveLength(1);
@@ -194,7 +197,7 @@ describe("PlaybackEngine live audibility", () => {
   });
 
   it("does not start a note with almost nothing left", () => {
-    const engine = new PlaybackEngine();
+    const engine = wholeRun();
     engine.play([note("a", 60, 0, 4)], "chiptune", () => false);
     const context = FakeContext.current;
     context.currentTime = 13.99;
@@ -203,7 +206,7 @@ describe("PlaybackEngine live audibility", () => {
   });
 
   it("is idempotent: asking for the same audibility twice schedules nothing new", () => {
-    const engine = new PlaybackEngine();
+    const engine = wholeRun();
     engine.play(score, "chiptune", only("bass", "late"));
     const context = FakeContext.current;
     context.currentTime = 11;
@@ -215,7 +218,7 @@ describe("PlaybackEngine live audibility", () => {
   });
 
   it("rapid alternation ends in exactly the notes the last request asked for", () => {
-    const engine = new PlaybackEngine();
+    const engine = wholeRun();
     engine.play(score, "chiptune");
     const context = FakeContext.current;
     context.currentTime = 11;
@@ -228,7 +231,7 @@ describe("PlaybackEngine live audibility", () => {
   });
 
   it("a note that finished stays finished when it becomes audible again", () => {
-    const engine = new PlaybackEngine();
+    const engine = wholeRun();
     engine.play(score, "chiptune", only("m1"));
     const context = FakeContext.current;
     context.oscillators[0].finish(); // m1 ended naturally
@@ -238,7 +241,7 @@ describe("PlaybackEngine live audibility", () => {
   });
 
   it("keeps same-pitch overlapping notes independent", () => {
-    const engine = new PlaybackEngine();
+    const engine = wholeRun();
     const twin = [note("first", 60, 0, 3), note("second", 60, 1, 4)];
     engine.play(twin, "chiptune");
     const context = FakeContext.current;
@@ -251,7 +254,7 @@ describe("PlaybackEngine live audibility", () => {
   });
 
   it("does nothing after stop: no run to adjust, nothing left scheduled", () => {
-    const engine = new PlaybackEngine();
+    const engine = wholeRun();
     engine.play(score, "chiptune");
     const context = FakeContext.current;
     engine.stop();
@@ -262,7 +265,7 @@ describe("PlaybackEngine live audibility", () => {
   });
 
   it("a restarted run is independent of the previous run's audibility", () => {
-    const engine = new PlaybackEngine();
+    const engine = wholeRun();
     engine.play(score, "chiptune", only("bass"));
     engine.stop();
     const context = FakeContext.current;
@@ -270,5 +273,85 @@ describe("PlaybackEngine live audibility", () => {
     engine.play([note("x", 62, 0, 1)], "chiptune");
     engine.setAudible(only("bass")); // "bass" is not in this run
     expect(live(context, 20.1)).toEqual([]);
+  });
+});
+
+describe("PlaybackEngine lookahead window", () => {
+  const original = (globalThis as { window?: unknown }).window;
+  beforeEach(() => {
+    (globalThis as { window?: unknown }).window = { AudioContext: FakeContext };
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    (globalThis as { window?: unknown }).window = original;
+    vi.useRealTimers();
+  });
+
+  // One note a second for a minute: far more than the window holds.
+  const long = Array.from({ length: 60 }, (_, i) => note(`n${i}`, 60 + (i % 12), i, i + 0.5));
+  /** Moves the audio clock and lets the top-up timer run. */
+  const advance = (context: FakeContext, seconds: number) => {
+    context.currentTime += seconds;
+    vi.advanceTimersByTime(seconds * 1000);
+  };
+
+  it("builds audio nodes only for the notes inside the window", () => {
+    const engine = new PlaybackEngine({ lookaheadSeconds: 3 });
+    engine.play(long, "chiptune");
+    const context = FakeContext.current;
+    expect(context.oscillators.map((o) => o.startedAt)).toEqual([10, 11, 12]);
+  });
+
+  it("tops the window up at each note's original time as the clock runs", () => {
+    const engine = new PlaybackEngine({ lookaheadSeconds: 3 });
+    engine.play(long, "chiptune");
+    const context = FakeContext.current;
+    for (let i = 0; i < 20; i += 1) advance(context, 0.25);
+    expect(context.oscillators.map((o) => o.startedAt)).toEqual([10, 11, 12, 13, 14, 15, 16, 17]);
+  });
+
+  it("a note reached after an audibility change follows the new audibility", () => {
+    const engine = new PlaybackEngine({ lookaheadSeconds: 3 });
+    engine.play(long, "chiptune", () => true);
+    const context = FakeContext.current;
+    engine.setAudible((id) => id !== "n5" && id !== "n6");
+    for (let i = 0; i < 20; i += 1) advance(context, 0.25);
+    const started = context.oscillators.map((o) => o.startedAt);
+    expect(started).not.toContain(15);
+    expect(started).not.toContain(16);
+    expect(started).toContain(17);
+  });
+
+  it("a late top-up enters a sounding note now and drops one that is over", () => {
+    const engine = new PlaybackEngine({ lookaheadSeconds: 1 });
+    engine.play(
+      [note("a", 60, 0, 0.5), note("held", 62, 2, 6), note("gone", 64, 2.5, 3)],
+      "chiptune",
+    );
+    const context = FakeContext.current;
+    // The tab was throttled: the clock moved four seconds before the timer ran.
+    context.currentTime = 14;
+    vi.advanceTimersByTime(250);
+    const held = context.oscillators.find((o) => o.frequency.value === hz(62))!;
+    expect(held.startedAt).toBe(14);
+    expect(held.stoppedAt).toBeCloseTo(16, 5);
+    expect(context.oscillators.some((o) => o.frequency.value === hz(64))).toBe(false);
+  });
+
+  it("stop ends the top-up: nothing more is scheduled", () => {
+    const engine = new PlaybackEngine({ lookaheadSeconds: 3 });
+    engine.play(long, "chiptune");
+    const context = FakeContext.current;
+    engine.stop();
+    const count = context.oscillators.length;
+    for (let i = 0; i < 20; i += 1) advance(context, 0.25);
+    expect(context.oscillators).toHaveLength(count);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("a run that fits in the window leaves no timer behind", () => {
+    const engine = new PlaybackEngine({ lookaheadSeconds: 3 });
+    engine.play([note("a", 60, 0, 1)], "chiptune");
+    expect(vi.getTimerCount()).toBe(0);
   });
 });

@@ -41,8 +41,29 @@ interface ActiveNode {
 interface Run {
   /** The audio-clock time that `startSeconds` 0 maps to. */
   readonly originTime: number;
+  /** Every note of the run, in start order. */
   readonly notes: readonly ScheduledNote[];
   readonly usePiano: boolean;
+  /** The audibility in force; notes not yet scheduled read it when their turn comes. */
+  isAudible: (noteId: string) => boolean;
+  /** Notes before this index have been handed to the audio graph (or skipped as inaudible). */
+  nextIndex: number;
+}
+
+/**
+ * How far ahead of the audio clock notes are turned into audio nodes. Building
+ * a node per note for the whole piece up front made the start of playback cost
+ * time proportional to the piece (about 360 ms of node creation for 20,000
+ * notes); a window keeps it proportional to the next few seconds. It is far
+ * longer than the top-up interval, and longer than the one-second floor
+ * browsers put on timers in a background tab.
+ */
+export const DEFAULT_LOOKAHEAD_SECONDS = 3;
+const TOP_UP_INTERVAL_MS = 250;
+
+export interface PlaybackEngineOptions {
+  /** Seconds of the score kept scheduled ahead of the clock; `Infinity` schedules everything at once. */
+  readonly lookaheadSeconds?: number;
 }
 
 /** Fade applied to a note cut while it sounds, so removing it does not click. */
@@ -62,10 +83,16 @@ const MIN_ENTRY_SECONDS = 0.03;
  */
 export class PlaybackEngine {
   private audioContext: AudioContext | null = null;
-  private activeNodes: ActiveNode[] = [];
+  private activeNodes = new Set<ActiveNode>();
   private pianoSampler = new PianoSampler();
   private pianoBus: DynamicsCompressorNode | null = null;
   private run: Run | null = null;
+  private topUpTimer: ReturnType<typeof setInterval> | null = null;
+  private readonly lookaheadSeconds: number;
+
+  constructor(options: PlaybackEngineOptions = {}) {
+    this.lookaheadSeconds = options.lookaheadSeconds ?? DEFAULT_LOOKAHEAD_SECONDS;
+  }
 
   private getAudioContext(): AudioContext {
     if (!this.audioContext) {
@@ -114,9 +141,10 @@ export class PlaybackEngine {
   }
 
   /**
-   * Schedules every audible note in `scheduledNotes`, relative to "now". The
-   * whole list is remembered as the current run: `isAudible` can then be
-   * changed with `setAudible` without restarting anything.
+   * Plays `scheduledNotes` relative to "now". The whole list is remembered as
+   * the current run, so `isAudible` can be changed with `setAudible` without
+   * restarting anything; audio nodes are built only for the notes starting
+   * within the lookahead window, which a timer keeps topped up.
    */
   play(
     scheduledNotes: readonly ScheduledNote[],
@@ -137,12 +165,51 @@ export class PlaybackEngine {
     // If the samples somehow aren't loaded (prepare() failed — e.g. a
     // missing file), fall back to chiptune rather than playing silence.
     const usePiano = instrument === "piano" && this.pianoSampler.isLoaded();
-    this.run = { originTime: now, notes: scheduledNotes, usePiano };
+    const notes = [...scheduledNotes].sort((a, b) => a.startSeconds - b.startSeconds);
+    this.clearTopUp();
+    this.run = { originTime: now, notes, usePiano, isAudible, nextIndex: 0 };
+    this.topUp();
+    if (this.run.nextIndex < notes.length) {
+      this.topUpTimer = setInterval(() => this.topUp(), TOP_UP_INTERVAL_MS);
+    }
+  }
 
-    for (const note of scheduledNotes) {
-      if (isAudible(note.id)) {
-        this.startNote(context, note, now + note.startSeconds, now + note.endSeconds, usePiano);
+  /** Schedules the notes of the run that start before the end of the lookahead window. */
+  private topUp(): void {
+    const run = this.run;
+    const context = this.audioContext;
+    if (!run || !context) {
+      return;
+    }
+    const now = context.currentTime;
+    const horizon = now + this.lookaheadSeconds;
+    while (run.nextIndex < run.notes.length) {
+      const note = run.notes[run.nextIndex];
+      const startTime = run.originTime + note.startSeconds;
+      if (startTime >= horizon) {
+        break;
       }
+      run.nextIndex += 1;
+      if (!run.isAudible(note.id)) {
+        continue;
+      }
+      // A late top-up (a throttled timer) never schedules into the past: the
+      // note enters now with what is left of it, or not at all.
+      const endTime = run.originTime + note.endSeconds;
+      if (startTime < now && endTime - now < MIN_ENTRY_SECONDS) {
+        continue;
+      }
+      this.startNote(context, note, Math.max(startTime, now), endTime, run.usePiano);
+    }
+    if (run.nextIndex >= run.notes.length) {
+      this.clearTopUp();
+    }
+  }
+
+  private clearTopUp(): void {
+    if (this.topUpTimer !== null) {
+      clearInterval(this.topUpTimer);
+      this.topUpTimer = null;
     }
   }
 
@@ -168,19 +235,22 @@ export class PlaybackEngine {
       return;
     }
     const now = context.currentTime;
+    run.isAudible = isAudible;
 
-    const kept: ActiveNode[] = [];
-    for (const node of this.activeNodes) {
+    const alreadyScheduled = new Set<string>();
+    for (const node of [...this.activeNodes]) {
       if (isAudible(node.noteId)) {
-        kept.push(node);
+        alreadyScheduled.add(node.noteId);
       } else {
         this.cut(node, now);
+        this.activeNodes.delete(node);
       }
     }
-    this.activeNodes = kept;
 
-    const alreadyScheduled = new Set(kept.map((node) => node.noteId));
-    for (const note of run.notes) {
+    // Only the notes already inside the window: the rest are scheduled by the
+    // top-up, which reads the predicate stored above.
+    for (let index = 0; index < run.nextIndex; index += 1) {
+      const note = run.notes[index];
       if (alreadyScheduled.has(note.id) || !isAudible(note.id)) {
         continue;
       }
@@ -205,11 +275,11 @@ export class PlaybackEngine {
       ? this.schedulePianoNote(context, note, startTime, endTime)
       : this.scheduleChiptuneNote(context, note, startTime, endTime);
 
-    this.activeNodes.push(scheduled);
+    this.activeNodes.add(scheduled);
     scheduled.source.addEventListener("ended", () => {
       scheduled.source.disconnect();
       scheduled.gain.disconnect();
-      this.activeNodes = this.activeNodes.filter((node) => node.source !== scheduled.source);
+      this.activeNodes.delete(scheduled);
     });
   }
 
@@ -294,6 +364,7 @@ export class PlaybackEngine {
 
   /** Immediately silences and disconnects every scheduled note, including ones scheduled in the future. */
   stop(): void {
+    this.clearTopUp();
     const now = this.audioContext?.currentTime ?? 0;
     for (const { source, gain } of this.activeNodes) {
       try {
@@ -304,7 +375,7 @@ export class PlaybackEngine {
         // Already stopped; nothing to do.
       }
     }
-    this.activeNodes = [];
+    this.activeNodes = new Set();
     this.run = null;
   }
 

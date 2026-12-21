@@ -62,36 +62,60 @@ async function installAudioLog(page: Page) {
   });
 }
 
+/**
+ * The span of the score the engine is certain to have scheduled at any moment.
+ * It builds audio nodes only for a lookahead window (3 s, topped up every
+ * 250 ms), so the comparisons below cover the notes starting before this many
+ * seconds after the snapshot; later notes have no audio nodes yet.
+ */
+const WINDOW_SECONDS = 2.5;
+
 interface Heard {
-  /** Notes (as "pitch@stop") still going to sound at least `ahead` seconds from the snapshot. */
+  /**
+   * Notes (as "pitch@stop") still going to sound at least `ahead` seconds from
+   * the snapshot, among those starting within the window.
+   */
   keys: string[];
   now: number;
   /** Every oscillator ever created. */
   created: number;
   starts: number[];
+  /** The start time of every oscillator ever created. */
+  allStarts: number[];
 }
 
+/** Oscillators created for notes starting before `bound`: they change only if something is rescheduled. */
+const attacksBefore = (heard: Heard, bound: number) =>
+  heard.allStarts.filter((start) => start < bound).length;
+
 async function snapshot(page: Page, ahead = 0.1): Promise<Heard> {
-  return page.evaluate((margin) => {
-    const { audioLog } = window as unknown as {
-      audioLog: {
-        entries: { hz: number; start: number; stop: number }[];
-        now: () => number;
+  return page.evaluate(
+    ([margin, span]) => {
+      const { audioLog } = window as unknown as {
+        audioLog: {
+          entries: { hz: number; start: number; stop: number }[];
+          now: () => number;
+        };
       };
-    };
-    const now = audioLog.now();
-    const live = audioLog.entries.filter((entry) => entry.stop > now + margin);
-    return {
-      now,
-      created: audioLog.entries.length,
-      keys: live
-        .map(
-          (entry) => `${Math.round(69 + 12 * Math.log2(entry.hz / 440))}@${entry.stop.toFixed(3)}`,
-        )
-        .sort(),
-      starts: live.map((entry) => entry.start),
-    };
-  }, ahead);
+      const now = audioLog.now();
+      const live = audioLog.entries.filter(
+        (entry) => entry.stop > now + margin && entry.start < now + span,
+      );
+      return {
+        now,
+        created: audioLog.entries.length,
+        allStarts: audioLog.entries.map((entry) => entry.start),
+        keys: live
+          .map(
+            (entry) =>
+              `${Math.round(69 + 12 * Math.log2(entry.hz / 440))}@${entry.stop.toFixed(3)}`,
+          )
+          .sort(),
+        starts: live.map((entry) => entry.start),
+      };
+    },
+    [ahead, WINDOW_SECONDS] as const,
+  );
 }
 
 /**
@@ -116,6 +140,7 @@ function expectedKeys(
   ahead = 0.1,
 ): string[] {
   return notes
+    .filter((note) => origin + note.startTick / TICKS_PER_SECOND < heard.now + WINDOW_SECONDS)
     .map((note) => ({ pitch: note.pitch, stop: origin + note.endTick / TICKS_PER_SECOND }))
     .filter(({ stop }) => stop > heard.now + ahead)
     .map(({ pitch, stop }) => `${pitch}@${stop.toFixed(3)}`)
@@ -197,7 +222,8 @@ test("selected only and exclude selected play complementary notes while the tran
   const origin = await playUntil(page, 1.2);
   let heard = await snapshot(page);
   expect(heard.keys).toEqual(expectedKeys(material.notes, origin, heard));
-  const attacksBefore = heard.created;
+  const windowEnd = heard.now + WINDOW_SECONDS;
+  const attacks = attacksBefore(heard, windowEnd);
   const playheadBefore = await playheadX(page);
 
   // Normal -> Selected only: the bass stays, everything else goes, and nothing restarts.
@@ -206,7 +232,7 @@ test("selected only and exclude selected play complementary notes while the tran
   heard = await settled(page);
   expect(heard.keys).toEqual(expectedKeys(bass, origin, heard));
   expect(new Set(heard.keys).size).toBe(heard.keys.length); // no duplicated attacks
-  expect(heard.created).toBe(attacksBefore); // nothing was rescheduled
+  expect(attacksBefore(heard, windowEnd)).toBe(attacks); // nothing was rescheduled
   expect(await playheadX(page)).toBeGreaterThanOrEqual(playheadBefore);
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
   const selectedKeys = new Set(heard.keys);

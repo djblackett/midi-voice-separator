@@ -338,12 +338,16 @@ test("ruler, tracks, roll and playhead share one time axis", async ({ page }) =>
 
 test("extracting while listening neither doubles nor interrupts notes", async ({ page }) => {
   await page.addInitScript(() => {
-    const started: number[] = [];
+    const started: { hz: number; when: number }[] = [];
     let sounding = 0;
-    Object.assign(window, { audioLog: { started, sounding: () => sounding } });
+    let clock: BaseAudioContext | null = null;
+    Object.assign(window, {
+      audioLog: { started, sounding: () => sounding, now: () => clock?.currentTime ?? 0 },
+    });
     const start = OscillatorNode.prototype.start;
-    OscillatorNode.prototype.start = function (when) {
-      started.push(this.frequency.value);
+    OscillatorNode.prototype.start = function (when = 0) {
+      clock = this.context;
+      started.push({ hz: this.frequency.value, when });
       sounding += 1;
       this.addEventListener("ended", () => (sounding -= 1));
       start.call(this, when);
@@ -352,10 +356,24 @@ test("extracting while listening neither doubles nor interrupts notes", async ({
   const log = () =>
     page.evaluate(() => {
       const { audioLog } = window as unknown as {
-        audioLog: { started: number[]; sounding: () => number };
+        audioLog: {
+          started: { hz: number; when: number }[];
+          sounding: () => number;
+          now: () => number;
+        };
       };
-      return { started: audioLog.started.length, sounding: audioLog.sounding() };
+      const keys = audioLog.started.map((entry) => `${entry.hz}@${entry.when.toFixed(4)}`);
+      return {
+        now: audioLog.now(),
+        started: audioLog.started.map((entry) => entry.when),
+        attackedTwice: keys.length - new Set(keys).size,
+        sounding: audioLog.sounding(),
+      };
     });
+  // The engine keeps only a few seconds scheduled ahead (playbackEngine.ts), so
+  // "nothing scheduled again" is checked over the notes it has certainly scheduled.
+  const attacksBefore = (entry: { started: number[] }, bound: number) =>
+    entry.started.filter((when) => when < bound).length;
 
   await openWorkspace(page);
   await page.keyboard.press("0");
@@ -363,19 +381,27 @@ test("extracting while listening neither doubles nor interrupts notes", async ({
   await page.keyboard.press("Space");
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
   await expect(page.getByTestId("position")).not.toContainText("0:00 /");
-  expect((await log()).started).toBe(total);
+  const playing = await log();
+  expect(playing.started.length).toBeGreaterThan(0);
+  expect(playing.attackedTwice).toBe(0);
+  const bound = playing.now + 2.5;
+  const attacks = attacksBefore(playing, bound);
 
   // Moving notes between audible lanes schedules nothing again.
   await page.keyboard.press("r");
   await dragPitches(page, 50, 34);
   await expect(lane(page, "Track 1")).toHaveAccessibleName(`Track 1, ${bass.length} notes`);
-  expect((await log()).started).toBe(total);
+  let after = await log();
+  expect(after.attackedTwice).toBe(0);
+  expect(attacksBefore(after, bound)).toBe(attacks);
 
   // Soloing it silences the other notes in place: nothing is scheduled again, and
   // only the track's own notes are left sounding.
   await page.getByRole("button", { name: "Solo Track 1" }).click();
   await expect.poll(async () => (await log()).sounding).toBeLessThanOrEqual(bass.length);
-  expect((await log()).started).toBe(total);
+  after = await log();
+  expect(after.attackedTwice).toBe(0);
+  expect(attacksBefore(after, bound)).toBe(attacks);
 
   await page.getByRole("button", { name: "Stop" }).click();
   await expect.poll(async () => (await log()).sounding).toBe(0);
@@ -547,6 +573,70 @@ test("navigates and extracts in a 20,000-note reconstruction", async ({ page }, 
   console.log(
     `20,000-note browser PageDown + two animation frames: ${times.map((ms) => ms.toFixed(0)).join(", ")} ms; rapid gesture + frames: ${extractionMs.toFixed(0)} ms`,
   );
+});
+
+test("starts and stops playback promptly in a 20,000-note reconstruction", async ({
+  page,
+}, testInfo) => {
+  const path = testInfo.outputPath("dense-playback.mid");
+  await writeFile(path, encodeMaterial(stressMaterial(20_000)));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await chooseFile(page, () => page.getByRole("button", { name: "Import MIDI" }).click(), path);
+  await page.getByRole("button", { name: "Part extraction" }).click();
+  await expect(lane(page, "Unassigned")).toHaveAccessibleName("Unassigned, 20000 notes");
+  // Timed inside the page, from the click to the transport reporting the
+  // new state, so Playwright's own round trips are not counted.
+  const transportMs = (label: "Play" | "Pause", next: "Play" | "Pause") =>
+    page.evaluate(
+      ([from, to]) =>
+        new Promise<number>((resolve, reject) => {
+          const button = [...document.querySelectorAll("button")].find(
+            (candidate) => candidate.textContent === from,
+          );
+          if (!button) return reject(new Error(`no ${from} button`));
+          const started = performance.now();
+          const done = () => {
+            if (button.textContent === to) {
+              observer.disconnect();
+              requestAnimationFrame(() => resolve(performance.now() - started));
+            }
+          };
+          const observer = new MutationObserver(done);
+          observer.observe(button, { childList: true, characterData: true, subtree: true });
+          button.click();
+          done();
+        }),
+      [label, next] as const,
+    );
+  const starts: number[] = [];
+  const stops: number[] = [];
+  for (let i = 0; i < 3; i += 1) {
+    starts.push(await transportMs("Play", "Pause"));
+    await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+    stops.push(await transportMs("Pause", "Play"));
+  }
+  console.log(
+    `20,000-note playback start: ${starts.map((ms) => ms.toFixed(0)).join(", ")} ms; pause: ${stops.map((ms) => ms.toFixed(0)).join(", ")} ms`,
+  );
+  // Scheduling the whole piece up front took 320-420 ms here; the lookahead
+  // window keeps it near-constant. The bound is loose for slower machines.
+  const median = (values: number[]) => [...values].sort((x, y) => x - y)[1];
+  expect(median(starts)).toBeLessThan(200);
+  expect(median(stops)).toBeLessThan(100);
+
+  // Piano: the sample set preloads when the sound is chosen, so the first
+  // start pays only whatever of the load is still outstanding.
+  await page.getByLabel("Playback sound").selectOption("piano");
+  const pianoStarts: number[] = [];
+  for (let i = 0; i < 3; i += 1) {
+    pianoStarts.push(await transportMs("Play", "Pause"));
+    await transportMs("Pause", "Play");
+  }
+  console.log(
+    `20,000-note piano playback start: ${pianoStarts.map((ms) => ms.toFixed(0)).join(", ")} ms`,
+  );
+  expect(median(pianoStarts)).toBeLessThan(200);
 });
 
 test("hidden selections and deleted destinations cannot reactivate editing intent", async ({
