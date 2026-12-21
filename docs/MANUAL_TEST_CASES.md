@@ -666,3 +666,19 @@ Pending a musician and the native window. Browser automation covers ownership, u
 - **Listening.** Use Hear only this track, mute, solo and the audition modes while focused, then return. Is it always clear what you are hearing? Listen for clicks, gaps or restarts when focusing, switching, selecting and moving notes during playback, with both instruments.
 - **Native window and displays.** Repeat the main steps in the desktop app, at 1280×720, 1440×900 and 1920×1080 and on a scaled display. Check double-click, Shift-drag, Alt-drag (Windows may use Alt for the menu) and key focus after clicking the new buttons.
 - **Whole task.** Reconstruct one part from start to export without the guide. Record time, wrong turns, navigation that felt unnecessary, and what W3 should make easier.
+
+## W3 passage listening and looping — manual acceptance
+
+Pending a musician with speakers or headphones, and the native window. Automation checks which audio events are scheduled and when. It cannot hear them. Use the [practical guide](reconstruction-workspace.md#practical-guide) with a dense real transcription.
+
+- **Seams.** Loop 1, 2 and 4 bars with sustained chords, then a loop of a single beat. Listen to at least 20 passes with both sounds. Is the pulse even across the seam? Note any click, gap, doubled or stuck note. Is the fresh attack of a chord held across the loop start acceptable?
+- **Muddy harmony.** Loop a bar, select a suspect chord and switch between `I`, `O` and Normal without stopping. Shift-drag one note out and compare again. Did you have to touch the transport?
+- **Fast run.** Slow a run to 50%, separate it with Split by length and Shift-drag, make a track from it, hear it alone and without it, and return to 100%. Is the pitch unchanged, and is 50% slow enough?
+- **Focused part.** With the loop playing, enter focus with ghost notes, delete, transpose and resize notes, switch track and return. Did the loop, position or sound ever change unexpectedly?
+- **Wrong owner.** During a loop, move notes to the right track, then undo and redo to compare. Is it clear when the change becomes audible? Does the change of timbre help or distract?
+- **Ruler.** Draw, move and resize loops at several zoom levels, and with Alt. Click to move the playhead. Note every accidental loop and every time a click and a drag were confused.
+- **Fit.** Use `Shift+C` on real phrases. Is Whole beats the right default? Note each time you corrected the result by hand.
+- **Keys.** Work for ten minutes without the mouse on the transport. Note each time Space, `C`, `Shift+C`, `Shift+Space`, `<` or `>` did not do what you expected. On a non-US keyboard, check `<` and `>`.
+- **Long session.** Leave a dense loop playing for 30 minutes, some of it with the window in the background, while editing now and then. Listen for lateness, dropouts or growing sluggishness.
+- **Native window.** Repeat the seams, keys and ruler steps in the desktop app, with a scaled display and, if you have one, a Bluetooth output (the playhead leads the sound by its delay).
+- **Whole task.** Reconstruct one part of a complex piece. Record how often playback was stopped or reconfigured, and why. This is the milestone's main criterion.

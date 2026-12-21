@@ -6,13 +6,13 @@ setting. Undo, autosave and export are only as trustworthy as these boundaries.
 
 ## Five kinds of state
 
-| Kind      | What it is                                                                                                                     | Where it lives                                                                                                            | Saved in a session | Undoable                      |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----------------------------- |
-| Document  | The musician's work: the imported project, note-content edits, voice corrections, destination tracks and note ownership        | `EditorDocument` (`src/app/editor/editorDocument.ts`), changed only through `applyEditorCommand`                          | Yes                | Yes, one entry per command    |
-| Selection | Which notes the next command acts on, and the anchor for keyboard stepping                                                     | Local to each workspace (`ExtractionWorkspace`'s `selection`/`anchorId`; the editor's `selectedNoteIds`)                  | No                 | Rides along with undo entries |
-| View      | Time and pitch windows, visibility mode, track focus and ghosts, panel sizes, the active destination, which workspace is open  | Component state, plus `ExtractionWorkspaceSettings`, which persists the view preferences a musician expects to find again | Partly             | No                            |
-| Listening | The listening source, the audition mode (Normal, Selected only, Exclude selected), mute, solo, the instrument, the transport   | `ExtractionWorkspace` and `usePlaybackEngine`; mute is in `ExtractionWorkspaceSettings`                                   | Mute only          | No                            |
-| Proposals | Suggestions the musician has not accepted: pattern matches, smart-fix suggestions, the length-split preview, disagreement maps | Transient component state, bound to the project snapshot they were computed from (`proposalIsCurrent`)                    | No                 | No                            |
+| Kind      | What it is                                                                                                                                                | Where it lives                                                                                                            | Saved in a session | Undoable                      |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----------------------------- |
+| Document  | The musician's work: the imported project, note-content edits, voice corrections, destination tracks and note ownership                                   | `EditorDocument` (`src/app/editor/editorDocument.ts`), changed only through `applyEditorCommand`                          | Yes                | Yes, one entry per command    |
+| Selection | Which notes the next command acts on, and the anchor for keyboard stepping                                                                                | Local to each workspace (`ExtractionWorkspace`'s `selection`/`anchorId`; the editor's `selectedNoteIds`)                  | No                 | Rides along with undo entries |
+| View      | Time and pitch windows, visibility mode, track focus and ghosts, panel sizes, the active destination, which workspace is open                             | Component state, plus `ExtractionWorkspaceSettings`, which persists the view preferences a musician expects to find again | Partly             | No                            |
+| Listening | The listening source, the audition mode (Normal, Selected only, Exclude selected), mute, solo, the instrument, the passage loop, the speed, the transport | `ExtractionWorkspace` and `usePlaybackEngine`; mute is in `ExtractionWorkspaceSettings`                                   | Mute and the loop  | No                            |
+| Proposals | Suggestions the musician has not accepted: pattern matches, smart-fix suggestions, the length-split preview, disagreement maps                            | Transient component state, bound to the project snapshot they were computed from (`proposalIsCurrent`)                    | No                 | No                            |
 
 ## Invariants
 
@@ -58,14 +58,24 @@ struck out is what is removed. The preview is local to the roll until release. T
 The separation editor's `PianoRoll` keeps its earlier convention, where a Shift-drag adds. Aligning
 the two is a separate decision for musicians who use both.
 
-## Playback semantics (unchanged by W2)
+## Playback semantics
 
 - **Normal** plays the listening source with mute and solo applied.
 - **Selected only** is a temporary note-level solo. It plays the selected notes whatever the
   source, mute and solo say. Play moves to the selection when none of it lies ahead.
 - **Exclude selected** plays the source minus the selection.
-- Changing mode or selection while playing re-decides audibility in place
-  (`PlaybackEngine.setAudible`). It never restarts, seeks or moves the view.
+- The passage loop decides only when playback happens. There is one, owned by `App.tsx`
+  (`PassageLoop`) and shared by both editors, track focus and saved sessions. It never enters undo
+  history. Nothing that changes selection, visibility, ownership or audibility may change it.
+- Speed scales the audio clock inside `PlaybackEngine`. Ticks, the tempo map, the document and
+  exports never see it.
+- Every change while playing goes through one call, `PlaybackEngine.update`: notes, loop, speed,
+  instrument or audibility. It compares what should sound with the audio nodes that exist and alters
+  only the difference. It keeps the position unless the loop no longer contains it. Do not stop and
+  restart playback to apply a change.
+- Event times are computed from one anchor (`time = anchor + score distance / speed`), never by
+  adding up passes, and the playhead is read back from the same formula. No timer decides when a
+  note sounds; the timer only tops up the three-second lookahead.
 
 ## Keyboard
 

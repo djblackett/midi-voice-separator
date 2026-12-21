@@ -45,8 +45,7 @@ reopened session or leaving the workspace. Selected only with nothing to hear sa
 playing everything. Pattern preview has its own excerpt, so the control is disabled during it. The
 chip beside the control shows audible/eligible notes. See the
 [design](superpowers/specs/2026-12-20-selection-audition-design.md) for limits and rationale.
-Future passage looping can reuse the engine's per-note run and `setAudible`; a looped pass restarts
-the run and re-reads the live audition state, so a loop needs no change to the filter.
+It works the same inside a [passage loop](#listening-to-a-passage-w3).
 
 ## Editing notes (W2)
 
@@ -158,6 +157,88 @@ focused note.
 - An exact unison with a ghost cannot be seen, only the focused note.
 - Rapid extraction (`R`) is unavailable in focus, because it takes unassigned notes.
 
+## Listening to a passage (W3)
+
+Set a loop once, then keep it playing while you select, listen, extract and edit. The loop decides
+_when_ playback happens and nothing else: not what is selected, shown, owned or heard.
+
+### Practical guide
+
+| To                                | Do this                                                                                                                                                                                          |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Loop some bars                    | Drag across the bar ruler, then **Space**. It snaps to beats, or to bars when beats are too close together. **Alt** is exact.                                                                    |
+| Loop the selected notes           | **Shift+C**. The loop then stands on its own: selecting something else does not move it. Press **Shift+C** again to loop the new selection.                                                      |
+| Adjust it                         | Drag a bracket to move one end, or the strip along the top to move the whole loop. **Escape** abandons the drag. With **Tab**, the arrow keys move a bracket by a beat, with **Shift** by a bar. |
+| Turn it off and on                | **C**. The region is kept while it is off. The **▾** menu shows, restarts or clears it.                                                                                                          |
+| Hear the passage from its start   | **Shift+Space**                                                                                                                                                                                  |
+| Hear only the selection           | **I**, and **I** again for everything                                                                                                                                                            |
+| Hear everything but the selection | **O**                                                                                                                                                                                            |
+| Hear only the tracks              | Choose **Assigned tracks only** under Listen to. **L** hears the active track alone.                                                                                                             |
+| Slow it down or speed it up       | **<** and **>**: 50, 75, 100 and 125%. Pitch, notes, tempo map and export stay as they are.                                                                                                      |
+| Refine one track as it plays      | **F**, edit, **F**. The loop, playhead and sound carry on, going in, switching track and coming back.                                                                                            |
+
+A typical pass over a muddy chord: drag over the bar, **Space**, box the chord, **I** to hear it
+alone, Shift-drag the doubtful note out, **O** to hear what is left without it, **X** to extract.
+Playback never has to stop.
+
+### What the transport does
+
+- The row shows the loop and its range, the speed, what is audible and whether it plays. An active
+  loop is amber and dims what lies outside it. A loop that is off is a dashed outline in the ruler.
+- **Play** continues from the playhead inside the loop, and starts at the loop's beginning from
+  anywhere else. While a loop plays, a ruler click outside it also goes to its beginning. **Stop**
+  waits there.
+- Turning the loop off plays on past its end. Turning it on, or adjusting it, keeps the position
+  unless that is now outside.
+- While a loop is on the view stays where you are working. Without one it still turns the page.
+- If nothing can be heard, the status line says why, and a running loop keeps running.
+- A pattern preview plays its own notes once. The loop waits, and is shown as waiting.
+
+### What happens to changes while it plays
+
+Every change is heard at once, from the same place in the music: selection, listening mode, mute,
+solo, ownership, undo, note edits, loop, speed and instrument. A note that should sound both before
+and after the change is not interrupted. Two details can be heard:
+
+- A note that becomes audible part-way through, or that was already sounding where the loop begins,
+  gets a fresh attack. A synthesized or sampled note cannot be joined in the middle.
+- A sounding note that moves to another track keeps its sound until it ends. The next one has the
+  new track's sound.
+
+### How a loop from the selection is fitted
+
+**Whole beats** is the default: it keeps the pulse steady and adds the least. The loop menu also has
+**Exactly** (earliest onset to latest end), **Whole bars**, and **Whole bars, one more each side**.
+**Shift+C** repeats the last choice.
+
+For beats and bars, a chord that rings less than a 16th note past the line, or is struck less than a
+64th note early, does not add a whole beat or bar. A note that lies wholly beyond the line does.
+
+### At the edges of the loop
+
+| Note                            | In every pass                                               |
+| ------------------------------- | ----------------------------------------------------------- |
+| Starts before, sounds into it   | Enters at the beginning, with the length it has left        |
+| Rings past the end              | Is released at the end                                      |
+| Starts exactly at the end       | Belongs to the next bar and is not played                   |
+| Overlaps an edge by under 30 ms | Is left out, because it would be a click rather than a note |
+
+A loop shorter than 50 ms repeats every 50 ms, with silence after its end.
+
+### What is kept
+
+The loop belongs to the piece. It is the same one in the separation editor, it is saved in the
+session, and importing another file clears it. It is not an edit, so Undo does not affect it, and
+moving it alone does not mark the session as unsaved. Speed and the fit choice last while the file is
+open.
+
+### Limits
+
+- The time readout is the time in the music, so it runs slower than a clock at 50%.
+- Tracks have only a few synth timbres between them, so two tracks may sound alike.
+- Reference audio (W4) and comparing two versions of a passage are not part of this milestone.
+- Whether loop seams, fades and slowed passages _sound_ right has not been judged by a listener.
+
 ## Undo, redo and the selection
 
 Undo restores the document and the selection and anchor from just before the operation; redo restores the selection from just after it. Selecting notes never adds a history entry. Every entry carries a label shown in the Undo and Redo tooltips and in the status line after undoing ("Undid: Extract 43 notes to Bass"). **Reselect previous** (`Ctrl+Shift+D`) brings back the selection that was replaced or cleared, which turns "I extracted to the wrong track" into select-previous, change destination, `X`. Notes that leave the view (for example by switching to Active track) are deselected with a notice rather than staying invisibly selected. The rules are in [interaction architecture](interaction-architecture.md).
@@ -223,6 +304,30 @@ playback start 51–77 ms the first time (21) and 10–15 ms after it (11), and 
 one 16 ms reading (1–2). The first start creates the audio context and varies most between runs. `e2e-browser/workflow-performance.e2e.ts` keeps the measurement with
 a loose limit; it is a guard against collapse, not a target. The cost of each preview frame during a
 drag is not measured separately.
+
+**W3 listening (December 2026).** Same environment and 20,000-note material, no other suite active,
+three runs of `e2e-browser/passage-performance.e2e.ts`. From the key press or pointer release until
+playback first changes the audio schedule, while a one-bar loop plays. Medians over 5 or 6
+repetitions, with the worst single reading.
+
+| Operation                                     | Median    | Worst  |
+| --------------------------------------------- | --------- | ------ |
+| Start playback                                | 3–4 ms    | 112 ms |
+| Loop on or off                                | 8–9 ms    | 14 ms  |
+| Selected only / Exclude selected / Normal     | 7–8 ms    | 12 ms  |
+| Clear or restore a selection of all the notes | 99–103 ms | 235 ms |
+| Speed                                         | 1–2 ms    | 3 ms   |
+| Move a loop boundary                          | 8–9 ms    | 16 ms  |
+
+Focusing a track, switching and returning took 63–85, 38–61 and 83–179 ms to the painted view with
+the loop playing. The worst start is the first, which creates the audio context.
+
+Over 64 passes of a 41-note beat, every onset was scheduled exactly one period after the one before.
+That is the time given to Web Audio, not a recording of the output. Live audio nodes stayed between
+233 and 265 and the JavaScript heap between 22.5 and 23.2 MB. With a controlled clock, a loop of 1,000
+passes shows less than a nanosecond of error, and ten minutes of looping holds a bounded number of
+nodes. 150 random editing sessions match an independent model of the score
+(`src/features/playback/playbackRandom.test.ts`).
 
 ### Remaining usability work
 

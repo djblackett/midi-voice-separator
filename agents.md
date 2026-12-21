@@ -285,6 +285,13 @@ Keep the project working under those constraints:
   it as a third argument and reads it through a ref; `PlaybackEngine.setAudible` re-decides
   audibility of the running schedule in place (per-note nodes, fade-out cuts, mid-note entry).
   Keys `I`/`O` in the Part extraction group. Design: `docs/superpowers/specs/2026-12-20-selection-audition-design.md`.
+- `src/features/extraction/passageLoop.ts` (pure: loop shapes, snapping, fit to a selection, speeds),
+  `PassageRuler.tsx` (the ruler with the loop's gestures) and `LoopControls.tsx`: W3 passage looping.
+  `App.tsx` owns the one loop. `usePopupMenu.ts` is the shared popup-menu behaviour.
+- `src/features/playback/playbackEngine.ts` schedules in score seconds from one anchor, loops
+  included. `update` applies any change to a running transport; never restart to apply one.
+  `fakeAudioContext.ts` is the controllable clock for its tests; `playbackRandom.test.ts` compares
+  random sessions with an independent model. `e2e-browser/audioLog.ts` does so in a real browser.
 - `src/features/playback/`: the playback feature, frontend-only (Web Audio,
   no Rust/Tauri involvement). Pure and unit-tested: `frequency.ts`
   (`midiPitchToFrequency`), `scheduledNotes.ts` (`buildScheduledNotes` —
@@ -392,15 +399,15 @@ matching (Feature 7), cross-import diffing (Feature 8), export round-trip verifi
 Interactive part extraction (E1), musician-seeded pattern discovery (E2), W1 reconstruction
 workspace navigation/layout, and W2 integrated note editing with its interaction foundations
 (crash recovery, labelled undo restoring the selection, selection refinement, lookahead playback),
-and W2.5 workflow refinement (ownership moves, subtractive selection, track focus, ghost notes)
-are implemented. The current priority is the W1–W6 manual-workflow programme in
-`docs/research/DEVELOPMENT-ROADMAP.md`; W3 (looping and passage listening) is next. E3–E5 remain
+W2.5 workflow refinement (ownership moves, subtractive selection, track focus, ghost notes) and W3
+passage listening (loops, live changes while playing, slow auditioning) are implemented. The current priority is the W1–W6 manual-workflow programme in
+`docs/research/DEVELOPMENT-ROADMAP.md`; W4 (synchronized reference audio) is next. E3–E5 remain
 proposed and are paused while manual workflow maturity is prioritized.
 
 Outstanding acceptance for implemented milestones is manual, recorded in `docs/MANUAL_TEST_CASES.md`: the
 Feature 6 audio/ergonomics pass, Feature 8/9 native "D2" evidence, the note-repair manual
 pass, the part extraction pass, E2 pattern discovery, W1 reconstruction workspace, W2 with
-native-window crash recovery, and W2.5. These need a person (listening to audio, a real native window) and cannot be claimed from
+native-window crash recovery, W2.5 and W3. These need a person (listening to audio, a real native window) and cannot be claimed from
 automation.
 
 Browser mode was added during the offline-portability preparation: the engine was split into

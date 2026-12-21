@@ -3031,3 +3031,35 @@ native Clippy and format; real-browser suite 97/97 (run in parts); mocked-IPC su
 `musical_analysis_runs_read_only_through_http_with_compact_results` failed once with `ANALYSIS_BUSY`
 while other suites ran, and passed when rerun; no Rust code changed in this milestone. Listening, native-window and musician acceptance are pending
 (`docs/MANUAL_TEST_CASES.md`). Next: W3.
+
+## 2026-12-21 — W3 passage listening and looping
+
+Branch `feat/w3-passage-listening-looping`, from the W2.5 tip `b8ed3f0`. Usage:
+`docs/reconstruction-workspace.md#listening-to-a-passage-w3`. Design:
+`docs/superpowers/specs/2026-12-21-passage-listening-looping-design.md`.
+
+- **Passage loop.** Drag on the ruler or `Shift+C` from the selection; brackets, a move strip and
+  arrow keys adjust it; `C` toggles it, `Shift+Space` restarts it. The separation editor's existing
+  region and flag are reused, so focus, editors and sessions share one loop. A new import clears it.
+- **Scheduler.** `PlaybackEngine` computes every event from one anchor and applies any change by
+  comparing what should sound with the nodes that exist. The old loop stopped and restarted playback
+  from a 50 ms timer on every pass, and any edit or mix change did the same.
+- **Speed.** 50, 75, 100 and 125% (`<` and `>`), for listening only.
+- **Review fixes.** Pattern preview shown as if it looped; sounding notes struck again on
+  extraction; whole-bar loops taking an extra bar for a ringing chord; tempo marks hidden under the
+  loop; a second transport row at 1280 px. Each behaviour has a regression test except the band's
+  colour.
+- **Tests.** Controlled-clock scheduler tests, 150 random editing sessions against an independent
+  score model, and real-browser runs that compare every oscillator with the score, including the four
+  scenarios of the milestone. Two older tests counted audio nodes cancelled before they sounded and
+  now count what is heard.
+- **Test repairs, unrelated to playback.** The crash tests waited, sometimes over 30 s, for a killed
+  Chromium to close politely. The pattern-dock transport test could read the panel mid-search.
+
+Validation on Windows: 1,290 Vitest tests, lint, TypeScript, build; 284 Rust tests, Clippy and
+format; native Clippy and format. The real-browser suite (117 tests) and mocked-IPC suite (255) were
+run in parallel parts. In the last parallel run two real-browser tests failed for the test reasons
+above and passed after the repairs. `split lane navigation stays independent…` exceeded its 30 s
+limit in both parallel runs and passes alone; it also exceeded it once in four runs, alone, on
+`b8ed3f0`. `format:check` reports only two untracked research folders that are not part of this work.
+Listening, native-window and musician acceptance are pending (`docs/MANUAL_TEST_CASES.md`). Next: W4.

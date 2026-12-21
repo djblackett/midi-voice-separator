@@ -56,9 +56,20 @@ step, taking a region out of a selection with Shift-drag, and a temporary focuse
 with optional ghost notes from the others. It adds no document state, session field, host command or
 separation algorithm. Evidence is automated and in browser mode; listening, native-window use and
 whether the focused view saves a musician effort are pending in the
-[manual protocol](../MANUAL_TEST_CASES.md). W3 is unchanged and remains the next milestone.
+[manual protocol](../MANUAL_TEST_CASES.md). W3 followed it.
 
-Next: **W3** (passage and selection loops with a seamless wrap, playhead following, A/B comparison of original and corrected material, loop boundaries across tempo changes), then **W4** (local reference audio with explicit alignment and a waveform or spectral pane on the shared timeline), **W5** (productivity work chosen from observed friction, including any interaction log), and **W6** (musician validation). E3–E5 stay paused until W6 findings say which automation would remove real effort.
+**W3 (December 2026).** Passage listening and looping is implemented on
+`feat/w3-passage-listening-looping`; usage in
+[Listening to a passage](../reconstruction-workspace.md#listening-to-a-passage-w3), design in the
+[W3 record](../superpowers/specs/2026-12-21-passage-listening-looping-design.md). One loop is
+defined on the ruler or from the selection and repeats without a gap, across tempo changes, while
+selection, listening mode, ownership, notes, track focus and speed change under it. Evidence is
+automated and in browser mode, at the level of scheduled audio events. Listening quality, native use
+and whether it saves a musician effort are pending in the
+[manual protocol](../MANUAL_TEST_CASES.md). Comparing original and corrected material side by side
+within a loop was not added beyond the existing **Imported reference** listening choice.
+
+Next: **W4** (local reference audio with explicit alignment and a waveform or spectral pane on the shared timeline), **W5** (productivity work chosen from observed friction, including any interaction log), and **W6** (musician validation). E3–E5 stay paused until W6 findings say which automation would remove real effort.
 
 W1 establishes pane geometry, navigation and the shared command path for W2–W5. W2 integrates note correction before advanced productivity. W3 supplies passage-level transport controls for W4 synchronization. The manual programme is successful on its own practical reconstruction criteria. E-series automation can resume based on the musician's findings.
 
