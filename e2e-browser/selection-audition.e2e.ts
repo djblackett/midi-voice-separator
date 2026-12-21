@@ -647,7 +647,9 @@ for (const viewport of [
       expect(fits, `${label} is clipped`).toBe(true);
     }
     // The dock does not hide it, and it still works with the dock open.
-    const patternStatus = await page.getByRole("region", { name: "Pattern search" }).innerText();
+    const dock = page.getByRole("region", { name: "Pattern search" });
+    await expect(dock).not.toContainText("Searching"); // or the result arrives in between
+    const patternStatus = await dock.innerText();
     await auditionMode(page, "Selected only").click();
     await expect(auditionMode(page, "Selected only")).toHaveAttribute("aria-pressed", "true");
     // Auditioning is not an edit: the pattern results stay exactly as they were.

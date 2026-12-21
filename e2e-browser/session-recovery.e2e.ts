@@ -86,11 +86,13 @@ async function killableSession(baseURL: string | undefined) {
   return {
     page,
     crash: async () => {
+      const gone = new Promise((resolve) => server.process().once("exit", resolve));
       server.process().kill("SIGKILL");
-      await browser.close().catch(() => {
-        // The connection died with the process.
-      });
-      await server.close().catch(() => {});
+      await gone;
+      // Only Playwright's own bookkeeping is left. Waiting for a polite close of the
+      // dead process sometimes took over 30 s on a busy machine.
+      void browser.close().catch(() => {});
+      void server.close().catch(() => {});
     },
   };
 }
