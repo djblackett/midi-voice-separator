@@ -1,4 +1,6 @@
 import { test as base, expect, type Page } from "@playwright/test";
+import { rm } from "node:fs/promises";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /**
@@ -11,7 +13,26 @@ import { fileURLToPath } from "node:url";
  * analytics service. Uncaught page errors also fail the test. Both checks are
  * automatic fixtures, so they apply to every test that imports `test` from here.
  */
-export const test = base.extend<{ externalRequests: string[]; pageErrors: string[] }>({
+export const test = base.extend<{
+  externalRequests: string[];
+  pageErrors: string[];
+  cleanRecovery: void;
+}>({
+  // Every import autosaves for crash recovery, and the server keeps one
+  // workspace for the whole run. Each test starts with no recoverable work, so
+  // one test's sessions never appear in the next test's start-up prompt.
+  cleanRecovery: [
+    // Playwright requires the destructuring pattern even when no fixture is used.
+    // eslint-disable-next-line no-empty-pattern
+    async ({}, use) => {
+      await rm(join("target", "browser-e2e-data", "state", "recovery"), {
+        recursive: true,
+        force: true,
+      });
+      await use();
+    },
+    { auto: true },
+  ],
   externalRequests: [
     async ({ context }, use) => {
       const external: string[] = [];

@@ -504,14 +504,17 @@ test.describe("crash recovery", () => {
     await page.goto("/");
 
     const banner = page.locator(".session-recovery");
-    await expect(banner).toContainText("Unsaved work was recovered");
-    await expect(banner).toContainText("boss.cvsproj");
+    await expect(banner).toContainText("Unsaved work was found (1)");
+    await expect(banner).toContainText("song.mid");
+    // The session file the work came from is not on this fake disk.
+    await expect(banner).toContainText("boss.cvsproj was moved or deleted");
 
     await banner.getByRole("button", { name: "Restore" }).click();
 
     await expect(page.locator(".voice-name-input").first()).toHaveValue("Recovered lead");
-    // Recovered work was never written to its .cvsproj, so it must stay dirty.
-    await expect(page.locator(sessionName)).toHaveText("boss.cvsproj •");
+    // Recovered work was never written to a .cvsproj, so it must stay dirty, and
+    // a missing session file is not silently reused as the save target.
+    await expect(page.locator(sessionName)).toHaveText("Unsaved session •");
     await expect(page.locator(".session-recovery")).toHaveCount(0);
   });
 
@@ -531,8 +534,15 @@ test.describe("crash recovery", () => {
 
     await banner.getByRole("button", { name: "Discard" }).click();
 
+    // Discarding hides the work from the list but keeps it restorable for a week.
+    await expect(banner).toContainText("No unsaved work is waiting");
+    await banner.getByRole("button", { name: "Not now" }).click();
     await expect(page.locator(".session-recovery")).toHaveCount(0);
     await expect(page.locator(".voice-legend")).toHaveCount(0);
+    await page.getByRole("button", { name: "Recover…" }).click();
+    await page.getByRole("button", { name: /Show discarded work/ }).click();
+    await page.locator(".session-recovery").getByRole("button", { name: "Restore" }).click();
+    await expect(page.locator(".voice-name-input").first()).toHaveValue("Recovered lead");
   });
 
   test("no banner appears when there is nothing to recover", async ({ page }) => {

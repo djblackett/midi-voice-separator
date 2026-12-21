@@ -33,8 +33,10 @@ const COMMANDS = {
   saveSession: "save_session",
   loadSession: "load_session",
   writeSessionRecovery: "write_session_recovery",
+  listSessionRecoveries: "list_session_recoveries",
   readSessionRecovery: "read_session_recovery",
-  clearSessionRecovery: "clear_session_recovery",
+  discardSessionRecovery: "discard_session_recovery",
+  deleteSessionRecovery: "delete_session_recovery",
   listRecentSessions: "list_recent_sessions",
   recordRecentSession: "record_recent_session",
   forgetRecentSession: "forget_recent_session",
@@ -308,10 +310,43 @@ export interface RecentSession {
   readonly summary: RecentSessionSummary;
 }
 
+/** One autosaved session, read back in full for restoring. */
 export interface RecoveredSession {
+  readonly slotId: string;
+  /** The `.cvsproj` the work belongs to, or `null` for a never-saved session. */
   readonly sessionPath: string | null;
   readonly savedAt: number;
   readonly contents: string;
+  /** The newest copy was damaged, so an older copy was used. */
+  readonly fromOlderCopy: boolean;
+}
+
+/** The listing summary a session file carries (see `summarizeSession`). */
+export interface RecoverySessionSummary {
+  readonly fileName: string;
+  readonly noteCount: number;
+  readonly voiceCount: number;
+  readonly snapshotCount: number;
+  readonly hasComparison: boolean;
+}
+
+/** One recoverable slot as the recovery prompt lists it, without its payload. */
+export interface RecoverySlot {
+  readonly slotId: string;
+  readonly sessionPath: string | null;
+  readonly sessionPathExists: boolean;
+  readonly savedAt: number;
+  readonly byteLength: number;
+  readonly summary: RecoverySessionSummary;
+  /** `olderCopy`: the newest autosave was damaged; `unreadable`: no copy verifies. */
+  readonly status: "ok" | "olderCopy" | "unreadable";
+  /** When the musician discarded it; discarded work is kept for a week. */
+  readonly discardedAt: number | null;
+}
+
+export interface RecoveryWriteResult {
+  readonly savedAt: number;
+  readonly byteLength: number;
 }
 
 export async function saveSession(path: string, contents: string): Promise<SaveSessionResult> {
@@ -331,27 +366,50 @@ export async function loadSession(path: string): Promise<string> {
 }
 
 export async function writeSessionRecovery(
+  slotId: string,
   sessionPath: string | null,
   contents: string,
-): Promise<void> {
+): Promise<RecoveryWriteResult> {
   try {
-    await invokeBackend<void>(COMMANDS.writeSessionRecovery, { sessionPath, contents });
+    return await invokeBackend<RecoveryWriteResult>(COMMANDS.writeSessionRecovery, {
+      slotId,
+      sessionPath,
+      contents,
+    });
   } catch (error) {
     throw toCommandError(error);
   }
 }
 
-export async function readSessionRecovery(): Promise<RecoveredSession | null> {
+export async function listSessionRecoveries(): Promise<RecoverySlot[]> {
   try {
-    return await invokeBackend<RecoveredSession | null>(COMMANDS.readSessionRecovery);
+    return await invokeBackend<RecoverySlot[]>(COMMANDS.listSessionRecoveries);
   } catch (error) {
     throw toCommandError(error);
   }
 }
 
-export async function clearSessionRecovery(): Promise<void> {
+export async function readSessionRecovery(slotId: string): Promise<RecoveredSession | null> {
   try {
-    await invokeBackend<void>(COMMANDS.clearSessionRecovery);
+    return await invokeBackend<RecoveredSession | null>(COMMANDS.readSessionRecovery, { slotId });
+  } catch (error) {
+    throw toCommandError(error);
+  }
+}
+
+/** Hides a slot from the startup prompt; its work stays recoverable for a week. */
+export async function discardSessionRecovery(slotId: string): Promise<void> {
+  try {
+    await invokeBackend<void>(COMMANDS.discardSessionRecovery, { slotId });
+  } catch (error) {
+    throw toCommandError(error);
+  }
+}
+
+/** Removes a slot for good, once its work is saved elsewhere. */
+export async function deleteSessionRecovery(slotId: string): Promise<void> {
+  try {
+    await invokeBackend<void>(COMMANDS.deleteSessionRecovery, { slotId });
   } catch (error) {
     throw toCommandError(error);
   }

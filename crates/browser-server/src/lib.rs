@@ -247,7 +247,7 @@ fn to_json<T: serde::Serialize>(value: Result<T, AppError>) -> Result<Option<Val
 /// shell calls (`src-tauri/src/commands.rs`). Path arguments are workspace
 /// paths and are resolved before the engine sees them.
 fn dispatch(command: &str, args: &Value, workspace: &Workspace) -> Result<Option<Value>, AppError> {
-    use operations::{analysis, midi, session};
+    use operations::{analysis, midi, recovery, session};
 
     match command {
         "backend_status" => to_json(Ok(operations::backend_status())),
@@ -301,19 +301,40 @@ fn dispatch(command: &str, args: &Value, workspace: &Workspace) -> Result<Option
             to_json(session::load_session(&path))
         }
         "write_session_recovery" => {
-            let session_path = arg::<Option<String>>(args, "sessionPath")?
-                .map(|path| workspace.resolve(&path))
-                .transpose()?;
-            to_json(session::write_session_recovery(
+            // Stored as the workspace path the frontend gave, after checking it
+            // is one, so a restore hands back a path this host can open again.
+            let session_path = arg::<Option<String>>(args, "sessionPath")?;
+            if let Some(path) = &session_path {
+                workspace.resolve(path)?;
+            }
+            to_json(recovery::write_session_recovery(
                 &workspace.state_dir(),
+                &arg::<String>(args, "slotId")?,
                 session_path,
                 arg(args, "contents")?,
             ))
         }
-        "read_session_recovery" => to_json(session::read_session_recovery(&workspace.state_dir())),
-        "clear_session_recovery" => {
-            to_json(session::clear_session_recovery(&workspace.state_dir()))
-        }
+        "list_session_recoveries" => to_json(recovery::list_session_recoveries(
+            &workspace.state_dir(),
+            |path| {
+                workspace
+                    .resolve(path)
+                    .map(|resolved| Path::new(&resolved).exists())
+                    .unwrap_or(false)
+            },
+        )),
+        "read_session_recovery" => to_json(recovery::read_session_recovery(
+            &workspace.state_dir(),
+            &arg::<String>(args, "slotId")?,
+        )),
+        "discard_session_recovery" => to_json(recovery::discard_session_recovery(
+            &workspace.state_dir(),
+            &arg::<String>(args, "slotId")?,
+        )),
+        "delete_session_recovery" => to_json(recovery::delete_session_recovery(
+            &workspace.state_dir(),
+            &arg::<String>(args, "slotId")?,
+        )),
         "list_recent_sessions" => to_json(session::list_recent_sessions(&workspace.state_dir())),
         "record_recent_session" => {
             let path = workspace.resolve(&arg::<String>(args, "path")?)?;

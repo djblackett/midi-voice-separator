@@ -235,12 +235,32 @@ fn sessions_save_list_reopen_and_recover_with_workspace_paths() {
     let (status, _) = invoke(
         &server,
         "write_session_recovery",
-        json!({ "sessionPath": "sessions/abc/song.cvsproj", "contents": contents }),
+        json!({
+            "slotId": "s-test",
+            "sessionPath": "sessions/abc/song.cvsproj",
+            "contents": contents,
+        }),
     );
     assert_eq!(status, 200);
-    let (_, recovered) = invoke(&server, "read_session_recovery", json!({}));
+    let (_, listed) = invoke(&server, "list_session_recoveries", json!({}));
+    assert_eq!(listed[0]["slotId"], "s-test");
+    assert_eq!(listed[0]["sessionPathExists"], true);
+    assert_eq!(listed[0]["summary"]["noteCount"], 2);
+    let (_, recovered) = invoke(
+        &server,
+        "read_session_recovery",
+        json!({ "slotId": "s-test" }),
+    );
+    // The workspace path is handed back as given, so Save can reuse it.
     assert_eq!(recovered["sessionPath"], "sessions/abc/song.cvsproj");
     assert_eq!(recovered["contents"], Value::String(contents));
+
+    let (status, _) = invoke(
+        &server,
+        "write_session_recovery",
+        json!({ "slotId": "../escape", "sessionPath": null, "contents": "{}" }),
+    );
+    assert_eq!(status, 422);
 }
 
 #[test]

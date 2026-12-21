@@ -21,7 +21,8 @@ use chiptune_voice_engine::{
     operations::{
         self,
         analysis::SaveAnalysisReportResultDto,
-        session::{RecentSessionDto, RecoveredSessionDto, SaveSessionResultDto},
+        recovery::{RecoveredSessionDto, RecoverySummaryDto, RecoveryWriteDto},
+        session::{RecentSessionDto, SaveSessionResultDto},
         BackendStatus,
     },
 };
@@ -143,22 +144,41 @@ pub async fn load_session(path: String) -> Result<String, AppError> {
 #[tauri::command]
 pub async fn write_session_recovery(
     app: AppHandle,
+    slot_id: String,
     session_path: Option<String>,
     contents: String,
-) -> Result<(), AppError> {
-    operations::session::write_session_recovery(&app_state_dir(&app)?, session_path, contents)
+) -> Result<RecoveryWriteDto, AppError> {
+    operations::recovery::write_session_recovery(
+        &app_state_dir(&app)?,
+        &slot_id,
+        session_path,
+        contents,
+    )
+}
+
+#[tauri::command]
+pub async fn list_session_recoveries(app: AppHandle) -> Result<Vec<RecoverySummaryDto>, AppError> {
+    operations::recovery::list_session_recoveries(&app_state_dir(&app)?, |path| {
+        std::path::Path::new(path).exists()
+    })
 }
 
 #[tauri::command]
 pub async fn read_session_recovery(
     app: AppHandle,
+    slot_id: String,
 ) -> Result<Option<RecoveredSessionDto>, AppError> {
-    operations::session::read_session_recovery(&app_state_dir(&app)?)
+    operations::recovery::read_session_recovery(&app_state_dir(&app)?, &slot_id)
 }
 
 #[tauri::command]
-pub async fn clear_session_recovery(app: AppHandle) -> Result<(), AppError> {
-    operations::session::clear_session_recovery(&app_state_dir(&app)?)
+pub async fn discard_session_recovery(app: AppHandle, slot_id: String) -> Result<(), AppError> {
+    operations::recovery::discard_session_recovery(&app_state_dir(&app)?, &slot_id)
+}
+
+#[tauri::command]
+pub async fn delete_session_recovery(app: AppHandle, slot_id: String) -> Result<(), AppError> {
+    operations::recovery::delete_session_recovery(&app_state_dir(&app)?, &slot_id)
 }
 
 #[tauri::command]

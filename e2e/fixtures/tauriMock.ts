@@ -66,7 +66,7 @@ export interface TauriMockOptions {
   sessionOpenPath?: string;
   /** Session files present before the test starts, keyed by path. */
   sessionFiles?: Record<string, string>;
-  /** Recovery payload `read_session_recovery` finds on startup. */
+  /** An autosave found on startup, in its own recovery slot (`mock-slot`). */
   recovery?: { sessionPath: string | null; savedAt: number; contents: string } | null;
   recentSessions?: readonly {
     path: string;
@@ -135,9 +135,16 @@ export async function installFakeTauri(page: Page, options: TauriMockOptions): P
       // `page.reload()` the way a real filesystem would -- the init script
       // itself re-runs on every navigation.
       const STORE_KEY = "__fakeSessionFs";
+      interface FakeRecovery {
+        slotId: string;
+        sessionPath: string | null;
+        savedAt: number;
+        contents: string;
+        discardedAt: number | null;
+      }
       interface FakeSessionFs {
         files: Record<string, string>;
-        recovery: typeof recovery;
+        recoveries: Record<string, FakeRecovery>;
         recent: typeof recentSessions;
       }
       const readFs = (): FakeSessionFs => {
@@ -151,7 +158,9 @@ export async function installFakeTauri(page: Page, options: TauriMockOptions): P
         }
         return {
           files: { ...sessionFiles },
-          recovery: recovery ?? null,
+          recoveries: recovery
+            ? { "mock-slot": { ...recovery, slotId: "mock-slot", discardedAt: null } }
+            : {},
           recent: [...(recentSessions ?? [])],
         };
       };
@@ -263,18 +272,79 @@ export async function installFakeTauri(page: Page, options: TauriMockOptions): P
             return contents;
           }
           if (cmd === "write_session_recovery") {
-            const { sessionPath, contents } = args as {
+            const { slotId, sessionPath, contents } = args as {
+              slotId: string;
               sessionPath: string | null;
               contents: string;
             };
-            writeFs({ ...fs, recovery: { sessionPath, savedAt: Date.now(), contents } });
-            return null;
+            const savedAt = Date.now();
+            writeFs({
+              ...fs,
+              recoveries: {
+                ...fs.recoveries,
+                [slotId]: { slotId, sessionPath, savedAt, contents, discardedAt: null },
+              },
+            });
+            return { savedAt, byteLength: contents.length };
+          }
+          if (cmd === "list_session_recoveries") {
+            return Object.values(fs.recoveries)
+              .sort((left, right) => right.savedAt - left.savedAt)
+              .map((entry) => {
+                let summary = {
+                  fileName: "",
+                  noteCount: 0,
+                  voiceCount: 0,
+                  snapshotCount: 0,
+                  hasComparison: false,
+                };
+                try {
+                  summary = JSON.parse(entry.contents).summary ?? summary;
+                } catch {
+                  // An unparseable payload lists with an empty summary.
+                }
+                return {
+                  slotId: entry.slotId,
+                  sessionPath: entry.sessionPath,
+                  sessionPathExists:
+                    entry.sessionPath !== null && fs.files[entry.sessionPath] !== undefined,
+                  savedAt: entry.savedAt,
+                  byteLength: entry.contents.length,
+                  summary,
+                  status: "ok",
+                  discardedAt: entry.discardedAt,
+                };
+              });
           }
           if (cmd === "read_session_recovery") {
-            return fs.recovery;
+            const { slotId } = args as { slotId: string };
+            const entry = fs.recoveries[slotId];
+            return entry
+              ? {
+                  slotId,
+                  sessionPath: entry.sessionPath,
+                  savedAt: entry.savedAt,
+                  contents: entry.contents,
+                  fromOlderCopy: false,
+                }
+              : null;
           }
-          if (cmd === "clear_session_recovery") {
-            writeFs({ ...fs, recovery: null });
+          if (cmd === "discard_session_recovery") {
+            const { slotId } = args as { slotId: string };
+            const entry = fs.recoveries[slotId];
+            if (entry) {
+              writeFs({
+                ...fs,
+                recoveries: { ...fs.recoveries, [slotId]: { ...entry, discardedAt: Date.now() } },
+              });
+            }
+            return null;
+          }
+          if (cmd === "delete_session_recovery") {
+            const { slotId } = args as { slotId: string };
+            const recoveries = { ...fs.recoveries };
+            delete recoveries[slotId];
+            writeFs({ ...fs, recoveries });
             return null;
           }
           if (cmd === "list_recent_sessions") {

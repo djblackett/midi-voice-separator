@@ -110,18 +110,14 @@ import {
   MIN_WAND_REACH,
 } from "../features/piano-roll/smartSelect";
 import {
-  clearSessionRecovery,
   forgetRecentSession,
   getBackendStatus,
   importMidi,
   listRecentSessions,
-  readSessionRecovery,
   reassignVoices,
-  writeSessionRecovery,
   type AppCommandError,
   type AssignmentMode,
   type RecentSession,
-  type RecoveredSession,
   type SeparationStrategy,
 } from "../lib/tauri/commands";
 import {
@@ -144,12 +140,8 @@ import {
   sessionMarker,
   type SessionMarker,
 } from "../features/session/sessionDirty";
-import {
-  AUTOSAVE_TICK_MS,
-  formatAutosaveStatus,
-  formatRecoveryPrompt,
-  shouldWriteRecovery,
-} from "../features/session/sessionAutosave";
+import { useSessionRecovery } from "../features/session/useSessionRecovery";
+import { AutosaveIndicator, RecoveryPanel } from "../features/session/RecoveryUi";
 import { voiceIdForNumber } from "../domain/midi/voiceAssignments";
 import { materializeEditorProject } from "../domain/midi/editorMaterialization";
 import { seedVoiceLabelsFromImport } from "../domain/midi/voiceManagement";
@@ -484,14 +476,7 @@ export default function App() {
   const [isSavingSession, setIsSavingSession] = useState(false);
   const [isOpeningSession, setIsOpeningSession] = useState(false);
   const [recentSessions, setRecentSessions] = useState<readonly RecentSession[]>([]);
-  const [pendingRecovery, setPendingRecovery] = useState<RecoveredSession | null>(null);
-  const [lastAutosaveAt, setLastAutosaveAt] = useState<number | null>(null);
-  // The autosave window: both are reset when a recovery write completes, so the
-  // policy sees only changes made since the last write. See sessionAutosave.ts.
-  const autosaveWindow = useRef<{ firstChangeAt: number | null; lastChangeAt: number | null }>({
-    firstChangeAt: null,
-    lastChangeAt: null,
-  });
+  const [isRecoveryBusy, setIsRecoveryBusy] = useState(false);
 
   // Tracks whether a control was focused by the pointer or the keyboard, which
   // decides who owns Space (see keyboard/focusPolicy.ts).
@@ -1570,7 +1555,6 @@ export default function App() {
   const currentMarker = useMemo(() => sessionMarker(currentSessionState), [currentSessionState]);
   const hasUnsavedChanges = isSessionDirty(savedMarker, currentMarker);
   const sessionLabel = formatSessionLabel(sessionPath, hasUnsavedChanges);
-  const autosaveStatus = formatAutosaveStatus(lastAutosaveAt);
 
   // Read by the autosave interval, which must not re-subscribe on every edit.
   const sessionStateRef = useRef(currentSessionState);
@@ -1580,6 +1564,13 @@ export default function App() {
   // The close guard subscribes once, so it reads dirtiness through a ref.
   const hasUnsavedChangesRef = useRef(hasUnsavedChanges);
   hasUnsavedChangesRef.current = hasUnsavedChanges;
+  // Crash recovery: every editing session autosaves to its own slot in the app's
+  // recovery folder, never to the musician's .cvsproj (useSessionRecovery.ts).
+  const recovery = useSessionRecovery({
+    isDirty: hasUnsavedChanges,
+    encodeSession: () => encodeSessionFile(sessionStateRef.current),
+    sessionPath: () => sessionPathRef.current,
+  });
 
   /**
    * Asks before an action that replaces the whole editor. Import and Open both
@@ -1595,18 +1586,9 @@ export default function App() {
     // Native: Tauri's warning dialog; browser mode: window.confirm. If no
     // prompt can be shown, this resolves false rather than discarding work.
     return confirmAction(
-      `This session has unsaved changes. ${action} without saving?`,
+      `This session has unsaved changes. ${action} without saving? An autosaved copy stays restorable for a week.`,
       "Unsaved changes",
     );
-  }
-
-  /** Clears the recovery file and its bookkeeping after work is durably saved. */
-  function discardRecoveryState() {
-    autosaveWindow.current = { firstChangeAt: null, lastChangeAt: null };
-    setLastAutosaveAt(null);
-    void clearSessionRecovery().catch(() => {
-      // Best effort: a stale recovery file only costs one dismissible prompt.
-    });
   }
 
   function markSessionSaved(state: SessionState, path: string, savedAt: number) {
@@ -1618,7 +1600,7 @@ export default function App() {
         minute: "2-digit",
       })}`,
     );
-    discardRecoveryState();
+    recovery.markSaved();
     void listRecentSessions()
       .then(setRecentSessions)
       .catch(() => {
@@ -1680,10 +1662,9 @@ export default function App() {
     // Recovered work was, by definition, never written to its `.cvsproj`, so it
     // stays dirty until the user saves it -- restoring must not imply saved.
     setSavedMarker(isRecovered ? null : sessionMarker(session));
-    if (isRecovered) {
-      autosaveWindow.current = { firstChangeAt: Date.now(), lastChangeAt: Date.now() };
-    } else {
-      discardRecoveryState();
+    // A restored slot is adopted by the caller; an opened file starts a new one.
+    if (!isRecovered) {
+      recovery.beginSession();
     }
   }
 
@@ -1770,26 +1751,62 @@ export default function App() {
     }
   }
 
-  function handleRestoreRecovery() {
-    if (!pendingRecovery) {
+  async function handleRestoreRecovery(slotId: string) {
+    if (!(await confirmDiscardUnsavedWork("Restore other work"))) {
       return;
     }
-    const decoded = decodeSessionFile(pendingRecovery.contents);
-    if (!decoded.ok) {
-      setSessionError(decoded.error);
-      setPendingRecovery(null);
-      void clearSessionRecovery().catch(() => {});
-      return;
+    setIsRecoveryBusy(true);
+    setSessionError(null);
+    try {
+      const recovered = await recovery.readSlot(slotId);
+      if (!recovered) {
+        setSessionError({
+          code: "RECOVERY_UNREADABLE",
+          message: "That autosave could not be read. It has been kept so nothing is lost.",
+        });
+        await recovery.refreshSlots();
+        return;
+      }
+      const decoded = decodeSessionFile(recovered.contents);
+      if (!decoded.ok) {
+        // Kept, not deleted: a newer build may read what this one cannot.
+        setSessionError(decoded.error);
+        return;
+      }
+      const slot = recovery.slots.find((candidate) => candidate.slotId === slotId);
+      const pathStillThere = recovered.sessionPath !== null && slot?.sessionPathExists !== false;
+      const previousSlotDirty = hasUnsavedChangesRef.current;
+      if (previousSlotDirty) {
+        // The work being replaced stays restorable, exactly as for an import.
+        recovery.beginSession();
+      }
+      applyLoadedSession(decoded.session, pathStillThere ? recovered.sessionPath : null, true);
+      recovery.adoptSlot(slotId);
+      recovery.closePrompt();
+      setSessionStatus(
+        recovered.sessionPath !== null && !pathStillThere
+          ? `Restored autosaved work. Its session file ${fileNameFromPath(recovered.sessionPath)} was not found; use Save as to keep it.`
+          : recovered.fromOlderCopy
+            ? "Restored the previous autosave (the newest copy was damaged) — save it to keep it."
+            : "Restored autosaved work — save it to keep it.",
+      );
+      await recovery.refreshSlots();
+    } catch (commandError) {
+      setSessionError(toSessionCommandError(commandError));
+    } finally {
+      setIsRecoveryBusy(false);
     }
-
-    applyLoadedSession(decoded.session, pendingRecovery.sessionPath, true);
-    setSessionStatus("Restored autosaved work — save it to keep it.");
-    setPendingRecovery(null);
   }
 
-  function handleDismissRecovery() {
-    setPendingRecovery(null);
-    void clearSessionRecovery().catch(() => {});
+  async function runRecoveryAction(action: () => Promise<void>) {
+    setIsRecoveryBusy(true);
+    try {
+      await action();
+    } catch (commandError) {
+      setSessionError(toSessionCommandError(commandError));
+    } finally {
+      setIsRecoveryBusy(false);
+    }
   }
 
   function applyImportedProject(
@@ -1869,23 +1886,18 @@ export default function App() {
     setSavedMarker(null);
     setSessionError(null);
     setSessionStatus(null);
-    discardRecoveryState();
+    // The replaced session's autosave stays restorable for the retention period.
+    recovery.beginSession();
   }
 
   // Records *when* the session changed, so the autosave policy can wait for a
   // lull. Deliberately keyed on the marker's fields rather than the marker
   // object, which is rebuilt on every render.
+  const noteRecoveryChange = recovery.noteChange;
   useEffect(() => {
-    if (!hasUnsavedChanges) {
-      autosaveWindow.current = { firstChangeAt: null, lastChangeAt: null };
-      return;
-    }
-    const now = Date.now();
-    autosaveWindow.current = {
-      firstChangeAt: autosaveWindow.current.firstChangeAt ?? now,
-      lastChangeAt: now,
-    };
+    noteRecoveryChange();
   }, [
+    noteRecoveryChange,
     hasUnsavedChanges,
     currentMarker.documentA,
     currentMarker.documentB,
@@ -1894,58 +1906,32 @@ export default function App() {
     currentMarker.preferencesKey,
   ]);
 
+  // Leaving the page or hiding the window writes the recovery copy at once, so a
+  // tab or window closed straight after an edit still leaves that edit behind.
+  const flushRecovery = recovery.flushNow;
   useEffect(() => {
-    if (!hasUnsavedChanges) {
-      return;
-    }
-
-    let isWriting = false;
-    const timer = setInterval(() => {
-      const { firstChangeAt, lastChangeAt } = autosaveWindow.current;
-      if (
-        isWriting ||
-        !shouldWriteRecovery({
-          now: Date.now(),
-          lastChangeAt,
-          dirtySince: firstChangeAt,
-          isDirty: true,
-        })
-      ) {
-        return;
+    const flushWhenHidden = () => {
+      if (document.visibilityState === "hidden" && hasUnsavedChangesRef.current) {
+        void flushRecovery();
       }
+    };
+    document.addEventListener("visibilitychange", flushWhenHidden);
+    window.addEventListener("pagehide", flushWhenHidden);
+    return () => {
+      document.removeEventListener("visibilitychange", flushWhenHidden);
+      window.removeEventListener("pagehide", flushWhenHidden);
+    };
+  }, [flushRecovery]);
 
-      isWriting = true;
-      const contents = encodeSessionFile(sessionStateRef.current);
-      writeSessionRecovery(sessionPathRef.current, contents)
-        .then(() => {
-          // Cleared only on success, so a failed write is retried on the next
-          // tick instead of silently dropping the window.
-          autosaveWindow.current = { firstChangeAt: null, lastChangeAt: null };
-          setLastAutosaveAt(Date.now());
-        })
-        .catch(() => {
-          // Autosave is best effort and never interrupts editing.
-        })
-        .finally(() => {
-          isWriting = false;
-        });
-    }, AUTOSAVE_TICK_MS);
-
-    return () => clearInterval(timer);
-  }, [hasUnsavedChanges]);
-
+  const refreshRecoverySlots = recovery.refreshSlots;
   useEffect(() => {
     void listRecentSessions()
       .then(setRecentSessions)
       .catch(() => {
         // No recent list is a fine empty state.
       });
-    void readSessionRecovery()
-      .then(setPendingRecovery)
-      .catch(() => {
-        // No recoverable work; nothing to offer.
-      });
-  }, []);
+    void refreshRecoverySlots(true);
+  }, [refreshRecoverySlots]);
 
   // Native close guard. The window is the only way to lose unsaved work
   // silently, so a dirty session asks before the app goes away.
@@ -1970,6 +1956,9 @@ export default function App() {
           if (!hasUnsavedChangesRef.current) {
             return;
           }
+          // Write the recovery copy first, so closing without saving still
+          // leaves this session's latest edits restorable.
+          await flushRecovery();
           const shouldClose = await confirmAction(
             "This session has unsaved changes. Close without saving?",
             "Unsaved changes",
@@ -1995,7 +1984,7 @@ export default function App() {
       cancelled = true;
       unlisten?.();
     };
-  }, []);
+  }, [flushRecovery]);
 
   async function handleImport() {
     if (!(await confirmDiscardUnsavedWork("Import a different MIDI file"))) {
@@ -3573,6 +3562,38 @@ export default function App() {
     </div>
   ) : null;
 
+  const autosaveIndicator = (
+    <AutosaveIndicator
+      status={recovery.status}
+      isDirty={hasUnsavedChanges}
+      onRetry={() => void recovery.flushNow()}
+    />
+  );
+  const waitingRecoveries = recovery.slots.filter((slot) => slot.discardedAt === null).length;
+  const recoveryButton =
+    recovery.slots.length > 0 && !recovery.isPromptOpen ? (
+      <button
+        type="button"
+        className="link-button recovery-open"
+        onClick={() => {
+          recovery.openPrompt();
+          void recovery.refreshSlots();
+        }}
+      >
+        {waitingRecoveries > 0 ? `Recover unsaved work (${waitingRecoveries})` : "Recover…"}
+      </button>
+    ) : null;
+  const recoveryPanel = recovery.isPromptOpen ? (
+    <RecoveryPanel
+      slots={recovery.slots}
+      busy={isRecoveryBusy}
+      onRestore={(slotId) => void handleRestoreRecovery(slotId)}
+      onDiscard={(slotId) => void runRecoveryAction(() => recovery.discardSlot(slotId))}
+      onDelete={(slotId) => void runRecoveryAction(() => recovery.deleteSlot(slotId))}
+      onClose={recovery.closePrompt}
+    />
+  ) : null;
+
   if (isExtractionOpen) {
     const sessionBusy = isSavingSession || isOpeningSession || isImporting || isExporting;
     return (
@@ -3588,6 +3609,8 @@ export default function App() {
             {sessionLabel}
           </span>
           {sessionStatus ? <span className="session-status">{sessionStatus}</span> : null}
+          {autosaveIndicator}
+          {recoveryButton}
           <span className="extraction-header-actions">
             <button
               type="button"
@@ -3626,6 +3649,7 @@ export default function App() {
             </button>
           </span>
         </header>
+        {recoveryPanel}
         <div className="extraction-alerts">
           {[error, exportError, sessionError].map((problem) =>
             problem ? (
@@ -3694,9 +3718,8 @@ export default function App() {
               {sessionLabel}
             </span>
             {sessionStatus ? <span className="session-status">{sessionStatus}</span> : null}
-            {hasUnsavedChanges && autosaveStatus ? (
-              <span className="session-status">{autosaveStatus}</span>
-            ) : null}
+            {autosaveIndicator}
+            {recoveryButton}
           </p>
         </div>
         <div className="header-actions">
@@ -5094,22 +5117,7 @@ export default function App() {
         </section>
       ) : null}
 
-      {pendingRecovery ? (
-        <section className="session-recovery" role="alert">
-          <div>
-            <strong>Unsaved work was recovered</strong>
-            <p>{formatRecoveryPrompt(pendingRecovery.savedAt, pendingRecovery.sessionPath)}</p>
-          </div>
-          <div className="session-actions">
-            <button type="button" className="primary-button" onClick={handleRestoreRecovery}>
-              Restore
-            </button>
-            <button type="button" className="secondary-button" onClick={handleDismissRecovery}>
-              Discard
-            </button>
-          </div>
-        </section>
-      ) : null}
+      {recoveryPanel}
 
       {sessionError ? (
         <section className="inline-error" role="alert">

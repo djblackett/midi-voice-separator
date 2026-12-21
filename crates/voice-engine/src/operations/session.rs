@@ -24,7 +24,6 @@ use serde::{Deserialize, Serialize};
 
 pub const SESSION_FILE_EXTENSION: &str = "cvsproj";
 
-const RECOVERY_FILE_NAME: &str = "recovery.cvsproj.json";
 const RECENT_FILE_NAME: &str = "recent-sessions.json";
 const MAX_RECENT_ENTRIES: usize = 10;
 
@@ -38,7 +37,7 @@ struct SessionEnvelope {
     summary: Option<SessionSummary>,
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct SessionSummary {
     #[serde(default)]
@@ -70,13 +69,12 @@ pub struct RecentSessionDto {
     pub summary: SessionSummary,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct RecoveredSessionDto {
-    /// The `.cvsproj` this autosave belongs to, or `null` for a never-saved session.
-    pub session_path: Option<String>,
-    pub saved_at: f64,
-    pub contents: String,
+/// The listing summary a session file carries, or an empty one if it has none.
+pub(crate) fn summarize_session_contents(contents: &str) -> SessionSummary {
+    serde_json::from_str::<SessionEnvelope>(contents)
+        .ok()
+        .and_then(|envelope| envelope.summary)
+        .unwrap_or_default()
 }
 
 fn file_name_of(path: &Path) -> String {
@@ -188,53 +186,6 @@ pub fn load_session(path: &str) -> Result<String, AppError> {
     }
 
     read_session_string(Path::new(trimmed_path))
-}
-
-/// Autosave target for crash recovery. Failures here are reported but are never
-/// allowed to interrupt editing, so the caller treats this as best-effort.
-pub fn write_session_recovery(
-    state_dir: &Path,
-    session_path: Option<String>,
-    contents: String,
-) -> Result<(), AppError> {
-    let recovery = RecoveredSessionDto {
-        session_path,
-        saved_at: now_millis(),
-        contents,
-    };
-    let encoded =
-        serde_json::to_string(&recovery).map_err(|_| AppError::session_storage_unavailable())?;
-
-    write_atomically(&state_dir.join(RECOVERY_FILE_NAME), &encoded)
-}
-
-pub fn read_session_recovery(state_dir: &Path) -> Result<Option<RecoveredSessionDto>, AppError> {
-    let path = state_dir.join(RECOVERY_FILE_NAME);
-    if !path.exists() {
-        return Ok(None);
-    }
-
-    // A corrupt or half-written recovery file is discarded rather than
-    // surfaced: it exists only to offer a better-than-nothing restore.
-    let Ok(contents) = fs::read_to_string(&path) else {
-        return Ok(None);
-    };
-    Ok(serde_json::from_str::<RecoveredSessionDto>(&contents).ok())
-}
-
-pub fn clear_session_recovery(state_dir: &Path) -> Result<(), AppError> {
-    let path = state_dir.join(RECOVERY_FILE_NAME);
-    match fs::remove_file(&path) {
-        Ok(()) => Ok(()),
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
-        Err(error) => {
-            eprintln!(
-                "Failed to clear recovery file '{}': {error}",
-                path.display()
-            );
-            Err(AppError::from_session_write_io(&error))
-        }
-    }
 }
 
 pub fn list_recent_sessions(state_dir: &Path) -> Result<Vec<RecentSessionDto>, AppError> {

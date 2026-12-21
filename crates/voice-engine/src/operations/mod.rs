@@ -6,6 +6,7 @@
 pub mod analysis;
 pub mod midi;
 pub mod patterns;
+pub mod recovery;
 pub mod session;
 
 use serde::Serialize;

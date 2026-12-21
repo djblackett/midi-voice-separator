@@ -23,8 +23,10 @@ pub fn run() {
             commands::save_session,
             commands::load_session,
             commands::write_session_recovery,
+            commands::list_session_recoveries,
             commands::read_session_recovery,
-            commands::clear_session_recovery,
+            commands::discard_session_recovery,
+            commands::delete_session_recovery,
             commands::list_recent_sessions,
             commands::record_recent_session,
             commands::forget_recent_session
