@@ -51,7 +51,7 @@ listening source all follow it with no second concept. The saved destination
 - **Enter:** the ⤢ button on a lane, a double-click on a lane, or `F`. A double-click's first click
   changes the destination, so focusing puts the earlier destination back.
 - **Leave:** the Reconstruction button, `F`, or Escape once nothing is selected and the edit tool is
-  off. If undo removes the focused track, the view leaves by itself.
+  off. If undo removes the focused track, the track focused before it returns, or else the view leaves.
 - **Layout:** the lanes and divider collapse, the ruler and overview stay. The edit strip swaps the
   rapid, destination and visibility controls for focus controls, so nothing is added permanently.
 - **Viewport:** leaving restores the reconstruction time, pitch, zoom and lane scroll exactly. The

@@ -86,7 +86,8 @@ several owners and unassigned notes.
 
 - **Move to…** (`T`) opens a list of every track, **Unassigned** and **New track**. Press `1`–`9`
   for a track, `U` for Unassigned, `N` for a new track, or use the arrows and Enter. Escape closes it.
-  An owner that already has the whole selection is disabled.
+  An owner that already has the whole selection is disabled. The destination stays as it was, also
+  after **New track**. (**New from selection**, `Shift+N`, does make its track the destination.)
 - `X` moves the selection to the current destination, and `U` returns it to Unassigned. The button
   reads **Move** instead of **Extract** when the selection holds notes that already have a track.
 - Each move is one undo step. Undo restores the exact mix of owners and the selection. A move that
@@ -125,17 +126,19 @@ and focuses it.
 Focus is only a way of looking. It changes no ownership, mute, solo, destination or saved setting,
 and adds no undo step.
 
-| On                             | What happens                                                                                                                                          |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Entering                       | The passage stays put, and the pitch range fits the track. The part of the selection in the track is kept.                                            |
-| Switching track                | Time carries across. Each track remembers its own pitch range.                                                                                        |
-| Returning                      | Time, pitch, lane scroll and edit tool are as you left them.                                                                                          |
-| Selection on return            | The earlier selection comes back, without notes that were deleted or given to another owner meanwhile. `Ctrl+Shift+D` recovers the one made in focus. |
-| Undo removes the focused track | Focus closes by itself.                                                                                                                               |
+| On                             | What happens                                                                                                                                                                       |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Entering                       | The passage stays put, and the pitch range fits the track. The part of the selection in the track is kept. Coming straight back to the same track returns to where you were in it. |
+| Switching track                | Time carries across. Each track remembers its own pitch range.                                                                                                                     |
+| Returning                      | Time, pitch, lane scroll and edit tool are as you left them.                                                                                                                       |
+| Selection on return            | The earlier selection comes back, without notes that were deleted or given to another owner meanwhile. `Ctrl+Shift+D` recovers the one made in focus.                              |
+| Undo removes the focused track | You go back to the track focused before it, or to the reconstruction view if there was none.                                                                                       |
 
 **Hear only this track** (`L`) sets **Listen to** to the active track; press it again to go back.
-If you switched it on while focused, returning switches it off. Entering focus on its own never
-changes what you hear.
+If you switched it on while focused, returning switches it off. Entering focus changes no listening
+setting, and the status line says what you will hear, including when the track is muted or another
+is soloed. **Selected only** and **Exclude selected** follow the selection as always, so with them on,
+a selection that does not reach into the track is heard differently after entering.
 
 ### Ghost notes
 
@@ -200,6 +203,26 @@ The layout regression writes screenshots at 1280×720, 1440×900 and 1920×1080,
 Windows headless Chromium, no GPU, 1440×900, actual synthetic MIDI import. The 20,000-note case performed eight Page Down commands and a rapid extraction gesture, awaited two animation frames after each operation, and undid the extraction. Observed page-step timings across four runs were 32–68 ms and rapid gesture timing including pointer automation and two frames was 133–174 ms. The existing 10,012-note E2 search reached its first rendered result in 313–359 ms across these W1 runs. These are end-to-end development timings including Playwright input overhead and frame waits. The historical E1 benchmark used a single frame wait. Real-time audio deadlines require separate measurements.
 
 **Playback start (December 2026).** Same environment, 20,000-note synthetic reconstruction, timed inside the page from the Play click to the transport showing Pause plus one animation frame. Before: 323–421 ms to start and 28–76 ms to pause. A CPU profile attributed about 360 ms of the start to `scheduleChiptuneNote`: the engine built an oscillator and gain node for every remaining note before any sound, and removed each finished node with a linear filter. The engine now keeps only a three-second lookahead window scheduled, tops it up every 250 ms, and holds active nodes in a set. After: 10–64 ms to start (the first start of a session includes creating the audio context), 1–5 ms to pause. Piano starts take 12–97 ms once the samples are loaded; pressing Play immediately after choosing Piano took 222–273 ms while the remaining samples loaded. `e2e-browser/part-extraction.e2e.ts` keeps the measurement and fails if the median start exceeds 200 ms. These are development-machine timings, not an audio-deadline guarantee; the time until sound is actually heard also depends on the output device's latency.
+
+**W2.5 operations (December 2026).** Same environment and 20,000-note material, run with no other suite
+active, from the input to the first painted frame after its result shows. Range of four runs.
+Playwright's pointer steps and polling are included.
+
+| Operation                                      | Time       |
+| ---------------------------------------------- | ---------- |
+| Focus a track                                  | 48–53 ms   |
+| Switch track, with or without ghosts           | 33–45 ms   |
+| Show both ghost sources                        | 62–64 ms   |
+| Return to reconstruction                       | 74–98 ms   |
+| Shift-drag half of a 20,000-note selection out | 282–355 ms |
+| Move the remaining half to another track       | 78–100 ms  |
+| Undo / redo that move                          | 63–99 ms   |
+
+W2 timings stayed close: page steps 30–51 ms (31–48 before), a rapid gesture 131–158 ms (182),
+playback start 51–77 ms the first time (21) and 10–15 ms after it (11), and pause 1–5 ms apart from
+one 16 ms reading (1–2). The first start creates the audio context and varies most between runs. `e2e-browser/workflow-performance.e2e.ts` keeps the measurement with
+a loose limit; it is a guard against collapse, not a target. The cost of each preview frame during a
+drag is not measured separately.
 
 ### Remaining usability work
 

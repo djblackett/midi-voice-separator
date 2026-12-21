@@ -3000,3 +3000,34 @@ passed on every rerun: its deadline-bounded analysis is asserted `complete` (pre
 untouched). Native-window recovery, listening and musician acceptance are pending
 (`docs/MANUAL_TEST_CASES.md`). Deferred: solo persistence, an opt-in local interaction log (until
 W6 defines it), collapsing tracks below the 128 px minimum.
+
+## 2026-12-21 — W2.5 reconstruction workflow refinement
+
+Branch `feat/w2-5-reconstruction-workflow-refinement`, from the W2 tip `a951f76`. Usage:
+`docs/reconstruction-workspace.md#refining-a-part-w25`. Design:
+`docs/superpowers/specs/2026-12-21-reconstruction-workflow-refinement-design.md`.
+
+- **Ownership moves.** Move to… (`T`) gives any selection, including one with several owners, to any
+  track, a new track or Unassigned, in one undo step.
+- **Subtractive selection.** Shift-drag removes a region, with a live preview; Ctrl-drag adds.
+  Changed from additive Shift-drag in the reconstruction roll only.
+- **Track focus.** One track alone in the main roll (`F`, ⤢, lane double-click). View state only:
+  leaving restores time, pitch, lane scroll, selection, edit tool and destination.
+- **Ghost notes.** Other tracks, Unassigned or both behind the focused track, never selectable and
+  independent of what is heard.
+- **Review fixes** (`23dfc19`). An independent review found no critical defects, seven important and
+  eight minor ones. All were fixed: leaving focus by keyboard put focus on Rapid extraction; lane
+  scroll, selection and destination were lost on some ways into focus; a track could open at another
+  track's old passage or on a blank pitch range; the status line misreported what was heard; Move to
+  New track changed the destination; undo could run in the middle of a drag; and smaller cases.
+  `e2e-browser/track-focus-edges.e2e.ts` has 14 tests, 12 of which fail on the code before the
+  fixes; the passage and pitch-range fixes have unit tests.
+- **Test repair.** "ruler, tracks, roll and playhead share one time axis" compared two canvases
+  across a window resize. It failed 17 of 25 repeats on the W2 tip as well, and 0 of 40 after
+  waiting for the resize.
+
+Validation on Windows: 1,249 Vitest tests, lint, TypeScript, build; 284 Rust tests, Clippy and format;
+native Clippy and format; real-browser suite 97/97 (run in parts); mocked-IPC suite 255/255.
+`musical_analysis_runs_read_only_through_http_with_compact_results` failed once with `ANALYSIS_BUSY`
+while other suites ran, and passed when rerun; no Rust code changed in this milestone. Listening, native-window and musician acceptance are pending
+(`docs/MANUAL_TEST_CASES.md`). Next: W3.

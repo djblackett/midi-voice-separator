@@ -333,6 +333,11 @@ test("ruler, tracks, roll and playhead share one time axis", async ({ page }) =>
   expect(playhead.x).toBeCloseTo(scrolled.contentLeft + scrolled.contentWidth / 2, 0);
 
   await page.setViewportSize({ width: 900, height: 600 });
+  // The page lays out again a moment later; measured before that, the roll and
+  // the ruler would be compared across the resize.
+  await expect
+    .poll(async () => (await rollGeometry(page)).contentWidth)
+    .toBeLessThan(scrolled.contentWidth);
   await expectAligned();
 });
 
