@@ -654,3 +654,15 @@ Pending a musician and, for recovery, the native window. Browser automation cove
 - **Refining and listening.** Select a chord passage and keep the top note of each onset at several tolerances; check the kept notes are the melody you hear. Try pitch and velocity ranges, overlaps and Ctrl+I. Use Selected only and Exclude selected and confirm the faded notes are the ones you do not hear. Shrink and restore the track lanes.
 - **Export.** Save, reopen and export parts after editing; compare in a DAW that moved, resized, drawn, split and joined notes are exactly where they were left, on the right tracks, with nothing quantized or deduplicated.
 - Record task time, gestures, mistakes the gestures caused, and what was missing, for W3 and W5.
+
+## W2.5 reconstruction workflow refinement — manual acceptance
+
+Pending a musician and the native window. Browser automation covers ownership, undo, selection results, view restoration and export content; it cannot judge listening, feel or readability. Use [Refining a part (W2.5)](reconstruction-workspace.md#refining-a-part-w25) with a dense real transcription and at least four tracks.
+
+- **Correct ownership.** Extract some notes to the wrong track on purpose. In All tracks, select a mix of right, wrong and unassigned notes and use Move to… (`T`) by mouse and by keys. Undo and redo. Is **Extract** / **Move** / **Unassign** / **Move to…** clear without reading the guide?
+- **Shape a selection.** Box a passage, then Shift-drag unwanted regions out, several times and with overlaps. Cancel one drag with Escape. Ctrl-drag to add. Note each time habit produced the wrong result, especially after using the separation editor, where Shift-drag adds.
+- **Focus.** Enter by ⤢, lane double-click and `F` while playing and while stopped. Edit, draw, change velocity and use Find similar. Switch tracks, then return. Is the passage, pitch range and selection what you expected each time? Did you ever lose track of whether you were focused?
+- **Ghost notes.** Try other tracks, Unassigned and both in a dense passage. Can you still tell which notes are editable, and which track each ghost belongs to? Check with your usual display brightness, and with any colour-vision difference. Find a unison between two parts: is the hidden ghost a problem?
+- **Listening.** Use Hear only this track, mute, solo and the audition modes while focused, then return. Is it always clear what you are hearing? Listen for clicks, gaps or restarts when focusing, switching, selecting and moving notes during playback, with both instruments.
+- **Native window and displays.** Repeat the main steps in the desktop app, at 1280×720, 1440×900 and 1920×1080 and on a scaled display. Check double-click, Shift-drag, Alt-drag (Windows may use Alt for the menu) and key focus after clicking the new buttons.
+- **Whole task.** Reconstruct one part from start to export without the guide. Record time, wrong turns, navigation that felt unnecessary, and what W3 should make easier.

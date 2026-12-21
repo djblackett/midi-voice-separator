@@ -30,7 +30,8 @@ each surviving note's ID, so its track ownership follows it.
 2. Create a track with **N** or **+ Track** and name it. The highlighted track and **Destination**
    picker identify where extracted notes go. Choose another destination by clicking its lane,
    selecting it in the picker or using the destination shortcuts.
-3. Select notes in the roll by clicking, dragging a box, or adding to a selection with Shift.
+3. Select notes in the roll by clicking, dragging a box, or adding to a
+   selection with Ctrl. Shift-drag takes notes out of it.
    Press **X** to extract them.
 4. Repeat for the next part. **Ctrl+Z** undoes one whole gesture at a time.
 5. Listen to the result, then **Save session** to continue later or **Export parts** to write
@@ -59,8 +60,10 @@ Press **V** to step through the views. The scroll position and zoom stay where t
 | All tracks   | Every note, coloured by track            | Everything      |
 | Active track | The destination track alone              | That track      |
 
-To correct a mistake, use **All tracks** or **Active track**, select the notes, and press **U**
-to return them to unassigned, or choose another destination and press **X** to move them.
+To correct a mistake, use **All tracks** or **Active track**, select the notes, and press **T** to
+pick their new track, or **U** to return them to unassigned. Changing the destination and pressing
+**X** also moves them. To work closely on one part, press **F**; see
+[Refining a part](reconstruction-workspace.md#refining-a-part-w25).
 Deleting a track also returns its notes to unassigned, and can be undone.
 
 ### Listening
@@ -104,15 +107,16 @@ Press **?** in the workspace for the key list, or **Ctrl+K** to search it. The c
 list, generated from the same registry, is in [keyboard-shortcuts.md](keyboard-shortcuts.md).
 Two keys are not registry commands:
 
-| Key                         | Action                                                       |
-| --------------------------- | ------------------------------------------------------------ |
-| Arrows on a focused divider | Resize arrangement or pattern dock in 24px steps             |
-| Escape during a drag        | Cancel the drag (otherwise Escape clears, then leaves rapid) |
+| Key                         | Action                                                           |
+| --------------------------- | ---------------------------------------------------------------- |
+| Arrows on a focused divider | Resize arrangement or pattern dock in 24px steps                 |
+| Escape during a drag        | Cancel the drag (otherwise clears, then leaves the current mode) |
 
 | Mouse on the roll             | Action                                              |
 | ----------------------------- | --------------------------------------------------- |
 | Click, or drag a box          | Select                                              |
-| Shift or Ctrl with either     | Click toggles a note, box adds                      |
+| Shift with either             | Click toggles a note, box **removes**               |
+| Ctrl (Cmd) with either        | Click toggles a note, box adds                      |
 | Alt with either               | Remove from the selection                           |
 | Double-click                  | Select the chord (Alt: same start, Shift: same end) |
 | Wheel / Shift+wheel           | Scroll time / pitch                                 |
@@ -142,7 +146,7 @@ Playback inside the app does not apply controllers.
 MIDI track, because a note-off does not say which note it ends. Such a note goes to an extra
 track named "(overlap 1)" next to its part, so neither length changes.
 
-**Sessions** save your tracks, note ownership, visibility mode, arrangement height, mutes and destination. Solos, selection, rapid mode, the time/pitch viewport and undo history are transient. Reopening a session starts at the opening musical passage.
+**Sessions** save your tracks, note ownership, visibility mode, arrangement height, mutes and destination. Solos, selection, rapid mode, track focus, ghost notes, the time/pitch viewport and undo history are transient. Reopening a session starts at the opening musical passage.
 
 ## How it is built
 
@@ -188,7 +192,8 @@ These hold after any sequence of commands, undo and redo. Seeded random sessions
 - Identical unisons stay separate notes.
 - A command that changes nothing creates no undo step.
 - A deleted track's id is never given to a new track.
-- Deleted notes leave their track. A newly drawn note is always unassigned.
+- Deleted notes leave their track. A newly drawn note goes to the active track, or to
+  Unassigned when there is none.
 
 ### Session format
 

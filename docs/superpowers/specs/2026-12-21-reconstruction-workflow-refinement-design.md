@@ -59,7 +59,7 @@ listening source all follow it with no second concept. The saved destination
   time carries across tracks. Focusing again after leaving restores the focused passage unless the
   reconstruction view has moved since.
 - **Selection:** entering keeps the part of the selection that is in the track. Leaving brings back
-  the reconstruction selection, less deleted notes. A selection made in focus is reachable with
+  the reconstruction selection, less notes deleted or given to another owner meanwhile. A selection made in focus is reachable with
   Ctrl+Shift+D.
 - **Edit tool:** each view keeps its own on/off state, so a tool left on in focus cannot turn the
   next reconstruction box-drag into a drawn note.

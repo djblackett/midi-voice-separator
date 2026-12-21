@@ -48,6 +48,16 @@ Each milestone builds on the same editable MIDI document, stable note identities
 | Opt-in local interaction log                                                                                            | Deferred        | Useful for W6 effort measurement; no telemetry. Not built until W6 defines what it must record.                                                                                                                  |
 | Automatic overlap resolution, auto-quantize on edit, new notes always unassigned                                        | Rejected        | Silent changes contradict musician control; a drawn note goes to the active track because that is where the part is being built.                                                                                 |
 
+**W2.5 — Reconstruction workflow refinement (December 2026).** Delivered on
+`feat/w2-5-reconstruction-workflow-refinement`; usage in
+[Refining a part](../reconstruction-workspace.md#refining-a-part-w25). It closes gaps found between
+W2's features rather than adding a capability area: moving notes between any owners in one undoable
+step, taking a region out of a selection with Shift-drag, and a temporary focused view of one track
+with optional ghost notes from the others. It adds no document state, session field, host command or
+separation algorithm. Evidence is automated and in browser mode; listening, native-window use and
+whether the focused view saves a musician effort are pending in the
+[manual protocol](../MANUAL_TEST_CASES.md). W3 is unchanged and remains the next milestone.
+
 Next: **W3** (passage and selection loops with a seamless wrap, playhead following, A/B comparison of original and corrected material, loop boundaries across tempo changes), then **W4** (local reference audio with explicit alignment and a waveform or spectral pane on the shared timeline), **W5** (productivity work chosen from observed friction, including any interaction log), and **W6** (musician validation). E3–E5 stay paused until W6 findings say which automation would remove real effort.
 
 W1 establishes pane geometry, navigation and the shared command path for W2–W5. W2 integrates note correction before advanced productivity. W3 supplies passage-level transport controls for W4 synchronization. The manual programme is successful on its own practical reconstruction criteria. E-series automation can resume based on the musician's findings.

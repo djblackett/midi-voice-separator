@@ -10,7 +10,7 @@ setting. Undo, autosave and export are only as trustworthy as these boundaries.
 | --------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----------------------------- |
 | Document  | The musician's work: the imported project, note-content edits, voice corrections, destination tracks and note ownership        | `EditorDocument` (`src/app/editor/editorDocument.ts`), changed only through `applyEditorCommand`                          | Yes                | Yes, one entry per command    |
 | Selection | Which notes the next command acts on, and the anchor for keyboard stepping                                                     | Local to each workspace (`ExtractionWorkspace`'s `selection`/`anchorId`; the editor's `selectedNoteIds`)                  | No                 | Rides along with undo entries |
-| View      | Time and pitch windows, visibility mode, panel sizes, the active destination, which workspace is open                          | Component state, plus `ExtractionWorkspaceSettings`, which persists the view preferences a musician expects to find again | Partly             | No                            |
+| View      | Time and pitch windows, visibility mode, track focus and ghosts, panel sizes, the active destination, which workspace is open  | Component state, plus `ExtractionWorkspaceSettings`, which persists the view preferences a musician expects to find again | Partly             | No                            |
 | Listening | The listening source, the audition mode (Normal, Selected only, Exclude selected), mute, solo, the instrument, the transport   | `ExtractionWorkspace` and `usePlaybackEngine`; mute is in `ExtractionWorkspaceSettings`                                   | Mute only          | No                            |
 | Proposals | Suggestions the musician has not accepted: pattern matches, smart-fix suggestions, the length-split preview, disagreement maps | Transient component state, bound to the project snapshot they were computed from (`proposalIsCurrent`)                    | No                 | No                            |
 
@@ -37,6 +37,26 @@ setting. Undo, autosave and export are only as trustworthy as these boundaries.
    **Ctrl+Shift+D** reselects them.
 8. **Nothing is silently switched.** When an action changes another control (mute or solo moving
    "Listen to" back to All notes), the status line says so.
+
+9. **Focus is a view.** Focusing a track (`TrackFocusState` in
+   `src/features/extraction/trackFocus.ts`) writes nothing to the document or to
+   `ExtractionWorkspaceSettings`. While focused, the active track _is_ the focused track, so
+   drawing, pattern acceptance and the track keys need no special case; the saved destination is
+   untouched. What focus must give back on leaving is held in one `ReconstructionPlace`.
+10. **Ghosts are drawn, never offered.** They reach the canvas as `RollContents.ghosts` only. Hit
+    testing, marquee, refinement and pattern seeds read the selectable notes, so a ghost cannot be
+    acted on by omission.
+
+## Selection gestures
+
+In the reconstruction roll, `selectionModes` (`extractionView.ts`) maps the modifiers held when the
+press starts to one mode for a click and one for a drag: Shift toggles or subtracts, Ctrl/Cmd toggles
+or adds, Alt removes. `marqueeEffect` gives the result for both the preview and the commit, so what is
+struck out is what is removed. The preview is local to the roll until release. The
+[full table](reconstruction-workspace.md#take-notes-out-of-a-selection) is in the guide.
+
+The separation editor's `PianoRoll` keeps its earlier convention, where a Shift-drag adds. Aligning
+the two is a separate decision for musicians who use both.
 
 ## Playback semantics (unchanged by W2)
 

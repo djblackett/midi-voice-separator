@@ -1,6 +1,6 @@
 # W1 Reconstruction workspace
 
-W1 is the first milestone of the [Manual Workflow Maturity programme](research/DEVELOPMENT-ROADMAP.md). Its purpose is to give the musician a stable, efficient editing environment for extracting parts from imperfect MIDI transcriptions. The workspace builds on E1 ownership and E2 reviewed pattern discovery. W2 (December 2026) integrates note-content correction here; see [Editing notes (W2)](#editing-notes-w2).
+W1 is the first milestone of the [Manual Workflow Maturity programme](research/DEVELOPMENT-ROADMAP.md). Its purpose is to give the musician a stable, efficient editing environment for extracting parts from imperfect MIDI transcriptions. The workspace builds on E1 ownership and E2 reviewed pattern discovery. W2 (December 2026) integrates note-content correction here; see [Editing notes (W2)](#editing-notes-w2). W2.5 adds ownership moves, subtractive selection and a focused view of one track; see [Refining a part (W2.5)](#refining-a-part-w25).
 
 ## Interface audit and design rationale
 
@@ -22,7 +22,7 @@ The arrangement and piano roll share one horizontal tick scale. Ownership colors
 1. Import a MIDI file. Open **Part extraction**, which leads to the reconstruction workspace. Create and name a track with **+ Track** or **N**.
 2. Pick the destination from the editing strip, click a track lane, or use `[` / `]` or `1`–`9`. Use **With context** for unassigned material over faint confirmed parts. **All tracks** exposes every note for correction, and **Active track** isolates the destination.
 3. Navigate with the whole-piece overview, time-range buttons, **Page Up/Page Down**, time zoom and wheel. Click the bar ruler to seek, and use **Home** or **Go to playhead** to center it. Pitch zoom and the pitch arrows work independently. The piano keyboard colors distinguish semitone rows.
-4. Drag a box or click to select, and use **Extract** (`X`). To make a track from the selection, use **New from selection** (`Shift+N`). To correct ownership, select in All tracks or Active track, choose another destination and extract or use **Unassign** (`U`). Undo and redo are shared with the separation editor.
+4. Drag a box or click to select, and use **Extract** (`X`). To make a track from the selection, use **New from selection** (`Shift+N`). To correct ownership, select in All tracks or Active track, use **Move to…** (`T`), or **Unassign** (`U`). Undo and redo are shared with the separation editor.
 5. **Rapid extraction** (`R`) colors the editing strip and roll with the destination color. Each completed gesture moves only unassigned notes. Dwell by a horizontal roll edge to scroll during a single marquee, then release to commit once. Escape during a drag abandons it. Escape again or R exits rapid mode.
 6. Choose a listening scope in the transport. Mute and solo are visible on each arrangement lane. For E2, select 3–64 pitched notes and **Find similar**. Inspect and audition seed and candidate, vary search tolerance, then reject or accept the reviewed match in the dock. Drag its divider or focus the divider and press Left/Right. See [E2 details](pattern-discovery.md).
 7. Drag the arrangement divider or focus it and use Up/Down. **Fit tracks** fits the present lanes within the allowed height. Save the session and export the parts, with the remainder included by default. See [keys, gestures and export semantics](part-extraction.md).
@@ -52,7 +52,7 @@ the run and re-reads the live audition state, so a loop needs no change to the f
 
 Note content is corrected in the same roll used for extraction, on the same selection, and every edit goes through the editor document's existing sparse content edits (`noteEdits.ts`), so it is undoable, autosaved, saved in the session and written by both exports.
 
-- **Edit tool.** **Edit notes** in the editing strip, or `E`. A tap latches it on or off; holding `E` for more than 400 ms uses it only while held. With it on, a plain drag on a note moves it, a drag on its right edge resizes it, and a drag on empty space draws a note. Shift or Ctrl presses still select (click, toggle, marquee), so a selection gesture never moves a note. Hold Alt during a drag to ignore snap. Escape clears the selection, then leaves rapid extraction, then turns the tool off.
+- **Edit tool.** **Edit notes** in the editing strip, or `E`. A tap latches it on or off; holding `E` for more than 400 ms uses it only while held. With it on, a plain drag on a note moves it, a drag on its right edge resizes it, and a drag on empty space draws a note. Shift or Ctrl presses still select ([click, add or remove](#take-notes-out-of-a-selection)), so a selection gesture never moves a note. Hold Alt during a drag to ignore snap. Escape clears the selection, then leaves rapid extraction, then turns the tool off.
 - **Snap.** **Off**, **Relative** (default, 1/16: moves and resizes by whole steps but keeps each note's own micro-timing) or **Grid** (lands on the grid). Nothing is ever quantized except by a gesture the musician makes.
 - **Keys** (work with or without the tool): `Alt+↑/↓` transpose a semitone, `Alt+Shift+↑/↓` an octave, `Alt+←/→` nudge by one snap step, `Alt+Shift+←/→` shorten/lengthen, `Delete`/`Backspace` delete, `J` join, `K` split at the playhead, `Alt+Enter` focus velocity. The [generated reference](keyboard-shortcuts.md) lists every key.
 - **Inspector** (shown with the edit tool): pitch range, position, length, a velocity field for the whole selection (Enter applies, Escape cancels), **Join**, **Split at playhead**, **Trim overlaps (n)** and **Delete**.
@@ -72,6 +72,88 @@ Note content is corrected in the same roll used for extraction, on the same sele
 A refinement that matches nothing leaves the selection unchanged and says so. The status line reports what was kept ("Kept 125 of 1,292 notes: pitch range"). When a selection spans several owners the bar names them ("367 Unassigned, 105 Bass").
 
 Notes the current listening choice will not play (muted or unsoloed tracks, Selected only, Exclude selected) are drawn faded, so what is heard is visible. **Fit tracks** has a companion **▴/▾** button (or double-click the divider) that shrinks the track lanes to their minimum and restores the earlier height.
+
+## Refining a part (W2.5)
+
+W2.5 connects extraction, correction and close editing, so that fixing a mistake does not cost the
+place, the selection or the wider view. Design and rejected alternatives:
+[W2.5 design](superpowers/specs/2026-12-21-reconstruction-workflow-refinement-design.md).
+
+### Move notes to another owner
+
+Select the notes in **All tracks**, **Active track** or a focused track. A selection may mix
+several owners and unassigned notes.
+
+- **Move to…** (`T`) opens a list of every track, **Unassigned** and **New track**. Press `1`–`9`
+  for a track, `U` for Unassigned, `N` for a new track, or use the arrows and Enter. Escape closes it.
+  An owner that already has the whole selection is disabled.
+- `X` moves the selection to the current destination, and `U` returns it to Unassigned. The button
+  reads **Move** instead of **Extract** when the selection holds notes that already have a track.
+- Each move is one undo step. Undo restores the exact mix of owners and the selection. A move that
+  would change nothing adds no undo step.
+
+### Take notes out of a selection
+
+| Held when the press starts          | Click a note       | Drag a box                             |
+| ----------------------------------- | ------------------ | -------------------------------------- |
+| Nothing                             | Selects only it    | Selects only the box                   |
+| Shift                               | Adds or removes it | **Removes the box** from the selection |
+| Ctrl or Cmd (with or without Shift) | Adds or removes it | Adds the box to the selection          |
+| Alt                                 | Removes it         | Removes the box from the selection     |
+
+Notes about to be removed are struck out while you drag, and the box shows the count. Escape
+abandons the drag with the selection intact. A box that touches no selected note changes nothing.
+Selecting never adds an undo step or interrupts playback. In rapid extraction, which has no
+selection, a Shift or Alt drag moves nothing and says so.
+
+With the edit tool on, a plain drag moves, resizes or draws, and the held-key gestures above still
+select. Alt pressed after an edit drag has started ignores snap instead.
+
+The separation editor is unchanged: a Shift-drag there still adds.
+
+### Focus on one track
+
+**⤢** on a track lane, a double-click on the lane, or `F` for the destination track, opens that
+track alone in the main roll at full height. Every tool works as usual: selecting, refining, editing,
+velocity, undo and **Find similar**. A drawn note goes to the focused track. A muted track can still
+be edited.
+
+**← Reconstruction**, `F` or Escape returns. (Escape first clears a selection, then leaves the edit
+tool.) `[` `]` and `1`–`9` switch to another track without leaving. `N` creates a new empty track
+and focuses it.
+
+Focus is only a way of looking. It changes no ownership, mute, solo, destination or saved setting,
+and adds no undo step.
+
+| On                             | What happens                                                                                                                                          |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Entering                       | The passage stays put, and the pitch range fits the track. The part of the selection in the track is kept.                                            |
+| Switching track                | Time carries across. Each track remembers its own pitch range.                                                                                        |
+| Returning                      | Time, pitch, lane scroll and edit tool are as you left them.                                                                                          |
+| Selection on return            | The earlier selection comes back, without notes that were deleted or given to another owner meanwhile. `Ctrl+Shift+D` recovers the one made in focus. |
+| Undo removes the focused track | Focus closes by itself.                                                                                                                               |
+
+**Hear only this track** (`L`) sets **Listen to** to the active track; press it again to go back.
+If you switched it on while focused, returning switches it off. Entering focus on its own never
+changes what you hear.
+
+### Ghost notes
+
+In focus, **Ghosts** shows other notes faintly behind the track, in their own colours: other tracks,
+unassigned notes, or both. `G` hides and shows them, and `V` steps through the choices. The default
+is other tracks.
+
+Ghosts are for looking only. They cannot be clicked, boxed, edited, refined or included in a pattern
+search, and clicking one says which track it is on. Showing them does not change what you hear. A
+note of the focused track always covers a ghost beneath it, so an exact unison shows only the
+focused note.
+
+### Limits
+
+- Focus and the ghost choice last while the file is open, including a visit to the separation
+  editor. They are not saved in the session, which reopens in the normal view.
+- An exact unison with a ghost cannot be seen, only the focused note.
+- Rapid extraction (`R`) is unavailable in focus, because it takes unassigned notes.
 
 ## Undo, redo and the selection
 
