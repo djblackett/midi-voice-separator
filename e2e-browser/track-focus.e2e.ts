@@ -406,11 +406,17 @@ test("undoing the focused track's creation leaves focus; an editor visit keeps i
   await page.keyboard.press("n");
   await expect(focusedTrack(page)).toHaveValue("track-3");
   await expect(page.getByText("Track 3 has no notes.")).toBeVisible();
+  await page.keyboard.press("f");
+  await page.keyboard.press("3");
+  await page.keyboard.press("f");
+  await expect(focusedTrack(page)).toHaveValue("track-3");
+  // Entered from the reconstruction view, so that is where its loss leads.
   await page.keyboard.press("Control+z");
-  await expect(destination(page)).toHaveValue("track-2");
+  await expect(destination(page)).toHaveValue("");
   await expect(status(page)).toContainText("The focused track no longer exists");
   expect(await viewport(page)).toEqual(home);
 
+  await page.keyboard.press("2");
   await page.getByRole("button", { name: "Focus Bass" }).click();
   await page.keyboard.press("=");
   await page.keyboard.press("PageDown");

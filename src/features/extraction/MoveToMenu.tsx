@@ -56,7 +56,8 @@ export function MoveToMenu(props: MoveToMenuProps) {
   ];
 
   const buttons = () => [
-    ...(menuRef.current?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)") ?? []),
+    ...(menuRef.current?.querySelectorAll<HTMLButtonElement>("button:not([aria-disabled=true])") ??
+      []),
   ];
 
   useLayoutEffect(() => {
@@ -90,11 +91,14 @@ export function MoveToMenu(props: MoveToMenuProps) {
   // Someone tabbing through the bar goes back to the button. After a click or
   // the shortcut, focus returns to the page so Space plays instead of reopening.
   const returnToButton = useRef(false);
+  useEffect(() => {
+    // However it closed, the next opening decides afresh.
+    if (!open) returnToButton.current = false;
+  }, [open]);
 
   function close() {
     onOpenChange(false);
     if (returnToButton.current) buttonRef.current?.focus();
-    returnToButton.current = false;
   }
 
   function choose(item: Item) {
@@ -164,6 +168,8 @@ export function MoveToMenu(props: MoveToMenuProps) {
           className="extraction-move-menu"
           role="menu"
           aria-label="Move the selected notes to"
+          // A click on its padding must not send the menu's keys to the page.
+          tabIndex={-1}
           style={place}
           onKeyDown={onKeyDown}
         >
@@ -173,7 +179,8 @@ export function MoveToMenu(props: MoveToMenuProps) {
               type="button"
               role="menuitem"
               aria-label={item.label}
-              disabled={item.here === selectionCount}
+              // Not `disabled`: clicking it would drop focus out of the menu.
+              aria-disabled={item.here === selectionCount}
               onClick={() => choose(item)}
             >
               <span

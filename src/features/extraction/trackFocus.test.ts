@@ -21,7 +21,23 @@ const home: ReconstructionPlace = {
   ownership: withOwner(EMPTY_OWNERSHIP, ["b"], "bass"),
   editTool: false,
 };
-const fitted = { zoomLevel: 4, panPitch: 30 };
+
+/** A track of notes at these pitches, one per beat from bar 2, all in the home passage. */
+const track = (id: string, pitches: readonly number[], selected: readonly number[] = []) => {
+  const notes = pitches.map(
+    (pitch, index) =>
+      ({
+        id: `${id}-${index}`,
+        pitch,
+        startTick: 1920 + index * 480,
+        endTick: 2300 + index * 480,
+      }) as MidiNote,
+  );
+  return { id, notes, selected: selected.map((index) => notes[index]) };
+};
+const bass = track("bass", [36, 40, 43]);
+const lead = track("lead", [79, 84, 88]);
+const fittedBass = pitchWindowForNotes(bass.notes, SPAN)!;
 
 describe("pitchWindowForNotes", () => {
   it("shows the whole track with room around it", () => {
@@ -50,58 +66,75 @@ describe("pitchWindowForNotes", () => {
 });
 
 describe("focusing and returning", () => {
+  const focused = {
+    time: { startTick: 48000, spanTicks: 960 },
+    pitch: { zoomLevel: 4, panPitch: 30 },
+    editTool: true,
+  };
+  const visited = leaveFocus(enterFocus(NO_TRACK_FOCUS, bass, home, SPAN).state, focused).state;
+
   it("keeps the passage, fits the pitch, and restores the reconstruction view exactly", () => {
-    const entered = enterFocus(NO_TRACK_FOCUS, "bass", home, fitted);
-    expect(entered.view).toEqual({ time: home.time, pitch: fitted, editTool: false });
-    const left = leaveFocus(entered.state, {
-      time: { startTick: 5000, spanTicks: 960 },
-      pitch: { zoomLevel: 8, panPitch: 35 },
-      editTool: true,
-    });
+    const entered = enterFocus(NO_TRACK_FOCUS, bass, home, SPAN);
+    expect(entered.view).toEqual({ time: home.time, pitch: fittedBass, editTool: false });
+    const left = leaveFocus(entered.state, focused);
     expect(left.home).toBe(home);
     expect(left.state.trackId).toBeNull();
   });
 
   it("comes back to the focused passage only if the reconstruction view has not moved", () => {
-    const focused = {
-      time: { startTick: 5000, spanTicks: 960 },
-      pitch: { zoomLevel: 8, panPitch: 35 },
-      editTool: true,
-    };
-    const { state } = leaveFocus(enterFocus(NO_TRACK_FOCUS, "bass", home, fitted).state, focused);
-    expect(enterFocus(state, "bass", home, fitted).view).toEqual(focused);
+    expect(enterFocus(visited, bass, home, SPAN).view).toEqual(focused);
     const moved = { ...home, time: { startTick: 96000, spanTicks: 7680 } };
-    const again = enterFocus(state, "bass", moved, fitted);
+    const again = enterFocus(visited, bass, moved, SPAN);
     expect(again.view.time).toBe(moved.time);
     expect(again.view.pitch).toBe(focused.pitch);
   });
 
+  it("does not open another track at the passage last seen on this one", () => {
+    expect(enterFocus(visited, lead, home, SPAN).view.time).toBe(home.time);
+  });
+
+  it("stays at the selected notes rather than hiding them behind an old passage", () => {
+    const selected = track("bass", [36, 40, 43], [1]);
+    expect(enterFocus(visited, selected, home, SPAN).view.time).toBe(home.time);
+  });
+
+  it("fits the track again if the remembered pitch range no longer shows it", () => {
+    // Focused while empty at a bass register, then filled with a melody.
+    const empty = enterFocus(visited, track("new", []), { ...home, pitch: fittedBass }, SPAN);
+    const left = leaveFocus(empty.state, { ...focused, pitch: fittedBass });
+    const filled = enterFocus(left.state, track("new", [79, 84, 88]), home, SPAN);
+    const { lowestPitch, highestPitch } = visiblePitchRange(SPAN, filled.view.pitch);
+    expect(lowestPitch).toBeLessThanOrEqual(79);
+    expect(highestPitch).toBeGreaterThanOrEqual(88);
+  });
+
   it("carries the passage between tracks and remembers each track's pitch window", () => {
-    const bass = enterFocus(NO_TRACK_FOCUS, "bass", home, fitted);
-    const inBass = { ...home, time: { startTick: 9, spanTicks: 99 }, editTool: true };
-    const lead = enterFocus(bass.state, "lead", inBass, { zoomLevel: 3, panPitch: 70 });
-    expect(lead.view.time).toBe(inBass.time);
-    expect(lead.view.pitch.panPitch).toBe(70);
-    expect(lead.view.editTool).toBe(true);
+    const first = enterFocus(NO_TRACK_FOCUS, bass, home, SPAN);
+    const inBass = {
+      ...home,
+      time: { startTick: 9, spanTicks: 99 },
+      pitch: focused.pitch,
+      editTool: true,
+    };
+    const second = enterFocus(first.state, lead, inBass, SPAN);
+    expect(second.view.time).toBe(inBass.time);
+    expect(second.view.pitch).toEqual(pitchWindowForNotes(lead.notes, SPAN));
+    expect(second.view.editTool).toBe(true);
     // Home is where focusing began, not the track passed through.
-    expect(lead.state.home).toBe(home);
-    const back = enterFocus(lead.state, "bass", { ...inBass, pitch: lead.view.pitch }, fitted);
+    expect(second.state.home).toBe(home);
+    expect(second.state.previousTrackId).toBe("bass");
+    const back = enterFocus(second.state, bass, { ...inBass, pitch: second.view.pitch }, SPAN);
     expect(back.view.pitch).toBe(inBass.pitch);
   });
 
   it("returns home exactly after many round trips and switches", () => {
     let state = NO_TRACK_FOCUS;
     for (let trip = 0; trip < 25; trip += 1) {
-      for (const track of ["bass", "lead", "bass"]) {
-        const entered = enterFocus(
-          state,
-          track,
-          state.home ? { ...home, ...fitted } : home,
-          fitted,
-        );
-        state = entered.state;
+      for (const target of [bass, lead, bass]) {
+        const now = state.home ? { ...home, ...focused } : home;
+        state = enterFocus(state, target, now, SPAN).state;
       }
-      const left = leaveFocus(state, { time: home.time, pitch: fitted, editTool: true });
+      const left = leaveFocus(state, focused);
       expect(left.home).toBe(home);
       state = left.state;
     }

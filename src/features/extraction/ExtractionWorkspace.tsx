@@ -206,6 +206,11 @@ export interface ExtractionSelectionHandle {
    * as it is; `message` goes to the status line either way.
    */
   readonly restore: (selection: SelectionMemento | undefined, message: string) => void;
+  /**
+   * A drag on the roll is under way. Undoing then would change the notes, and
+   * possibly the focused track, that the drag is about to act on.
+   */
+  readonly gestureActive: () => boolean;
 }
 
 const EMPTY_SELECTION: SelectionMemento = { noteIds: [], anchorId: null };
@@ -246,6 +251,8 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   const [ghosts, setGhosts] = useState<GhostSource>(savedViewport?.ghosts ?? "tracks");
   const focusedTrack = findTrack(extraction, focus.trackId);
   const focusedTrackId = focusedTrack?.id ?? null;
+  // Undo can remove the focused track; a layout effect below then moves on.
+  const focusLost = focus.trackId !== null && focusedTrack === null;
   const destinationId = findTrack(extraction, settings.activeTrackId)?.id ?? null;
   const activeTrack = focusedTrack ?? findTrack(extraction, settings.activeTrackId);
   const activeTrackId = activeTrack?.id ?? null;
@@ -344,7 +351,9 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   // and the musician is told, because the next command would otherwise act on
   // fewer notes than they chose. Reselect Previous brings them back.
   useEffect(() => {
-    if (selection.size === selectedNoteIds.size) return;
+    // Without its track the focused view shows nothing for one frame that is
+    // never painted. The selection undo restored belongs to the next view.
+    if (focusLost || selection.size === selectedNoteIds.size) return;
     const dropped = selection.size - selectedNoteIds.size;
     setSelection(selectedNoteIds);
     setStatus((current) => {
@@ -353,7 +362,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       } deselected (Ctrl+Shift+D reselects)`;
       return current ? `${current}. ${notice}` : notice;
     });
-  }, [selection, selectedNoteIds]);
+  }, [focusLost, selection, selectedNoteIds]);
 
   // Reselect Previous: the last non-empty selection that was cleared or replaced.
   const previousSelection = useRef<SelectionMemento | null>(null);
@@ -882,8 +891,10 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   }
 
   // --- Focused track (W2.5) ---
-  /** The listening source to go back to when "Hear only" or focus ends. */
+  /** The listening source "Hear only" goes back to. */
   const listeningBefore = useRef<ListeningMode | null>(null);
+  /** What the reconstruction view was listening to when focus began. */
+  const listeningAtHome = useRef<ListeningMode | null>(null);
 
   function chooseListening(mode: ListeningMode) {
     listeningBefore.current = mode === "active" && listening !== "active" ? listening : null;
@@ -910,26 +921,49 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     }
   }
 
+  /** Everything that decides what is heard, for the status line. */
+  function hearingIn(trackId: string, name: string, selectedCount: number): string {
+    if (excerpt) return "pattern preview";
+    if (auditionMode === "selected") {
+      return selectedCount > 0 ? "selected notes only" : "nothing (Selected only, none selected)";
+    }
+    return [
+      listening === "active" ? `only ${name}` : hearingLabel(listening),
+      auditionMode === "exclude" ? " without the selected notes" : "",
+      listeningHonoursMuteAndSolo(listening) && silenced.has(trackId)
+        ? `; ${name} is ${soloed.size > 0 ? "silent while another track is soloed" : "muted"}`
+        : "",
+    ].join("");
+  }
+
   /** Shows one track alone in the roll. Changes no note, owner, mute or history. */
-  function focusTrack(trackId: string, name = findTrack(extraction, trackId)?.name) {
+  function focusTrack(
+    trackId: string,
+    options: {
+      /** For a track created in this same step, which is not in `extraction` yet. */
+      readonly name?: string;
+      /** The selection to come back to, if a click on the way here cleared it. */
+      readonly homeSelection?: SelectionMemento;
+      readonly reason?: string;
+    } = {},
+  ) {
+    const name = options.name ?? findTrack(extraction, trackId)?.name;
     if (name === undefined || trackId === focusedTrackId) return;
-    const inTrack = selectedNotes.filter(
-      (note) => ownerOf(extraction.ownership, note.id) === trackId,
-    );
+    const notes = notesOfTrack(partition, trackId);
+    const inTrack = selection.size === 0 ? [] : notes.filter((note) => selection.has(note.id));
     const { state, view: next } = enterFocus(
       focus,
-      trackId,
+      { id: trackId, notes, selected: inTrack },
       {
         time: timeWindow,
         pitch: pitchWindow,
-        selection: selectionMemento(),
+        selection: options.homeSelection ?? selectionMemento(),
         ownership: extraction.ownership,
         editTool,
       },
-      pitchWindowForNotes(notesOfTrack(partition, trackId), fullPitchSpan),
+      fullPitchSpan,
     );
-    // Only a listening choice made in focus is undone on leaving it.
-    if (focusedTrackId === null) listeningBefore.current = null;
+    if (focus.trackId === null) listeningAtHome.current = listening;
     setFocus(state);
     setTimeWindow(next.time);
     setPitchWindow(next.pitch);
@@ -940,9 +974,9 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     setMoveMenuOpen(false);
     setSelection(inTrack.length === 0 ? NO_IDS : new Set(idsOf(inTrack)));
     setStatus(
-      `Editing ${name} alone${rapid ? "; rapid extraction off" : ""}. Hearing: ${
-        listening === "active" ? `only ${name}` : hearingLabel(listening)
-      }`,
+      `${options.reason ? `${options.reason}. ` : ""}Editing ${name} alone${
+        rapid ? "; rapid extraction off" : ""
+      }. Hearing: ${hearingIn(trackId, name, inTrack.length)}`,
     );
   }
 
@@ -959,27 +993,43 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     setSplitRequested(false);
     setRefineKind(null);
     setMoveMenuOpen(false);
-    // A listening choice made for the focused track would otherwise turn into
-    // "only the destination", which nobody asked for.
-    const before = listeningBefore.current;
-    if (listening === "active" && before !== null) chooseListening(before);
     const destination = findTrack(extraction, settings.activeTrackId);
+    let hearing = "";
+    if (listening === "active") {
+      if (listeningAtHome.current === "active") {
+        // Chosen before focusing, so it stays, and follows the destination again.
+        if (destination) hearing = `Hearing only ${destination.name}`;
+      } else {
+        // Chosen for the focused track. It would otherwise turn into "only the
+        // destination", which nobody asked for.
+        const before = listeningBefore.current ?? listeningAtHome.current ?? "all";
+        chooseListening(before);
+        hearing = `Hearing: ${hearingLabel(before)}`;
+      }
+    }
+    listeningAtHome.current = null;
     setStatus(
       [
         reason,
         `Back to reconstruction${destination ? `; destination: ${destination.name}` : ""}`,
-        listening === "active" && before !== null ? `Hearing: ${hearingLabel(before)}` : "",
+        hearing,
       ]
         .filter((part) => part !== "")
         .join(". "),
     );
   }
 
-  // Undo can remove the focused track. Leave before the frame is painted, so
-  // the reconstruction view is never drawn with the focused viewport.
-  const focusLost = focus.trackId !== null && focusedTrack === null;
+  /** Back to the track focused before the one that is gone, or else out of focus. */
+  function leaveLostTrack() {
+    const reason = "The focused track no longer exists";
+    const previous = findTrack(extraction, focus.previousTrackId);
+    if (previous) focusTrack(previous.id, { reason });
+    else returnToReconstruction(reason);
+  }
+
+  // Before the frame is painted, so no view is ever drawn with another's viewport.
   useLayoutEffect(() => {
-    if (focusLost) latest.current.returnToReconstruction("The focused track no longer exists");
+    if (focusLost) latest.current.leaveLostTrack();
   }, [focusLost]);
 
   function toggleFocus() {
@@ -992,18 +1042,25 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     }
   }
 
-  /** From a lane. A double-click's first click made the track the destination. */
+  /**
+   * From a double-click on a lane. Its first click made the track the
+   * destination, which in "Active track" also cleared the selection; both were
+   * only on the way here, so both are put back.
+   */
   function focusLane(trackId: string) {
     const activated = lastActivation.current;
+    lastActivation.current = null;
     if (activated?.trackId === trackId && performance.now() - activated.at < 700) {
       onSettingsChange({ activeTrackId: activated.previousId });
+      focusTrack(trackId, { homeSelection: activated.selection });
+    } else {
+      focusTrack(trackId);
     }
-    lastActivation.current = null;
-    focusTrack(trackId);
   }
   const lastActivation = useRef<{
     readonly trackId: string;
     readonly previousId: string | null;
+    readonly selection: SelectionMemento;
     readonly at: number;
   } | null>(null);
 
@@ -1030,7 +1087,8 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   }
 
   function moveSelectionTo(target: MoveTarget) {
-    if (target === "new") createTrack(true);
+    // Correcting an owner is not choosing where the next extraction goes.
+    if (target === "new") createTrack(true, activeTrack !== null);
     else assign(idsOf(selectedNotes), target.trackId);
   }
 
@@ -1210,29 +1268,26 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     }
   }
 
-  function createTrack(fromSelection: boolean) {
+  function createTrack(fromSelection: boolean, keepDestination = false) {
     if (fromSelection && selectedNotes.length === 0) {
       setStatus("Select some notes first");
       return;
     }
     const noteIds = fromSelection ? idsOf(selectedNotes) : [];
-    commitChange(
-      { kind: "createTrack", noteIds },
-      createTrackLabel(`Track ${extraction.nextTrackNumber}`, noteIds.length),
-    );
+    const name = `Track ${extraction.nextTrackNumber}`;
+    commitChange({ kind: "createTrack", noteIds }, createTrackLabel(name, noteIds.length));
     // In focus the destination waits unseen, so it must not change there: notes
     // moved out leave the view on its track, and an empty track is focused.
-    if (focusedTrackId === null) {
-      onSettingsChange({ activeTrackId: nextTrackId(extraction) });
-    } else if (!fromSelection) {
-      focusTrack(nextTrackId(extraction), `Track ${extraction.nextTrackNumber}`);
+    if (focusedTrackId !== null && !fromSelection) {
+      focusTrack(nextTrackId(extraction), { name });
       return;
     }
+    const becomesDestination = focusedTrackId === null && !keepDestination;
+    if (becomesDestination) onSettingsChange({ activeTrackId: nextTrackId(extraction) });
     setSelection(NO_IDS);
     setStatus(
-      fromSelection
-        ? `Created a track with ${plural(selectedNotes.length, "note")}`
-        : "Created a track; it is now the destination",
+      `Created ${name}${fromSelection ? ` with ${plural(noteIds.length, "note")}` : ""}` +
+        (becomesDestination ? "; it is now the destination" : ""),
     );
   }
 
@@ -1291,7 +1346,9 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       return;
     }
     setSelection(applySelectionGesture(selectedNoteIds, gesture));
-    setAnchorId(gesture.noteIds[0] ?? null);
+    // Removing other notes leaves the arrow keys where they were.
+    if (gesture.mode !== "remove") setAnchorId(gesture.noteIds[0] ?? null);
+    else if (anchorId !== null && gesture.noteIds.includes(anchorId)) setAnchorId(null);
     const dropped =
       gesture.mode === "remove"
         ? gesture.noteIds.filter((id) => selectedNoteIds.has(id)).length
@@ -1339,7 +1396,12 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     if (track && trackId !== activeTrackId) {
       // In "Active track" visibility the old destination's notes leave the view;
       // the prune above deselects them and says so.
-      lastActivation.current = { trackId, previousId: destinationId, at: performance.now() };
+      lastActivation.current = {
+        trackId,
+        previousId: destinationId,
+        selection: selectionMemento(),
+        at: performance.now(),
+      };
       onSettingsChange({ activeTrackId: trackId });
       setStatus(`Destination: ${track.name}`);
     }
@@ -2026,7 +2088,8 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     applyRollEdit,
     focusLane,
     explainGhost,
-    returnToReconstruction,
+    focusTrack,
+    leaveLostTrack,
     seek: playback.seek,
   });
   latest.current = {
@@ -2047,7 +2110,8 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     applyRollEdit,
     focusLane,
     explainGhost,
-    returnToReconstruction,
+    focusTrack,
+    leaveLostTrack,
     seek: playback.seek,
   };
   const ownerCounts = useMemo(() => {
@@ -2090,7 +2154,8 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       onArrangementWheel: (event: WheelEvent) => latest.current.onArrangementWheel(event),
       onHover: (note: MidiNote | null, ghost: boolean) => latest.current.describeHover(note, ghost),
       onGhostClick: (note: MidiNote) => latest.current.explainGhost(note),
-      onFocusTrack: (trackId: string) => latest.current.focusLane(trackId),
+      onFocusTrack: (trackId: string) => latest.current.focusTrack(trackId),
+      onFocusLane: (trackId: string) => latest.current.focusLane(trackId),
       onGestureActive: (active: boolean) => {
         gestureActive.current = active;
       },
@@ -2128,6 +2193,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     if (!selectionRef) return;
     selectionRef.current = {
       restore: (memento, message) => latest.current.restoreAfterHistory(memento, message),
+      gestureActive: () => gestureActive.current,
     };
     return () => {
       selectionRef.current = null;
@@ -2367,6 +2433,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
             onDelete={stable.onDelete}
             onSendSelection={stable.onSendSelection}
             onFocusTrack={stable.onFocusTrack}
+            onFocusLane={stable.onFocusLane}
             lanesHidden={focusedTrackId !== null}
           />
           <div
@@ -2636,6 +2703,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                 previewNotes={previewNotes}
                 dimmedNoteIds={dimmedNoteIds}
                 silentNoteIds={silentNoteIds}
+                ownership={extraction.ownership}
                 rapid={rapid}
                 onGesture={stable.onGesture}
                 onWheel={stable.onRollWheel}

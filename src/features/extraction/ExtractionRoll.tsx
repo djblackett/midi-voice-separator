@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import type { MidiNote } from "../../domain/midi/midiProject";
+import { ownerOf, type NoteOwnership } from "../../domain/midi/noteOwnership";
 import { hasCrossedMarqueeThreshold } from "../piano-roll/selection";
 import { repairHitKindAtPoint } from "../piano-roll/noteRepairGeometry";
 import { planDraw, planMove, planResize, snapDeltaTicks, type SnapSettings } from "./noteEditing";
@@ -36,6 +37,7 @@ interface ExtractionRollProps {
   readonly selectedNoteIds: ReadonlySet<string>;
   readonly previewNotes: readonly MidiNote[];
   readonly dimmedNoteIds: ReadonlySet<string>;
+  readonly ownership: NoteOwnership;
   /** Gestures extract immediately instead of selecting. */
   readonly rapid: boolean;
   readonly onGesture: (gesture: SelectionGesture) => void;
@@ -245,10 +247,15 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
       const current = latest.current;
       // Rapid extraction has no selection: a box takes what it covers.
       const mode = current.rapid && state.marqueeMode !== "remove" ? "replace" : state.marqueeMode;
+      const covered = marqueeNotes(state);
       const next = {
         ...marqueeEffect(
           current.selectedNoteIds,
-          marqueeNotes(state).map((note) => note.id),
+          // It also takes only unassigned notes, whatever else is shown.
+          (current.rapid
+            ? covered.filter((note) => ownerOf(current.ownership, note.id) === null)
+            : covered
+          ).map((note) => note.id),
           mode,
         ),
         sign: mode === "remove" ? "−" : mode === "add" ? "+" : "",

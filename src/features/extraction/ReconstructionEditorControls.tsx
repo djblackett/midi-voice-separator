@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import type { DestinationTrack } from "../../domain/midi/partExtraction";
 import { GHOST_SOURCES, type GhostSource } from "./extractionView";
 import { MoveToMenu, type MoveTarget } from "./MoveToMenu";
@@ -107,8 +107,11 @@ export function ReconstructionEditorControls(props: EditorControlsProps) {
   return (
     <div className="reconstruction-controls">
       <div className="reconstruction-edit-bar" role="group" aria-label="Editing controls">
+        {/* Keyed, or React would turn the focused "← Reconstruction" into "Rapid
+            extraction", and the next Enter or Space would switch it on. */}
         {focus ? (
           <button
+            key="leave"
             type="button"
             className="extraction-focus-leave"
             title="Return to the reconstruction view, where you left it (F)"
@@ -118,6 +121,7 @@ export function ReconstructionEditorControls(props: EditorControlsProps) {
           </button>
         ) : (
           <button
+            key="rapid"
             type="button"
             className="extraction-rapid"
             aria-pressed={rapid}
@@ -183,7 +187,7 @@ export function ReconstructionEditorControls(props: EditorControlsProps) {
           ) : null}
         </label>
         {focus && activeTrack ? (
-          <>
+          <Fragment key="focused">
             <button
               type="button"
               className="extraction-lane-button mute"
@@ -227,9 +231,9 @@ export function ReconstructionEditorControls(props: EditorControlsProps) {
                 </button>
               ))}
             </div>
-          </>
+          </Fragment>
         ) : (
-          <>
+          <Fragment key="extraction">
             <button
               type="button"
               title="New destination track (N)"
@@ -250,7 +254,7 @@ export function ReconstructionEditorControls(props: EditorControlsProps) {
                 </button>
               ))}
             </div>
-          </>
+          </Fragment>
         )}
       </div>
       <div className="reconstruction-selection-bar" role="group" aria-label="Selection actions">

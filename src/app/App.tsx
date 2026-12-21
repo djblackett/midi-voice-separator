@@ -2320,6 +2320,9 @@ export default function App() {
   function handleUndo() {
     // Undo/redo are authorized against the active side; a read-only view (the
     // diff) cannot mutate any branch (M14 -- closes the read-only undo leak).
+    if (extractionSelectionRef.current?.gestureActive()) {
+      return;
+    }
     const undone = isCompareReadOnly ? null : undoEditorBranch();
     if (!undone) {
       return;
@@ -2334,6 +2337,9 @@ export default function App() {
   }
 
   function handleRedo() {
+    if (extractionSelectionRef.current?.gestureActive()) {
+      return;
+    }
     const redone = isCompareReadOnly ? null : redoEditorBranch();
     if (!redone) {
       return;

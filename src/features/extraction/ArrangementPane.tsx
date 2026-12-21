@@ -2,6 +2,7 @@ import {
   memo,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -228,6 +229,8 @@ export interface ArrangementPaneProps {
   readonly onDelete: (trackId: string) => void;
   readonly onSendSelection: (trackId: string | null) => void;
   readonly onFocusTrack: (trackId: string) => void;
+  /** A double-click, whose first click has already made the track the destination. */
+  readonly onFocusLane: (trackId: string) => void;
   /** A focused track has the room: the lanes keep their place but are not shown. */
   readonly lanesHidden: boolean;
 }
@@ -245,12 +248,34 @@ export const ArrangementPane = memo(function ArrangementPane(props: ArrangementP
   if (!props.lanesHidden) shownView.current = view;
   const laneView = props.lanesHidden ? shownView.current : view;
 
-  const { activeTrackId } = props;
+  const { activeTrackId, lanesHidden } = props;
+  // A new destination is scrolled into view once. A change made while the lanes
+  // are hidden is only noted, so they return scrolled exactly as they were left.
+  const revealed = useRef<string | null>(null);
   useEffect(() => {
-    scrollRef.current
-      ?.querySelector<HTMLElement>(`[data-lane-id="${activeTrackId}"]`)
-      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  }, [activeTrackId, tracks.length, scrollRef]);
+    if (activeTrackId === null) revealed.current = null;
+    if (activeTrackId === null || revealed.current === activeTrackId) return;
+    if (lanesHidden) {
+      if (revealed.current !== null) revealed.current = activeTrackId;
+      return;
+    }
+    const lane = scrollRef.current?.querySelector(`[data-lane-id="${activeTrackId}"]`);
+    if (!lane) return;
+    lane.scrollIntoView({ block: "nearest", inline: "nearest" });
+    revealed.current = activeTrackId;
+  }, [activeTrackId, tracks.length, lanesHidden, scrollRef]);
+
+  // The lanes return under the pointer, so the second click of a double-click
+  // on "← Reconstruction" would otherwise press whatever lane button is there.
+  // A repeated click counts here only if its first click was also here.
+  const firstClickHere = useRef(false);
+  useLayoutEffect(() => {
+    if (lanesHidden) firstClickHere.current = false;
+  }, [lanesHidden]);
+  const ignoreStrayClick = (event: React.MouseEvent) => {
+    if (event.detail === 1) firstClickHere.current = true;
+    else if (event.detail > 1 && !firstClickHere.current) event.stopPropagation();
+  };
 
   const laneButtons = (laneId: string, name: string) => (
     <>
@@ -303,7 +328,9 @@ export const ArrangementPane = memo(function ArrangementPane(props: ArrangementP
         </div>
       </div>
       <div
-        className={props.lanesHidden ? "extraction-lanes hidden" : "extraction-lanes"}
+        className={lanesHidden ? "extraction-lanes hidden" : "extraction-lanes"}
+        onClickCapture={ignoreStrayClick}
+        onDoubleClickCapture={ignoreStrayClick}
         ref={scrollRef}
         role="list"
         aria-label="Tracks"
@@ -352,7 +379,7 @@ export const ArrangementPane = memo(function ArrangementPane(props: ArrangementP
             aria-current={track.id === activeTrackId ? "true" : undefined}
             data-lane-id={track.id}
             onClick={() => props.onActivate(track.id)}
-            onDoubleClick={() => props.onFocusTrack(track.id)}
+            onDoubleClick={() => props.onFocusLane(track.id)}
           >
             <div className="extraction-lane-head">
               <div className="extraction-lane-title">

@@ -3,6 +3,7 @@ import { ownerOf, type NoteOwnership } from "../../domain/midi/noteOwnership";
 import type { SelectionMemento } from "../../app/editorHistory";
 import {
   clampPitchZoomLevel,
+  visiblePitchRange,
   type PitchRange,
   type PitchViewportWindow,
 } from "../piano-roll/pitchViewportWindow";
@@ -31,8 +32,14 @@ export interface TrackFocusState {
   readonly home: ReconstructionPlace | null;
   /** The pitch window each track was last seen in. */
   readonly pitchByTrack: ReadonlyMap<string, PitchViewportWindow>;
-  /** The passage last seen in focus, and the reconstruction passage left with it. */
-  readonly lastPassage: { readonly home: TimelineWindow; readonly focused: TimelineWindow } | null;
+  /** The track focused before this one, in the same stay. */
+  readonly previousTrackId: string | null;
+  /** The passage last seen in focus, on which track, and the reconstruction passage left with it. */
+  readonly lastPassage: {
+    readonly trackId: string;
+    readonly home: TimelineWindow;
+    readonly focused: TimelineWindow;
+  } | null;
   /** The edit tool's state in focus; the reconstruction view keeps its own. */
   readonly editTool: boolean;
 }
@@ -40,10 +47,18 @@ export interface TrackFocusState {
 export const NO_TRACK_FOCUS: TrackFocusState = {
   trackId: null,
   home: null,
+  previousTrackId: null,
   pitchByTrack: new Map(),
   lastPassage: null,
   editTool: false,
 };
+
+/** The track to focus: its notes, and those of them that stay selected. */
+export interface FocusTarget {
+  readonly id: string;
+  readonly notes: readonly MidiNote[];
+  readonly selected: readonly MidiNote[];
+}
 
 export interface FocusedView {
   readonly time: TimelineWindow;
@@ -77,6 +92,15 @@ function sameWindow(left: TimelineWindow, right: TimelineWindow): boolean {
   return left.startTick === right.startTick && left.spanTicks === right.spanTicks;
 }
 
+function overlapsWindow(note: MidiNote, window: TimelineWindow): boolean {
+  return note.startTick < window.startTick + window.spanTicks && note.endTick > window.startTick;
+}
+
+function showsAny(notes: readonly MidiNote[], window: PitchViewportWindow, fullSpan: PitchRange) {
+  const { lowestPitch, highestPitch } = visiblePitchRange(fullSpan, window);
+  return notes.some(({ pitch }) => pitch >= lowestPitch && pitch <= highestPitch);
+}
+
 function rememberPitch(state: TrackFocusState, pitch: PitchViewportWindow) {
   return state.trackId === null
     ? state.pitchByTrack
@@ -87,24 +111,45 @@ function rememberPitch(state: TrackFocusState, pitch: PitchViewportWindow) {
  * Focuses a track, from the reconstruction view or from another focused track.
  *
  * The passage on screen stays on screen, so the musician looks closer at what
- * they were already looking at. The one exception is coming straight back:
- * if the reconstruction view has not moved since, the focused passage returns.
+ * they were already looking at. The one exception is coming straight back to
+ * the same track: if the reconstruction view has not moved since, the focused
+ * passage returns, unless that would leave the selected notes off screen.
+ *
+ * A remembered pitch window is used only if it still shows some of the track.
  */
 export function enterFocus(
   state: TrackFocusState,
-  trackId: string,
+  target: FocusTarget,
   now: ReconstructionPlace,
-  fitted: PitchViewportWindow | null,
+  fullSpan: PitchRange,
 ): { readonly state: TrackFocusState; readonly view: FocusedView } {
+  const { id: trackId, notes, selected } = target;
   const pitchByTrack = rememberPitch(state, now.pitch);
   const fromHome = state.home === null;
-  const returning =
-    fromHome && state.lastPassage !== null && sameWindow(state.lastPassage.home, now.time);
+  const last = state.lastPassage;
+  const returnsTo =
+    fromHome &&
+    last !== null &&
+    last.trackId === trackId &&
+    sameWindow(last.home, now.time) &&
+    (selected.length === 0 || selected.some((note) => overlapsWindow(note, last.focused)))
+      ? last.focused
+      : null;
+  const remembered = pitchByTrack.get(trackId);
   return {
-    state: { ...state, trackId, home: state.home ?? now, pitchByTrack },
+    state: {
+      ...state,
+      trackId,
+      home: state.home ?? now,
+      previousTrackId: state.trackId,
+      pitchByTrack,
+    },
     view: {
-      time: returning && state.lastPassage ? state.lastPassage.focused : now.time,
-      pitch: pitchByTrack.get(trackId) ?? fitted ?? now.pitch,
+      time: returnsTo ?? now.time,
+      pitch:
+        remembered && (notes.length === 0 || showsAny(notes, remembered, fullSpan))
+          ? remembered
+          : (pitchWindowForNotes(notes, fullSpan) ?? now.pitch),
       editTool: fromHome ? state.editTool : now.editTool,
     },
   };
@@ -115,14 +160,18 @@ export function leaveFocus(
   state: TrackFocusState,
   now: FocusedView,
 ): { readonly state: TrackFocusState; readonly home: ReconstructionPlace | null } {
-  const { home } = state;
+  const { home, trackId } = state;
   return {
     home,
     state: {
       trackId: null,
       home: null,
+      previousTrackId: null,
       pitchByTrack: rememberPitch(state, now.pitch),
-      lastPassage: home === null ? state.lastPassage : { home: home.time, focused: now.time },
+      lastPassage:
+        home === null || trackId === null
+          ? state.lastPassage
+          : { trackId, home: home.time, focused: now.time },
       editTool: now.editTool,
     },
   };
