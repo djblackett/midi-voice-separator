@@ -13,6 +13,7 @@ import {
 } from "../../domain/midi/noteTransforms";
 import {
   applyExtractionCommand,
+  findTrack,
   type ExtractionCommand,
   type ExtractionState,
 } from "../../domain/midi/partExtraction";
@@ -58,7 +59,21 @@ export type EditorCommand =
       readonly noteIds: readonly string[];
       readonly velocity: number;
     }
-  | { readonly kind: "createNote"; readonly note: EditorCreatedNote }
+  | {
+      readonly kind: "createNote";
+      readonly note: EditorCreatedNote;
+      /**
+       * The destination track that owns the new note; omitted or unknown means
+       * Unassigned. A drawn note never lands in a track the musician did not name.
+       */
+      readonly ownerTrackId?: string | null;
+    }
+  /**
+   * Several commands as one change and one undo entry, applied in order (a
+   * join, a split, an overlap trim). A sub-command that changes nothing is
+   * skipped, as it would be on its own.
+   */
+  | { readonly kind: "compound"; readonly commands: readonly EditorCommand[] }
   | {
       readonly kind: "replaceProject";
       readonly project: MidiProject;
@@ -308,12 +323,24 @@ export function applyEditorCommand(doc: EditorDocument, command: EditorCommand):
       return commitDocument(doc, {
         noteEdits,
         voiceOverrides: { ...doc.voiceOverrides, [command.note.id]: command.note.voiceId },
-        // Created ids can be reused after a delete; a new note starts unassigned.
+        // Created ids can be reused after a delete, so ownership is always set:
+        // to the named track when it exists, otherwise Unassigned.
         extraction: {
           ...doc.extraction,
-          ownership: withOwner(doc.extraction.ownership, [command.note.id], null),
+          ownership: withOwner(
+            doc.extraction.ownership,
+            [command.note.id],
+            findTrack(doc.extraction, command.ownerTrackId ?? null)?.id ?? null,
+          ),
         },
       });
+    }
+
+    case "compound": {
+      let next = doc;
+      for (const sub of command.commands) next = applyEditorCommand(next, sub);
+      // One change: the revision advances once, however many steps it took.
+      return next === doc ? doc : { ...next, revision: doc.revision + 1 };
     }
 
     case "createVoice": {

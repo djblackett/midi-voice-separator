@@ -9,6 +9,13 @@ import {
 } from "react";
 import type { ExtractionCommandId } from "../../app/keyboard/keyboardCommands";
 import type { HistoryEntryMeta, SelectionMemento } from "../../app/editorHistory";
+import type { EditorCommand } from "../../app/editor/editorCommand";
+import { describeEditorCommand } from "../../app/editor/describeEditorCommand";
+import {
+  allocateCreatedNoteId,
+  FALLBACK_CREATED_NOTE_DEFAULTS,
+  planCreatedNote,
+} from "../../domain/midi/noteCreation";
 import { formatPitchName, type MidiNote, type MidiProject } from "../../domain/midi/midiProject";
 import { ownerOf } from "../../domain/midi/noteOwnership";
 import {
@@ -54,7 +61,19 @@ import { FULL_VOICE_MIX, type PlaybackScope } from "../playback/scheduledNotes";
 import { usePlaybackEngine, type PlaybackSource } from "../playback/usePlaybackEngine";
 import { ArrangementPane, fitArrangementHeight } from "./ArrangementPane";
 import { ROLL_GUTTER } from "./drawExtraction";
-import { ExtractionRoll } from "./ExtractionRoll";
+import { ExtractionRoll, type RollEdit } from "./ExtractionRoll";
+import { NoteInspector } from "./NoteInspector";
+import {
+  DEFAULT_SNAP,
+  findOverlaps,
+  planJoin,
+  planMove,
+  planResize,
+  planSplit,
+  snapStepTicks,
+  summarizeNotes,
+  type SnapSettings,
+} from "./noteEditing";
 import { PatternPanel } from "./PatternPanel";
 import { ReconstructionEditorControls } from "./ReconstructionEditorControls";
 import {
@@ -130,6 +149,10 @@ interface ExtractionWorkspaceProps {
   readonly onSettingsChange: (change: Partial<ExtractionWorkspaceSettings>) => void;
   /** Every document change, with the history label and selection around it. */
   readonly dispatch: (command: ExtractionCommand, meta: HistoryEntryMeta) => void;
+  /** W2 note-content edits, through the same editor command boundary. */
+  readonly dispatchNotes: (command: EditorCommand, meta: HistoryEntryMeta) => void;
+  /** Scopes the ids of notes drawn here. */
+  readonly documentId: string;
   readonly instrument: Instrument;
   readonly onInstrumentChange: (instrument: Instrument) => void;
   readonly isExporting: boolean;
@@ -231,6 +254,12 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   const [selection, setSelection] = useState(NO_IDS);
   const [anchorId, setAnchorId] = useState<string | null>(null);
   const [rapidRequested, setRapidRequested] = useState(false);
+  // W2 edit tool: interaction state, never saved. Rapid extraction and the
+  // edit tool are exclusive, since both give the roll's gestures a new meaning.
+  const [editTool, setEditTool] = useState(false);
+  const [snap, setSnap] = useState<SnapSettings>(DEFAULT_SNAP);
+  const editKeyDown = useRef<{ readonly at: number; readonly turnedOn: boolean } | null>(null);
+  const velocityRef = useRef<HTMLInputElement>(null);
   const rapid = rapidRequested && activeTrack !== null;
   useEffect(() => {
     if (activeTrack === null && rapidRequested) setRapidRequested(false);
@@ -954,6 +983,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       return;
     }
     setRapidRequested(!rapid);
+    if (!rapid) setEditTool(false);
     setPreview(null);
     setActiveMatchIndex(null);
     stopExcerpt();
@@ -1123,6 +1153,332 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     setStatus(`Kept ${plural(kept.length, `${side} note`)}`);
   }
 
+  // --- W2: note-content editing ---
+  const ownerOfNote = (noteId: string) => ownerOf(extraction.ownership, noteId);
+
+  function toggleEditTool(fromKey = false) {
+    const next = !editTool;
+    setEditTool(next);
+    editKeyDown.current = fromKey ? { at: performance.now(), turnedOn: next } : null;
+    if (next) setRapidRequested(false);
+    setStatus(
+      next
+        ? "Edit notes: drag a note to move it, its right edge to resize, empty space to draw. Shift or Ctrl selects, Alt ignores snap"
+        : "Edit notes off",
+    );
+  }
+
+  // Holding E is momentary: released after a moment, the tool switches back.
+  useEffect(() => {
+    const onKeyUp = (event: KeyboardEvent) => {
+      const pressed = editKeyDown.current;
+      if (!pressed || event.key.toLowerCase() !== "e") return;
+      editKeyDown.current = null;
+      if (performance.now() - pressed.at > 400) {
+        setEditTool(!pressed.turnedOn);
+        setStatus(pressed.turnedOn ? "Edit notes off" : "Edit notes on");
+      }
+    };
+    window.addEventListener("keyup", onKeyUp);
+    return () => window.removeEventListener("keyup", onKeyUp);
+  }, []);
+
+  /** One undoable note edit, labelled from the command unless a label is given. */
+  function commitNotes(command: EditorCommand, selectionAfter: SelectionMemento, label?: string) {
+    const resolved = label ?? describeEditorCommand(command).label;
+    props.dispatchNotes(command, {
+      label: resolved,
+      selectionBefore: selectionMemento(),
+      selectionAfter,
+    });
+    return resolved;
+  }
+
+  function editableSelection(): readonly MidiNote[] | null {
+    if (rapid) {
+      setStatus("Leave rapid extraction to edit notes");
+      return null;
+    }
+    if (selectedNotes.length === 0) {
+      setStatus("Select some notes first");
+      return null;
+    }
+    return selectedNotes;
+  }
+
+  function transposeSelection(semitones: number) {
+    const notes = editableSelection();
+    if (!notes) return;
+    const plan = planMove(notes, 0, semitones);
+    if (plan.deltaPitch === 0) {
+      setStatus("The selection is already at the edge of the MIDI pitch range");
+      return;
+    }
+    const label = commitNotes(
+      { kind: "transposeNotes", noteIds: idsOf(notes), semitones: plan.deltaPitch },
+      selectionMemento(),
+    );
+    setStatus(label + (plan.limited ? " (limited by the MIDI pitch range)" : ""));
+  }
+
+  function nudgeSelection(direction: -1 | 1) {
+    const notes = editableSelection();
+    if (!notes) return;
+    const plan = planMove(notes, direction * snapStepTicks(ppq, snap), 0);
+    if (plan.deltaTicks === 0) {
+      setStatus("The selection already starts at the beginning of the piece");
+      return;
+    }
+    const label = commitNotes(
+      { kind: "nudgeNotes", noteIds: idsOf(notes), deltaTicks: plan.deltaTicks },
+      selectionMemento(),
+    );
+    setStatus(label + (plan.limited ? " (stopped at the beginning of the piece)" : ""));
+  }
+
+  function resizeSelection(direction: -1 | 1) {
+    const notes = editableSelection();
+    if (!notes) return;
+    const plan = planResize(notes, direction * snapStepTicks(ppq, snap));
+    if (plan.deltaTicks === 0) {
+      setStatus("A note cannot be shorter than one tick");
+      return;
+    }
+    const label = commitNotes(
+      { kind: "resizeNoteEnds", noteIds: idsOf(notes), deltaTicks: plan.deltaTicks },
+      selectionMemento(),
+    );
+    setStatus(label + (plan.limited ? " (each note keeps at least one tick)" : ""));
+  }
+
+  function deleteSelection() {
+    const notes = editableSelection();
+    if (!notes) return;
+    const label = commitNotes({ kind: "deleteNotes", noteIds: idsOf(notes) }, EMPTY_SELECTION);
+    setSelection(NO_IDS);
+    setStatus(`${label}. Ctrl+Z restores them`);
+  }
+
+  function setSelectionVelocity(velocity: number) {
+    const notes = editableSelection();
+    if (!notes) return;
+    setStatus(
+      commitNotes({ kind: "setNoteVelocity", noteIds: idsOf(notes), velocity }, selectionMemento()),
+    );
+  }
+
+  function joinSelection() {
+    const notes = editableSelection();
+    if (!notes) return;
+    const plan = planJoin(notes, snapStepTicks(ppq, snap), ownerOfNote);
+    if (plan.survivors.length === 0) {
+      setStatus(
+        "Nothing to join: select same-pitch fragments in one track that touch or nearly touch",
+      );
+      return;
+    }
+    const byId = new Map(notes.map((note) => [note.id, note]));
+    const absorbed = new Set(plan.absorbed);
+    const kept = idsOf(notes).filter((id) => !absorbed.has(id));
+    const fragments = plan.survivors.length + plan.absorbed.length;
+    const label = commitNotes(
+      {
+        kind: "compound",
+        commands: [
+          ...plan.survivors.map(
+            (survivor): EditorCommand => ({
+              kind: "resizeNoteEnds",
+              noteIds: [survivor.id],
+              deltaTicks: survivor.endTick - (byId.get(survivor.id)?.endTick ?? survivor.endTick),
+            }),
+          ),
+          { kind: "deleteNotes", noteIds: plan.absorbed },
+        ],
+      },
+      { noteIds: kept, anchorId: null },
+      `Join ${plural(fragments, "fragment")} into ${plural(plan.survivors.length, "note")}`,
+    );
+    setSelection(new Set(kept));
+    setStatus(label);
+  }
+
+  function splitSelection() {
+    const notes = editableSelection();
+    if (!notes) return;
+    const tick = Math.round(currentTick);
+    const plan = planSplit(notes, tick);
+    if (plan.shortened.length === 0) {
+      setStatus("No selected note sounds across the playhead; move it into a note to split");
+      return;
+    }
+    const halves = plan.shortened.map((note) => ({
+      note,
+      second: planCreatedNote({
+        id: allocateCreatedNoteId(props.documentId),
+        voiceId: note.voiceId,
+        pitch: note.pitch,
+        startTick: tick,
+        endTick: note.endTick,
+        defaults: { channel: note.channel, velocity: note.velocity },
+      }),
+    }));
+    const created = halves.flatMap(({ second }) => (second ? [second.id] : []));
+    const after = [...idsOf(notes), ...created];
+    const label = commitNotes(
+      {
+        kind: "compound",
+        commands: halves.flatMap(({ note, second }): EditorCommand[] =>
+          second
+            ? [
+                { kind: "resizeNoteEnds", noteIds: [note.id], deltaTicks: tick - note.endTick },
+                // The second half belongs to the same track as the first.
+                { kind: "createNote", note: second, ownerTrackId: ownerOfNote(note.id) },
+              ]
+            : [],
+        ),
+      },
+      { noteIds: after, anchorId: null },
+      `Split ${plural(plan.shortened.length, "note")} at ${formatMusicalPosition(grid, tick)}`,
+    );
+    setSelection(new Set(after));
+    setStatus(label);
+  }
+
+  function trimSelectionOverlaps() {
+    const notes = editableSelection();
+    if (!notes) return;
+    const report = findOverlaps(notes, ownerOfNote);
+    const tail =
+      report.duplicates > 0
+        ? `; ${plural(report.duplicates, "same-start duplicate")} left as ${
+            report.duplicates === 1 ? "it is" : "they are"
+          }`
+        : "";
+    if (report.trims.length === 0) {
+      setStatus(`No same-pitch overlaps in one track to trim${tail}`);
+      return;
+    }
+    const byId = new Map(notes.map((note) => [note.id, note]));
+    const label = commitNotes(
+      {
+        kind: "compound",
+        commands: report.trims.map(
+          (trim): EditorCommand => ({
+            kind: "resizeNoteEnds",
+            noteIds: [trim.id],
+            deltaTicks: trim.endTick - (byId.get(trim.id)?.endTick ?? trim.endTick),
+          }),
+        ),
+      },
+      selectionMemento(),
+      `Trim ${plural(report.trims.length, "overlap")}`,
+    );
+    setStatus(label + tail);
+  }
+
+  /** The note a drawn note takes its voice, channel and velocity from. */
+  function drawSource(startTick: number, pitch: number): MidiNote | null {
+    const inTrack = activeTrackId
+      ? project.notes.filter((note) => ownerOfNote(note.id) === activeTrackId)
+      : [];
+    const pool = inTrack.length > 0 ? inTrack : project.notes;
+    let best: MidiNote | null = null;
+    let bestScore = Number.POSITIVE_INFINITY;
+    for (const note of pool) {
+      const score = Math.abs(note.startTick - startTick) + Math.abs(note.pitch - pitch) * ppq;
+      if (score < bestScore) {
+        best = note;
+        bestScore = score;
+      }
+    }
+    return best;
+  }
+
+  /** Whether a note with this owner can be selected in the current view. */
+  function selectableOwner(owner: string | null): boolean {
+    switch (settings.visibility) {
+      case "all":
+        return true;
+      case "active":
+        return owner !== null && owner === activeTrackId;
+      default:
+        return owner === null;
+    }
+  }
+
+  function applyRollEdit(edit: RollEdit) {
+    if (edit.kind === "draw") {
+      const source = drawSource(edit.startTick, edit.pitch);
+      const planned = planCreatedNote({
+        id: allocateCreatedNoteId(props.documentId),
+        voiceId: source?.voiceId ?? project.voices[0]?.id ?? "voice-1",
+        pitch: edit.pitch,
+        startTick: edit.startTick,
+        endTick: edit.endTick,
+        defaults: source
+          ? { channel: source.channel, velocity: source.velocity }
+          : FALLBACK_CREATED_NOTE_DEFAULTS,
+      });
+      if (!planned) return;
+      const where = activeTrack?.name ?? "Unassigned";
+      const visible = selectableOwner(activeTrackId);
+      const label = commitNotes(
+        { kind: "createNote", note: planned, ownerTrackId: activeTrackId },
+        visible ? { noteIds: [planned.id], anchorId: planned.id } : EMPTY_SELECTION,
+        `Draw ${formatPitchName(planned.pitch)} in ${where}`,
+      );
+      setSelection(visible ? new Set([planned.id]) : NO_IDS);
+      setAnchorId(visible ? planned.id : null);
+      setStatus(
+        label +
+          (activeTrack ? "" : " (no destination track)") +
+          (visible ? "" : "; it is not selectable in this view, press V to show it"),
+      );
+      return;
+    }
+    if (edit.deltaTicks === 0 && (edit.kind === "resize" || edit.deltaPitch === 0)) {
+      if (edit.limited) setStatus("Notes cannot move past the beginning or the pitch range");
+      return;
+    }
+    const command: EditorCommand =
+      edit.kind === "move"
+        ? {
+            kind: "moveNotes",
+            noteIds: edit.noteIds,
+            deltaTicks: edit.deltaTicks,
+            deltaPitch: edit.deltaPitch,
+          }
+        : { kind: "resizeNoteEnds", noteIds: edit.noteIds, deltaTicks: edit.deltaTicks };
+    const label = commitNotes(command, { noteIds: edit.noteIds, anchorId });
+    setStatus(label + (edit.limited ? " (limited at the edge)" : ""));
+  }
+
+  // Alt+Enter opens the inspector (the edit tool) if needed, then focuses velocity.
+  const focusVelocityPending = useRef(false);
+  useEffect(() => {
+    if (focusVelocityPending.current && velocityRef.current) {
+      focusVelocityPending.current = false;
+      velocityRef.current.focus();
+      velocityRef.current.select();
+    }
+  });
+
+  function focusVelocity() {
+    if (selectedNotes.length === 0 || rapid) {
+      setStatus("Select some notes first");
+      return;
+    }
+    focusVelocityPending.current = true;
+    if (!editTool) {
+      setEditTool(true);
+      setStatus("Edit notes: type a velocity and press Enter");
+    } else {
+      velocityRef.current?.focus();
+      velocityRef.current?.select();
+      focusVelocityPending.current = false;
+    }
+  }
+
   function chooseAudition(mode: AuditionMode) {
     if (excerpt) {
       setStatus("Pattern preview plays its own notes; stop it to audition the selection");
@@ -1203,11 +1559,39 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
         return keepByLength("long", splitThreshold ?? undefined);
       case "reselectPrevious":
         return reselectPrevious();
+      case "toggleEditTool":
+        return toggleEditTool(true);
+      case "transposeSelectionUp":
+        return transposeSelection(1);
+      case "transposeSelectionDown":
+        return transposeSelection(-1);
+      case "octaveSelectionUp":
+        return transposeSelection(12);
+      case "octaveSelectionDown":
+        return transposeSelection(-12);
+      case "nudgeSelectionEarlier":
+        return nudgeSelection(-1);
+      case "nudgeSelectionLater":
+        return nudgeSelection(1);
+      case "shortenSelection":
+        return resizeSelection(-1);
+      case "lengthenSelection":
+        return resizeSelection(1);
+      case "deleteSelectedNotes":
+        return deleteSelection();
+      case "joinSelectedNotes":
+        return joinSelection();
+      case "splitSelectedNotes":
+        return splitSelection();
+      case "editNoteProperties":
+        return focusVelocity();
       case "leaveSelectionOrRapid":
         if (selectedNotes.length > 0) {
           setSelection(NO_IDS);
         } else if (rapid) {
           toggleRapid();
+        } else if (editTool) {
+          toggleEditTool();
         }
         return;
       default: {
@@ -1252,6 +1636,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     describeHover,
     sendSelection: (trackId: string | null) => assign(idsOf(selectedNotes), trackId),
     editTrack,
+    applyRollEdit,
     seek: playback.seek,
   });
   latest.current = {
@@ -1269,8 +1654,23 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     describeHover,
     sendSelection: (trackId) => assign(idsOf(selectedNotes), trackId),
     editTrack,
+    applyRollEdit,
     seek: playback.seek,
   };
+  // The inspector's facts depend on the selection, the split on the playhead.
+  const selectionSummary = useMemo(() => summarizeNotes(selectedNotes), [selectedNotes]);
+  const editFacts = useMemo(() => {
+    const owner = (noteId: string) => ownerOf(extraction.ownership, noteId);
+    return {
+      overlaps: findOverlaps(selectedNotes, owner).trims.length,
+      joinable: planJoin(selectedNotes, snapStepTicks(ppq, snap), owner).absorbed.length,
+    };
+  }, [selectedNotes, extraction.ownership, ppq, snap]);
+  const splittable = useMemo(
+    () => planSplit(selectedNotes, Math.round(currentTick)).shortened.length,
+    [selectedNotes, currentTick],
+  );
+
   const stable = useMemo(
     () => ({
       onGesture: (gesture: SelectionGesture) => latest.current.onGesture(gesture),
@@ -1288,6 +1688,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       onToggleSolo: (laneId: string) => latest.current.toggleSolo(laneId),
       onDelete: (trackId: string) => latest.current.deleteTrack(trackId),
       onSendSelection: (trackId: string | null) => latest.current.sendSelection(trackId),
+      onEdit: (edit: RollEdit) => latest.current.applyRollEdit(edit),
     }),
     [],
   );
@@ -1377,7 +1778,13 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
 
   return (
     <section
-      className={rapid ? "extraction-workspace rapid" : "extraction-workspace"}
+      className={
+        rapid
+          ? "extraction-workspace rapid"
+          : editTool
+            ? "extraction-workspace editing"
+            : "extraction-workspace"
+      }
       style={
         {
           "--destination": activeTrack?.color ?? "#475569",
@@ -1593,6 +2000,36 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
               canSplitByLength={suggestedThreshold !== null && !rapid}
               splitOpen={splitOpen}
               toggleSplit={() => setSplitRequested((open) => !open)}
+              editTool={editTool && !rapid}
+              toggleEditTool={() => toggleEditTool()}
+              snap={snap}
+              onSnap={(next) => {
+                setSnap(next);
+                setStatus(
+                  next.mode === "off"
+                    ? "Snap off: drags move by whole ticks"
+                    : `Snap: ${next.mode} 1/${next.denominator}`,
+                );
+              }}
+              inspector={
+                // Shown while editing notes: extraction keeps its toolbar short.
+                selectionSummary && editTool && !rapid ? (
+                  <NoteInspector
+                    summary={selectionSummary}
+                    ppq={ppq}
+                    position={(tick) => formatMusicalPosition(grid, tick)}
+                    overlapCount={editFacts.overlaps}
+                    joinableCount={editFacts.joinable}
+                    splittableCount={splittable}
+                    velocityRef={velocityRef}
+                    onVelocity={setSelectionVelocity}
+                    onJoin={joinSelection}
+                    onSplit={splitSelection}
+                    onTrimOverlaps={trimSelectionOverlaps}
+                    onDelete={deleteSelection}
+                  />
+                ) : null
+              }
               splitStrip={
                 splitOpen && splitThreshold !== null ? (
                   <LengthSplitStrip
@@ -1716,6 +2153,9 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                 onHover={stable.onHover}
                 onPanTime={stable.onPanTime}
                 onGestureActive={stable.onGestureActive}
+                editTool={editTool && !rapid}
+                snap={snap}
+                onEdit={stable.onEdit}
               />
               <PitchScrollbar
                 height={rollPane.height}

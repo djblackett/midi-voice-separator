@@ -1,6 +1,26 @@
 import type { ReactNode } from "react";
 import type { DestinationTrack } from "../../domain/midi/partExtraction";
 import { VISIBILITY_MODES, type VisibilityMode } from "./extractionSettings";
+import { SNAP_DENOMINATORS, type SnapMode, type SnapSettings } from "./noteEditing";
+
+const SNAP_LABELS: Record<SnapMode, string> = {
+  off: "Off",
+  relative: "Relative",
+  grid: "Grid",
+};
+
+function snapValue(snap: SnapSettings): string {
+  return snap.mode === "off" ? "off" : `${snap.mode}-${snap.denominator}`;
+}
+
+function parseSnap(value: string, current: SnapSettings): SnapSettings {
+  if (value === "off") return { ...current, mode: "off" };
+  const [mode, denominator] = value.split("-");
+  return {
+    mode: mode === "grid" ? "grid" : "relative",
+    denominator: SNAP_DENOMINATORS.find((entry) => String(entry) === denominator) ?? 16,
+  };
+}
 
 interface EditorControlsProps {
   readonly tracks: readonly DestinationTrack[];
@@ -21,6 +41,12 @@ interface EditorControlsProps {
   readonly toggleSplit: () => void;
   /** The open length-split strip, shown under the selection actions. */
   readonly splitStrip: ReactNode;
+  readonly editTool: boolean;
+  readonly toggleEditTool: () => void;
+  readonly snap: SnapSettings;
+  readonly onSnap: (snap: SnapSettings) => void;
+  /** The selected notes' properties, when something is selected. */
+  readonly inspector: ReactNode;
 }
 
 /** Contextual controls belong beside the piano roll and operate on its current selection. */
@@ -44,6 +70,7 @@ export function ReconstructionEditorControls(props: EditorControlsProps) {
     toggleSplit,
     splitStrip,
   } = props;
+  const { editTool, snap } = props;
   const activeTrackId = activeTrack?.id ?? null;
   return (
     <div className="reconstruction-controls">
@@ -57,6 +84,33 @@ export function ReconstructionEditorControls(props: EditorControlsProps) {
         >
           {rapid ? "Rapid extraction on" : "Rapid extraction"}
         </button>
+        <button
+          type="button"
+          className="extraction-edit-tool"
+          aria-pressed={editTool}
+          title="Drag notes to move them, their right edge to resize, empty space to draw (E; hold E for a moment)"
+          onClick={props.toggleEditTool}
+        >
+          {editTool ? "Edit notes on" : "Edit notes"}
+        </button>
+        <label className="extraction-snap">
+          <span>Snap</span>
+          <select
+            aria-label="Snap"
+            title="Relative keeps each note's offset from the grid; Grid lands the dragged note on a line. Hold Alt while dragging to ignore snap"
+            value={snapValue(snap)}
+            onChange={(event) => props.onSnap(parseSnap(event.target.value, snap))}
+          >
+            <option value="off">{SNAP_LABELS.off}</option>
+            {(["relative", "grid"] as const).flatMap((mode) =>
+              SNAP_DENOMINATORS.map((denominator) => (
+                <option key={`${mode}-${denominator}`} value={`${mode}-${denominator}`}>
+                  {`${SNAP_LABELS[mode]} 1/${denominator}`}
+                </option>
+              )),
+            )}
+          </select>
+        </label>
         <label className="extraction-destination" data-testid="destination">
           <span className="extraction-destination-label">Destination</span>
           <span className="extraction-swatch" style={{ background: "var(--destination)" }} />
@@ -143,6 +197,7 @@ export function ReconstructionEditorControls(props: EditorControlsProps) {
           Unassign <kbd>U</kbd>
         </button>
         {splitStrip}
+        {props.inspector}
       </div>
     </div>
   );

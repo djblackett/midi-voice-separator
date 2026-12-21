@@ -83,6 +83,10 @@ describe("note repair geometry", () => {
       tickDelta: 0,
       pitchDelta: 7,
     });
+    // With room before the earliest note, a move earlier is kept, and limited at tick 0.
+    const later = [note({ id: "a", startTick: 50, endTick: 70 })];
+    expect(clampMovePreviewDelta(later, { tickDelta: -20, pitchDelta: 0 }).tickDelta).toBe(-20);
+    expect(clampMovePreviewDelta(later, { tickDelta: -80, pitchDelta: 0 }).tickDelta).toBe(-50);
     expect(clampResizePreviewDelta([note({ startTick: 10, endTick: 10 })], -5)).toBe(0);
     expect(
       clampResizePreviewDelta(

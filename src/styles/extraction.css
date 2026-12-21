@@ -979,3 +979,53 @@
 .pitch-scrollbar-thumb:active {
   cursor: grabbing;
 }
+
+/* W2 note editing. The edit tool, like rapid extraction, changes what a drag
+   does, so it is marked on the button and the toolbar. */
+.reconstruction-edit-bar .extraction-edit-tool,
+.reconstruction-edit-bar .extraction-snap {
+  order: 1;
+}
+.extraction-shell .extraction-edit-tool[aria-pressed="true"] {
+  border-color: #f8fafc;
+  background: #f8fafc;
+  color: #0b1120;
+}
+.extraction-workspace.editing .reconstruction-edit-bar {
+  background: color-mix(in srgb, #f8fafc 10%, #111827);
+}
+.extraction-snap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #b6c3d7;
+}
+.extraction-snap select {
+  padding: 3px 2px;
+}
+.note-inspector {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px;
+  border-left: 1px solid #334155;
+  font-size: 12px;
+}
+.note-inspector-fact {
+  color: #cbd5e1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.note-inspector-velocity {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #b6c3d7;
+}
+.note-inspector-velocity input {
+  width: 6ch;
+  padding: 2px 4px;
+}

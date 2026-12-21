@@ -28,7 +28,14 @@ describe("buildCheatsheetSections", () => {
     const groupsWhen = (extractionOpen: boolean) =>
       buildCheatsheetSections(context({ extractionOpen })).map((section) => section.group);
     expect(groupsWhen(false)).not.toContain("Part extraction");
-    expect(groupsWhen(true)).toEqual(["Help", "Session", "Editing", "Part extraction"]);
+    expect(groupsWhen(false)).not.toContain("Note editing");
+    expect(groupsWhen(true)).toEqual([
+      "Help",
+      "Session",
+      "Editing",
+      "Part extraction",
+      "Note editing",
+    ]);
   });
 
   it("lists unavailable commands rather than hiding them", () => {

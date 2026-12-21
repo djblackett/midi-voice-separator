@@ -104,7 +104,8 @@ export function moveNotes(
   if (!project || !Number.isSafeInteger(deltaTicks) || !Number.isInteger(deltaPitch)) return edits;
   const notes = selectedNotes(project, edits, ids);
   if (notes.length === 0) return edits;
-  const tickDelta = Math.max(0, -Math.min(...notes.map((note) => note.startTick)), deltaTicks);
+  // Earlier is allowed down to tick 0 for the earliest note; never further.
+  const tickDelta = Math.max(0 - Math.min(...notes.map((note) => note.startTick)), deltaTicks);
   const pitchDelta = Math.max(
     -Math.min(...notes.map((note) => note.pitch)),
     Math.min(deltaPitch, 127 - Math.max(...notes.map((note) => note.pitch))),

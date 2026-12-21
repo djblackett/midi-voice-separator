@@ -62,6 +62,24 @@ describe("note transforms", () => {
     expect(after).toEqual(emptyNoteEdits());
   });
 
+  it("moves notes earlier when there is room, stopping the earliest at tick zero", () => {
+    const later = {
+      ...project,
+      notes: project.notes.map((entry) => ({
+        ...entry,
+        startTick: entry.startTick + 100,
+        endTick: entry.endTick + 100,
+      })),
+    };
+    const earlier = moveNotes(later, emptyNoteEdits(), ["first"], -40, 0);
+    expect(earlier.updatedById.first).toEqual({
+      startTick: later.notes[0].startTick - 40,
+      endTick: later.notes[0].endTick - 40,
+    });
+    const limited = moveNotes(later, emptyNoteEdits(), ["first"], -100_000, 0);
+    expect(limited.updatedById.first?.startTick ?? later.notes[0].startTick).toBe(0);
+  });
+
   it("moves selected notes atomically while preserving group timing and pitch bounds", () => {
     const after = moveNotes(project, emptyNoteEdits(), ["first", "second"], -50, 10);
 

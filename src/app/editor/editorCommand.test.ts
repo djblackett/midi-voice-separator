@@ -322,6 +322,46 @@ describe("applyEditorCommand", () => {
     expect(withTrack.voiceOverrides).toHaveProperty("a", "voice-2");
   });
 
+  it("gives a drawn note to the named track, or to Unassigned when the track is unknown", () => {
+    const withTrack = applyEditorCommand(document(), {
+      kind: "extraction",
+      command: { kind: "createTrack" },
+    });
+    const owned = applyEditorCommand(withTrack, {
+      kind: "createNote",
+      note: createdNote,
+      ownerTrackId: "track-1",
+    });
+    expect(ownerOf(owned.extraction.ownership, createdNote.id)).toBe("track-1");
+    const unknown = applyEditorCommand(withTrack, {
+      kind: "createNote",
+      note: createdNote,
+      ownerTrackId: "track-9",
+    });
+    expect(ownerOf(unknown.extraction.ownership, createdNote.id)).toBeNull();
+  });
+
+  it("applies a compound command as one revision step, skipping no-op parts", () => {
+    const before = document();
+    const after = applyEditorCommand(before, {
+      kind: "compound",
+      commands: [
+        { kind: "resizeNoteEnds", noteIds: ["a"], deltaTicks: 60 },
+        { kind: "deleteNotes", noteIds: ["missing"] },
+        { kind: "deleteNotes", noteIds: ["b"] },
+      ],
+    });
+    expect(after.revision).toBe(before.revision + 1);
+    expect(after.noteEdits.updatedById.a).toEqual({ endTick: 180 });
+    expect(after.noteEdits.deletedNoteIds.has("b")).toBe(true);
+    expect(
+      applyEditorCommand(before, {
+        kind: "compound",
+        commands: [{ kind: "deleteNotes", noteIds: ["missing"] }],
+      }),
+    ).toBe(before);
+  });
+
   it("replaces only the base project, order, and actual provenance while retaining corrections", () => {
     const before = {
       ...document({ a: "voice-2" }),

@@ -17,7 +17,7 @@ const SECTIONS: readonly {
     title: "Separation editor",
     groups: ["Selection & review", "Paint tools", "Voices", "Note repair", "View", "Comparison"],
   },
-  { title: "Reconstruction workspace", groups: ["Part extraction"] },
+  { title: "Reconstruction workspace", groups: ["Part extraction", "Note editing"] },
 ];
 
 function cell(text: string): string {

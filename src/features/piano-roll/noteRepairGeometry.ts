@@ -51,7 +51,7 @@ export function clampMovePreviewDelta(
     return { tickDelta: 0, pitchDelta: 0 };
   }
   return {
-    tickDelta: Math.max(0, -Math.min(...notes.map((note) => note.startTick)), desired.tickDelta),
+    tickDelta: Math.max(0 - Math.min(...notes.map((note) => note.startTick)), desired.tickDelta),
     pitchDelta: Math.max(
       -Math.min(...notes.map((note) => note.pitch)),
       Math.min(desired.pitchDelta, 127 - Math.max(...notes.map((note) => note.pitch))),

@@ -1,13 +1,15 @@
-import { memo, useCallback, useEffect, useRef } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import type { MidiNote } from "../../domain/midi/midiProject";
 import { hasCrossedMarqueeThreshold } from "../piano-roll/selection";
+import { repairHitKindAtPoint } from "../piano-roll/noteRepairGeometry";
+import { planDraw, planMove, planResize, snapDeltaTicks, type SnapSettings } from "./noteEditing";
 import { chordToleranceTicks, selectCluster } from "../piano-roll/smartSelect";
 import {
   createPianoViewGeometry,
   hitTestNoteAtPoint,
   hitTestNotesInRect,
 } from "../piano-roll/viewGeometry";
-import { drawRoll, ROLL_GUTTER } from "./drawExtraction";
+import { drawRoll, ROLL_GUTTER, type EditPreview } from "./drawExtraction";
 import type { RollContents, SelectionGesture, SelectionMode } from "./extractionView";
 import { pixelToTick, tickToPixel, type MusicalGrid, type TimelineWindow } from "./timeline";
 import { useCanvas, useWheel } from "./useCanvas";
@@ -35,6 +37,41 @@ interface ExtractionRollProps {
   readonly onPanTime: (pixels: number) => void;
   readonly onHover: (note: MidiNote | null) => void;
   readonly onGestureActive: (active: boolean) => void;
+  /** W2: dragging edits note content instead of selecting. */
+  readonly editTool: boolean;
+  readonly snap: SnapSettings;
+  readonly onEdit: (edit: RollEdit) => void;
+}
+
+/** A finished edit gesture, already snapped and limited exactly as previewed. */
+export type RollEdit =
+  | {
+      readonly kind: "move";
+      readonly noteIds: readonly string[];
+      readonly deltaTicks: number;
+      readonly deltaPitch: number;
+      readonly limited: boolean;
+    }
+  | {
+      readonly kind: "resize";
+      readonly noteIds: readonly string[];
+      readonly deltaTicks: number;
+      readonly limited: boolean;
+    }
+  | {
+      readonly kind: "draw";
+      readonly pitch: number;
+      readonly startTick: number;
+      readonly endTick: number;
+    };
+
+/** What a pointer-down in the edit tool started. */
+interface EditDrag {
+  readonly kind: "move" | "resize" | "draw";
+  readonly notes: readonly MidiNote[];
+  /** The note under the pointer: its start (move) or end (resize) snaps. */
+  readonly anchorTick: number;
+  readonly pitch: number;
 }
 
 /** The drag origin is musical, so scrolling mid-drag keeps it on its note. */
@@ -50,6 +87,7 @@ interface Drag {
   y: number;
   isMarquee: boolean;
   lastMoveAt: number;
+  readonly edit: EditDrag | null;
 }
 
 export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRollProps) {
@@ -60,6 +98,7 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
   const drag = useRef<Drag | null>(null);
   const lastClick = useRef({ time: -Infinity, x: 0, y: 0 });
   const marqueeRef = useRef<HTMLDivElement>(null);
+  const [editPreview, setEditPreview] = useState<EditPreview | null>(null);
 
   const draw = useCallback(
     (context: CanvasRenderingContext2D) =>
@@ -74,6 +113,7 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
         selectedNoteIds,
         previewNotes,
         dimmedNoteIds,
+        editPreview,
       }),
     [
       width,
@@ -86,6 +126,7 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
       selectedNoteIds,
       previewNotes,
       dimmedNoteIds,
+      editPreview,
     ],
   );
   const canvasRef = useCanvas(width, height, draw);
@@ -153,7 +194,7 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
     if (!element) {
       return;
     }
-    if (!state?.isMarquee) {
+    if (!state?.isMarquee || state.edit) {
       element.hidden = true;
       return;
     }
@@ -169,6 +210,7 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
     const state = drag.current;
     if (state) {
       drag.current = null;
+      if (state.edit) setEditPreview(null);
       paintMarquee();
       latest.current.onGestureActive(false);
       const canvas = canvasRef.current;
@@ -187,7 +229,8 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
   useEffect(() => {
     const timer = window.setInterval(() => {
       const state = drag.current;
-      if (!state?.isMarquee || performance.now() - state.lastMoveAt < 180) return;
+      // Edit drags do not pan: the preview follows the pointer, not the view.
+      if (!state?.isMarquee || state.edit || performance.now() - state.lastMoveAt < 180) return;
       const current = latest.current;
       const edge = 12;
       const overflow =
@@ -211,6 +254,120 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
   }, []);
+
+  function tickAt(x: number): number {
+    const current = latest.current;
+    return pixelToTick(x - ROLL_GUTTER, current.window, current.width - ROLL_GUTTER);
+  }
+
+  function pitchAt(y: number): number {
+    const current = latest.current;
+    const rowHeight = current.height / (current.highestPitch - current.lowestPitch + 1);
+    return Math.max(0, Math.min(127, Math.round(current.highestPitch - y / rowHeight + 0.5)));
+  }
+
+  /** Which part of a note the pointer is on: its body moves it, its right edge resizes. */
+  function editHit(x: number, y: number): { note: MidiNote; kind: "body" | "resize" } | null {
+    const note = noteAt(x, y);
+    if (!note) return null;
+    const current = latest.current;
+    const rollWidth = current.width - ROLL_GUTTER;
+    const rowHeight = current.height / (current.highestPitch - current.lowestPitch + 1);
+    const left = ROLL_GUTTER + tickToPixel(note.startTick, current.window, rollWidth);
+    const right = ROLL_GUTTER + tickToPixel(note.endTick, current.window, rollWidth);
+    const top = (current.highestPitch - note.pitch) * rowHeight;
+    // Notes narrower than two handles are moved, not resized, from their body.
+    const kind =
+      right - left < 16
+        ? "body"
+        : repairHitKindAtPoint({ x, y }, { left, right, top, bottom: top + rowHeight });
+    return { note, kind: kind ?? "body" };
+  }
+
+  /** Resolves the edit for the pointer's current place, as preview and commit share it. */
+  function resolveEdit(
+    state: Drag,
+    event: { shiftKey: boolean; altKey: boolean },
+  ): RollEdit | null {
+    const edit = state.edit;
+    if (!edit) return null;
+    const current = latest.current;
+    const rawTicks = tickAt(state.x) - state.tick;
+    const rawPitch = pitchAt(state.y) - edit.pitch;
+    // Shift keeps the move on its main axis.
+    const horizontal = Math.abs(state.x - state.originX) >= Math.abs(state.y - state.originY);
+    const ticks = event.shiftKey && !horizontal ? 0 : rawTicks;
+    const pitch = event.shiftKey && horizontal ? 0 : rawPitch;
+    const ids = edit.notes.map((note) => note.id);
+    if (edit.kind === "draw") {
+      const span = planDraw(
+        state.tick,
+        state.tick + rawTicks,
+        current.ppq,
+        current.snap,
+        event.altKey,
+      );
+      return { kind: "draw", pitch: edit.pitch, ...span };
+    }
+    const delta = snapDeltaTicks(edit.anchorTick, ticks, current.ppq, current.snap, event.altKey);
+    if (edit.kind === "move") {
+      const plan = planMove(edit.notes, delta, pitch);
+      return { kind: "move", noteIds: ids, ...plan };
+    }
+    const plan = planResize(edit.notes, delta);
+    return { kind: "resize", noteIds: ids, ...plan };
+  }
+
+  function previewOf(edit: RollEdit, state: Drag): EditPreview {
+    if (edit.kind === "draw") {
+      return {
+        hiddenIds: new Set(),
+        notes: [
+          {
+            id: "draw-preview",
+            voiceId: "",
+            sourceTrackIndex: -1,
+            channel: 0,
+            pitch: edit.pitch,
+            velocity: 100,
+            startTick: edit.startTick,
+            endTick: edit.endTick,
+            durationTicks: edit.endTick - edit.startTick,
+            assignmentConfidence: 1,
+            assignmentReason: "USER_LOCKED",
+          },
+        ],
+      };
+    }
+    const notes = state.edit?.notes ?? [];
+    return {
+      hiddenIds: new Set(notes.map((note) => note.id)),
+      notes: notes.map((note) =>
+        edit.kind === "move"
+          ? {
+              ...note,
+              pitch: note.pitch + edit.deltaPitch,
+              startTick: note.startTick + edit.deltaTicks,
+              endTick: note.endTick + edit.deltaTicks,
+            }
+          : {
+              ...note,
+              endTick: note.endTick + edit.deltaTicks,
+              durationTicks: note.durationTicks + edit.deltaTicks,
+            },
+      ),
+    };
+  }
+
+  function updateEdit(state: Drag, event: { shiftKey: boolean; altKey: boolean }) {
+    if (!state.isMarquee) {
+      // Below the drag threshold nothing is edited: a click only selects.
+      setEditPreview(null);
+      return;
+    }
+    const edit = resolveEdit(state, event);
+    setEditPreview(edit ? previewOf(edit, state) : null);
+  }
 
   function position(event: React.PointerEvent | React.MouseEvent) {
     const bounds = event.currentTarget.getBoundingClientRect();
@@ -241,6 +398,28 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
           }
           const rowHeight = height / (highestPitch - lowestPitch + 1);
           const additive = event.shiftKey || event.ctrlKey || event.metaKey;
+          // The edit tool edits only from a plain press: a modifier keeps the
+          // ordinary selection gestures, so selecting never moves a note.
+          let edit: EditDrag | null = null;
+          if (props.editTool && !props.rapid && !additive && !event.altKey) {
+            const hit = editHit(x, y);
+            if (hit) {
+              const targets = selectedNoteIds.has(hit.note.id)
+                ? contents.selectable.filter((note) => selectedNoteIds.has(note.id))
+                : [hit.note];
+              if (!selectedNoteIds.has(hit.note.id)) {
+                props.onGesture({ noteIds: [hit.note.id], mode: "replace" });
+              }
+              edit = {
+                kind: hit.kind === "resize" ? "resize" : "move",
+                notes: targets,
+                anchorTick: hit.kind === "resize" ? hit.note.endTick : hit.note.startTick,
+                pitch: hit.note.pitch,
+              };
+            } else {
+              edit = { kind: "draw", notes: [], anchorTick: 0, pitch: pitchAt(y) };
+            }
+          }
           drag.current = {
             pointerId: event.pointerId,
             originX: x,
@@ -253,6 +432,7 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
             y,
             isMarquee: false,
             lastMoveAt: performance.now(),
+            edit,
           };
           event.currentTarget.setPointerCapture(event.pointerId);
           props.onGestureActive(true);
@@ -262,6 +442,13 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
           const state = drag.current;
           if (!state) {
             props.onHover(noteAt(x, y));
+            if (props.editTool && !props.rapid) {
+              const hit = editHit(x, y);
+              event.currentTarget.style.cursor =
+                hit === null ? "crosshair" : hit.kind === "resize" ? "ew-resize" : "grab";
+            } else {
+              event.currentTarget.style.cursor = "";
+            }
             return;
           }
           if (state.pointerId !== event.pointerId) {
@@ -276,6 +463,10 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
             MARQUEE_THRESHOLD_PX,
             state.isMarquee,
           );
+          if (state.edit) {
+            updateEdit(state, event);
+            return;
+          }
           paintMarquee();
         }}
         onPointerUp={(event) => {
@@ -284,6 +475,17 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
           }
           const state = endDrag();
           if (!state) {
+            return;
+          }
+          if (state.edit) {
+            const edit = state.isMarquee ? resolveEdit(state, event) : null;
+            if (edit) {
+              props.onEdit(edit);
+            } else if (state.edit.kind === "draw") {
+              // A click on empty space with the edit tool clears the selection,
+              // as it does without it. Drawing needs a drag.
+              props.onGesture({ noteIds: [], mode: "replace" });
+            }
             return;
           }
           if (state.isMarquee) {

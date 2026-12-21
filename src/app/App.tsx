@@ -210,6 +210,7 @@ import { CommandPalette } from "../features/shortcuts/CommandPalette";
 import { ShortcutCheatsheet } from "../features/shortcuts/ShortcutCheatsheet";
 import { IS_MAC_PLATFORM } from "../features/shortcuts/platform";
 import { useComparisonEditor } from "./editor/useComparisonEditor";
+import type { EditorCommand } from "./editor/editorCommand";
 import { defaultViewportWindow, type ViewportWindow } from "../features/piano-roll/viewportWindow";
 import {
   defaultPitchViewportWindow,
@@ -543,6 +544,13 @@ export default function App() {
   const dispatchExtraction = useCallback(
     (command: ExtractionCommand, meta: HistoryEntryMeta) => {
       dispatchEditorCommand({ kind: "extraction", command }, meta);
+      setExportResult(null);
+    },
+    [dispatchEditorCommand],
+  );
+  const dispatchReconstructionNotes = useCallback(
+    (command: EditorCommand, meta: HistoryEntryMeta) => {
+      dispatchEditorCommand(command, meta);
       setExportResult(null);
     },
     [dispatchEditorCommand],
@@ -3708,6 +3716,8 @@ export default function App() {
           settings={extractionWorkspace}
           onSettingsChange={changeExtractionWorkspace}
           dispatch={dispatchExtraction}
+          dispatchNotes={dispatchReconstructionNotes}
+          documentId={editorDocument.documentId}
           instrument={instrument}
           onInstrumentChange={setInstrument}
           isExporting={isExporting}

@@ -298,7 +298,9 @@ describe("workspace separation", () => {
     });
     for (const descriptor of KEYBOARD_COMMANDS) {
       const isForeign =
-        descriptor.group !== "Part extraction" && !sharedGroups.includes(descriptor.group);
+        descriptor.group !== "Part extraction" &&
+        descriptor.group !== "Note editing" &&
+        !sharedGroups.includes(descriptor.group);
       expect(describeCommandAvailability(descriptor.id, open).available).toBe(!isForeign);
     }
   });

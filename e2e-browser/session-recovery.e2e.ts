@@ -290,3 +290,40 @@ test("edits made while an autosave is being written are not lost", async ({
   await expect(restored.getByRole("region", { name: "Part extraction workspace" })).toBeVisible();
   await expect(lane(restored, "Bass")).toHaveAccessibleName(`Bass, ${bass.length} notes`);
 });
+
+test("note edits survive a crash and reach the exported parts", async ({
+  page: restored,
+  baseURL,
+}, testInfo) => {
+  const { page, crash } = await killableSession(baseURL);
+  await openWorkspace(page);
+  await newTrack(page, "Bass", 1);
+  await selectPitches(page, 50, 34);
+  await page.keyboard.press("x");
+  await page
+    .getByRole("group", { name: "Visible notes" })
+    .getByRole("button", { name: "All tracks" })
+    .click();
+  await page.keyboard.press("Control+Shift+d");
+  await page.keyboard.press("Alt+Shift+ArrowUp");
+  await expect(page.locator(".extraction-status [role='status']")).toHaveText(
+    `Transpose ${bass.length} notes up 1 octave`,
+  );
+  await autosavedAfter(page, Date.now());
+  await crash();
+
+  await reopen(restored);
+  await recoveryPanel(restored).getByRole("button", { name: "Restore" }).click();
+  await expect(lane(restored, "Bass")).toHaveAccessibleName(`Bass, ${bass.length} notes`);
+  const download = restored.waitForEvent("download");
+  await restored.getByRole("button", { name: "Export parts" }).click();
+  const exportedPath = testInfo.outputPath("restored-edits.mid");
+  await (await download).saveAs(exportedPath);
+  const written = parseMidiFile(await readFile(exportedPath)).tracks.filter(
+    (track) => track.notes.length > 0,
+  );
+  expect(written[0].name).toBe("Bass");
+  expect(noteFacts(written[0].notes)).toEqual(
+    noteFacts(bass.map((note) => ({ ...note, pitch: note.pitch + 12 }))),
+  );
+});

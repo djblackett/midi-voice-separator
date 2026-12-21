@@ -90,6 +90,19 @@ export type ExtractionCommandId =
   | "nextTimelinePage"
   | "revealPlayhead"
   | "reselectPrevious"
+  | "toggleEditTool"
+  | "transposeSelectionUp"
+  | "transposeSelectionDown"
+  | "octaveSelectionUp"
+  | "octaveSelectionDown"
+  | "nudgeSelectionEarlier"
+  | "nudgeSelectionLater"
+  | "shortenSelection"
+  | "lengthenSelection"
+  | "deleteSelectedNotes"
+  | "joinSelectedNotes"
+  | "splitSelectedNotes"
+  | "editNoteProperties"
   | "leaveSelectionOrRapid";
 
 /** A modifier of `undefined` means "don't care"; `true`/`false` must match. */
@@ -141,6 +154,7 @@ export const KEYBOARD_COMMAND_GROUPS = [
   "View",
   "Comparison",
   "Part extraction",
+  "Note editing",
 ] as const;
 
 export type KeyboardCommandGroup = (typeof KEYBOARD_COMMAND_GROUPS)[number];
@@ -286,15 +300,22 @@ function extractionSpec(
   options: {
     readonly shift?: boolean;
     readonly ctrlOrMeta?: boolean;
+    readonly alt?: boolean;
     readonly mutating?: boolean;
     readonly repeatable?: boolean;
+    readonly group?: "Part extraction" | "Note editing";
   } = {},
 ): CommandSpec {
   return {
     id,
-    chord: { key, ctrlOrMeta: options.ctrlOrMeta ?? false, alt: false, shift: options.shift },
+    chord: {
+      key,
+      ctrlOrMeta: options.ctrlOrMeta ?? false,
+      alt: options.alt ?? false,
+      shift: options.shift,
+    },
     label,
-    group: "Part extraction",
+    group: options.group ?? "Part extraction",
     requiresProject: true,
     requiresEditable: options.mutating ?? false,
     mutating: options.mutating ?? false,
@@ -390,7 +411,79 @@ const extractionSpecs: readonly CommandSpec[] = [
     shift: true,
   }),
   extractionSpec("leaveSelectionOrRapid", "Escape", "Clear selection, or leave rapid extraction"),
+  ...noteEditingSpecs(),
 ];
+
+/** W2: note-content edits in the reconstruction roll. All act on the selection. */
+function noteEditingSpecs(): CommandSpec[] {
+  const edit = (
+    id: ExtractionCommandId,
+    key: string,
+    label: string,
+    options: { shift?: boolean; alt?: boolean; repeatable?: boolean; mutating?: boolean } = {},
+  ) =>
+    extractionSpec(id, key, label, {
+      group: "Note editing",
+      mutating: options.mutating ?? true,
+      ...options,
+    });
+  return [
+    edit("toggleEditTool", "e", "Edit notes on the roll (tap to latch, hold for a moment)", {
+      shift: false,
+      mutating: false,
+    }),
+    edit("transposeSelectionUp", "ArrowUp", "Transpose the selection up a semitone", {
+      alt: true,
+      shift: false,
+      repeatable: true,
+    }),
+    edit("transposeSelectionDown", "ArrowDown", "Transpose the selection down a semitone", {
+      alt: true,
+      shift: false,
+      repeatable: true,
+    }),
+    edit("octaveSelectionUp", "ArrowUp", "Transpose the selection up an octave", {
+      alt: true,
+      shift: true,
+      repeatable: true,
+    }),
+    edit("octaveSelectionDown", "ArrowDown", "Transpose the selection down an octave", {
+      alt: true,
+      shift: true,
+      repeatable: true,
+    }),
+    edit("nudgeSelectionEarlier", "ArrowLeft", "Move the selection one snap step earlier", {
+      alt: true,
+      shift: false,
+      repeatable: true,
+    }),
+    edit("nudgeSelectionLater", "ArrowRight", "Move the selection one snap step later", {
+      alt: true,
+      shift: false,
+      repeatable: true,
+    }),
+    edit("shortenSelection", "ArrowLeft", "Shorten the selected notes by one snap step", {
+      alt: true,
+      shift: true,
+      repeatable: true,
+    }),
+    edit("lengthenSelection", "ArrowRight", "Lengthen the selected notes by one snap step", {
+      alt: true,
+      shift: true,
+      repeatable: true,
+    }),
+    edit("deleteSelectedNotes", "Delete", "Delete the selected notes"),
+    edit("deleteSelectedNotes", "Backspace", "Delete the selected notes"),
+    edit("joinSelectedNotes", "j", "Join selected same-pitch fragments", { shift: false }),
+    edit("splitSelectedNotes", "k", "Split the selected notes at the playhead", {
+      shift: false,
+    }),
+    edit("editNoteProperties", "Enter", "Edit the selected notes' velocity", {
+      alt: true,
+      mutating: false,
+    }),
+  ];
+}
 
 // Declared in priority order; the first matching, permitted spec wins.
 const COMMAND_SPECS: readonly CommandSpec[] = [
@@ -628,6 +721,10 @@ export function isExtractionCommand(id: KeyboardCommandId): id is ExtractionComm
 }
 
 const SHARED_GROUPS: ReadonlySet<KeyboardCommandGroup> = new Set(["Help", "Session", "Editing"]);
+const EXTRACTION_GROUPS: ReadonlySet<KeyboardCommandGroup> = new Set([
+  "Part extraction",
+  "Note editing",
+]);
 
 /**
  * The two workspaces are never open together, so they may give one key two
@@ -638,7 +735,7 @@ export function belongsToOpenWorkspace(
   spec: { readonly group: KeyboardCommandGroup },
   extractionOpen: boolean,
 ): boolean {
-  return SHARED_GROUPS.has(spec.group) || (spec.group === "Part extraction") === extractionOpen;
+  return SHARED_GROUPS.has(spec.group) || EXTRACTION_GROUPS.has(spec.group) === extractionOpen;
 }
 
 function matchesModifier(required: boolean | undefined, actual: boolean): boolean {
@@ -830,7 +927,7 @@ export function formatCommandChords(
 /** Which workspace a binding can fire in: one of them, or both. */
 function bindingScope(group: KeyboardCommandGroup): "both" | "extraction" | "editor" {
   if (SHARED_GROUPS.has(group)) return "both";
-  return group === "Part extraction" ? "extraction" : "editor";
+  return EXTRACTION_GROUPS.has(group) ? "extraction" : "editor";
 }
 
 function modifiersOverlap(a: boolean | undefined, b: boolean | undefined): boolean {

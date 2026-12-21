@@ -11,7 +11,6 @@ const LANE_BACKGROUND = "#0d1526";
 const BAR_LINE = "#33415c";
 const BEAT_LINE = "#1b2740";
 const TEXT = "#94a3b8";
-const SELECTED_FILL = "#f8fafc";
 const BLACK_KEYS = new Set([1, 3, 6, 8, 10]);
 const FONT = "11px ui-sans-serif, system-ui, sans-serif";
 
@@ -45,7 +44,19 @@ export interface RollDrawing {
   readonly previewNotes: readonly MidiNote[];
   /** Selected notes a pending length split would drop, drawn faded. */
   readonly dimmedNoteIds: ReadonlySet<string>;
+  /** W2: an edit in progress. Its notes are drawn where they will land. */
+  readonly editPreview?: EditPreview | null;
 }
+
+export interface EditPreview {
+  /** The notes as they will be after the edit. */
+  readonly notes: readonly MidiNote[];
+  /** The same notes where they are now, drawn faintly behind the preview. */
+  readonly hiddenIds: ReadonlySet<string>;
+}
+
+const SELECTION_HALO = "#f97316";
+const SELECTION_OUTLINE = "#f8fafc";
 
 /** Same rectangles as the shared piano geometry, which hit testing uses. */
 export function drawRoll(context: CanvasRenderingContext2D, drawing: RollDrawing): void {
@@ -106,32 +117,61 @@ export function drawRoll(context: CanvasRenderingContext2D, drawing: RollDrawing
   context.globalAlpha = 1;
   const pixelsPerTick = rollWidth / window.spanTicks;
   const canLabel = noteHeight >= 11;
-  const selected: MidiNote[] = [];
+  const selected: { note: MidiNote; color: string }[] = [];
+  const editing = drawing.editPreview?.hiddenIds;
   for (const layer of contents.layers) {
     context.fillStyle = layer.color;
     for (const note of layer.notes) {
       if (!isVisible(note, window) || note.pitch < lowestPitch || note.pitch > highestPitch) {
         continue;
       }
-      if (drawing.selectedNoteIds.has(note.id)) {
-        selected.push(note);
+      if (editing?.has(note.id)) {
+        // The original place of a note being edited, faint behind its preview.
+        context.globalAlpha = 0.25;
+        drawNote(note, false, false);
+        context.globalAlpha = 1;
+      } else if (drawing.selectedNoteIds.has(note.id)) {
+        selected.push({ note, color: layer.color });
       } else {
         drawNote(note, true, canLabel && note.durationTicks * pixelsPerTick > 30);
       }
     }
   }
   // Selected notes last, so one can never hide under an unselected unison.
-  for (const note of selected) {
+  // They keep their track's colour, so selecting never hides which part a
+  // note is in; a halo and a light outline mark the selection.
+  for (const { note, color } of selected) {
     const left = ROLL_GUTTER + tickToPixel(note.startTick, window, rollWidth);
     const noteWidth = Math.max(2, note.durationTicks * pixelsPerTick);
     const top = (highestPitch - note.pitch) * rowHeight + 1;
     context.globalAlpha = drawing.dimmedNoteIds.has(note.id) ? 0.3 : 1;
-    context.fillStyle = "#f97316";
+    context.fillStyle = SELECTION_HALO;
     context.fillRect(left - 2, top - 2, noteWidth + 4, noteHeight + 4);
-    context.fillStyle = SELECTED_FILL;
+    context.fillStyle = color;
     drawNote(note, true, canLabel && noteWidth > 30);
+    context.strokeStyle = SELECTION_OUTLINE;
+    context.lineWidth = 1.5;
+    context.strokeRect(
+      left + 0.75,
+      top + 0.75,
+      Math.max(0.5, noteWidth - 1.5),
+      Math.max(0.5, noteHeight - 1.5),
+    );
   }
   context.globalAlpha = 1;
+  if (drawing.editPreview) {
+    for (const note of drawing.editPreview.notes) {
+      if (!isVisible(note, window)) continue;
+      const left = ROLL_GUTTER + tickToPixel(note.startTick, window, rollWidth);
+      const noteWidth = Math.max(2, (note.endTick - note.startTick) * pixelsPerTick);
+      const top = (highestPitch - note.pitch) * rowHeight + 1;
+      context.fillStyle = "rgba(248, 250, 252, 0.85)";
+      context.fillRect(left, top, noteWidth, noteHeight);
+      context.strokeStyle = SELECTION_HALO;
+      context.lineWidth = 2;
+      context.strokeRect(left - 1, top - 1, noteWidth + 2, noteHeight + 2);
+    }
+  }
   // Proposals are a separate visual layer and never participate in hit testing.
   for (const note of drawing.previewNotes) {
     if (!isVisible(note, window)) continue;

@@ -84,5 +84,7 @@ function labelOf(command: EditorCommand): string {
       return describeExtractionCommand(command.command);
     case "restoreDocument":
       return "Restore a snapshot";
+    case "compound":
+      return command.commands.length === 1 ? labelOf(command.commands[0]) : "Edit notes";
   }
 }

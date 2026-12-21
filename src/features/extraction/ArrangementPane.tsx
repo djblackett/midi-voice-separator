@@ -19,6 +19,10 @@ import type { NoteLayer } from "./extractionView";
 import { pixelToTick, type MusicalGrid, type TimelineWindow } from "./timeline";
 import { useCanvas, useWheel } from "./useCanvas";
 
+function noteCount(count: number): string {
+  return `${count} note${count === 1 ? "" : "s"}`;
+}
+
 const LANE_HEIGHT = 38;
 const LANE_BORDER = 1;
 const RULER_HEIGHT = 34;
@@ -289,7 +293,7 @@ export const ArrangementPane = memo(function ArrangementPane(props: ArrangementP
         <div
           className={laneClass(unassigned.laneId, "unassigned")}
           role="listitem"
-          aria-label={`Unassigned, ${unassigned.notes.length} notes`}
+          aria-label={`Unassigned, ${noteCount(unassigned.notes.length)}`}
           data-lane-id={unassigned.laneId}
         >
           <div className="extraction-lane-head">
@@ -326,7 +330,7 @@ export const ArrangementPane = memo(function ArrangementPane(props: ArrangementP
             className={laneClass(track.id)}
             style={{ "--track-color": track.color } as React.CSSProperties}
             role="listitem"
-            aria-label={`${track.name}, ${trackLayers[index].notes.length} notes`}
+            aria-label={`${track.name}, ${noteCount(trackLayers[index].notes.length)}`}
             aria-current={track.id === activeTrackId ? "true" : undefined}
             data-lane-id={track.id}
             onClick={() => props.onActivate(track.id)}

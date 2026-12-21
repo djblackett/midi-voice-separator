@@ -127,3 +127,21 @@ Shortcuts never fire while a text field has focus.
 | Home | Center the timeline on the playhead |
 | Ctrl+Shift+D | Reselect the previous selection |
 | Esc | Clear selection, or leave rapid extraction |
+
+### Note editing
+
+| Keys | Command |
+| --- | --- |
+| E | Edit notes on the roll (tap to latch, hold for a moment) |
+| Alt+Up | Transpose the selection up a semitone |
+| Alt+Down | Transpose the selection down a semitone |
+| Alt+Shift+Up | Transpose the selection up an octave |
+| Alt+Shift+Down | Transpose the selection down an octave |
+| Alt+Left | Move the selection one snap step earlier |
+| Alt+Right | Move the selection one snap step later |
+| Alt+Shift+Left | Shorten the selected notes by one snap step |
+| Alt+Shift+Right | Lengthen the selected notes by one snap step |
+| Del or Backspace | Delete the selected notes |
+| J | Join selected same-pitch fragments |
+| K | Split the selected notes at the playhead |
+| Alt+Enter | Edit the selected notes' velocity |
