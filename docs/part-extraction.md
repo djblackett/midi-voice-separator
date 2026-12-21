@@ -16,6 +16,13 @@ its own track. This guide is in two halves: how to use the workspace, then how i
 Extraction changes who owns a note, never when it plays. A note you extract leaves the
 unassigned material and appears on your track at the same tick, pitch, length and velocity.
 
+Correcting the notes themselves (move, resize, draw, delete, transpose, velocity, join, split,
+trim overlaps) and narrowing a selection (pitch or velocity range, top or bottom note of each
+onset, overlaps, invert) happen in the same workspace; see
+[Editing notes (W2)](reconstruction-workspace.md#editing-notes-w2) and
+[Refining a selection](reconstruction-workspace.md#refining-a-selection). Those edits keep
+each surviving note's ID, so its track ownership follows it.
+
 1. Import a MIDI file, then press **Part extraction** in the toolbar. Every note starts out
    unassigned. The reconstruction workspace has persistent project actions and transport above
    the arrangement, with a common time ruler and a large piano roll. Drag the horizontal divider

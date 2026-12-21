@@ -217,8 +217,22 @@ Keep the project working under those constraints:
 - `crates/voice-engine/src/midi/exporter.rs`: corrected MIDI export.
 - `crates/voice-engine/src/operations/`: host-agnostic entry points, one per frontend command
   (`midi.rs`: import, compare, export + round-trip verification, re-run, evaluate;
-  `session.rs`: `.cvsproj` save/load, recovery and recent sessions under a host-supplied state
-  directory). Both hosts call exactly these functions.
+  `session.rs`: `.cvsproj` save/load and recent sessions under a host-supplied state directory;
+  `recovery.rs`: slot-per-session crash recovery with atomic writes, a previous generation, a
+  content hash, discard marks and retention). Both hosts call exactly these functions.
+- `src/features/session/`: `sessionAutosave.ts` (pure quiet-period/maximum-interval policy),
+  `recoveryWriter.ts` (one queue for every recovery write, discard and removal),
+  `useSessionRecovery.ts` (the autosave hook: slots, status, retry, hand-off on import/open) and
+  `RecoveryUi.tsx` (status indicator and recovery panel). Guarantees and failure modes:
+  `docs/session-recovery.md`.
+- `src/app/editor/describeEditorCommand.ts`: fallback history labels for every editor command;
+  `editorHistory.ts` keeps a label plus the selection before and after each entry beside the
+  snapshots. `src/features/extraction/historyLabels.ts` writes the musical labels ("Extract 43
+  notes to Bass"). Rules for state, history, keyboard and ownership:
+  `docs/interaction-architecture.md`.
+- `src/app/keyboard/shortcutReference.ts`: renders `docs/keyboard-shortcuts.md` from the command
+  registry (`npm run docs:shortcuts` regenerates it; a test fails on drift) and reports chord
+  conflicts via `findKeyboardConflicts`.
 - `src-tauri/src/commands.rs`: thin `#[tauri::command]` wrappers over the engine operations (the
   only Tauri-specific Rust left, plus resolving the app-data folder for session state).
 - `crates/browser-server/`: std-only localhost HTTP host for browser mode. `lib.rs` routes
@@ -287,12 +301,14 @@ Keep the project working under those constraints:
   `PianoRoll.tsx`'s pointer-event glue): `pianoSampler.ts`'s
   `PianoSampler` class (fetch + decodeAudioData cache, retry-safe on
   failure), `playbackEngine.ts` (a small `PlaybackEngine` class wrapping
-  one `AudioContext`; `play(notes, instrument)` creates either an
-  oscillator+gain pair per note — chiptune — or an
+  one `AudioContext`; `play(notes, instrument)` keeps a three-second
+  lookahead window of notes as audio nodes, topped up every 250 ms, each
+  either an oscillator+gain pair — chiptune — or an
   `AudioBufferSourceNode` playing the nearest piano sample through a
-  shared `DynamicsCompressorNode` bus — piano — and tracks all of them so
-  `stop()` can immediately silence everything including notes scheduled
-  in the future; `prepare(instrument)` resolves once the piano sample set
+  shared `DynamicsCompressorNode` bus — piano — and tracks the scheduled
+  ones so `stop()` can immediately silence everything including notes
+  scheduled in the future (scheduling the whole piece up front cost
+  ~400 ms at 20k notes); `prepare(instrument)` resolves once the piano sample set
   is loaded, and `play` falls back to chiptune synthesis if loading
   failed) and `usePlaybackEngine.ts` (the React hook tying the engine to
   `isPlaying`/`currentTick` state, polled every 50ms rather than via
@@ -312,7 +328,12 @@ Keep the project working under those constraints:
   `ArrangementPane.tsx`, `ExtractionRoll.tsx` and `drawExtraction.ts` implement the canvases.
   `extractionTestMaterial.ts` generates test music and has an independent MIDI reader.
   `lengthSplit.ts` (pure) and `LengthSplitStrip.tsx` narrow a selection to its long or short notes;
-  a selection aid only, never a separator heuristic.
+  a selection aid only, never a separator heuristic. `refineSelection.ts` (pure) and
+  `RefineStrip.tsx` generalise it: pitch/velocity range, top/bottom note per onset group, same-pitch
+  overlaps, invert. W2 note editing: `noteEditing.ts` (pure snap, move/resize/draw/join/split
+  planning and overlap reports), the edit gestures in `ExtractionRoll.tsx`, `NoteInspector.tsx`, and
+  the `compound` editor command so one gesture is one undo entry. Usage:
+  `docs/reconstruction-workspace.md#editing-notes-w2`.
 - `crates/voice-engine/src/midi/patterns.rs`, `operations/patterns.rs`:
   musician-seeded point-set retrieval over the Rust timeline. Both hosts expose
   the bounded read-only operation. `src/domain/midi/patternProposals.ts` binds
@@ -364,14 +385,17 @@ split comparison, keyboard commands, voice-lane editing parity (Feature 6), cont
 matching (Feature 7), cross-import diffing (Feature 8), export round-trip verification
 (Feature 9), session persistence, the manual-assignment UX slices, and note repair (A1-E2).
 
-Interactive part extraction (E1), musician-seeded pattern discovery (E2), and W1 reconstruction
-workspace navigation/layout are implemented. The current priority is the W1–W6 manual-workflow
-programme in `docs/research/DEVELOPMENT-ROADMAP.md`. E3–E5 remain proposed and are paused while
-manual workflow maturity is prioritized. Start W2 from `docs/reconstruction-workspace.md`.
+Interactive part extraction (E1), musician-seeded pattern discovery (E2), W1 reconstruction
+workspace navigation/layout, and W2 integrated note editing with its interaction foundations
+(crash recovery, labelled undo restoring the selection, selection refinement, lookahead playback)
+are implemented. The current priority is the W1–W6 manual-workflow programme in
+`docs/research/DEVELOPMENT-ROADMAP.md`; W3 (looping and passage listening) is next. E3–E5 remain
+proposed and are paused while manual workflow maturity is prioritized.
 
 Outstanding acceptance for implemented milestones is manual, recorded in `docs/MANUAL_TEST_CASES.md`: the
 Feature 6 audio/ergonomics pass, Feature 8/9 native "D2" evidence, the note-repair manual
-pass, the part extraction pass, E2 pattern discovery and W1 reconstruction workspace. These need a person (listening to audio, a real native window) and cannot be claimed from
+pass, the part extraction pass, E2 pattern discovery, W1 reconstruction workspace, and W2 with
+native-window crash recovery. These need a person (listening to audio, a real native window) and cannot be claimed from
 automation.
 
 Browser mode was added during the offline-portability preparation: the engine was split into

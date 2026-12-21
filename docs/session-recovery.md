@@ -32,7 +32,9 @@ can still go wrong.
    - browser mode: `<workspace>/state/recovery/`
 
    A successful **Save session** removes that session's recovery slot, because the file is now
-   the newer copy. Later edits start a new copy.
+   the newer copy. Later edits start a new copy. Replacing the session (Import, Open, or
+   restoring other work) first writes the outgoing session's latest state into its slot, then
+   marks the slot discarded, so edits made inside the 2 s quiet period are not lost.
 
 2. **Bounded loss.** A copy is written about 2 s after the last edit, and at least every 10 s
    during continuous editing. A write is also started when the tab is hidden or closed (the
@@ -52,7 +54,10 @@ can still go wrong.
 6. **Nothing is deleted while it might be the only copy.**
    - Retention removes discarded slots after 7 days.
    - Above 20 active slots it removes only slots older than 30 days.
-   - Unreadable slots are listed with a **Remove** button, never dropped silently.
+   - Unreadable slots are listed with a **Remove** button, dated by their newest file, and
+     never dropped silently: the cap does not count them.
+   - The discard mark is written to a temporary file and renamed into place. A mark that cannot
+     be read is dated by its file, so a torn mark never expires a slot early.
    - Orphaned temporary files that do not verify are removed after an hour.
 7. **Compatible.** Recovery copies hold an ordinary session file, so the existing session
    migration path applies. A recovery file from an earlier version (`recovery.cvsproj.json`) is
@@ -68,7 +73,8 @@ can still go wrong.
   - a failed write keeping the last good copy;
   - discard, revive and expiry;
   - migration of the earlier recovery file;
-  - the retention cap;
+  - the retention cap, with an unreadable slot that survives it and keeps a real date;
+  - an unreadable discard mark, which does not expire the slot;
   - slot-id path escapes;
   - an 8 MB session.
 - `src/features/session/recoveryWriter.test.ts` covers write ordering, edits made during a write,
@@ -78,8 +84,10 @@ can still go wrong.
   - extracted parts restored and exported, checked with an independent MIDI parser;
   - a damaged newest copy falling back to the previous one;
   - importing another file keeping the earlier work restorable;
+  - edits made just before an import (inside the quiet period) kept with the replaced session;
   - an explicit save combined with newer autosaved edits;
-  - rapid extraction gestures during autosave.
+  - rapid extraction gestures during autosave;
+  - W2 note edits surviving a crash and reaching the exported parts.
 - `e2e/session-persistence.e2e.ts` covers the panel wiring against the mocked host.
 
 ## Remaining failure modes

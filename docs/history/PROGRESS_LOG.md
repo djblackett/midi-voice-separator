@@ -2961,3 +2961,42 @@ other controllers, so none are carried. Design:
 `docs/superpowers/specs/2026-12-20-selection-audition-design.md`. Automated evidence is
 event-level (fake `AudioContext` unit tests; real-engine Chromium tests recording every oscillator's
 pitch, start and stop). Human listening acceptance is pending.
+
+## 2026-12-21 — Interaction foundations and W2 musical editing
+
+Branch `feat/w2-musical-editing-foundations`, from the W1.3 baseline `16fd5ed`.
+
+- **Crash recovery** (`6c2972e`). One recovery slot per editing session in the app's state
+  folder, never the `.cvsproj`: debounced (2 s quiet, 10 s maximum) atomic writes with a previous
+  generation and an FNV-1a hash, damage fallback, discard marks kept for 7 days, a cap that only
+  removes slots older than 30 days, migration of the old single file, a status indicator, failure
+  notice with backoff, and a recovery panel listing every session. Replaces a single slot that was
+  deleted on import, open or dismiss. Browser tests kill the browser process. `docs/session-recovery.md`.
+- **Labelled undo with selection** (`f09f47e`). History entries carry a label and the selection
+  before and after; undo/redo restore it; selection changes add no entries; Reselect previous
+  (`Ctrl+Shift+D`); hidden selections pruned with a notice.
+- **Architecture** (`f06bf62`). `docs/interaction-architecture.md` (five state categories and
+  invariants), keyboard conflict detection, generated `docs/keyboard-shortcuts.md`, deleting
+  notes drops their ownership references.
+- **W2 note editing** (`81c6944`). Edit tool in the reconstruction roll (move, resize, draw),
+  snap (off / relative / grid), Alt-arrow transpose, nudge and resize, delete, join, split at the
+  playhead, explicit overlap trim, velocity inspector, `compound` command for one undo entry per
+  gesture. Fixed `moveNotes`, which could never move notes earlier.
+- **Refinement and visibility** (`5ac49a2`). Refine selection (pitch/velocity range, top/bottom
+  per onset, overlaps, invert `Ctrl+I`), owner summary for mixed selections, faded drawing of
+  notes the listening choice will not play, shrink/restore track lanes.
+- **Playback start** (`7f50bad`). Lookahead scheduling: a 20,000-note start went from
+  323–421 ms to 10–64 ms, pause from 28–76 ms to 1–5 ms (headless Chromium, development machine).
+- **Review fixes** (`b36863d`). An independent review found five defects, each fixed with a
+  failing-first regression test: unreadable recovery slots dated as 1970 and removable by the cap;
+  a torn discard mark expiring a slot; edits inside the quiet period lost on import; velocity
+  Escape committing and Enter committing twice; a palette-run edit tool switched off by an
+  unrelated `e`.
+
+Validation on Windows: `npm run verify` passed (1,230 Vitest tests, 284 Rust tests, lint, format,
+build, Clippy); real-browser suite 62/62; mocked-IPC suite 255/255; native fmt and Clippy passed.
+`musical_analysis_runs_read_only_through_http_with_compact_results` failed once under load and
+passed on every rerun: its deadline-bounded analysis is asserted `complete` (pre-existing,
+untouched). Native-window recovery, listening and musician acceptance are pending
+(`docs/MANUAL_TEST_CASES.md`). Deferred: solo persistence, an opt-in local interaction log (until
+W6 defines it), collapsing tracks below the 128 px minimum.

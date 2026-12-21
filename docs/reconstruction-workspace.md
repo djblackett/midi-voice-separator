@@ -1,6 +1,6 @@
 # W1 Reconstruction workspace
 
-W1 is the first milestone of the [Manual Workflow Maturity programme](research/DEVELOPMENT-ROADMAP.md). Its purpose is to give the musician a stable, efficient editing environment for extracting parts from imperfect MIDI transcriptions. The workspace builds on E1 ownership and E2 reviewed pattern discovery. The next milestone, W2, integrates note-content correction here.
+W1 is the first milestone of the [Manual Workflow Maturity programme](research/DEVELOPMENT-ROADMAP.md). Its purpose is to give the musician a stable, efficient editing environment for extracting parts from imperfect MIDI transcriptions. The workspace builds on E1 ownership and E2 reviewed pattern discovery. W2 (December 2026) integrates note-content correction here; see [Editing notes (W2)](#editing-notes-w2).
 
 ## Interface audit and design rationale
 
@@ -48,13 +48,42 @@ chip beside the control shows audible/eligible notes. See the
 Future passage looping can reuse the engine's per-note run and `setAudible`; a looped pass restarts
 the run and re-reads the live audition state, so a loop needs no change to the filter.
 
+## Editing notes (W2)
+
+Note content is corrected in the same roll used for extraction, on the same selection, and every edit goes through the editor document's existing sparse content edits (`noteEdits.ts`), so it is undoable, autosaved, saved in the session and written by both exports.
+
+- **Edit tool.** **Edit notes** in the editing strip, or `E`. A tap latches it on or off; holding `E` for more than 400 ms uses it only while held. With it on, a plain drag on a note moves it, a drag on its right edge resizes it, and a drag on empty space draws a note. Shift or Ctrl presses still select (click, toggle, marquee), so a selection gesture never moves a note. Hold Alt during a drag to ignore snap. Escape clears the selection, then leaves rapid extraction, then turns the tool off.
+- **Snap.** **Off**, **Relative** (default, 1/16: moves and resizes by whole steps but keeps each note's own micro-timing) or **Grid** (lands on the grid). Nothing is ever quantized except by a gesture the musician makes.
+- **Keys** (work with or without the tool): `Alt+↑/↓` transpose a semitone, `Alt+Shift+↑/↓` an octave, `Alt+←/→` nudge by one snap step, `Alt+Shift+←/→` shorten/lengthen, `Delete`/`Backspace` delete, `J` join, `K` split at the playhead, `Alt+Enter` focus velocity. The [generated reference](keyboard-shortcuts.md) lists every key.
+- **Inspector** (shown with the edit tool): pitch range, position, length, a velocity field for the whole selection (Enter applies, Escape cancels), **Join**, **Split at playhead**, **Trim overlaps (n)** and **Delete**.
+- **Ownership follows each note.** A moved, transposed or resized note keeps its ID and its track. A drawn note goes to the active destination track (Unassigned when there is none), because that is where the musician is building the part; this deliberately differs from the earlier W2 sketch, which said new notes start unassigned. A split's second half gets a new ID and the first half's owner. A join keeps the earliest note (its ID, owner and velocity) and never joins notes of different owners, pitches or channels. Deleting a note removes its ownership, voice override and range-rule references, so nothing dangles; undo restores all of them.
+- **Nothing is silent.** Overlaps are never resolved automatically: **Trim overlaps** is explicit: within one track and channel it shortens the earlier of two overlapping same-pitch notes to end where the later one starts, and reports notes with identical starts as duplicates instead of trimming them. Drawing, moving and resizing never quantize, truncate or remove other notes.
+- **One gesture, one undo entry**, labelled in the Undo tooltip (for example "Undo: Draw C4 in Bass", "Transpose 125 notes up 1 octave"). Undo restores the notes and the selection as it was before the edit.
+
+## Refining a selection
+
+**Refine…** in the selection bar narrows the current selection without touching any note; it generalises **Split by length**.
+
+- **Pitch range** and **Velocity range**: keep the notes inside the typed bounds.
+- **Top note of each onset** / **Bottom note of each onset**: groups notes whose onsets fall within a tolerance (1/64 to 1/8, default 1/32) and keeps the highest or lowest of each group. Ties are all kept.
+- **Same-pitch overlaps**: keeps the notes that overlap another note of the same pitch, to review before **Trim overlaps**.
+- **Invert** (`Ctrl+I`): selects every selectable note that is not selected.
+
+A refinement that matches nothing leaves the selection unchanged and says so. The status line reports what was kept ("Kept 125 of 1,292 notes: pitch range"). When a selection spans several owners the bar names them ("367 Unassigned, 105 Bass").
+
+Notes the current listening choice will not play (muted or unsoloed tracks, Selected only, Exclude selected) are drawn faded, so what is heard is visible. **Fit tracks** has a companion **▴/▾** button (or double-click the divider) that shrinks the track lanes to their minimum and restores the earlier height.
+
+## Undo, redo and the selection
+
+Undo restores the document and the selection and anchor from just before the operation; redo restores the selection from just after it. Selecting notes never adds a history entry. Every entry carries a label shown in the Undo and Redo tooltips and in the status line after undoing ("Undid: Extract 43 notes to Bass"). **Reselect previous** (`Ctrl+Shift+D`) brings back the selection that was replaced or cleared, which turns "I extracted to the wrong track" into select-previous, change destination, `X`. Notes that leave the view (for example by switching to Active track) are deselected with a notice rather than staying invisibly selected. The rules are in [interaction architecture](interaction-architecture.md).
+
 ## Implementation and W2 dependencies
 
 - `ExtractionWorkspace.tsx` coordinates the documented view, selection, transport and proposal state. `ReconstructionEditorControls.tsx` is the contextual editing strip, `ArrangementPane.tsx` is the track/ruler/overview surface, `ExtractionRoll.tsx` owns pointer gestures, and `PatternPanel.tsx` presents advisory evidence. Both application hosts share these components.
 - `timeline.ts` continues to define the canonical window and tick/pixel transforms. Measured arrangement client width governs every canvas, including scrollbar space. The grid explicitly constrains its column so opening the side dock shrinks all time canvases together. The playhead spans the arrangement and roll. Interactive controls sit above its overlay. A static overview image is redrawn on note/layer/size changes, with its viewport indicator moved independently during navigation.
 - The pointer gesture stores a musical tick/pitch origin. Horizontal edge scrolling uses a short dwell and bounded pan increments. At commit, an expanded virtual viewport retains the original pixel scale for the shared hit test, including notes scrolled off the leading edge. The ordinary selection or rapid extraction command receives a single ID set. Pitch navigation is available by wheel, keyboard note stepping and buttons. Vertical drag autoscroll is a future refinement.
 - App state holds a small ephemeral viewport cache keyed to the import/session visit. It resets on another import or session open. Existing session schema and undoable document state retain authority over actual musical edits. `partitionNotes`, `noteOwnership`, track operations, guarded E2 proposal acceptance and export continue to use existing stable IDs and commands.
-- W2 should integrate `noteEdits.ts`, `noteTransforms.ts`, `noteRepairGeometry.ts` and `noteRepairGesture.ts` through existing editor document commands, with extraction consuming the materialized project. Reuse tick/pitch geometry and distinguish selection from move, resize and draw intents. Surviving notes keep their ID and ownership. New notes start unassigned and deleted notes leave ownership through existing reconciliation. One gesture should yield one undo history entry spanning content and ownership when relevant. Invalidate E2 proposals when their observed notes change.
+- _Delivered in W2 (see [Editing notes](#editing-notes-w2)); the planning note is kept for the record._ W2 should integrate `noteEdits.ts`, `noteTransforms.ts`, `noteRepairGeometry.ts` and `noteRepairGesture.ts` through existing editor document commands, with extraction consuming the materialized project. Reuse tick/pitch geometry and distinguish selection from move, resize and draw intents. Surviving notes keep their ID and ownership. New notes start unassigned and deleted notes leave ownership through existing reconciliation. One gesture should yield one undo history entry spanning content and ownership when relevant. Invalidate E2 proposals when their observed notes change.
 - W2 should give the rail/contextual editing strip explicit edit modes, a snap/pitch grid policy and a compact selected-note inspector. W3 can use the current shared playback hook and timeline for passage ranges, loops and repeated audition; selection auditioning (`auditionMode.ts`, `PlaybackEngine.setAudible`) is already delivered and note edits in W2 should keep notes' stable IDs so a running audition survives them. W4 can insert a waveform pane in the vertical stack using the existing time/tempo mapping and explicit audio alignment. W5 can add gesture and keyboard improvements based on observed workflow friction. The existing document store serves all these milestones.
 
 ## Validation and screenshots
