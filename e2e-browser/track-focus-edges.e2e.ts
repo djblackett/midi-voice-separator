@@ -326,11 +326,16 @@ test("changing what is shown or selected while playing restarts no note", async 
   page,
 }, testInfo) => {
   await page.addInitScript(() => {
-    const starts: { pitch: number; when: number }[] = [];
+    const starts: { pitch: number; when: number; stop: number }[] = [];
     const start = OscillatorNode.prototype.start;
     OscillatorNode.prototype.start = function (when = 0) {
       const pitch = Math.round(69 + 12 * Math.log2(this.frequency.value / 440));
-      starts.push({ pitch, when });
+      const entry = { pitch, when, stop: Infinity };
+      starts.push(entry);
+      this.stop = (time = 0) => {
+        entry.stop = time;
+        OscillatorNode.prototype.stop.call(this, time);
+      };
       return start.call(this, when);
     };
     Object.assign(window, { noteStarts: starts });
@@ -364,8 +369,11 @@ test("changing what is shown or selected while playing restarts no note", async 
   await expect(page.getByTestId("position")).toHaveText(/^2\./, { timeout: 10_000 });
   await expect(pause).toBeVisible();
 
-  const starts = await page.evaluate(
-    () => (window as unknown as { noteStarts: { pitch: number; when: number }[] }).noteStarts,
+  // Upcoming notes that change track are replaced before they sound, for the new timbre.
+  const starts = await page.evaluate(() =>
+    (
+      window as unknown as { noteStarts: { pitch: number; when: number; stop: number }[] }
+    ).noteStarts.filter(({ when, stop }) => stop > when),
   );
   const origin = Math.min(...starts.map(({ when }) => when));
   // Each note was started once, on the beat the first start implies. A restart,

@@ -111,3 +111,28 @@ export function silentAuditionReason(
     ? "Everything left to play is selected"
     : "Everything from here on is selected";
 }
+
+/**
+ * Why a loop would be silent, or `null` when something in it sounds. Unlike the
+ * reasons above it also answers for `normal`: a loop with nothing to hear repeats
+ * for ever, so it must never look like a fault.
+ */
+export function silentLoopReason(
+  state: AuditionState,
+  audible: readonly { readonly startTick: number; readonly endTick: number }[],
+  loop: { readonly startTick: number; readonly endTick: number },
+): string | null {
+  if (audible.some((note) => note.startTick < loop.endTick && note.endTick > loop.startTick)) {
+    return null;
+  }
+  switch (state.mode) {
+    case "normal":
+      return "Nothing in the loop is audible with this listening choice, mute and solo";
+    case "selected":
+      return state.noteIds.size === 0
+        ? "Select some notes to hear them"
+        : "The selected notes are outside the loop";
+    case "exclude":
+      return "Everything audible in the loop is selected";
+  }
+}

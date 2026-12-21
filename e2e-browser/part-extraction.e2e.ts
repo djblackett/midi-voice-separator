@@ -343,7 +343,7 @@ test("ruler, tracks, roll and playhead share one time axis", async ({ page }) =>
 
 test("extracting while listening neither doubles nor interrupts notes", async ({ page }) => {
   await page.addInitScript(() => {
-    const started: { hz: number; when: number }[] = [];
+    const started: { hz: number; when: number; stop: number }[] = [];
     let sounding = 0;
     let clock: BaseAudioContext | null = null;
     Object.assign(window, {
@@ -352,25 +352,34 @@ test("extracting while listening neither doubles nor interrupts notes", async ({
     const start = OscillatorNode.prototype.start;
     OscillatorNode.prototype.start = function (when = 0) {
       clock = this.context;
-      started.push({ hz: this.frequency.value, when });
+      const entry = { hz: this.frequency.value, when, stop: Infinity };
+      started.push(entry);
       sounding += 1;
       this.addEventListener("ended", () => (sounding -= 1));
       start.call(this, when);
+      this.stop = (time = 0) => {
+        entry.stop = time;
+        OscillatorNode.prototype.stop.call(this, time);
+      };
     };
   });
   const log = () =>
     page.evaluate(() => {
       const { audioLog } = window as unknown as {
         audioLog: {
-          started: { hz: number; when: number }[];
+          started: { hz: number; when: number; stop: number }[];
           sounding: () => number;
           now: () => number;
         };
       };
-      const keys = audioLog.started.map((entry) => `${entry.hz}@${entry.when.toFixed(4)}`);
+      // A node cancelled before its start is never heard: upcoming notes that change
+      // track are replaced that way, to take the new track's timbre.
+      const heard = audioLog.started.filter((entry) => entry.stop > entry.when);
+      const keys = heard.map((entry) => `${entry.hz}@${entry.when.toFixed(4)}`);
       return {
         now: audioLog.now(),
-        started: audioLog.started.map((entry) => entry.when),
+        started: heard.map((entry) => entry.when),
+        keys,
         attackedTwice: keys.length - new Set(keys).size,
         sounding: audioLog.sounding(),
       };
@@ -400,13 +409,16 @@ test("extracting while listening neither doubles nor interrupts notes", async ({
   expect(after.attackedTwice).toBe(0);
   expect(attacksBefore(after, bound)).toBe(attacks);
 
-  // Soloing it silences the other notes in place: nothing is scheduled again, and
+  // Soloing it silences the other notes in place: nothing is struck again, and
   // only the track's own notes are left sounding.
   await page.getByRole("button", { name: "Solo Track 1" }).click();
   await expect.poll(async () => (await log()).sounding).toBeLessThanOrEqual(bass.length);
+  const unsoloed = new Set(after.keys);
   after = await log();
   expect(after.attackedTwice).toBe(0);
-  expect(attacksBefore(after, bound)).toBe(attacks);
+  const added = after.keys.filter((key) => !unsoloed.has(key));
+  // Only the top-up since then: soloing takes notes away and strikes none again.
+  expect(added.filter((key) => Number(key.split("@")[1]) < bound)).toEqual([]);
 
   await page.getByRole("button", { name: "Stop" }).click();
   await expect.poll(async () => (await log()).sounding).toBe(0);
