@@ -122,7 +122,7 @@ Two keys are not registry commands:
 | Wheel / Shift+wheel           | Scroll time / pitch                                 |
 | Ctrl+wheel / Ctrl+Shift+wheel | Zoom time / pitch                                   |
 
-Click the ruler to move the playhead. Drag the box in the whole-piece overview to navigate while retaining zoom, or use the page buttons and **Go to playhead**. Over the track list, the plain wheel scrolls the tracks. Hold a marquee near either horizontal edge of the piano roll to extend it while scrolling. Release once to select or rapidly extract the entire swept passage. Escape cancels the gesture without changing ownership. Time and pitch zoom plus the stopped playhead are retained when visiting the separation editor during the same import. Opening or resizing the pattern dock preserves the musical window. Selecting a match intentionally reveals its passage.
+Click either ruler to move the playhead. Drag the box in the whole-piece overview to navigate while retaining zoom, or use the page buttons and **Go to playhead**. Over the track list, the plain wheel scrolls the tracks. Hold a marquee near either horizontal edge of the piano roll to extend it while scrolling. Release once to select or rapidly extract the entire swept passage. Escape cancels the gesture without changing ownership. Time and pitch zoom plus the stopped playhead are retained when visiting the separation editor during the same import. Opening or resizing the pattern dock preserves the musical window. Selecting a match intentionally reveals its passage.
 
 ## What is kept, and what is not
 
@@ -239,8 +239,6 @@ that file, so treat these as a guide rather than a limit.
 - No listening test or native-window check has been done. Both are listed in
   [MANUAL_TEST_CASES.md](MANUAL_TEST_CASES.md).
 - The roll does not scroll by itself when a drag reaches its edge. Use the wheel while dragging.
-- There is no loop region in this workspace, and notes cannot be edited here. Use Note repair in
-  the separation editor. Its changes appear on your tracks.
 - Controllers are kept together rather than divided, and the events in the last row of the
   [table above](#what-is-kept-and-what-is-not) are lost.
 - A session saved before this version holds no controllers. Import the MIDI file again to

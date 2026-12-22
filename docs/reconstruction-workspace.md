@@ -53,11 +53,29 @@ Note content is corrected in the same roll used for extraction, on the same sele
 
 - **Edit tool.** **Edit notes** in the editing strip, or `E`. A tap latches it on or off; holding `E` for more than 400 ms uses it only while held. With it on, a plain drag on a note moves it, a drag on its right edge resizes it, and a drag on empty space draws a note. Shift or Ctrl presses still select ([click, add or remove](#take-notes-out-of-a-selection)), so a selection gesture never moves a note. Hold Alt during a drag to ignore snap. Escape clears the selection, then leaves rapid extraction, then turns the tool off.
 - **Snap.** **Off**, **Relative** (default, 1/16: moves and resizes by whole steps but keeps each note's own micro-timing) or **Grid** (lands on the grid). Nothing is ever quantized except by a gesture the musician makes.
-- **Keys** (work with or without the tool): `Alt+↑/↓` transpose a semitone, `Alt+Shift+↑/↓` an octave, `Alt+←/→` nudge by one snap step, `Alt+Shift+←/→` shorten/lengthen, `Delete`/`Backspace` delete, `J` join, `K` split at the playhead, `Alt+Enter` focus velocity. The [generated reference](keyboard-shortcuts.md) lists every key.
+- **Keys** (work with or without the tool): `↑/↓` transpose a semitone, `Shift+↑/↓` an octave, `←/→` nudge by one snap step, `Shift+←/→` shorten/lengthen, `Delete`/`Backspace` delete, `J` join, `K` split at the playhead, `Alt+Enter` focus velocity. The same arrows with `Alt` still work. `Ctrl+arrows` step from note to note and `Ctrl+Shift+arrows` extend the selection, which the plain arrows did before W3.1. With nothing selected an arrow changes nothing and says so. Arrows never reach the notes while a text field, dropdown, menu, loop bracket, scrollbar or divider has the keyboard. The [generated reference](keyboard-shortcuts.md) lists every key.
 - **Inspector** (shown with the edit tool): pitch range, position, length, a velocity field for the whole selection (Enter applies, Escape cancels), **Join**, **Split at playhead**, **Trim overlaps (n)** and **Delete**.
 - **Ownership follows each note.** A moved, transposed or resized note keeps its ID and its track. A drawn note goes to the active destination track (Unassigned when there is none), because that is where the musician is building the part; this deliberately differs from the earlier W2 sketch, which said new notes start unassigned. A split's second half gets a new ID and the first half's owner. A join keeps the earliest note (its ID, owner and velocity) and never joins notes of different owners, pitches or channels. Deleting a note removes its ownership, voice override and range-rule references, so nothing dangles; undo restores all of them.
 - **Nothing is silent.** Overlaps are never resolved automatically: **Trim overlaps** is explicit: within one track and channel it shortens the earlier of two overlapping same-pitch notes to end where the later one starts, and reports notes with identical starts as duplicates instead of trimming them. Drawing, moving and resizing never quantize, truncate or remove other notes.
 - **One gesture, one undo entry**, labelled in the Undo tooltip (for example "Undo: Draw C4 in Bass", "Transpose 125 notes up 1 octave"). Undo restores the notes and the selection as it was before the edit.
+
+## Select every note of one pitch (W3.1)
+
+- **`Ctrl+Shift+A`** extends the selection to every note of the same pitch in the same part, on or
+  off the screen. It is also the first entry of **Refine…** and is in the command palette (`Ctrl+K`).
+- **`Ctrl`+click a key** on the roll's piano selects that pitch. With `Shift` as well it adds to the
+  selection.
+- "Same pitch" is exact: C3 never brings C2. The part is the track that owns the note, and Unassigned
+  counts as one part.
+- With several notes selected each pitch stays with its own part: C2 in Bass and G2 in Lead gives
+  every C2 in Bass and every G2 in Lead, and nothing else.
+- A piano key has no note to say which part is meant. It selects in the focused track, or the only
+  part that can be selected in. In **All tracks** it uses the parts already selected in, or else the
+  destination, or else Unassigned. Hovering the key names the part.
+- Ghost notes and notes that cannot be selected in the current view are never included. The status
+  line gives the count, and how many are outside the view. Selecting is not an edit.
+
+For example, to move a wrongly transcribed drone: click one of its notes, `Ctrl+Shift+A`, `↓`.
 
 ## Refining a selection
 
@@ -164,18 +182,18 @@ _when_ playback happens and nothing else: not what is selected, shown, owned or 
 
 ### Practical guide
 
-| To                                | Do this                                                                                                                                                                                          |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Loop some bars                    | Drag across the bar ruler, then **Space**. It snaps to beats, or to bars when beats are too close together. **Alt** is exact.                                                                    |
-| Loop the selected notes           | **Shift+C**. The loop then stands on its own: selecting something else does not move it. Press **Shift+C** again to loop the new selection.                                                      |
-| Adjust it                         | Drag a bracket to move one end, or the strip along the top to move the whole loop. **Escape** abandons the drag. With **Tab**, the arrow keys move a bracket by a beat, with **Shift** by a bar. |
-| Turn it off and on                | **C**. The region is kept while it is off. The **▾** menu shows, restarts or clears it.                                                                                                          |
-| Hear the passage from its start   | **Shift+Space**                                                                                                                                                                                  |
-| Hear only the selection           | **I**, and **I** again for everything                                                                                                                                                            |
-| Hear everything but the selection | **O**                                                                                                                                                                                            |
-| Hear only the tracks              | Choose **Assigned tracks only** under Listen to. **L** hears the active track alone.                                                                                                             |
-| Slow it down or speed it up       | **<** and **>**: 50, 75, 100 and 125%. Pitch, notes, tempo map and export stay as they are.                                                                                                      |
-| Refine one track as it plays      | **F**, edit, **F**. The loop, playhead and sound carry on, going in, switching track and coming back.                                                                                            |
+| To                                | Do this                                                                                                                                                                                       |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Loop some bars                    | Drag along the strip at the top of either ruler, then **Space**. It snaps to beats, or to bars when beats are too close together. **Alt** is exact.                                           |
+| Loop the selected notes           | **Shift+C**. The loop then stands on its own: selecting something else does not move it. Press **Shift+C** again to loop the new selection.                                                   |
+| Adjust it                         | Drag a bracket to move one end, or the bar between them to move the whole loop. **Escape** abandons the drag. With **Tab**, the arrow keys move a bracket by a beat, with **Shift** by a bar. |
+| Turn it off and on                | **C**. The region is kept while it is off. The **▾** menu shows, restarts or clears it.                                                                                                       |
+| Hear the passage from its start   | **Shift+Space**                                                                                                                                                                               |
+| Hear only the selection           | **I**, and **I** again for everything                                                                                                                                                         |
+| Hear everything but the selection | **O**                                                                                                                                                                                         |
+| Hear only the tracks              | Choose **Assigned tracks only** under Listen to. **L** hears the active track alone.                                                                                                          |
+| Slow it down or speed it up       | **<** and **>**: 50, 75, 100 and 125%. Pitch, notes, tempo map and export stay as they are.                                                                                                   |
+| Refine one track as it plays      | **F**, edit, **F**. The loop, playhead and sound carry on, going in, switching track and coming back.                                                                                         |
 
 A typical pass over a muddy chord: drag over the bar, **Space**, box the chord, **I** to hear it
 alone, Shift-drag the doubtful note out, **O** to hear what is left without it, **X** to extract.
@@ -186,8 +204,9 @@ Playback never has to stop.
 - The row shows the loop and its range, the speed, what is audible and whether it plays. An active
   loop is amber and dims what lies outside it. A loop that is off is a dashed outline in the ruler.
 - **Play** continues from the playhead inside the loop, and starts at the loop's beginning from
-  anywhere else. While a loop plays, a ruler click outside it also goes to its beginning. **Stop**
-  waits there.
+  anywhere else. **Stop** waits there.
+- A click outside an active loop goes to that place and turns the loop off, keeping its region. The
+  status line says so, and **C** turns it on again.
 - Turning the loop off plays on past its end. Turning it on, or adjusting it, keeps the position
   unless that is now outside.
 - While a loop is on the view stays where you are working. Without one it still turns the page.
@@ -238,6 +257,48 @@ open.
 - Tracks have only a few synth timbres between them, so two tracks may sound alike.
 - Reference audio (W4) and comparing two versions of a passage are not part of this milestone.
 - Whether loop seams, fades and slowed passages _sound_ right has not been judged by a listener.
+
+## Transport and rulers (W3.1)
+
+### Ending playback
+
+The **↩** button joined to **Stop** chooses what **Space** does while music plays. It is on at first.
+
+| To                            | With ↩ on (Return to start)            | With ↩ off (Remain at playhead) |
+| ----------------------------- | -------------------------------------- | ------------------------------- |
+| **Space** while playing       | Ends, back to the starting position    | Pauses                          |
+| **Space** when stopped        | Plays from the playhead                | Goes on from the playhead       |
+| **Pause**                     | Holds the playhead where it is         | The same                        |
+| **Stop**                      | Ends, back to the starting position    | The same                        |
+| **Stop** again, already there | Goes to the beginning (without a loop) | The same                        |
+| **Shift+Space**               | Plays again from the starting position | The same                        |
+| The piece runs out            | Back to the starting position          | Stays at the end                |
+
+The **starting position** is the start of an active loop. Without one it is where you last clicked
+the ruler or pressed Play, so clicking while the music plays moves it too. Going on after a pause does not
+move it. A pattern preview borrows the transport and gives both positions back.
+
+The choice is a preference of this browser or desktop app. It is not part of the session and is not
+an edit.
+
+### Rulers
+
+Both the arrangement and the piano roll have a ruler, and both show the same bars, playhead and loop.
+The one on the roll is 24 px high. With a track focused there is a single full ruler, directly
+above its notes. Beats are numbered (`5.2`) once there is room.
+
+- **On the bar numbers** a press moves the playhead, always. While stopped you can keep dragging.
+- **On the strip above them** a drag edits the loop. A click there moves the playhead as well, and
+  a small slip of the hand still counts as a click.
+- Within 4 px of a boundary of an active loop a click means the boundary. The start is inside the
+  loop and the end is outside it.
+
+### Limits
+
+- Browsers use `Ctrl+Shift+A` themselves (tab search in Chrome and Edge, add-ons in Firefox). The
+  workspace asks for the key first, but whether every browser gives it up needs checking by hand.
+  **Refine…** and `Ctrl`+click on a key do the same without it.
+- A roll less than 140 px high drops its small ruler and keeps the room for notes.
 
 ## Undo, redo and the selection
 

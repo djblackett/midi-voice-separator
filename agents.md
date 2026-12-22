@@ -285,8 +285,12 @@ Keep the project working under those constraints:
   it as a third argument and reads it through a ref; `PlaybackEngine.setAudible` re-decides
   audibility of the running schedule in place (per-note nodes, fade-out cuts, mid-note entry).
   Keys `I`/`O` in the Part extraction group. Design: `docs/superpowers/specs/2026-12-20-selection-audition-design.md`.
+- `src/features/playback/transport.ts`: the transport's state and decisions, outside React (start,
+  pause, stop, starting position, seeking out of a loop, starts waiting for piano samples).
+  `usePlaybackEngine.ts` is its React view. `transportPreference.ts`: what Space does at the end of
+  playback, an application preference in local storage. W3.1.
 - `src/features/extraction/passageLoop.ts` (pure: loop shapes, snapping, fit to a selection, speeds),
-  `PassageRuler.tsx` (the ruler with the loop's gestures) and `LoopControls.tsx`: W3 passage looping.
+  `PassageRuler.tsx` (the ruler with the loop's gestures, shown on the arrangement and the roll) and `LoopControls.tsx`: W3 passage looping.
   `App.tsx` owns the one loop. `usePopupMenu.ts` is the shared popup-menu behaviour.
 - `src/features/playback/playbackEngine.ts` schedules in score seconds from one anchor, loops
   included. `update` applies any change to a running transport; never restart to apply one.
@@ -317,13 +321,9 @@ Keep the project working under those constraints:
   scheduled in the future (scheduling the whole piece up front cost
   ~400 ms at 20k notes); `prepare(instrument)` resolves once the piano sample set
   is loaded, and `play` falls back to chiptune synthesis if loading
-  failed) and `usePlaybackEngine.ts` (the React hook tying the engine to
-  `isPlaying`/`currentTick` state, polled every 50ms rather than via
-  `requestAnimationFrame` — simpler and sufficient at this update rate;
-  takes the `Instrument` as a third parameter, preloads samples the
-  moment piano is selected, and guards the now-async `startFrom` with a
-  request-id so a pause/stop/newer-play issued during a slow first sample
-  load can't start stale playback afterwards).
+  failed) and `usePlaybackEngine.ts` (the React
+  hook showing a `Transport`; the playhead is polled every 50ms rather than via
+  `requestAnimationFrame` — simpler and sufficient at this update rate).
 - `src/domain/midi/partExtraction.ts`, `noteOwnership.ts`: musician-confirmed destination tracks, a
   layer beside voices that holds track metadata and note ids only. Never store note content or
   unconfirmed suggestions in it. Read `docs/part-extraction.md` before changing it.
@@ -400,14 +400,15 @@ Interactive part extraction (E1), musician-seeded pattern discovery (E2), W1 rec
 workspace navigation/layout, and W2 integrated note editing with its interaction foundations
 (crash recovery, labelled undo restoring the selection, selection refinement, lookahead playback),
 W2.5 workflow refinement (ownership moves, subtractive selection, track focus, ghost notes) and W3
-passage listening (loops, live changes while playing, slow auditioning) are implemented. The current priority is the W1–W6 manual-workflow programme in
+passage listening (loops, live changes while playing, slow auditioning) with its W3.1 refinements
+(same-pitch selection, plain arrow editing, return-to-start, roll ruler) are implemented. The current priority is the W1–W6 manual-workflow programme in
 `docs/research/DEVELOPMENT-ROADMAP.md`; W4 (synchronized reference audio) is next. E3–E5 remain
 proposed and are paused while manual workflow maturity is prioritized.
 
 Outstanding acceptance for implemented milestones is manual, recorded in `docs/MANUAL_TEST_CASES.md`: the
 Feature 6 audio/ergonomics pass, Feature 8/9 native "D2" evidence, the note-repair manual
 pass, the part extraction pass, E2 pattern discovery, W1 reconstruction workspace, W2 with
-native-window crash recovery, W2.5 and W3. These need a person (listening to audio, a real native window) and cannot be claimed from
+native-window crash recovery, W2.5, W3 and W3.1. These need a person (listening to audio, a real native window) and cannot be claimed from
 automation.
 
 Browser mode was added during the offline-portability preparation: the engine was split into

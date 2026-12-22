@@ -76,6 +76,16 @@ the two is a separate decision for musicians who use both.
 - Event times are computed from one anchor (`time = anchor + score distance / speed`), never by
   adding up passes, and the playhead is read back from the same formula. No timer decides when a
   note sounds; the timer only tops up the three-second lookahead.
+- `Transport` (`src/features/playback/transport.ts`) holds the transport's state outside React, and
+  `usePlaybackEngine` only shows it. A command must see what is true at that moment, because a
+  second key press can come before the next render. Ask `isRunning()`, not `isPlaying`, when
+  deciding what a command does.
+- Starting may wait for piano samples. Every start has a number, and anything that ends or replaces
+  a run raises it, so a start that is no longer wanted never sounds. Leaving a workspace does the same.
+- What **Space** does at the end of playback is a preference (`transportPreference.ts`), stored by
+  the browser or web view. It is in neither the session nor the document.
+- The rulers are one component shown twice, over one window, grid, loop and playhead. Where a press
+  lands decides whether it can edit the loop.
 
 ## Keyboard
 
@@ -86,7 +96,9 @@ the two is a separate decision for musicians who use both.
   The unit test requires it to find none. The two workspaces may reuse a key, because they are
   never open together.
 - Focus follows `src/app/keyboard/focusPolicy.ts`. A control keeps only the keys it needs. After a
-  mouse click, Space belongs to the transport, not the clicked button. Shortcuts never fire while
+  mouse click, Space belongs to the transport, not the clicked button, also after the window has lost
+  and regained focus. Sliders, scrollbars and dividers keep the arrow keys, and an open menu or dialog
+  keeps every key without Ctrl or Cmd, because plain arrows edit notes. Shortcuts never fire while
   a text field has focus.
 - Keys are matched on `event.key`, the character typed, so letter shortcuts follow the printed
   letter on non-QWERTY layouts. Punctuation shortcuts may need a modifier there. This is a known

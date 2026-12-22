@@ -3063,3 +3063,43 @@ above and passed after the repairs. `split lane navigation stays independent…`
 limit in both parallel runs and passes alone; it also exceeded it once in four runs, alone, on
 `b8ed3f0`. `format:check` reports only two untracked research folders that are not part of this work.
 Listening, native-window and musician acceptance are pending (`docs/MANUAL_TEST_CASES.md`). Next: W4.
+
+## 2026-12-22 — W3.1 reconstruction refinements
+
+Branch `feat/w3-1-reconstruction-refinements`, from `f9b9798` (the W3 tip `40fdf27` plus research
+reports). Prompted by a musician's feedback after using W3. Usage:
+`docs/reconstruction-workspace.md#transport-and-rulers-w31` and
+`#select-every-note-of-one-pitch-w31`.
+
+- **Playback after pause.** Reproduced in a real browser on the unmodified code, in four forms with
+  one cause: whether music was playing was React state, true only after a later render. (1) A second
+  Space while piano samples loaded began another start. (2) Leaving the workspace while they loaded
+  left a start that nothing could stop. (3) Two presses before a render were two starts. (4) The same
+  with Selected only, which seeked and then played from an effect. The state now lives in `Transport`,
+  outside React, and every start can be cancelled.
+- **Not reproduced.** Space pressing the last-clicked button after the window regains focus. The
+  headless window never loses focus. `focusPolicy.ts` now handles it as a precaution. Two more
+  precautions rest on reading the code: the separation editor's transport playing on when a session
+  opens directly in the workspace, and a tempo-map change restarting a paused transport.
+- **Ruler clicks that did nothing.** Reproduced: a click near a loop end that slipped 4 px became a
+  loop drag that changed nothing, or replaced the loop with one beat, and while playing a click
+  beyond the end was sent back to the loop start. The loop now has its own strip, seeking the rest,
+  and a click outside an active loop turns it off with its region kept.
+- **Added.** Same-pitch selection (`Ctrl+Shift+A`, Refine menu, `Ctrl`+click on a piano key), plain
+  arrow keys for editing with stepping moved to `Ctrl+arrows`, a preference for what ending playback
+  does, and a ruler on the piano roll.
+- **Found by tests and screenshots during the work.** The preference control wrapped the transport
+  onto a second row at 1280 px; the small ruler ignored the wheel; and a double-click on
+  "← Reconstruction" could reach a zoom button. All fixed.
+- **Test repairs, unrelated to the milestone.** The piano loop test counted a node twice when Chromium
+  reported its end twice; it failed the same way on the W3 code (2 of 6 repeats). The crash tests
+  waited for Windows to clear a killed browser away, which took minutes. The wait is now bounded.
+
+Validation on Windows: 1,344 Vitest tests, lint, TypeScript, build; 284 Rust tests, Clippy and format;
+native Clippy and format. Every test of the real-browser suite (134) and the mocked-IPC suite (255)
+passed, run in parallel parts and not in one uninterrupted run. Failures on the way were the test
+problems above, the milestone's own defects, and timeouts while Windows held all test processes on its
+four efficiency cores; each was rerun until understood. The four playback regression tests fail on the
+W3 code. `format:check` reports only research reports that this work does not touch. The musician's
+confirmation, listening, native-window use and `Ctrl+Shift+A` through a real operating system are
+pending (`docs/MANUAL_TEST_CASES.md`). Next: W4.

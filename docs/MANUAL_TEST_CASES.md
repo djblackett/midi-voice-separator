@@ -682,3 +682,17 @@ Pending a musician with speakers or headphones, and the native window. Automatio
 - **Long session.** Leave a dense loop playing for 30 minutes, some of it with the window in the background, while editing now and then. Listen for lateness, dropouts or growing sluggishness.
 - **Native window.** Repeat the seams, keys and ruler steps in the desktop app, with a scaled display and, if you have one, a Bluetooth output (the playhead leads the sound by its delay).
 - **Whole task.** Reconstruct one part of a complex piece. Record how often playback was stopped or reconfigured, and why. This is the milestone's main criterion.
+
+## W3.1 reconstruction refinements — manual acceptance
+
+Pending the musician whose feedback prompted it, and the native window. Automation covers which notes are selected and edited, which audio events are scheduled, and ruler clicks at three zoom levels. It cannot press keys through the operating system, hear anything or judge feel. Use [Transport and rulers](reconstruction-workspace.md#transport-and-rulers-w31).
+
+- **Playback after pause.** Work as you did when music went on after pausing. Try the piano right after choosing it, a quick double Space, Selected only, a loop near its turn, and a pattern preview. If it ever happens again, note the sound, the loop, the last thing clicked and whether the window had just regained focus.
+- **Window focus.** Click **Loop** or **Mute**, switch to another program and back, and press Space. It should control playback and not press the button again. This was suspected as a cause but could not be reproduced automatically.
+- **`Ctrl+Shift+A` for real.** Select a note and press it in Chrome, Edge, Firefox and the desktop app, also zoomed in. Does the browser open its own tab search or add-ons page? Compare with **Refine… → Select same pitch** and `Ctrl`+click on a piano key.
+- **Same pitch, then transpose.** Select every occurrence of a wrong pitch in one part and press `↑` or `↓`. Check a passage far away, then undo once. Repeat in a focused track with ghost notes and in Unassigned.
+- **Arrows.** Edit for ten minutes with plain arrows. Note every time a note moved that you did not mean to move, and each time you missed the old stepping (now `Ctrl+arrows`). On a Mac keyboard, check that `Ctrl` or `Cmd` with arrows is not taken by the system.
+- **Return or remain.** Use each setting of **↩** for a while, with and without a loop. Is Return the right default? Is it clear where Stop will go? Close and reopen the app: the choice should be kept.
+- **Rulers.** Click on, just inside and just outside both ends of a loop, on both rulers. Every click should move the playhead. Note any accidental loop edit. Is it clear why the loop turned off after a click outside it? Is the strip for drawing loops easy to find?
+- **Roll ruler.** Is 24 px enough to read and hit, at 100% and on a scaled display? Is anything duplicated or missing when a track is focused?
+- **Native window.** Repeat the steps above in the desktop app at the sizes you use, maximized and on a scaled display. The transport should stay on one row at 1280 px and wider.

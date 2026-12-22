@@ -19,6 +19,8 @@ W1 implementation and validation are recorded in the [reconstruction workspace r
 
 W2.5 (ownership moves, subtractive selection, track focus with ghost notes) is implemented with browser-mode automated evidence; see [Refining a part](../reconstruction-workspace.md#refining-a-part-w25). Musician, listening and native-window acceptance are pending.
 
-W3 (passage loops, live changes during playback, slow auditioning) is implemented with browser-mode and controlled-clock evidence of scheduled audio events; see [Listening to a passage](../reconstruction-workspace.md#listening-to-a-passage-w3). How it sounds has not been judged by a listener. Musician and native-window acceptance are pending. W4 is next.
+W3 (passage loops, live changes during playback, slow auditioning) is implemented with browser-mode and controlled-clock evidence of scheduled audio events; see [Listening to a passage](../reconstruction-workspace.md#listening-to-a-passage-w3). How it sounds has not been judged by a listener. Musician and native-window acceptance are pending.
+
+W3.1 refines W3 from a musician's feedback: same-pitch selection, plain arrow keys, a choice of what ending playback does, rulers that separate seeking from loop editing, and a ruler on the piano roll. Four ways playback could go on after it was ended were reproduced and fixed; see [Transport and rulers](../reconstruction-workspace.md#transport-and-rulers-w31). Evidence is automated and in browser mode. The musician has not yet confirmed the fixes. W4 is next.
 
 Manual acceptance remains in [checklist](../MANUAL_TEST_CASES.md). Update this register after each milestone with verified code, evidence and limitations.

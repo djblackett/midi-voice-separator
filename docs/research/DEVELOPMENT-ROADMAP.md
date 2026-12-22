@@ -69,6 +69,13 @@ and whether it saves a musician effort are pending in the
 [manual protocol](../MANUAL_TEST_CASES.md). Comparing original and corrected material side by side
 within a loop was not added beyond the existing **Imported reference** listening choice.
 
+**W3.1 (December 2026).** Refinements and fixes from a musician's use of W3, on
+`feat/w3-1-reconstruction-refinements`; usage in
+[Transport and rulers](../reconstruction-workspace.md#transport-and-rulers-w31) and
+[Select every note of one pitch](../reconstruction-workspace.md#select-every-note-of-one-pitch-w31).
+No session field, document state or host command was added. Confirmation by the musician, listening
+and native use are pending in the [manual protocol](../MANUAL_TEST_CASES.md).
+
 Next: **W4** (local reference audio with explicit alignment and a waveform or spectral pane on the shared timeline), **W5** (productivity work chosen from observed friction, including any interaction log), and **W6** (musician validation). E3–E5 stay paused until W6 findings say which automation would remove real effort.
 
 W1 establishes pane geometry, navigation and the shared command path for W2–W5. W2 integrates note correction before advanced productivity. W3 supplies passage-level transport controls for W4 synchronization. The manual programme is successful on its own practical reconstruction criteria. E-series automation can resume based on the musician's findings.
