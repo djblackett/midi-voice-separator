@@ -88,7 +88,8 @@ async function killableSession(baseURL: string | undefined) {
     crash: async () => {
       const gone = new Promise((resolve) => server.process().once("exit", resolve));
       server.process().kill("SIGKILL");
-      await gone;
+      // Killing ends its code at once. Windows may take minutes more to clear the process away.
+      await Promise.race([gone, new Promise((resolve) => setTimeout(resolve, 3_000))]);
       // Only Playwright's own bookkeeping is left. Waiting for a polite close of the
       // dead process sometimes took over 30 s on a busy machine.
       void browser.close().catch(() => {});
