@@ -5,7 +5,9 @@ import {
   keepInRange,
   keepOuterNotes,
   keepSamePitchOverlaps,
+  notesOfPitch,
   onsetGroups,
+  selectSamePitch,
 } from "./refineSelection";
 
 function note(
@@ -70,5 +72,57 @@ describe("ranges, overlaps and inversion", () => {
 
   it("inverts against what can be selected", () => {
     expect(ids(invertSelection(notes, new Set(["a", "d"])))).toEqual(["b", "c"]);
+  });
+});
+
+describe("notes of the same pitch", () => {
+  const notes = [
+    note("bass-c", 48, 0, 100),
+    note("bass-c-far", 48, 90_000, 90_100),
+    note("bass-c-high", 60, 100, 200),
+    note("lead-c", 48, 0, 100),
+    note("lead-e", 52, 0, 100),
+    note("lead-e-later", 52, 400, 500),
+    note("free-c", 48, 0, 100),
+    note("free-c-later", 48, 300, 400),
+  ];
+  const ownerOf = (id: string) => (id.startsWith("free") ? null : id.split("-")[0]);
+  const ids = (selected: readonly MidiNote[]) => selected.map(({ id }) => id);
+  const pick = (...wanted: string[]) => notes.filter(({ id }) => wanted.includes(id));
+
+  it("stays with the exact pitch and the owning part, however far away", () => {
+    expect(ids(selectSamePitch(notes, pick("bass-c"), ownerOf))).toEqual(["bass-c", "bass-c-far"]);
+  });
+
+  it("treats the unassigned notes as one part", () => {
+    expect(ids(selectSamePitch(notes, pick("free-c-later"), ownerOf))).toEqual([
+      "free-c",
+      "free-c-later",
+    ]);
+  });
+
+  it("pairs each pitch with its own part instead of mixing them", () => {
+    expect(ids(selectSamePitch(notes, pick("bass-c", "lead-e"), ownerOf))).toEqual([
+      "bass-c",
+      "bass-c-far",
+      "lead-e",
+      "lead-e-later",
+    ]);
+  });
+
+  it("finds nothing for no selection, and never what may not be selected", () => {
+    expect(selectSamePitch(notes, [], ownerOf)).toEqual([]);
+    const selectable = notes.filter(({ id }) => id !== "bass-c-far");
+    expect(ids(selectSamePitch(selectable, pick("bass-c"), ownerOf))).toEqual(["bass-c"]);
+  });
+
+  it("answers a piano key for the given parts only", () => {
+    expect(ids(notesOfPitch(notes, 48, new Set(["lead"]), ownerOf))).toEqual(["lead-c"]);
+    expect(ids(notesOfPitch(notes, 48, new Set([null, "lead"]), ownerOf))).toEqual([
+      "lead-c",
+      "free-c",
+      "free-c-later",
+    ]);
+    expect(notesOfPitch(notes, 49, new Set(["lead"]), ownerOf)).toEqual([]);
   });
 });

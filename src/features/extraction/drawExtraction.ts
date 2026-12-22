@@ -333,28 +333,39 @@ export function drawLane(
   }
 }
 
+/**
+ * `laneHeight` is the strip along the top that belongs to the loop. A ruler without
+ * room for tempo and meter marks leaves them to the one that has it.
+ */
 export function drawRuler(
   context: CanvasRenderingContext2D,
   width: number,
   height: number,
   grid: MusicalGrid,
   window: TimelineWindow,
+  laneHeight: number,
+  showMarks: boolean,
 ): void {
   context.fillStyle = "#111a2e";
   context.fillRect(0, 0, width, height);
+  context.fillStyle = "#0b1220";
+  context.fillRect(0, 0, width, laneHeight);
+  context.fillStyle = BEAT_LINE;
+  context.fillRect(0, laneHeight, width, 1);
   context.font = FONT;
   context.textBaseline = "middle";
-  const middle = height / 2;
+  const labelAt = laneHeight + (height - laneHeight) / 2 + 1;
   for (const line of visibleGridLines(grid, window, width)) {
     const x = Math.round(tickToPixel(line.tick, window, width));
-    const tall = line.label !== null;
+    const tall = line.kind === "bar" && line.label !== null;
     context.fillStyle = line.kind === "bar" ? "#64748b" : BAR_LINE;
-    context.fillRect(x, tall ? middle : height - 5, 1, tall ? middle : 5);
+    context.fillRect(x, tall ? laneHeight : height - 5, 1, tall ? height - laneHeight : 5);
     if (line.label !== null) {
-      context.fillStyle = "#cbd5e1";
-      context.fillText(line.label, x + 4, middle + height / 4);
+      context.fillStyle = line.kind === "bar" ? "#cbd5e1" : "#64748b";
+      context.fillText(line.label, x + 4, labelAt);
     }
   }
+  if (!showMarks) return;
 
   // Meter and tempo changes sit above the bar numbers, at their exact ticks.
   let clearFrom = 0;
@@ -373,7 +384,7 @@ export function drawRuler(
       continue;
     }
     context.fillStyle = "#fbbf24";
-    context.fillText(label, x + 4, height / 4);
+    context.fillText(label, x + 4, laneHeight / 2 + 1);
     clearFrom = x + context.measureText(label).width + 10;
   }
 }

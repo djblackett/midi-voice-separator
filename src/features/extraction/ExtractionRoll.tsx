@@ -47,6 +47,9 @@ interface ExtractionRollProps {
   readonly onHover: (note: MidiNote | null, ghost: boolean) => void;
   /** A click landed on a context note. The click itself already acted as empty space. */
   readonly onGhostClick: (note: MidiNote) => void;
+  /** A piano key was clicked with Ctrl; `add` with Shift as well. */
+  readonly onPitchKey: (pitch: number, add: boolean) => void;
+  readonly onPitchKeyHover: (pitch: number) => void;
   readonly onGestureActive: (active: boolean) => void;
   readonly silentNoteIds: ReadonlySet<string> | null;
   /** W2: dragging edits note content instead of selecting. */
@@ -489,7 +492,11 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
         data-ghost-count={contents.ghosts.reduce((sum, layer) => sum + layer.notes.length, 0)}
         onPointerDown={(event) => {
           const { x, y } = position(event);
-          if (event.button !== 0 || drag.current || x < ROLL_GUTTER) {
+          if (event.button !== 0 || drag.current) {
+            return;
+          }
+          if (x < ROLL_GUTTER) {
+            if (event.ctrlKey || event.metaKey) props.onPitchKey(pitchAt(y), event.shiftKey);
             return;
           }
           const rowHeight = height / (highestPitch - lowestPitch + 1);
@@ -537,6 +544,11 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
           const { x, y } = position(event);
           const state = drag.current;
           if (!state) {
+            if (x < ROLL_GUTTER) {
+              props.onPitchKeyHover(pitchAt(y));
+              event.currentTarget.style.cursor = "default";
+              return;
+            }
             hover(x, y);
             if (props.editTool && !props.rapid) {
               const hit = editHit(x, y);

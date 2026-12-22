@@ -95,3 +95,37 @@ export function invertSelection(
 ): MidiNote[] {
   return selectable.filter((note) => !selectedIds.has(note.id));
 }
+
+type OwnerOf = (noteId: string) => string | null;
+
+/**
+ * Every selectable note with the same pitch and the same owner as one of the
+ * `selected` notes. Pitches and owners are matched as pairs: C3 in Bass with E3 in
+ * Lead gives every C3 in Bass and every E3 in Lead, never a C3 in Lead. The
+ * unassigned notes count as one part. A selected note always matches itself, so
+ * the result only ever adds to the selection.
+ */
+export function selectSamePitch(
+  selectable: readonly MidiNote[],
+  selected: readonly MidiNote[],
+  ownerOf: OwnerOf,
+): readonly MidiNote[] {
+  const wanted = new Map<string | null, Set<number>>();
+  for (const note of selected) {
+    const owner = ownerOf(note.id);
+    const pitches = wanted.get(owner);
+    if (pitches) pitches.add(note.pitch);
+    else wanted.set(owner, new Set([note.pitch]));
+  }
+  return selectable.filter((note) => wanted.get(ownerOf(note.id))?.has(note.pitch) ?? false);
+}
+
+/** The selectable notes of one pitch in the given parts (`null` is Unassigned). */
+export function notesOfPitch(
+  selectable: readonly MidiNote[],
+  pitch: number,
+  owners: ReadonlySet<string | null>,
+  ownerOf: OwnerOf,
+): readonly MidiNote[] {
+  return selectable.filter((note) => note.pitch === pitch && owners.has(ownerOf(note.id)));
+}

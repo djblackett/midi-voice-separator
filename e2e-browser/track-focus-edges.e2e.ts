@@ -70,22 +70,32 @@ test("the second click of a double-click on the way back presses nothing", async
   page,
 }, testInfo) => {
   await openWithParts(page, testInfo);
-  const mute = page.getByRole("button", { name: "Mute Unassigned" });
-  const under = (await mute.boundingBox())!;
+  const zoomOut = page.getByRole("button", { name: "Zoom out on time" });
+  await page.keyboard.press("=");
+  await page.keyboard.press("=");
+  const under = (await zoomOut.boundingBox())!;
   await focusButton(page, "Bass").click();
   const leave = (await leaveButton(page).boundingBox())!;
-  // Where the two overlap, so the second click really lands on the lane button.
-  const x = under.x + under.width / 2;
-  const y =
-    (Math.max(under.y, leave.y) + Math.min(under.y + under.height, leave.y + leave.height)) / 2;
-  expect(y).toBeGreaterThan(under.y);
-  expect(y).toBeLessThan(leave.y + leave.height);
+  // Where the two overlap, so the second click really lands on the zoom button.
+  const middle = (a: number, aSize: number, b: number, bSize: number) => {
+    const [from, to] = [Math.max(a, b), Math.min(a + aSize, b + bSize)];
+    expect(to - from).toBeGreaterThan(2);
+    return (from + to) / 2;
+  };
+  const x = middle(under.x, under.width, leave.x, leave.width);
+  const y = middle(under.y, under.height, leave.y, leave.height);
+  const time = async () => {
+    const { start, end } = await viewport(page);
+    return [start, end];
+  };
+  const before = await time();
   await page.mouse.dblclick(x, y);
   await expect(destination(page)).toHaveValue("track-2");
-  await expect(mute).toHaveAttribute("aria-pressed", "false");
+  await expect(lane(page, "Unassigned")).toBeVisible();
+  expect(await time()).toEqual(before);
   // A deliberate click a moment later works.
-  await mute.click();
-  await expect(mute).toHaveAttribute("aria-pressed", "true");
+  await zoomOut.click();
+  expect(await time()).not.toEqual(before);
 });
 
 test("the track list comes back scrolled as it was left", async ({ page }, testInfo) => {
@@ -290,14 +300,14 @@ test("taking notes out of a selection leaves the arrow keys where they were", as
     await expect(selection(page)).toHaveText(`${count(melody.length)} selected`);
   };
   await selectAllThenAnchorLate();
-  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Control+ArrowRight");
   await expect(selection(page)).toHaveText("1 note selected");
   const next = await facts.textContent();
   await page.keyboard.press("Escape");
   await selectAllThenAnchorLate();
   // Below the melody, where this view shows nothing to remove.
   await box(page, [60, 55], { key: "Shift" });
-  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Control+ArrowRight");
   await expect(selection(page)).toHaveText("1 note selected");
   expect(await facts.textContent()).toBe(next);
 });

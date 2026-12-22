@@ -277,9 +277,9 @@ test("a cancelled gesture changes nothing, and selections can be refined", async
   await expect(page.getByTestId("selection")).toHaveText("0 notes selected");
 
   // The whole task without a pointer.
-  await page.keyboard.press("ArrowRight");
-  await page.keyboard.press("Shift+ArrowRight");
-  await page.keyboard.press("Shift+ArrowRight");
+  await page.keyboard.press("Control+ArrowRight");
+  await page.keyboard.press("Control+Shift+ArrowRight");
+  await page.keyboard.press("Control+Shift+ArrowRight");
   await page.keyboard.press("x");
   await expect(lane(page, "Track 1")).toHaveAccessibleName("Track 1, 3 notes");
 });
@@ -450,9 +450,9 @@ test("reconstruction keeps the musical viewport across destinations, dock, resiz
   await destination.selectOption({ label: "Track 2" });
   await page.getByRole("button", { name: "All tracks" }).click();
   expect(await axes()).toEqual(expected);
-  await page.keyboard.press("ArrowRight");
-  await page.keyboard.press("Shift+ArrowRight");
-  await page.keyboard.press("Shift+ArrowRight");
+  await page.keyboard.press("Control+ArrowRight");
+  await page.keyboard.press("Control+Shift+ArrowRight");
+  await page.keyboard.press("Control+Shift+ArrowRight");
   await expect(page.getByTestId("selection")).toHaveText("3 notes selected");
   // Stepping may deliberately reveal a neighbouring note. Opening the dock must not pan.
   const beforeDock = await axes();
@@ -661,7 +661,7 @@ test("hidden selections and deleted destinations cannot reactivate editing inten
 }) => {
   await openWorkspace(page);
   await page.keyboard.press("n");
-  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Control+ArrowRight");
   await page.keyboard.press("x");
   await page.getByRole("button", { name: "Active track" }).click();
   await page.keyboard.press("Control+a");

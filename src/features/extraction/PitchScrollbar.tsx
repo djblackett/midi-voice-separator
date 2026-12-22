@@ -15,6 +15,8 @@ import { useWheel } from "./useCanvas";
 export const PITCH_SCROLLBAR_WIDTH = 14;
 
 interface PitchScrollbarProps {
+  /** Space above the track, where the roll has its ruler. */
+  readonly top: number;
   /** The track's height, which is the roll's. */
   readonly height: number;
   readonly fullSpan: PitchRange;
@@ -53,7 +55,7 @@ export const PitchScrollbar = memo(function PitchScrollbar(props: PitchScrollbar
     <div
       ref={trackRef}
       className={layout.scrollable ? "pitch-scrollbar" : "pitch-scrollbar inactive"}
-      style={{ width: PITCH_SCROLLBAR_WIDTH, height }}
+      style={{ width: PITCH_SCROLLBAR_WIDTH, height, marginTop: props.top }}
       role="scrollbar"
       aria-label="Pitch range"
       aria-orientation="vertical"
@@ -71,6 +73,8 @@ export const PitchScrollbar = memo(function PitchScrollbar(props: PitchScrollbar
         if (event.button !== 0 || !layout.scrollable || event.target !== event.currentTarget) {
           return;
         }
+        // The mouse borrows the bar, it does not take the arrow keys from the notes.
+        event.preventDefault();
         const above = event.clientY - trackTop() < layout.offsetPixels;
         props.onChange((current) =>
           scrollPitchBy(current, fullSpan, (above ? 1 : -1) * (rows - 1)),
@@ -94,7 +98,7 @@ export const PitchScrollbar = memo(function PitchScrollbar(props: PitchScrollbar
             scrollPitchBy(current, fullSpan, event.key === "Home" ? 1000 : -1000),
           );
         } else if (step !== 0) {
-          // The arrow keys also step through notes elsewhere; here they scroll.
+          // The arrow keys edit notes elsewhere; here, reached with Tab, they scroll.
           event.preventDefault();
           event.stopPropagation();
           props.onChange((current) => scrollPitchBy(current, fullSpan, step));
@@ -117,8 +121,6 @@ export const PitchScrollbar = memo(function PitchScrollbar(props: PitchScrollbar
               grabOffset: event.clientY - trackTop() - layout.offsetPixels,
               thumbPixels: layout.thumbPixels,
             });
-            // Focus the bar so its keys work, without a visible ring from the mouse.
-            trackRef.current?.focus({ preventScroll: true });
           }}
           onPointerMove={(event) => {
             if (drag === null || drag.pointerId !== event.pointerId) {

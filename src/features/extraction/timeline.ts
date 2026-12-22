@@ -94,9 +94,12 @@ export function formatMusicalPosition(grid: MusicalGrid, tick: number): string {
 export interface GridLine {
   readonly tick: number;
   readonly kind: "bar" | "beat";
-  /** Bar number, where there is room for one. */
+  /** Bar number, or `bar.beat` for a beat, where there is room for one. */
   readonly label: string | null;
 }
+
+/** Narrowest beat that still has room for its own "12.3". */
+const BEAT_LABEL_PIXELS = 36;
 
 /** The lines worth drawing at this zoom, thinned so they never merge. */
 export function visibleGridLines(
@@ -133,8 +136,11 @@ export function visibleGridLines(
       });
     }
     if (bar.beatTicks * pixelsPerTick >= 9) {
+      const labelled = bar.beatTicks * pixelsPerTick >= BEAT_LABEL_PIXELS;
+      let beat = 2;
       for (let tick = bar.startTick + bar.beatTicks; tick < bar.endTick; tick += bar.beatTicks) {
-        lines.push({ tick, kind: "beat", label: null });
+        lines.push({ tick, kind: "beat", label: labelled ? `${bar.index + 1}.${beat}` : null });
+        beat += 1;
       }
     }
   }

@@ -141,8 +141,8 @@ test("selecting notes never adds a history entry", async ({ page }) => {
   await selectPitches(page, 50, 34);
   await page.keyboard.press("Escape");
   await selectPitches(page, 90, 79);
-  await page.keyboard.press("ArrowRight");
-  await page.keyboard.press("Shift+ArrowRight");
+  await page.keyboard.press("Control+ArrowRight");
+  await page.keyboard.press("Control+Shift+ArrowRight");
   await expect(undoButton(page)).toHaveAttribute(
     "title",
     'Undo: Rename Track 2 to "Melody" (Ctrl+Z)',

@@ -65,15 +65,16 @@ test("loop, scope, speed and track changes stay prompt with 20,000 notes, and pa
   // One bar in the middle of the piece, seen closely enough to work on.
   const overview = await geometry(page);
   const y = (await page.getByRole("img", { name: /Bar ruler/ }).boundingBox())!.y + 25;
+  const laneY = y - 18; // the loop's strip along the top of the ruler
   await page.mouse.click(overview.x(40 * BAR), y);
   for (let step = 0; step < 7; step += 1) await page.keyboard.press("=");
   await page.getByRole("button", { name: "Go to playhead" }).click();
   const view = await geometry(page);
   const first = (Math.ceil(view.start / BAR) + 1) * BAR;
   expect(first + 3 * BAR).toBeLessThan(view.end);
-  await page.mouse.move(view.x(first), y);
+  await page.mouse.move(view.x(first), laneY);
   await page.mouse.down();
-  await page.mouse.move(view.x(first + BAR), y, { steps: 4 });
+  await page.mouse.move(view.x(first + BAR), laneY, { steps: 4 });
   await page.mouse.up();
   const band = page.getByTestId("loop-band");
   const edge = async (name: string) => Number(await band.getAttribute(name));
@@ -82,7 +83,9 @@ test("loop, scope, speed and track changes stay prompt with 20,000 notes, and pa
     first + BAR,
   ]);
   const dragEnd = async (ticks: number) => {
-    const handle = (await page.getByRole("slider", { name: "Loop end" }).boundingBox())!;
+    const handle = (await page
+      .getByRole("slider", { name: "Loop end", exact: true })
+      .boundingBox())!;
     const dx = view.x(ticks) - view.x(0);
     await page.mouse.move(handle.x + 5, handle.y + 5);
     await page.mouse.down();

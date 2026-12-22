@@ -13,12 +13,14 @@
  * - A select keeps every key when it was reached from the keyboard. After a
  *   pointer interaction it keeps only the keys that change its value, and a
  *   completed pointer selection returns focus to the page (`blurAfterPointerChange`).
- * - A slider keeps the keys that move it (arrows, Home/End, Page Up/Down).
+ * - A slider, scrollbar or divider keeps the keys that move it (arrows, Home/End,
+ *   Page Up/Down), also those it has no use for: an arrow key on a loop bracket must
+ *   never reach past it and move notes.
+ * - A menu, list box or dialog that is open keeps every key pressed without Ctrl or Cmd.
  * - Buttons and other Space-activated controls keep Space only when focus
  *   arrived by keyboard (Tab, a shortcut). After a click, Space belongs to the
  *   application and the control is not activated a second time.
- * - Anything else (the page, canvases, splitters, scrollbars, lanes) leaves
- *   every key to the application.
+ * - Anything else (the page, canvases, lanes) leaves every key to the application.
  *
  * "Focus arrived by keyboard" is tracked here rather than read from
  * `:focus-visible`, because Chromium starts matching `:focus-visible` on a
@@ -33,6 +35,8 @@ export type ControlKind =
   | "text"
   | "select"
   | "slider"
+  /** An item of an open menu or list box, or a control in a dialog. */
+  | "popup"
   /** Buttons, checkboxes, radios, links, summaries and ARIA equivalents. */
   | "activator"
   | "other";
@@ -55,6 +59,7 @@ const SELECT_KEYS: ReadonlySet<string> = new Set([...VALUE_KEYS, "Enter"]);
 export function controlOwnsKey(kind: ControlKind, origin: FocusOrigin, key: string): boolean {
   switch (kind) {
     case "text":
+    case "popup":
       return true;
     case "select":
       return origin === "keyboard" || SELECT_KEYS.has(key);
@@ -100,6 +105,15 @@ const ACTIVATOR_ROLES: ReadonlySet<string> = new Set([
   "tab",
 ]);
 
+const VALUE_ROLES: ReadonlySet<string> = new Set([
+  "slider",
+  "scrollbar",
+  "separator",
+  "spinbutton",
+]);
+
+const POPUP_SELECTOR = '[role="menu"], [role="listbox"], [role="dialog"], [role="alertdialog"]';
+
 /** Reads how a focused element behaves with the keyboard. */
 export function classifyControl(element: Element | null): ControlKind {
   if (!(element instanceof HTMLElement)) {
@@ -117,6 +131,9 @@ export function classifyControl(element: Element | null): ControlKind {
     }
     return NON_TEXT_INPUT_TYPES.has(element.type) ? "activator" : "text";
   }
+  if (element.closest(POPUP_SELECTOR) !== null) {
+    return "popup";
+  }
   if (
     element instanceof HTMLButtonElement ||
     element.tagName === "SUMMARY" ||
@@ -125,6 +142,9 @@ export function classifyControl(element: Element | null): ControlKind {
     return "activator";
   }
   const role = element.getAttribute("role");
+  if (role !== null && VALUE_ROLES.has(role)) {
+    return "slider";
+  }
   return role !== null && ACTIVATOR_ROLES.has(role) ? "activator" : "other";
 }
 
@@ -133,6 +153,8 @@ export function classifyControl(element: Element | null): ControlKind {
 const pointerFocused = new WeakSet<Element>();
 let pointerIsDown = false;
 let lastInput: "pointer" | "keyboard" | null = null;
+/** The pointer-focused control the window left behind when it lost focus. */
+let leftBehind: Element | null = null;
 
 export function focusOriginOf(element: Element | null): FocusOrigin {
   return element !== null && pointerFocused.has(element) ? "pointer" : "keyboard";
@@ -183,11 +205,21 @@ export function installFocusPolicy(target: Document = document): () => void {
     if (!(event.target instanceof Element)) {
       return;
     }
-    if (pointerIsDown) {
+    // Coming back to the window focuses the same control again, without a pointer.
+    // Nobody moved to it with the keyboard, so Space still belongs to the transport.
+    const returning = event.target === leftBehind;
+    leftBehind = null;
+    if (pointerIsDown || returning) {
       pointerFocused.add(event.target);
     } else {
       pointerFocused.delete(event.target);
     }
+  };
+  const onWindowBlur = () => {
+    const active = target.activeElement;
+    leftBehind = active !== null && pointerFocused.has(active) ? active : null;
+    // A release outside the window is never reported.
+    pointerIsDown = false;
   };
   const onKeyDownCapture = () => {
     lastInput = "keyboard";
@@ -211,6 +243,7 @@ export function installFocusPolicy(target: Document = document): () => void {
   target.addEventListener("keydown", onKeyDownCapture, true);
   target.addEventListener("keyup", onKeyUpCapture, true);
   target.addEventListener("change", onChangeCapture, true);
+  target.defaultView?.addEventListener("blur", onWindowBlur);
   return () => {
     target.removeEventListener("pointerdown", onPointerDown, true);
     target.removeEventListener("pointerup", onPointerEnd, true);
@@ -220,6 +253,7 @@ export function installFocusPolicy(target: Document = document): () => void {
     target.removeEventListener("keydown", onKeyDownCapture, true);
     target.removeEventListener("keyup", onKeyUpCapture, true);
     target.removeEventListener("change", onChangeCapture, true);
+    target.defaultView?.removeEventListener("blur", onWindowBlur);
   };
 }
 
@@ -243,14 +277,17 @@ export function blurAfterPointerChange(
  * focused control owns this key, and whether the application must cancel the
  * control's native Space action.
  */
-export function keyOwnership(event: Pick<KeyboardEvent, "key" | "target">): {
+export function keyOwnership(
+  event: Pick<KeyboardEvent, "key" | "target" | "ctrlKey" | "metaKey">,
+): {
   readonly controlOwnsKey: boolean;
   readonly cancelNativeSpace: boolean;
 } {
   const element = event.target instanceof Element ? event.target : null;
   const kind = classifyControl(element);
   const origin = focusOriginOf(element);
-  const owns = controlOwnsKey(kind, origin, event.key);
+  const isCommand = event.ctrlKey || event.metaKey;
+  const owns = controlOwnsKey(kind, origin, event.key) && !(kind === "popup" && isCommand);
   return {
     controlOwnsKey: owns,
     cancelNativeSpace: event.key === " " && !owns && spaceWouldActivateControl(kind, origin),

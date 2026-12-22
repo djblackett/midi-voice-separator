@@ -84,6 +84,7 @@ export type ExtractionCommandId =
   | "auditionSelectedOnly"
   | "auditionExcludeSelected"
   | "selectAllVisible"
+  | "selectSamePitch"
   | "stepNoteEarlier"
   | "stepNoteLater"
   | "stepNoteHigher"
@@ -373,7 +374,7 @@ const extractionSpecs: readonly CommandSpec[] = [
   ),
   extractionSpec("muteDestination", "m", "Mute the destination track"),
   extractionSpec("soloDestination", "s", "Solo the destination track"),
-  extractionSpec("toggleExtractionPlayback", " ", "Play or pause", { shift: false }),
+  extractionSpec("toggleExtractionPlayback", " ", "Play, or end playback", { shift: false }),
   extractionSpec("restartPassage", " ", "Play again from the start of the loop or passage", {
     shift: true,
   }),
@@ -391,36 +392,49 @@ const extractionSpecs: readonly CommandSpec[] = [
   ),
   extractionSpec("selectAllVisible", "a", "Select every selectable note shown", {
     ctrlOrMeta: true,
+    shift: false,
+  }),
+  extractionSpec("selectSamePitch", "a", "Select same pitch (every such note in the same part)", {
+    ctrlOrMeta: true,
+    shift: true,
   }),
   extractionSpec("stepNoteEarlier", "ArrowLeft", "Select the previous note", {
+    ctrlOrMeta: true,
     shift: false,
     repeatable: true,
   }),
   extractionSpec("stepNoteLater", "ArrowRight", "Select the next note", {
+    ctrlOrMeta: true,
     shift: false,
     repeatable: true,
   }),
   extractionSpec("stepNoteHigher", "ArrowUp", "Select the next higher sounding note", {
+    ctrlOrMeta: true,
     shift: false,
     repeatable: true,
   }),
   extractionSpec("stepNoteLower", "ArrowDown", "Select the next lower sounding note", {
+    ctrlOrMeta: true,
     shift: false,
     repeatable: true,
   }),
   extractionSpec("extendNoteEarlier", "ArrowLeft", "Extend selection to the previous note", {
+    ctrlOrMeta: true,
     shift: true,
     repeatable: true,
   }),
   extractionSpec("extendNoteLater", "ArrowRight", "Extend selection to the next note", {
+    ctrlOrMeta: true,
     shift: true,
     repeatable: true,
   }),
   extractionSpec("extendNoteHigher", "ArrowUp", "Extend selection to a higher sounding note", {
+    ctrlOrMeta: true,
     shift: true,
     repeatable: true,
   }),
   extractionSpec("extendNoteLower", "ArrowDown", "Extend selection to a lower sounding note", {
+    ctrlOrMeta: true,
     shift: true,
     repeatable: true,
   }),
@@ -465,46 +479,49 @@ function noteEditingSpecs(): CommandSpec[] {
       shift: false,
       mutating: false,
     }),
-    edit("transposeSelectionUp", "ArrowUp", "Transpose the selection up a semitone", {
-      alt: true,
-      shift: false,
-      repeatable: true,
-    }),
-    edit("transposeSelectionDown", "ArrowDown", "Transpose the selection down a semitone", {
-      alt: true,
-      shift: false,
-      repeatable: true,
-    }),
-    edit("octaveSelectionUp", "ArrowUp", "Transpose the selection up an octave", {
-      alt: true,
-      shift: true,
-      repeatable: true,
-    }),
-    edit("octaveSelectionDown", "ArrowDown", "Transpose the selection down an octave", {
-      alt: true,
-      shift: true,
-      repeatable: true,
-    }),
-    edit("nudgeSelectionEarlier", "ArrowLeft", "Move the selection one snap step earlier", {
-      alt: true,
-      shift: false,
-      repeatable: true,
-    }),
-    edit("nudgeSelectionLater", "ArrowRight", "Move the selection one snap step later", {
-      alt: true,
-      shift: false,
-      repeatable: true,
-    }),
-    edit("shortenSelection", "ArrowLeft", "Shorten the selected notes by one snap step", {
-      alt: true,
-      shift: true,
-      repeatable: true,
-    }),
-    edit("lengthenSelection", "ArrowRight", "Lengthen the selected notes by one snap step", {
-      alt: true,
-      shift: true,
-      repeatable: true,
-    }),
+    // The plain arrows, as in most editors; with Alt, as they first were.
+    ...[false, true].flatMap((alt) => [
+      edit("transposeSelectionUp", "ArrowUp", "Transpose the selection up a semitone", {
+        alt,
+        shift: false,
+        repeatable: true,
+      }),
+      edit("transposeSelectionDown", "ArrowDown", "Transpose the selection down a semitone", {
+        alt,
+        shift: false,
+        repeatable: true,
+      }),
+      edit("octaveSelectionUp", "ArrowUp", "Transpose the selection up an octave", {
+        alt,
+        shift: true,
+        repeatable: true,
+      }),
+      edit("octaveSelectionDown", "ArrowDown", "Transpose the selection down an octave", {
+        alt,
+        shift: true,
+        repeatable: true,
+      }),
+      edit("nudgeSelectionEarlier", "ArrowLeft", "Move the selection one snap step earlier", {
+        alt,
+        shift: false,
+        repeatable: true,
+      }),
+      edit("nudgeSelectionLater", "ArrowRight", "Move the selection one snap step later", {
+        alt,
+        shift: false,
+        repeatable: true,
+      }),
+      edit("shortenSelection", "ArrowLeft", "Shorten the selected notes by one snap step", {
+        alt,
+        shift: true,
+        repeatable: true,
+      }),
+      edit("lengthenSelection", "ArrowRight", "Lengthen the selected notes by one snap step", {
+        alt,
+        shift: true,
+        repeatable: true,
+      }),
+    ]),
     edit("deleteSelectedNotes", "Delete", "Delete the selected notes"),
     edit("deleteSelectedNotes", "Backspace", "Delete the selected notes"),
     edit("joinSelectedNotes", "j", "Join selected same-pitch fragments", { shift: false }),

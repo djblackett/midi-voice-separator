@@ -310,11 +310,50 @@ describe("workspace separation", () => {
     expect(resolveKeyboardCommand(key({ key: "3" }), context())).toBe("assignVoice3");
     expect(resolveKeyboardCommand(key({ key: "3" }), open)).toBe("pickDestination3");
     expect(resolveKeyboardCommand(key({ key: "Escape" }), open)).toBe("leaveSelectionOrRapid");
-    expect(resolveKeyboardCommand(key({ key: "ArrowLeft" }), open)).toBe("stepNoteEarlier");
-    expect(resolveKeyboardCommand(key({ key: "ArrowLeft", shiftKey: true }), open)).toBe(
-      "extendNoteEarlier",
-    );
     expect(resolveKeyboardCommand(key({ key: "z", ctrlKey: true }), open)).toBe("undo");
     expect(resolveKeyboardCommand(key({ key: "x" }), context())).toBeNull();
+  });
+
+  it("edits notes with the arrows, with or without Alt, and moves the selection with Ctrl", () => {
+    const open = context({ extractionOpen: true });
+    const edits = [
+      ["ArrowUp", "transposeSelectionUp", "octaveSelectionUp"],
+      ["ArrowDown", "transposeSelectionDown", "octaveSelectionDown"],
+      ["ArrowLeft", "nudgeSelectionEarlier", "shortenSelection"],
+      ["ArrowRight", "nudgeSelectionLater", "lengthenSelection"],
+    ];
+    for (const [arrow, plain, shifted] of edits) {
+      for (const altKey of [false, true]) {
+        expect(resolveKeyboardCommand(key({ key: arrow, altKey }), open)).toBe(plain);
+        expect(resolveKeyboardCommand(key({ key: arrow, altKey, shiftKey: true }), open)).toBe(
+          shifted,
+        );
+      }
+    }
+    const moves = [
+      ["ArrowUp", "stepNoteHigher", "extendNoteHigher"],
+      ["ArrowDown", "stepNoteLower", "extendNoteLower"],
+      ["ArrowLeft", "stepNoteEarlier", "extendNoteEarlier"],
+      ["ArrowRight", "stepNoteLater", "extendNoteLater"],
+    ];
+    for (const [arrow, step, extend] of moves) {
+      const ctrl = { key: arrow, ctrlKey: true };
+      expect(resolveKeyboardCommand(key(ctrl), open)).toBe(step);
+      expect(resolveKeyboardCommand(key({ ...ctrl, shiftKey: true }), open)).toBe(extend);
+    }
+  });
+
+  it("tells select all from select same pitch by Shift", () => {
+    const open = context({ extractionOpen: true });
+    expect(resolveKeyboardCommand(key({ key: "a", ctrlKey: true }), open)).toBe("selectAllVisible");
+    expect(resolveKeyboardCommand(key({ key: "A", ctrlKey: true, shiftKey: true }), open)).toBe(
+      "selectSamePitch",
+    );
+    expect(
+      resolveKeyboardCommand(
+        key({ key: "A", ctrlKey: true, shiftKey: true }),
+        context({ extractionOpen: true, focusInEditableField: true }),
+      ),
+    ).toBeNull();
   });
 });

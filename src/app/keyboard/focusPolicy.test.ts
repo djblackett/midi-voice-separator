@@ -51,6 +51,13 @@ describe("controlOwnsKey", () => {
     expect(controlOwnsKey("slider", "keyboard", "x")).toBe(false);
   });
 
+  it("leaves every key to an open menu, list or dialog", () => {
+    for (const key of [" ", "ArrowUp", "ArrowLeft", "Enter", "x"]) {
+      expect(controlOwnsKey("popup", "pointer", key)).toBe(true);
+      expect(controlOwnsKey("popup", "keyboard", key)).toBe(true);
+    }
+  });
+
   it("leaves everything to the application for other elements", () => {
     for (const key of [" ", "ArrowUp", "x"]) {
       expect(controlOwnsKey("other", "keyboard", key)).toBe(false);

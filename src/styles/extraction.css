@@ -563,6 +563,21 @@
   color: #94a3b8;
 }
 
+.extraction-roll-column {
+  flex: none;
+  min-height: 0;
+}
+/* Above the loop's shade, so the bar numbers outside the loop stay readable. */
+.extraction-roll-ruler {
+  position: relative;
+  z-index: 2;
+  box-sizing: border-box;
+  background: #111a2e;
+}
+.extraction-workspace.focused .extraction-roll-ruler {
+  padding-top: 3px;
+}
+
 .extraction-roll {
   position: relative;
   flex: none;
@@ -1184,10 +1199,32 @@
 
 /* The passage loop: when playback happens. Its amber is used by nothing that is
    selected, playing or owned, so it cannot be read as one of them. */
+.loop-lane {
+  position: absolute;
+  inset: 0 0 auto;
+  overflow: hidden;
+  cursor: col-resize;
+}
+.loop-lane:hover {
+  background: rgb(245 158 11 / 0.1);
+}
+/* The boundaries reach down to the bar numbers, but only the lane can be grabbed. */
+.loop-edge {
+  position: absolute;
+  inset-block: 0;
+  width: 1px;
+  background: #b7791f;
+  opacity: 0.6;
+  pointer-events: none;
+}
+.extraction-ruler.looping .loop-edge {
+  background: #f59e0b;
+  opacity: 1;
+}
 .loop-band {
   position: absolute;
   top: 0;
-  height: 12px;
+  height: 100%;
   box-sizing: border-box;
   border: 1px dashed #b7791f;
   background: rgb(245 158 11 / 0.08);
@@ -1204,7 +1241,7 @@
   touch-action: none;
 }
 .loop-handle.move {
-  height: 12px;
+  height: 100%;
   cursor: grab;
 }
 .loop-handle.start,
@@ -1268,10 +1305,12 @@
   background: #f59e0b;
   opacity: 1;
 }
-.loop-control {
+.loop-control,
+.stop-control {
   display: inline-flex;
 }
-.extraction-shell .loop-control > button:first-child {
+.extraction-shell .loop-control > button:first-child,
+.extraction-shell .stop-control > button:first-child {
   border-radius: 4px 0 0 4px;
 }
 .extraction-shell .loop-control > .loop-menu-button {
@@ -1303,12 +1342,36 @@
   border-top: 1px solid #334155;
 }
 
-/* The label is the first thing a full transport row can spare. */
-@media (max-width: 1360px) {
+.extraction-shell .stop-control > .stop-behaviour {
+  margin-left: -1px;
+  padding-inline: 7px;
+  border-radius: 0 4px 4px 0;
+  color: #94a3b8;
+}
+.extraction-shell .stop-control > .stop-behaviour[aria-pressed="true"] {
+  border-color: #38bdf8;
+  background: #0c4a6e;
+  color: #e0f2fe;
+}
+
+/* Labels are the first thing a full transport row can spare. */
+@media (max-width: 1460px) {
   .reconstruction-transport-label {
+    display: none;
+  }
+}
+@media (max-width: 1360px) {
+  .extraction-shell .stop-behaviour span {
     display: none;
   }
   .extraction-toolbar {
     column-gap: 4px;
+  }
+  .extraction-shell .listening-choice {
+    width: 118px;
+    text-overflow: ellipsis;
+  }
+  .extraction-export {
+    gap: 6px;
   }
 }

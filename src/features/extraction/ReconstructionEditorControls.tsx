@@ -25,6 +25,9 @@ function parseSnap(value: string, current: SnapSettings): SnapSettings {
   };
 }
 
+/** In the same list as the refinements, though it adds notes instead of narrowing. */
+const SAME_PITCH = "same-pitch";
+
 interface EditorControlsProps {
   readonly tracks: readonly DestinationTrack[];
   readonly activeTrack: DestinationTrack | null;
@@ -51,6 +54,7 @@ interface EditorControlsProps {
   /** The selected notes' properties, when something is selected. */
   readonly inspector: ReactNode;
   readonly onRefine: (kind: RefineKind) => void;
+  readonly onSelectSamePitch: () => void;
   /** The open refinement's parameters, shown under the selection actions. */
   readonly refineStrip: ReactNode;
   /** "3 Unassigned, 2 Bass" when the selection spans more than one owner. */
@@ -279,14 +283,19 @@ export function ReconstructionEditorControls(props: EditorControlsProps) {
         <select
           className="extraction-refine"
           aria-label="Refine selection"
-          title="Narrow the selection by a musical property, or invert it (Ctrl+I)"
+          title="Select the same pitch throughout the part (Ctrl+Shift+A), narrow the selection by a musical property, or invert it (Ctrl+I)"
           value=""
           disabled={rapid || selectionCount === 0}
-          onChange={(event) => props.onRefine(event.target.value as RefineKind)}
+          onChange={(event) =>
+            event.target.value === SAME_PITCH
+              ? props.onSelectSamePitch()
+              : props.onRefine(event.target.value as RefineKind)
+          }
         >
           <option value="" disabled>
             Refine…
           </option>
+          <option value={SAME_PITCH}>Select same pitch in its part (Ctrl+Shift+A)</option>
           {REFINE_KINDS.map((kind) => (
             <option key={kind.id} value={kind.id}>
               {kind.label}

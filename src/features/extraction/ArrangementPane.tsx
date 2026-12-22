@@ -18,7 +18,7 @@ import {
 import type { LoopRegion } from "../playback/scheduledNotes";
 import { drawLane, drawOverview } from "./drawExtraction";
 import type { NoteLayer } from "./extractionView";
-import { PassageRuler } from "./PassageRuler";
+import { PassageRuler, RULER_HEIGHT } from "./PassageRuler";
 import type { MusicalGrid, TimelineWindow } from "./timeline";
 import { useCanvas, useWheel } from "./useCanvas";
 
@@ -28,11 +28,11 @@ function noteCount(count: number): string {
 
 const LANE_HEIGHT = 38;
 const LANE_BORDER = 1;
-const RULER_HEIGHT = 34;
 const OVERVIEW_HEIGHT = 26;
 
-/** The overview and ruler alone, which is what stays while a track is focused. */
-export const TIME_STRIP_HEIGHT = RULER_HEIGHT + OVERVIEW_HEIGHT + LANE_BORDER;
+/** The overview alone, which is what stays while a track is focused: the ruler is then on the roll. */
+export const OVERVIEW_STRIP_HEIGHT = OVERVIEW_HEIGHT + LANE_BORDER;
+export const TIME_STRIP_HEIGHT = RULER_HEIGHT + OVERVIEW_STRIP_HEIGHT;
 
 export function fitArrangementHeight(trackCount: number): number {
   return TIME_STRIP_HEIGHT + (trackCount + 1) * (LANE_HEIGHT + LANE_BORDER);
@@ -213,6 +213,7 @@ export interface ArrangementPaneProps {
   readonly onLoopDraft: (region: LoopRegion | null) => void;
   readonly onLoopCommit: (region: LoopRegion, isNew: boolean) => void;
   readonly onGestureActive: (active: boolean) => void;
+  readonly scrub: boolean;
   readonly onSeek: (tick: number) => void;
   readonly onCenter: (tick: number) => void;
   readonly onWheel: (event: WheelEvent) => void;
@@ -261,12 +262,12 @@ export const ArrangementPane = memo(function ArrangementPane(props: ArrangementP
     revealed.current = activeTrackId;
   }, [activeTrackId, tracks.length, lanesHidden, scrollRef]);
 
-  // The lanes return under the pointer, so the second click of a double-click
-  // on "← Reconstruction" would otherwise press whatever lane button is there.
+  // The pane grows back under the pointer, so the second click of a double-click on
+  // "← Reconstruction" would otherwise press whatever zoom or lane button is there.
   // A repeated click counts here only if its first click was also here.
   const firstClickHere = useRef(false);
   useLayoutEffect(() => {
-    if (lanesHidden) firstClickHere.current = false;
+    firstClickHere.current = false;
   }, [lanesHidden]);
   const ignoreStrayClick = (event: React.MouseEvent) => {
     if (event.detail === 1) firstClickHere.current = true;
@@ -307,7 +308,12 @@ export const ArrangementPane = memo(function ArrangementPane(props: ArrangementP
     ].join(" ");
 
   return (
-    <div className="extraction-arrangement" ref={paneRef}>
+    <div
+      className="extraction-arrangement"
+      ref={paneRef}
+      onClickCapture={ignoreStrayClick}
+      onDoubleClickCapture={ignoreStrayClick}
+    >
       <div className="extraction-strip">
         <div className="extraction-strip-head">{props.timeControls}</div>
         <div>
@@ -322,25 +328,25 @@ export const ArrangementPane = memo(function ArrangementPane(props: ArrangementP
             loop={props.loop}
             loopEnabled={props.loopEnabled}
           />
-          <PassageRuler
-            width={laneWidth}
-            height={RULER_HEIGHT}
-            ppq={props.ppq}
-            grid={grid}
-            window={view}
-            loop={props.loop}
-            loopEnabled={props.loopEnabled}
-            onSeek={props.onSeek}
-            onLoopDraft={props.onLoopDraft}
-            onLoopCommit={props.onLoopCommit}
-            onGestureActive={props.onGestureActive}
-          />
+          {lanesHidden ? null : (
+            <PassageRuler
+              width={laneWidth}
+              ppq={props.ppq}
+              grid={grid}
+              window={view}
+              loop={props.loop}
+              loopEnabled={props.loopEnabled}
+              scrub={props.scrub}
+              onSeek={props.onSeek}
+              onLoopDraft={props.onLoopDraft}
+              onLoopCommit={props.onLoopCommit}
+              onGestureActive={props.onGestureActive}
+            />
+          )}
         </div>
       </div>
       <div
         className={lanesHidden ? "extraction-lanes hidden" : "extraction-lanes"}
-        onClickCapture={ignoreStrayClick}
-        onDoubleClickCapture={ignoreStrayClick}
         ref={scrollRef}
         role="list"
         aria-label="Tracks"

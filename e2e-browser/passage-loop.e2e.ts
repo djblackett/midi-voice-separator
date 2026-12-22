@@ -72,7 +72,7 @@ async function region(page: Page) {
 }
 
 /** Drags along the ruler between two ticks, at a height within it. */
-async function dragRuler(page: Page, from: number, to: number, height = 25) {
+async function dragRuler(page: Page, from: number, to: number, height = 7) {
   const view = await geometry(page);
   const y = (await ruler(page).boundingBox())!.y + height;
   await page.mouse.move(view.x(from), y);
@@ -374,7 +374,8 @@ test("the piano loops like the synth, also when chosen mid-pass", async ({ page 
       samples.push(entry);
       known.set(this, entry);
       live += 1;
-      this.addEventListener("ended", () => (live -= 1));
+      // Once: Chromium can report the end of one node twice.
+      this.addEventListener("ended", () => (live -= 1), { once: true });
       return start.call(this, when, ...(rest as []));
     };
     AudioBufferSourceNode.prototype.stop = function (when = 0) {

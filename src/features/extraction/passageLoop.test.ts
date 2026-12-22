@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   formatLoop,
+  isInsideLoop,
   loopAroundNotes,
   nudgeLoop,
   resolveLoopDrag,
+  seekTickNearLoop,
   snapToGrid,
   snapUnitFor,
   stepOnGrid,
@@ -200,5 +202,36 @@ describe("readouts", () => {
     expect(stepSpeed(1, -1)).toBe(0.75);
     expect(stepSpeed(0.5, -1)).toBe(0.5);
     expect(stepSpeed(1.25, 1)).toBe(1.25);
+  });
+});
+
+describe("clicking the ruler near a loop", () => {
+  it("means the boundary itself from either side of it", () => {
+    for (const offset of [-10, -1, 0, 1, 10]) {
+      expect(seekTickNearLoop(1920 + offset, region, 10)).toBe(1920);
+      expect(seekTickNearLoop(3840 + offset, region, 10)).toBe(3840);
+    }
+  });
+
+  it("means the clicked place everywhere else, and without a loop", () => {
+    for (const tick of [0, 1909, 1931, 2880, 3829, 3851, 8000]) {
+      expect(seekTickNearLoop(tick, region, 10)).toBe(tick);
+    }
+    expect(seekTickNearLoop(3841, null, 10)).toBe(3841);
+  });
+
+  it("takes the nearer boundary of a loop narrower than the tolerance", () => {
+    const narrow = { startTick: 100, endTick: 110 };
+    expect(seekTickNearLoop(103, narrow, 20)).toBe(100);
+    expect(seekTickNearLoop(107, narrow, 20)).toBe(110);
+  });
+
+  it("counts the start as inside the loop and the end as outside", () => {
+    expect([1919, 1920, 3839, 3840].map((tick) => isInsideLoop(tick, region))).toEqual([
+      false,
+      true,
+      true,
+      false,
+    ]);
   });
 });

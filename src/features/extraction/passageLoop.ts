@@ -233,6 +233,28 @@ export function nudgeLoop(
   return { startTick, endTick: startTick + length };
 }
 
+/**
+ * Where a click at `tick` on the ruler points. A boundary is a line one pixel wide, so
+ * a click within `toleranceTicks` of it means the boundary itself. The start is inside
+ * the loop and the end is not, so a click on either does one predictable thing instead
+ * of depending on which side of the line the pixel fell.
+ */
+export function seekTickNearLoop(
+  tick: number,
+  loop: LoopRegion | null,
+  toleranceTicks: number,
+): number {
+  if (loop === null) return tick;
+  const toStart = Math.abs(tick - loop.startTick);
+  const toEnd = Math.abs(tick - loop.endTick);
+  if (Math.min(toStart, toEnd) > toleranceTicks) return tick;
+  return toStart <= toEnd ? loop.startTick : loop.endTick;
+}
+
+export function isInsideLoop(tick: number, loop: LoopRegion): boolean {
+  return tick >= loop.startTick && tick < loop.endTick;
+}
+
 /** `bar.beat` of a tick that may be the very end of the piece. */
 export function formatLoopTick(grid: MusicalGrid, tick: number): string {
   const last = grid.bars[grid.bars.length - 1];

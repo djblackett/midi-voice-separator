@@ -111,7 +111,7 @@ Shortcuts never fire while a text field has focus.
 | 1 ... 9 | Make a track the destination |
 | M | Mute the destination track |
 | S | Solo the destination track |
-| Space | Play or pause |
+| Space | Play, or end playback |
 | Shift+Space | Play again from the start of the loop or passage |
 | C | Loop on or off (cycle); the region is kept |
 | Shift+C | Loop the selected passage |
@@ -120,14 +120,15 @@ Shortcuts never fire while a text field has focus.
 | I | Hear only the selected notes (again to return) |
 | O | Hear all but the selected notes (again to return) |
 | Ctrl+A | Select every selectable note shown |
-| Left | Select the previous note |
-| Right | Select the next note |
-| Up | Select the next higher sounding note |
-| Down | Select the next lower sounding note |
-| Shift+Left | Extend selection to the previous note |
-| Shift+Right | Extend selection to the next note |
-| Shift+Up | Extend selection to a higher sounding note |
-| Shift+Down | Extend selection to a lower sounding note |
+| Ctrl+Shift+A | Select same pitch (every such note in the same part) |
+| Ctrl+Left | Select the previous note |
+| Ctrl+Right | Select the next note |
+| Ctrl+Up | Select the next higher sounding note |
+| Ctrl+Down | Select the next lower sounding note |
+| Ctrl+Shift+Left | Extend selection to the previous note |
+| Ctrl+Shift+Right | Extend selection to the next note |
+| Ctrl+Shift+Up | Extend selection to a higher sounding note |
+| Ctrl+Shift+Down | Extend selection to a lower sounding note |
 | = or + | Zoom in on time |
 | - | Zoom out on time |
 | 0 | Show the whole piece |
@@ -143,14 +144,14 @@ Shortcuts never fire while a text field has focus.
 | Keys | Command |
 | --- | --- |
 | E | Edit notes on the roll (tap to latch, hold for a moment) |
-| Alt+Up | Transpose the selection up a semitone |
-| Alt+Down | Transpose the selection down a semitone |
-| Alt+Shift+Up | Transpose the selection up an octave |
-| Alt+Shift+Down | Transpose the selection down an octave |
-| Alt+Left | Move the selection one snap step earlier |
-| Alt+Right | Move the selection one snap step later |
-| Alt+Shift+Left | Shorten the selected notes by one snap step |
-| Alt+Shift+Right | Lengthen the selected notes by one snap step |
+| Up or Alt+Up | Transpose the selection up a semitone |
+| Down or Alt+Down | Transpose the selection down a semitone |
+| Shift+Up or Alt+Shift+Up | Transpose the selection up an octave |
+| Shift+Down or Alt+Shift+Down | Transpose the selection down an octave |
+| Left or Alt+Left | Move the selection one snap step earlier |
+| Right or Alt+Right | Move the selection one snap step later |
+| Shift+Left or Alt+Shift+Left | Shorten the selected notes by one snap step |
+| Shift+Right or Alt+Shift+Right | Lengthen the selected notes by one snap step |
 | Del or Backspace | Delete the selected notes |
 | J | Join selected same-pitch fragments |
 | K | Split the selected notes at the playhead |

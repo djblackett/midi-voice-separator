@@ -73,6 +73,20 @@ describe("visibleGridLines", () => {
   });
 });
 
+describe("beat numbers", () => {
+  it("appear only where a beat has room for one, counted in the meter in force", () => {
+    const grid = buildMusicalGrid(changing);
+    const labels = (width: number) =>
+      visibleGridLines(grid, { startTick: 0, spanTicks: grid.endTick }, width)
+        .filter((line) => line.kind === "beat" && line.label !== null)
+        .map((line) => line.label);
+    // 5280 ticks: a quarter is 480 of them, the eighth of the 6/8 bar 240.
+    expect(labels((5280 / 480) * 35)).toEqual([]);
+    expect(labels((5280 / 480) * 36)).toEqual(["1.2", "1.3", "1.4", "2.2", "2.3", "2.4"]);
+    expect(labels((5280 / 240) * 36).slice(-5)).toEqual(["3.2", "3.3", "3.4", "3.5", "3.6"]);
+  });
+});
+
 describe("timeline window", () => {
   const end = 100_000;
 

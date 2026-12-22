@@ -49,6 +49,13 @@ import {
   type PitchViewportWindow,
 } from "../piano-roll/pitchViewportWindow";
 import { formatPlaybackTime } from "../playback/formatPlaybackTime";
+import {
+  loadStopBehaviour,
+  saveStopBehaviour,
+  otherStopBehaviour,
+  stopBehaviourOf,
+  type StopBehaviour,
+} from "../playback/transportPreference";
 import type { Instrument } from "../playback/playbackEngine";
 import {
   applyAudition,
@@ -71,7 +78,13 @@ import {
   usePlaybackEngine,
   type PlaybackSource,
 } from "../playback/usePlaybackEngine";
-import { ArrangementPane, fitArrangementHeight, TIME_STRIP_HEIGHT } from "./ArrangementPane";
+import {
+  ArrangementPane,
+  fitArrangementHeight,
+  OVERVIEW_STRIP_HEIGHT,
+  TIME_STRIP_HEIGHT,
+} from "./ArrangementPane";
+import { COMPACT_RULER_HEIGHT, PassageRuler, RULER_HEIGHT } from "./PassageRuler";
 import { ROLL_GUTTER } from "./drawExtraction";
 import { ExtractionRoll, type RollEdit } from "./ExtractionRoll";
 import { NoteInspector } from "./NoteInspector";
@@ -81,7 +94,9 @@ import {
   keepInRange,
   keepOuterNotes,
   keepSamePitchOverlaps,
+  notesOfPitch,
   REFINE_KINDS,
+  selectSamePitch,
   type RefineKind,
 } from "./refineSelection";
 import {
@@ -138,6 +153,7 @@ import {
   DEFAULT_LOOP_FIT,
   formatLoop,
   formatSpeed,
+  isInsideLoop,
   loopAroundNotes,
   LOOP_FITS,
   PLAYBACK_SPEEDS,
@@ -156,7 +172,7 @@ import {
   type TrackFocusState,
 } from "./trackFocus";
 import { PITCH_SCROLLBAR_WIDTH, PitchScrollbar } from "./PitchScrollbar";
-import { useElementSize } from "./useCanvas";
+import { useElementSize, useWheel } from "./useCanvas";
 import { arrangementPanPixels, interpretRollWheel } from "./wheelNavigation";
 
 /** Track headers above; the roll's tool panel plus its pitch gutter below. */
@@ -165,6 +181,10 @@ const WHEEL_ZOOM = 1.2;
 const BUTTON_ZOOM = 1.6;
 const MIN_ARRANGEMENT = 128;
 const MIN_ROLL = 255;
+/** A roll lower than this keeps its whole height for notes. */
+const MIN_ROLL_WITH_RULER = 140;
+/** The coloured line across the top of a focused track. */
+const FOCUS_LINE_HEIGHT = 3;
 
 /** What a key may still do while a pointer gesture is under way. */
 const DURING_GESTURE: ReadonlySet<ExtractionCommandId> = new Set([
@@ -655,7 +675,14 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     }
     return silent;
   }, [excerpt, audibleNotes.length, playbackSource.notes.length, project.notes, audition]);
-  const playback = usePlaybackEngine(playbackSource, props.instrument, audition, speed);
+  const [stopBehaviour, setStopBehaviour] = useState<StopBehaviour>(loadStopBehaviour);
+  const playback = usePlaybackEngine(
+    playbackSource,
+    props.instrument,
+    audition,
+    speed,
+    stopBehaviour === "return",
+  );
   const { currentTick, isPlaying } = playback;
   useEffect(() => {
     if (resumeTick.current !== null) {
@@ -685,27 +712,62 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     speed,
     loopFit,
   ]);
-  // `play` starts from the transport's current tick, which a seek only sets on
-  // the next render.
-  const playAfterSeek = useRef(false);
+  // A pattern preview borrows the transport. Afterwards the playhead and the
+  // starting position are put back where the musician had them.
+  const beforeExcerpt = useRef<{ readonly tick: number; readonly originTick: number } | null>(null);
   useEffect(() => {
-    if (pendingExcerpt.current !== null && excerpt) {
+    if (pendingExcerpt.current !== null) {
+      if (!excerpt) return;
       const start = pendingExcerpt.current;
       pendingExcerpt.current = null;
       playback.playFrom(start);
-      return;
-    }
-    if (playAfterSeek.current) {
-      playAfterSeek.current = false;
-      playback.play();
+    } else if (!excerpt && beforeExcerpt.current) {
+      const { tick, originTick } = beforeExcerpt.current;
+      beforeExcerpt.current = null;
+      playback.seek(tick, { originTick });
     }
   });
 
+  // Whether the view turned a page since playback began, so that going back to the
+  // start also goes back to where it can be seen.
+  const pageTurned = useRef(false);
+
+  function chooseStopBehaviour(next: StopBehaviour) {
+    setStopBehaviour(next);
+    saveStopBehaviour(next);
+    const { label, hint } = stopBehaviourOf(next);
+    setStatus(`${label}: ${hint}`);
+  }
+
+  function pausePlayback() {
+    playback.pause();
+  }
+
+  /** Stop: back to the loop start, or to where playback began. Again there: to bar 1. */
+  function stopPlayback() {
+    const tick = playback.returnToStart();
+    if (pageTurned.current || !isPlaying) revealStart(tick);
+    pageTurned.current = false;
+  }
+
+  // Asked of the transport itself, not of the last render: a second press may come
+  // before one, and must end what the first began.
   function togglePlayback() {
-    if (isPlaying) {
-      playback.pause();
-      return;
-    }
+    if (!playback.isRunning()) startPlayback();
+    else endPlayback();
+  }
+
+  /** Ends playback the way the musician chose. */
+  function endPlayback() {
+    if (stopBehaviour === "return") stopPlayback();
+    else pausePlayback();
+  }
+
+  /** Plays from the playhead, or from `from`, unless there would be nothing to hear. */
+  function startPlayback(from?: number) {
+    const tick = from ?? currentTick;
+    const play = () => (from === undefined ? playback.play() : playback.playFrom(from));
+    pageTurned.current = false;
     if (excerpt) {
       playback.playFrom(Math.min(...excerpt.map((note) => note.startTick)));
       return;
@@ -725,12 +787,12 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       ? silentAuditionReason(
           audition,
           audibleNotes.length,
-          audibleAheadCount(audition.mode, audibleNotes, currentTick),
+          audibleAheadCount(audition.mode, audibleNotes, tick),
         )
       : // An empty loop of the plain mix still plays, and the transport says it is silent.
         audition.mode === "normal"
         ? null
-        : transportSilence(playbackSource, audition, currentTick);
+        : transportSilence(playbackSource, audition, tick);
     if (silent) {
       setStatus(silent);
       return;
@@ -738,22 +800,20 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     setStatus("");
     if (activeLoop) {
       // The loop says where to play, whatever is selected.
-      revealStart(resolveLoopedStartTick(currentTick, activeLoop));
-      playback.play();
+      revealStart(resolveLoopedStartTick(tick, activeLoop));
+      play();
       return;
     }
     // Starting Selected only goes to the selection, and brings it into view if
     // its beginning is off screen. Changing mode or selection while playing
     // never reaches this code, so it cannot move the playhead or the view.
-    const start =
-      audition.mode === "selected" ? planAuditionStart(audibleNotes, currentTick, ppq) : null;
+    const start = audition.mode === "selected" ? planAuditionStart(audibleNotes, tick, ppq) : null;
     if (start !== null && start.action === "seek") {
       updateTime((current) => windowForAuditionStart(current, start, grid.endTick, ppq));
-      playback.seek(start.startTick);
-      playAfterSeek.current = true;
+      playback.playFrom(start.startTick);
       return;
     }
-    playback.play();
+    play();
   }
 
   /** Brings the place playback starts from into view, if it is off screen. */
@@ -776,7 +836,8 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       return;
     }
     const enabled = !props.loop.enabled;
-    props.onLoopChange({ region: loopRegion, enabled });
+    // A new object, so the transport can tell "on again" from the loop it just left.
+    props.onLoopChange({ region: { ...loopRegion }, enabled });
     setStatus(`Loop ${enabled ? "on" : "off"}: ${formatLoop(grid, loopRegion)}`);
   }
 
@@ -804,9 +865,10 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   }
 
   function restartPassage() {
-    // From nothing playing it is Play, with the same reasons for not starting.
-    if (!isPlaying && !activeLoop) return togglePlayback();
-    if (activeLoop) revealStart(activeLoop.startTick);
+    // From nothing playing it is Play, with the same reasons for not starting, but
+    // from the starting position even when paused further on.
+    if (!playback.isRunning() && !activeLoop) return startPlayback(playback.originTick);
+    revealStart(activeLoop?.startTick ?? playback.originTick);
     playback.restart();
   }
 
@@ -822,10 +884,22 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   }
 
   function seekFromRuler(tick: number) {
-    if (isPlaying && activeLoop && resolveLoopedStartTick(tick, activeLoop) !== tick) {
-      setStatus("The loop is on, so playback stays inside it (C turns it off)");
+    // Pointing outside the loop is asking to hear something else. The loop steps
+    // aside, with its region kept, instead of pulling the playhead back.
+    const leaveLoop = props.loop.enabled && loopRegion !== null && !isInsideLoop(tick, loopRegion);
+    if (leaveLoop) {
+      props.onLoopChange({ region: loopRegion, enabled: false });
+      setStatus(
+        `Loop off: ${formatMusicalPosition(grid, tick)} is outside ${formatLoop(grid, loopRegion)} (C turns it on again)`,
+      );
     }
-    playback.seek(tick);
+    if (auditionNotes) {
+      // The place belongs to the piece, not to the pattern preview, which ends here.
+      stopExcerpt();
+      beforeExcerpt.current = { tick, originTick: tick };
+      return;
+    }
+    playback.seek(tick, { leaveLoop });
   }
 
   // Turn the page only as the playhead crosses the right edge: never while the
@@ -838,6 +912,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     // A loop comes round again, so the view stays where the musician is working.
     const follows = isPlaying && !activeLoop && !gestureActive.current;
     if (follows && previous <= end && currentTick > end) {
+      pageTurned.current = true;
       setTimeWindow({ ...view, startTick: currentTick - view.spanTicks * 0.05 });
     }
   }, [currentTick, isPlaying, activeLoop, view]);
@@ -868,7 +943,18 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     Math.max(MIN_ARRANGEMENT, Math.min(body.height - MIN_ROLL - 8, height));
   const arrangementHeight = clampHeight(draftHeight ?? settings.arrangementHeight);
   // Only the shared time axis stays above a focused track; the saved height waits.
-  const upperHeight = focusedTrackId === null ? arrangementHeight : TIME_STRIP_HEIGHT;
+  const upperHeight = focusedTrackId === null ? arrangementHeight : OVERVIEW_STRIP_HEIGHT;
+  // The ruler belongs next to the notes. With the arrangement showing, its ruler is far
+  // from the roll, so the roll has a small one of its own; a focused track has the only
+  // one, in full, in the place of the small one.
+  const isFocused = focusedTrackId !== null;
+  const showRollRuler = isFocused || rollPane.height >= MIN_ROLL_WITH_RULER;
+  const rollRulerHeight = !showRollRuler
+    ? 0
+    : isFocused
+      ? RULER_HEIGHT + FOCUS_LINE_HEIGHT
+      : COMPACT_RULER_HEIGHT;
+  const rollHeight = Math.max(0, rollPane.height - rollRulerHeight);
   // Collapsing keeps the lane headers in reach; the height before is remembered.
   const arrangementCollapsed = arrangementHeight <= MIN_ARRANGEMENT + 1;
   const expandedHeight = useRef<number | null>(null);
@@ -1016,10 +1102,24 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     if (intent.kind === "pan") {
       if (intent.timePixels !== 0) panTime(intent.timePixels);
       if (intent.pitchPixels !== 0) {
-        scrollPitchByPixels(intent.pitchPixels, rollPane.height);
+        scrollPitchByPixels(intent.pitchPixels, rollHeight);
       }
     }
   }
+
+  /** Over the roll's ruler: time as over the roll, pitch by the roll's own height. */
+  function onRollRulerWheel(event: WheelEvent) {
+    const bounds = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const intent = interpretRollWheel(event, { width: bounds.width, height: rollHeight });
+    if (intent.kind === "zoom-time") {
+      event.preventDefault();
+      zoomTimeAtPointer(intent.direction, event.clientX, bounds.left + ROLL_GUTTER);
+    } else {
+      onPitchBarWheel(event);
+    }
+  }
+  const rollRulerRef = useRef<HTMLDivElement>(null);
+  useWheel(rollRulerRef, onRollRulerWheel);
 
   function zoomPitch(factor: number) {
     setPitchWindow((current) =>
@@ -1347,7 +1447,16 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
         : currentProposal.report.matches[which].pairs.map((pair) => pair.targetId);
     const notes = matchNotes(notesById, ids);
     if (!notes.length) return;
-    if (isPlaying || auditionNotes) playback.stop();
+    if (audition && !auditionNotes) {
+      const returns = playback.isRunning() && stopBehaviour === "return";
+      beforeExcerpt.current = {
+        tick: returns ? playback.originTick : currentTick,
+        originTick: playback.originTick,
+      };
+    }
+    // Only listening to the pattern borrows the transport; looking at it ends playback.
+    if (auditionNotes) playback.stop();
+    else if (playback.isRunning()) endPlayback();
     setRapidRequested(false);
     setPreview(which);
     if (which !== "seed") setActiveMatchIndex(which);
@@ -1506,6 +1615,102 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     );
     if (gesture.noteIds.length === 1 && gesture.mode !== "remove") {
       playback.audition(contents.selectable.filter(({ id }) => id === gesture.noteIds[0]));
+    }
+  }
+
+  /** Where a set of notes lives, for the status line: "Bass", or "Bass and Unassigned". */
+  function partNames(owners: Iterable<string | null>): string {
+    const names = [...owners].map((id) => (id === null ? "Unassigned" : trackName(id)));
+    return names.length > 2
+      ? `${names.length} parts`
+      : names.length === 0
+        ? "this view"
+        : names.join(" and ");
+  }
+
+  function describePitches(notes: readonly MidiNote[]): string {
+    const pitches = new Set(notes.map((note) => note.pitch));
+    return pitches.size === 1
+      ? formatPitchName([...pitches][0])
+      : `note of ${pitches.size} pitches`;
+  }
+
+  /** How many of the notes lie outside what is on screen, which a count must not hide. */
+  function offscreen(notes: readonly MidiNote[]): string {
+    const end = view.startTick + view.spanTicks;
+    const hidden = notes.filter(
+      (note) =>
+        note.endTick <= view.startTick ||
+        note.startTick >= end ||
+        note.pitch < lowestPitch ||
+        note.pitch > highestPitch,
+    ).length;
+    return hidden > 0 ? `; ${hidden.toLocaleString()} outside the view` : "";
+  }
+
+  /** Every note of the selected pitches, each within the part its selected note is in. */
+  function selectPitchInPart() {
+    if (rapid) {
+      setStatus("Leave rapid extraction to select notes");
+      return;
+    }
+    if (selectedNotes.length === 0) {
+      setStatus("Select a note first, or Ctrl+click a piano key");
+      return;
+    }
+    const owner = (noteId: string) => ownerOf(extraction.ownership, noteId);
+    const notes = selectSamePitch(contents.selectable, selectedNotes, owner);
+    const what = `${describePitches(notes)} in ${partNames(new Set(selectedNotes.map((note) => owner(note.id))))}`;
+    setSelection(new Set(idsOf(notes)));
+    const added = notes.length - selectedNotes.length;
+    setStatus(
+      added === 0
+        ? `Already every ${what}: ${plural(notes.length, "note")}`
+        : `Selected every ${what}: ${plural(notes.length, "note")} (${added.toLocaleString()} more)${offscreen(notes)}`,
+    );
+  }
+
+  /**
+   * The parts a piano key selects in. Only "All tracks" shows several selectable parts:
+   * there it is the parts already selected in, or else the destination, or else
+   * Unassigned, and never all of them at once.
+   */
+  function pitchKeyOwners(): ReadonlySet<string | null> {
+    if (focusedTrackId !== null) return new Set([focusedTrackId]);
+    if (settings.visibility === "active") return new Set([activeTrackId]);
+    if (settings.visibility !== "all") return new Set([null]);
+    if (selectedNotes.length > 0) {
+      return new Set(selectedNotes.map((note) => ownerOf(extraction.ownership, note.id)));
+    }
+    return new Set([activeTrackId]);
+  }
+
+  function selectPitchKey(pitch: number, add: boolean) {
+    if (rapid) {
+      setStatus("Leave rapid extraction to select notes");
+      return;
+    }
+    const owners = pitchKeyOwners();
+    const notes = notesOfPitch(contents.selectable, pitch, owners, (noteId) =>
+      ownerOf(extraction.ownership, noteId),
+    );
+    const where = `${formatPitchName(pitch)} in ${partNames(owners)}`;
+    if (notes.length === 0) {
+      setStatus(`No ${where}; the selection is unchanged`);
+      return;
+    }
+    setPreview(null);
+    setActiveMatchIndex(null);
+    setSelection(new Set([...(add ? selectedNoteIds : []), ...idsOf(notes)]));
+    if (!add) setAnchorId(notes[0].id);
+    setStatus(
+      `${add ? "Added" : "Selected"} every ${where}: ${plural(notes.length, "note")}${offscreen(notes)}`,
+    );
+  }
+
+  function describePitchKey(pitch: number) {
+    if (hoverRef.current && !rapid) {
+      hoverRef.current.textContent = `${formatPitchName(pitch)} · Ctrl+click selects it in ${partNames(pitchKeyOwners())}`;
     }
   }
 
@@ -1761,7 +1966,8 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       return null;
     }
     if (selectedNotes.length === 0) {
-      setStatus("Select some notes first");
+      // Never picks a note itself: a held arrow key would then go on to edit it.
+      setStatus("Select some notes first (Ctrl+arrow keys step from note to note)");
       return null;
     }
     return selectedNotes;
@@ -2124,6 +2330,8 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
         return rapid
           ? setStatus("Leave rapid extraction to select notes")
           : setSelection(new Set(idsOf(contents.selectable)));
+      case "selectSamePitch":
+        return selectPitchInPart();
       case "stepNoteEarlier":
         return selectStep("earlier", false);
       case "stepNoteLater":
@@ -2248,6 +2456,8 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     leaveLostTrack,
     seekFromRuler,
     commitLoop,
+    selectPitchKey,
+    describePitchKey,
   });
   latest.current = {
     runCommand,
@@ -2271,6 +2481,8 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     leaveLostTrack,
     seekFromRuler,
     commitLoop,
+    selectPitchKey,
+    describePitchKey,
   };
   const ownerCounts = useMemo(() => {
     const counts = new Map<string | null, number>();
@@ -2311,6 +2523,8 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       onPanTime: (pixels: number) => latest.current.panTime(pixels),
       onArrangementWheel: (event: WheelEvent) => latest.current.onArrangementWheel(event),
       onHover: (note: MidiNote | null, ghost: boolean) => latest.current.describeHover(note, ghost),
+      onPitchKey: (pitch: number, add: boolean) => latest.current.selectPitchKey(pitch, add),
+      onPitchKeyHover: (pitch: number) => latest.current.describePitchKey(pitch),
       onGhostClick: (note: MidiNote) => latest.current.explainGhost(note),
       onFocusTrack: (trackId: string) => latest.current.focusTrack(trackId),
       onFocusLane: (trackId: string) => latest.current.focusLane(trackId),
@@ -2434,19 +2648,43 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     >
       <div className="extraction-toolbar">
         <span className="reconstruction-transport-label">Transport</span>
-        <button type="button" title="Play or pause (Space)" onClick={togglePlayback}>
-          {isPlaying ? "Pause" : "Play"}
-        </button>
         <button
           type="button"
-          title={activeLoop ? "Stop and return to the loop start" : "Stop and return to the start"}
-          onClick={() => {
-            playback.stop();
-            stopExcerpt();
-          }}
+          title={
+            isPlaying
+              ? `Hold the playhead here${stopBehaviour === "stay" ? " (Space)" : ""}`
+              : "Play from the playhead (Space)"
+          }
+          onClick={() => (playback.isRunning() ? pausePlayback() : startPlayback())}
         >
-          Stop
+          {isPlaying ? "Pause" : "Play"}
         </button>
+        <span className="stop-control">
+          <button
+            type="button"
+            title={`Stop and go back to ${
+              activeLoop
+                ? "the loop start"
+                : `where playback began, ${formatMusicalPosition(grid, playback.originTick)}; again there, to the beginning`
+            }${stopBehaviour === "return" ? " (Space)" : ""}`}
+            onClick={() => {
+              if (auditionNotes) stopExcerpt();
+              else stopPlayback();
+            }}
+          >
+            Stop
+          </button>
+          <button
+            type="button"
+            className="stop-behaviour"
+            aria-label="Return to start when playback ends"
+            aria-pressed={stopBehaviour === "return"}
+            title={`${stopBehaviourOf(stopBehaviour).label}: ${stopBehaviourOf(stopBehaviour).hint}. Click for: ${stopBehaviourOf(otherStopBehaviour(stopBehaviour)).label.toLowerCase()}`}
+            onClick={() => chooseStopBehaviour(otherStopBehaviour(stopBehaviour))}
+          >
+            ↩<span> Return</span>
+          </button>
+        </span>
         <LoopControls
           grid={grid}
           loop={shownLoop}
@@ -2463,6 +2701,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
           onSpeed={chooseSpeed}
         />
         <select
+          className="listening-choice"
           aria-label="Listen to"
           value={excerpt ? "pattern" : listening}
           onChange={(event) => {
@@ -2596,6 +2835,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
             lowestPitch={fullPitchSpan.lowestPitch}
             highestPitch={fullPitchSpan.highestPitch}
             timeControls={timeControls}
+            scrub={!isPlaying}
             onSeek={stable.onSeek}
             ppq={ppq}
             loop={shownLoop}
@@ -2637,9 +2877,11 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                 setDraftHeight(event.clientY - (bodyRef.current?.getBoundingClientRect().top ?? 0));
               }
             }}
-            onLostPointerCapture={() => {
+            onLostPointerCapture={(event) => {
               onSettingsChange({ arrangementHeight });
               setDraftHeight(null);
+              // The arrow keys go back to the notes after a drag with the mouse.
+              event.currentTarget.blur();
             }}
             onKeyDown={(event) => {
               const change = event.key === "ArrowUp" ? -24 : event.key === "ArrowDown" ? 24 : 0;
@@ -2674,6 +2916,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
               editTool={editTool && !rapid}
               toggleEditTool={() => toggleEditTool()}
               onRefine={startRefine}
+              onSelectSamePitch={selectPitchInPart}
               selectionOwners={selectionOwners}
               ownerCounts={ownerCounts}
               moveMenuOpen={moveMenuOpen && selectedNotes.length > 0}
@@ -2871,34 +3114,64 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                   </button>
                 </div>
               </aside>
-              <ExtractionRoll
-                width={timeWidth + ROLL_GUTTER}
-                height={rollPane.height}
-                ppq={ppq}
-                grid={grid}
-                window={view}
-                lowestPitch={lowestPitch}
-                highestPitch={highestPitch}
-                contents={contents}
-                selectedNoteIds={selectedNoteIds}
-                previewNotes={previewNotes}
-                dimmedNoteIds={dimmedNoteIds}
-                silentNoteIds={silentNoteIds}
-                ownership={extraction.ownership}
-                rapid={rapid}
-                onGesture={stable.onGesture}
-                onWheel={stable.onRollWheel}
-                onHover={stable.onHover}
-                onPanTime={stable.onPanTime}
-                onGestureActive={stable.onGestureActive}
-                editTool={editTool && !rapid}
-                snap={snap}
-                onEdit={stable.onEdit}
-                onGhostClick={stable.onGhostClick}
-                focused={focusedTrackId !== null}
-              />
+              <div className="extraction-roll-column">
+                {/* Always there, so that its wheel listener has something to hold on to. */}
+                <div
+                  ref={rollRulerRef}
+                  className="extraction-roll-ruler"
+                  hidden={!showRollRuler}
+                  style={{ height: rollRulerHeight, paddingLeft: ROLL_GUTTER }}
+                >
+                  {showRollRuler ? (
+                    <PassageRuler
+                      key={isFocused ? "full" : "compact"}
+                      compact={!isFocused}
+                      width={timeWidth}
+                      ppq={ppq}
+                      grid={grid}
+                      window={view}
+                      loop={shownLoop}
+                      loopEnabled={activeLoop !== null || loopDraft !== null}
+                      scrub={!isPlaying}
+                      onSeek={stable.onSeek}
+                      onLoopDraft={setLoopDraft}
+                      onLoopCommit={stable.onLoopCommit}
+                      onGestureActive={stable.onGestureActive}
+                    />
+                  ) : null}
+                </div>
+                <ExtractionRoll
+                  width={timeWidth + ROLL_GUTTER}
+                  height={rollHeight}
+                  ppq={ppq}
+                  grid={grid}
+                  window={view}
+                  lowestPitch={lowestPitch}
+                  highestPitch={highestPitch}
+                  contents={contents}
+                  selectedNoteIds={selectedNoteIds}
+                  previewNotes={previewNotes}
+                  dimmedNoteIds={dimmedNoteIds}
+                  silentNoteIds={silentNoteIds}
+                  ownership={extraction.ownership}
+                  rapid={rapid}
+                  onGesture={stable.onGesture}
+                  onWheel={stable.onRollWheel}
+                  onHover={stable.onHover}
+                  onPanTime={stable.onPanTime}
+                  onGestureActive={stable.onGestureActive}
+                  editTool={editTool && !rapid}
+                  snap={snap}
+                  onEdit={stable.onEdit}
+                  onGhostClick={stable.onGhostClick}
+                  onPitchKey={stable.onPitchKey}
+                  onPitchKeyHover={stable.onPitchKeyHover}
+                  focused={isFocused}
+                />
+              </div>
               <PitchScrollbar
-                height={rollPane.height}
+                top={rollRulerHeight}
+                height={rollHeight}
                 fullSpan={fullPitchSpan}
                 window={pitchWindow}
                 onChange={setPitchWindow}
@@ -2923,7 +3196,11 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
             <div
               className="extraction-loop-shade"
               aria-hidden="true"
-              style={{ left: HEAD_WIDTH, width: timeWidth, top: TIME_STRIP_HEIGHT }}
+              style={{
+                left: HEAD_WIDTH,
+                width: timeWidth,
+                top: isFocused ? OVERVIEW_STRIP_HEIGHT : TIME_STRIP_HEIGHT,
+              }}
             >
               <div
                 data-testid="loop-shade"
@@ -2959,6 +3236,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
               aria-valuenow={Math.round(dockWidth)}
               tabIndex={0}
               onPointerDown={(event) => event.currentTarget.setPointerCapture(event.pointerId)}
+              onLostPointerCapture={(event) => event.currentTarget.blur()}
               onPointerMove={(event) => {
                 if (event.currentTarget.hasPointerCapture(event.pointerId)) {
                   setPatternWidth(
