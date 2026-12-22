@@ -254,6 +254,11 @@ export class PlaybackEngine {
     return this.audioContext?.currentTime ?? 0;
   }
 
+  /** Whether `instrument` can play now, without waiting for `prepare`. */
+  isReady(instrument: Instrument): boolean {
+    return instrument !== "piano" || this.pianoSampler.isLoaded();
+  }
+
   /**
    * Resolves once `instrument` is ready to play. Chiptune is always ready;
    * piano fetches and decodes the sample set on first call (cached after).

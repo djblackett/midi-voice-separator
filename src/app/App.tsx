@@ -1194,6 +1194,12 @@ export default function App() {
     activeLoopRegion,
   ]);
   const playback = usePlaybackEngine(playbackSource, instrument);
+  // The workspace has a transport of its own. However it was opened (the button, a
+  // session, a recovered one), this one must not play on where nothing can stop it.
+  const stopEditorPlayback = playback.stop;
+  useEffect(() => {
+    if (isExtractionOpen) stopEditorPlayback();
+  }, [isExtractionOpen, stopEditorPlayback]);
   const tempoMap = useMemo(
     () => buildTempoMap(playbackSource?.tempoChanges ?? [], playbackSource?.ppq ?? 480),
     [playbackSource?.tempoChanges, playbackSource?.ppq],
