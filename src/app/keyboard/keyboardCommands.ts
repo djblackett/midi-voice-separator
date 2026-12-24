@@ -85,6 +85,13 @@ export type ExtractionCommandId =
   | "auditionExcludeSelected"
   | "selectAllVisible"
   | "selectSamePitch"
+  | "selectSamePitchClass"
+  | "selectOutsideScale"
+  | "refineOutsideScale"
+  | "toggleIntentional"
+  | "toggleChromaticReview"
+  | "toggleTonalityPanel"
+  | "toggleHarmonyLane"
   | "stepNoteEarlier"
   | "stepNoteLater"
   | "stepNoteHigher"
@@ -166,6 +173,7 @@ export const KEYBOARD_COMMAND_GROUPS = [
   "Comparison",
   "Part extraction",
   "Note editing",
+  "Harmony",
 ] as const;
 
 export type KeyboardCommandGroup = (typeof KEYBOARD_COMMAND_GROUPS)[number];
@@ -314,7 +322,7 @@ function extractionSpec(
     readonly alt?: boolean;
     readonly mutating?: boolean;
     readonly repeatable?: boolean;
-    readonly group?: "Part extraction" | "Note editing";
+    readonly group?: "Part extraction" | "Note editing" | "Harmony";
   } = {},
 ): CommandSpec {
   return {
@@ -398,6 +406,27 @@ const extractionSpecs: readonly CommandSpec[] = [
     ctrlOrMeta: true,
     shift: true,
   }),
+  ...(
+    [
+      ["toggleTonalityPanel", "y", "Declare a key or mode, or close its panel"],
+      ["selectSamePitchClass", "p", "Select same pitch class"],
+      ["selectOutsideScale", "q", "Select notes outside the declared scale"],
+      ["refineOutsideScale", "q", "Keep only the selected notes outside the declared scale"],
+      [
+        "toggleIntentional",
+        "d",
+        "Mark the selected notes outside the scale as intentional, or clear",
+      ],
+      ["toggleChromaticReview", "w", "Review the notes outside the scale, or close the review"],
+      ["toggleHarmonyLane", "h", "Show or hide the harmony lane (chords and tonalities)"],
+    ] as const
+  ).map(([id, key, label]) =>
+    extractionSpec(id, key, label, {
+      group: "Harmony",
+      mutating: id === "toggleIntentional",
+      shift: id === "refineOutsideScale",
+    }),
+  ),
   extractionSpec("stepNoteEarlier", "ArrowLeft", "Select the previous note", {
     ctrlOrMeta: true,
     shift: false,
@@ -774,6 +803,7 @@ const SHARED_GROUPS: ReadonlySet<KeyboardCommandGroup> = new Set(["Help", "Sessi
 const EXTRACTION_GROUPS: ReadonlySet<KeyboardCommandGroup> = new Set([
   "Part extraction",
   "Note editing",
+  "Harmony",
 ]);
 
 /**

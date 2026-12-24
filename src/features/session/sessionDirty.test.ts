@@ -11,6 +11,7 @@ import {
   type SessionState,
 } from "./sessionFile";
 import { EMPTY_EXTRACTION } from "../../domain/midi/partExtraction";
+import { EMPTY_HARMONY } from "../../domain/midi/harmonyState";
 
 function project(): MidiProject {
   return {
@@ -54,6 +55,7 @@ function document(loaded = true): EditorDocument {
     voiceLabels: {},
     rangeAssignedNoteIds: new Set(),
     extraction: EMPTY_EXTRACTION,
+    harmony: EMPTY_HARMONY,
     assignmentProvenance: { kind: "imported", algorithmVersion: 1 },
   };
 }

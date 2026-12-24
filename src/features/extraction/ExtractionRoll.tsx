@@ -10,7 +10,13 @@ import {
   hitTestNoteAtPoint,
   hitTestNotesInRect,
 } from "../piano-roll/viewGeometry";
-import { drawRoll, ROLL_GUTTER, type EditPreview, type MarqueePreview } from "./drawExtraction";
+import {
+  drawRoll,
+  ROLL_GUTTER,
+  type EditPreview,
+  type MarqueePreview,
+  type ScaleDrawing,
+} from "./drawExtraction";
 import {
   marqueeEffect,
   selectionModes,
@@ -58,6 +64,7 @@ interface ExtractionRollProps {
   readonly onEdit: (edit: RollEdit) => void;
   /** One track fills the roll; everything else is read-only context. */
   readonly focused: boolean;
+  readonly scale: ScaleDrawing | null;
 }
 
 /** A finished edit gesture, already snapped and limited exactly as previewed. */
@@ -138,6 +145,7 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
         editPreview,
         marquee: marqueePreview,
         focused: props.focused,
+        scale: props.scale,
       }),
     [
       width,
@@ -152,6 +160,7 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
       dimmedNoteIds,
       props.silentNoteIds,
       props.focused,
+      props.scale,
       editPreview,
       marqueePreview,
     ],

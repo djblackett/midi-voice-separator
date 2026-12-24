@@ -86,7 +86,8 @@ function sameTimeline(base: MidiProject, target: MidiProject): boolean {
     JSON.stringify(base.tempoChanges) === JSON.stringify(target.tempoChanges) &&
     JSON.stringify(base.timeSignatures) === JSON.stringify(target.timeSignatures) &&
     JSON.stringify(base.warnings) === JSON.stringify(target.warnings) &&
-    JSON.stringify(base.controlTracks) === JSON.stringify(target.controlTracks)
+    JSON.stringify(base.controlTracks) === JSON.stringify(target.controlTracks) &&
+    JSON.stringify(base.keySignatures) === JSON.stringify(target.keySignatures)
   );
 }
 

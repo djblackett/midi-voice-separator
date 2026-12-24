@@ -1,5 +1,7 @@
 import type { HistoryEntryMeta } from "../editorHistory";
 import type { ExtractionCommand } from "../../domain/midi/partExtraction";
+import type { HarmonyCommand } from "../../domain/midi/harmonyState";
+import { tonalityLabel, type Tonality } from "../../domain/midi/tonality";
 import type { EditorCommand } from "./editorCommand";
 
 function notes(count: number): string {
@@ -34,6 +36,39 @@ function describeExtractionCommand(command: ExtractionCommand): string {
       return command.trackId === null
         ? `Return ${notes(command.noteIds.length)} to Unassigned`
         : `Move ${notes(command.noteIds.length)} to a track`;
+  }
+}
+
+function tonalityText(tonality: Tonality | null): string {
+  return tonality === null ? "no tonality" : tonalityLabel(tonality);
+}
+
+function describeHarmonyCommand(command: HarmonyCommand): string {
+  switch (command.kind) {
+    case "declareGlobal":
+      return command.tonality === null
+        ? "Clear the project's tonality"
+        : `Declare ${tonalityText(command.tonality)}`;
+    case "addRegion":
+      return `Declare ${tonalityText(command.tonality)} for a passage`;
+    case "changeRegion":
+      return command.tonality === undefined
+        ? "Move a tonal region's boundary"
+        : `Change a tonal region to ${tonalityText(command.tonality)}`;
+    case "removeRegion":
+      return "Remove a tonal region";
+    case "markIntentional":
+      return `Mark ${notes(command.notes.length)} as intentional`;
+    case "clearIntentional":
+      return `Clear the intentional mark on ${notes(command.noteIds.length)}`;
+    case "addChord":
+      return `Name a chord ${command.label}`;
+    case "changeChord":
+      return command.label === undefined
+        ? "Move a chord's boundary"
+        : `Rename a chord to ${command.label}`;
+    case "removeChord":
+      return "Remove a chord name";
   }
 }
 
@@ -82,6 +117,8 @@ function labelOf(command: EditorCommand): string {
       return "Re-run separation";
     case "extraction":
       return describeExtractionCommand(command.command);
+    case "harmony":
+      return describeHarmonyCommand(command.command);
     case "restoreDocument":
       return "Restore a snapshot";
     case "compound":

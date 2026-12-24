@@ -34,6 +34,16 @@ export const VISIBILITY_MODES: readonly {
   },
 ];
 
+/** What the piano roll shows of a declared tonality. Nothing is drawn without one. */
+export interface ScaleGuidance {
+  /** Shades the rows of the declared collection. */
+  readonly rows: boolean;
+  /** Marks the tonic's rows and keys. */
+  readonly tonic: boolean;
+  /** Marks notes outside the declared collection. */
+  readonly outside: boolean;
+}
+
 export interface ExtractionWorkspaceSettings {
   readonly isOpen: boolean;
   readonly visibility: VisibilityMode;
@@ -42,6 +52,9 @@ export interface ExtractionWorkspaceSettings {
   readonly mutedLaneIds: readonly string[];
   readonly arrangementHeight: number;
   readonly exportUnassigned: boolean;
+  readonly guidance: ScaleGuidance;
+  /** Whether the lane of chords and declared tonalities is shown. */
+  readonly harmonyLane: boolean;
 }
 
 /** Lane id of the unassigned remainder; never a destination track id. */
@@ -54,6 +67,8 @@ export const DEFAULT_EXTRACTION_WORKSPACE: ExtractionWorkspaceSettings = {
   mutedLaneIds: [],
   arrangementHeight: 256,
   exportUnassigned: true,
+  guidance: { rows: true, tonic: true, outside: true },
+  harmonyLane: false,
 };
 
 export function isVisibilityMode(value: unknown): value is VisibilityMode {

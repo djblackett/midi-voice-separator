@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { formatPitchName } from "../../domain/midi/midiProject";
+import { pitchClassName, type Tonality } from "../../domain/midi/tonality";
 import type { RefineKind } from "./refineSelection";
 
 /** Onset tolerance choices, as fractions of a whole note. */
@@ -11,12 +12,17 @@ export interface RefineRequest {
   readonly high?: number;
   /** For top/bottom: the onset tolerance as a whole-note fraction (32 = 1/32). */
   readonly toleranceDenominator?: number;
+  readonly pitchClass?: number;
 }
 
 interface RefineStripProps {
-  readonly kind: "top" | "bottom" | "pitch" | "velocity";
+  readonly kind: "top" | "bottom" | "pitch" | "pitch-class" | "velocity";
   /** The selection's own range, the starting values for a range refinement. */
   readonly range: { readonly low: number; readonly high: number };
+  /** The pitch classes of the selection, for that refinement. */
+  readonly pitchClasses: readonly { readonly pitchClass: number; readonly count: number }[];
+  /** How to spell them. */
+  readonly tonality: Tonality | null;
   readonly onApply: (request: RefineRequest) => void;
   readonly onClose: () => void;
 }
@@ -25,6 +31,7 @@ const TITLES = {
   top: "Keep the top note of each onset",
   bottom: "Keep the bottom note of each onset",
   pitch: "Keep notes in a pitch range",
+  "pitch-class": "Keep one pitch class, in every octave",
   velocity: "Keep notes in a velocity range",
 } as const;
 
@@ -48,6 +55,30 @@ export function RefineStrip(props: RefineStripProps) {
       isRange
         ? { kind, low: lowValue, high: highValue }
         : { kind, toleranceDenominator: tolerance },
+    );
+  }
+
+  if (kind === "pitch-class") {
+    return (
+      <div className="refine-strip" role="group" aria-label={TITLES[kind]}>
+        <strong>{TITLES[kind]}</strong>
+        {props.pitchClasses.map(({ pitchClass, count }) => {
+          const name = pitchClassName(pitchClass, props.tonality);
+          return (
+            <button
+              key={pitchClass}
+              type="button"
+              aria-label={`Keep ${name}: ${count} notes`}
+              onClick={() => props.onApply({ kind, pitchClass })}
+            >
+              {name} <small>{count.toLocaleString()}</small>
+            </button>
+          );
+        })}
+        <button type="button" onClick={props.onClose}>
+          Cancel
+        </button>
+      </div>
     );
   }
 

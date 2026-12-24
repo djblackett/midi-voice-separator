@@ -16,6 +16,7 @@ import {
   undoActive,
 } from "./comparisonBranches";
 import { EMPTY_EXTRACTION } from "../../domain/midi/partExtraction";
+import { EMPTY_HARMONY } from "../../domain/midi/harmonyState";
 
 function document(id: string, overrides: Record<string, string> = {}): EditorDocument {
   return {
@@ -28,6 +29,7 @@ function document(id: string, overrides: Record<string, string> = {}): EditorDoc
     voiceLabels: {},
     rangeAssignedNoteIds: new Set(),
     extraction: EMPTY_EXTRACTION,
+    harmony: EMPTY_HARMONY,
     assignmentProvenance: { kind: "imported", algorithmVersion: 1 },
   };
 }

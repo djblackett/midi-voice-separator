@@ -16,6 +16,7 @@ import {
   type RerunSettings,
 } from "./editorSnapshots";
 import { EMPTY_EXTRACTION } from "../domain/midi/partExtraction";
+import { EMPTY_HARMONY } from "../domain/midi/harmonyState";
 
 function note(id: string, voiceId: string, overrides: Partial<MidiNote> = {}): MidiNote {
   return {
@@ -72,6 +73,7 @@ function editorState(overrides: Partial<EditorSnapshot> = {}): EditorSnapshot {
     voiceLabels: {},
     rangeAssignedNoteIds: new Set(),
     extraction: EMPTY_EXTRACTION,
+    harmony: EMPTY_HARMONY,
     ...overrides,
     noteEdits: overrides.noteEdits ?? emptyNoteEdits(),
     assignmentProvenance: overrides.assignmentProvenance ?? {

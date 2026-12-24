@@ -317,6 +317,59 @@ function trackChunk(events: readonly RawEvent[]): number[] {
 }
 
 /** Encodes a format 1 file; `extraEvents` go to the first note track. */
+/**
+ * Eight bars of E Phrygian as a transcription might deliver them: bass, triads and a
+ * lead. Four C notes of the lead, in two octaves, arrived a semitone sharp, and so did
+ * one in the chords. The G#5 in the last bar is meant to be there.
+ */
+export function phrygianMaterial(): Material {
+  const bar = PPQ * 4;
+  const triads = [
+    [52, 55, 59],
+    [53, 57, 60],
+    [52, 55, 59],
+    [50, 53, 57],
+    [57, 60, 64],
+    [53, 57, 60],
+    [50, 53, 57],
+    [52, 55, 59],
+  ];
+  const lead = [
+    [76, 79, 83, 79],
+    [77, 73, 81, 77],
+    [76, 71, 79, 76],
+    [74, 73, 77, 74],
+    [84, 81, 76, 85],
+    [77, 81, 73, 77],
+    [74, 77, 81, 74],
+    [76, 80, 83, 76],
+  ];
+  const notes: MaterialNote[] = [];
+  const add = (part: string, pitch: number, startTick: number, length: number) =>
+    notes.push({
+      part,
+      sourceTrack: 1,
+      channel: 0,
+      pitch,
+      velocity: 90,
+      startTick,
+      endTick: startTick + length,
+    });
+  triads.forEach((triad, index) => {
+    const at = index * bar;
+    add("Bass", triad[0] - 12, at, bar - 40);
+    triad.forEach((pitch) => add("Chords", index === 1 && pitch === 60 ? 61 : pitch, at, bar - 40));
+    lead[index].forEach((pitch, beat) => add("Lead", pitch, at + beat * PPQ, PPQ - 40));
+  });
+  return {
+    fileName: "phrygian.mid",
+    ppq: PPQ,
+    notes,
+    tempoChanges: [{ tick: 0, microsecondsPerQuarter: 500_000 }],
+    timeSignatures: [{ tick: 0, numerator: 4, denominator: 4 }],
+  };
+}
+
 export function encodeMaterial(
   material: Material,
   extraEvents: readonly { readonly tick: number; readonly bytes: readonly number[] }[] = [],

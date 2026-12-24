@@ -28,7 +28,9 @@ import {
   DEFAULT_EXTRACTION_WORKSPACE,
   isVisibilityMode,
   type ExtractionWorkspaceSettings,
+  type ScaleGuidance,
 } from "../extraction/extractionSettings";
+import { readHarmony, serializeHarmony, type SerializedHarmony } from "./harmonyPersistence";
 import type { AssignmentRule } from "../../domain/midi/assignmentRules";
 import type { AssignmentMode } from "../../lib/tauri/commands";
 import type { Instrument } from "../playback/playbackEngine";
@@ -77,8 +79,11 @@ export const SESSION_FILE_KIND = "chiptune-voice-separator/session";
  *   some document has them: an older build would open such a file, ignore the
  *   tracks and drop them on its next save, so it must refuse instead. Sessions
  *   without extraction work are still written as version 2.
+ * - 4: documents may carry declared tonalities, intentional notes and chord names
+ *   (`harmony`). Written only when some document has them, for the same reason.
  */
-export const SESSION_FORMAT_VERSION = 3;
+export const SESSION_FORMAT_VERSION = 4;
+const FORMAT_VERSION_WITHOUT_HARMONY = 3;
 const FORMAT_VERSION_WITHOUT_EXTRACTION = 2;
 
 export const SESSION_FILE_EXTENSION = "cvsproj";
@@ -160,6 +165,7 @@ interface SerializedDocumentState {
   readonly rangeAssignedNoteIds: readonly string[];
   readonly assignmentProvenance: AssignmentProvenance;
   readonly extraction?: SerializedExtraction;
+  readonly harmony?: SerializedHarmony;
 }
 
 interface SerializedBranch {
@@ -269,6 +275,7 @@ function serializeDocumentState(
     rangeAssignedNoteIds: [...state.rangeAssignedNoteIds],
     assignmentProvenance: state.assignmentProvenance,
     extraction: serializeExtraction(state.extraction),
+    harmony: serializeHarmony(state.harmony),
   };
 }
 
@@ -307,13 +314,15 @@ export function serializeSession(state: SessionState, savedAt: number = Date.now
     state: serializeDocumentState(snapshot.state, projects),
   }));
 
-  const hasExtraction = [branchA, branchB, ...snapshots].some(
-    (entry) => entry?.state.extraction !== undefined,
-  );
+  const states = [branchA, branchB, ...snapshots].map((entry) => entry?.state);
 
   return {
     kind: SESSION_FILE_KIND,
-    formatVersion: hasExtraction ? SESSION_FORMAT_VERSION : FORMAT_VERSION_WITHOUT_EXTRACTION,
+    formatVersion: states.some((state) => state?.harmony !== undefined)
+      ? SESSION_FORMAT_VERSION
+      : states.some((state) => state?.extraction !== undefined)
+        ? FORMAT_VERSION_WITHOUT_HARMONY
+        : FORMAT_VERSION_WITHOUT_EXTRACTION,
     savedAt,
     summary: summarizeSession(state),
     projects: projects.entries,
@@ -569,6 +578,7 @@ function readDocumentState(
   const voiceOverrides = asStringRecord(record.voiceOverrides);
 
   const noteEdits = readNoteEdits(record.noteEdits, project);
+  const noteIds = new Set(isRecord(record.harmony) ? project?.notes.map(({ id }) => id) : []);
 
   return {
     project,
@@ -583,6 +593,12 @@ function readDocumentState(
     ),
     assignmentProvenance: readProvenance(record.assignmentProvenance),
     extraction: readExtraction(record.extraction, project, noteEdits),
+    harmony: readHarmony(
+      record.harmony,
+      (noteId) =>
+        (noteIds.has(noteId) && !noteEdits.deletedNoteIds.has(noteId)) ||
+        Object.prototype.hasOwnProperty.call(noteEdits.createdById, noteId),
+    ),
   };
 }
 
@@ -712,6 +728,16 @@ function readPreferences(value: unknown): SessionPreferences {
   };
 }
 
+/** Absent before harmonic guidance existed; each part is on unless it was turned off. */
+function readGuidance(value: unknown): ScaleGuidance {
+  if (!isRecord(value)) return DEFAULT_EXTRACTION_WORKSPACE.guidance;
+  return {
+    rows: value.rows !== false,
+    tonic: value.tonic !== false,
+    outside: value.outside !== false,
+  };
+}
+
 function readExtractionWorkspace(value: unknown): ExtractionWorkspaceSettings {
   const defaults = DEFAULT_EXTRACTION_WORKSPACE;
   if (!isRecord(value)) {
@@ -724,6 +750,8 @@ function readExtractionWorkspace(value: unknown): ExtractionWorkspaceSettings {
     mutedLaneIds: asStringArray(value.mutedLaneIds),
     arrangementHeight: asFiniteNumber(value.arrangementHeight, defaults.arrangementHeight),
     exportUnassigned: value.exportUnassigned !== false,
+    guidance: readGuidance(value.guidance),
+    harmonyLane: value.harmonyLane === true,
   };
 }
 

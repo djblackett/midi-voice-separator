@@ -4,6 +4,8 @@ import type { MidiNote, MidiProject } from "../../domain/midi/midiProject";
 import { applyEditorCommand, type EditorCommand } from "./editorCommand";
 import type { AssignmentProvenance, EditorDocument } from "./editorDocument";
 import { EMPTY_EXTRACTION } from "../../domain/midi/partExtraction";
+import { EMPTY_HARMONY, type HarmonyCommand } from "../../domain/midi/harmonyState";
+import { namedTonality } from "../../domain/midi/tonality";
 import { ownerOf } from "../../domain/midi/noteOwnership";
 
 function note(id: string, voiceId: string): MidiNote {
@@ -65,6 +67,7 @@ function document(overrides: Record<string, string> = {}): EditorDocument {
     voiceLabels: { "voice-1": "Lead" },
     rangeAssignedNoteIds: new Set(),
     extraction: EMPTY_EXTRACTION,
+    harmony: EMPTY_HARMONY,
     assignmentProvenance: imported,
   };
 }
@@ -394,6 +397,52 @@ describe("applyEditorCommand", () => {
     expect(after.voiceLabels).toEqual({ "voice-9": "Lead" });
   });
 
+  it("keeps intentional marks through moves and transfers, and forgets deleted notes", () => {
+    const harmony = (doc: EditorDocument, command: HarmonyCommand) =>
+      applyEditorCommand(doc, { kind: "harmony", command });
+    const declared = harmony(document(), {
+      kind: "declareGlobal",
+      tonality: namedTonality(4, "phrygian"),
+    });
+    const marked = harmony(declared, {
+      kind: "markIntentional",
+      notes: [
+        { id: "a", pitch: 60 },
+        { id: "nobody", pitch: 60 },
+      ],
+    });
+    expectSingleRevisionStep(declared, marked);
+    expect([...marked.harmony.intentional.keys()]).toEqual(["a"]);
+    expect(marked.noteEdits).toBe(declared.noteEdits);
+    expect(marked.project).toBe(declared.project);
+    expect(harmony(marked, { kind: "declareGlobal", tonality: namedTonality(4, "phrygian") })).toBe(
+      marked,
+    );
+
+    const given = applyEditorCommand(marked, {
+      kind: "extraction",
+      command: { kind: "createTrack", name: "Bass", noteIds: ["a"] },
+    });
+    expect(given.harmony).toBe(marked.harmony);
+    const deleted = applyEditorCommand(given, { kind: "deleteNotes", noteIds: ["a"] });
+    expect(deleted.harmony.intentional.size).toBe(0);
+    expect(deleted.harmony.global).toEqual(marked.harmony.global);
+    const restored = applyEditorCommand(deleted, { kind: "restoreDocument", document: given });
+    expect(restored.harmony).toBe(marked.harmony);
+  });
+
+  it("does not hand the mark of an earlier note to a new one with its id", () => {
+    const created = applyEditorCommand(document(), { kind: "createNote", note: createdNote });
+    const marked = applyEditorCommand(created, {
+      kind: "harmony",
+      command: { kind: "markIntentional", notes: [{ id: createdNote.id, pitch: 64 }] },
+    });
+    // As an undone and redrawn note would find it.
+    const stale = { ...document(), harmony: marked.harmony };
+    const redrawn = applyEditorCommand(stale, { kind: "createNote", note: createdNote });
+    expect(redrawn.harmony.intentional.size).toBe(0);
+  });
+
   it("restores all document fields atomically while retaining the active document identity", () => {
     const before = document({ a: "voice-2" });
     const restored: EditorDocument = {
@@ -406,6 +455,7 @@ describe("applyEditorCommand", () => {
       voiceLabels: { "voice-3": "Restored" },
       rangeAssignedNoteIds: new Set(["b", "orphan"]),
       extraction: EMPTY_EXTRACTION,
+      harmony: EMPTY_HARMONY,
       assignmentProvenance: { kind: "appExportedVoiceTracks" },
     };
 

@@ -21,6 +21,24 @@ import {
 import { formatPitchName, type MidiNote, type MidiProject } from "../../domain/midi/midiProject";
 import { ownerOf } from "../../domain/midi/noteOwnership";
 import {
+  buildChromaticReview,
+  findOutsideNotes,
+  type OutsideNotes,
+} from "../../domain/midi/chromaticReview";
+import { leadingSuggestion } from "../../domain/midi/harmonyReading";
+import {
+  applyHarmonyCommand,
+  hasTonalPitch,
+  isIntentional,
+  isOutside,
+  segmentAt,
+  tonalSegments,
+  type HarmonyCommand,
+  type HarmonyState,
+  type TickRange,
+} from "../../domain/midi/harmonyState";
+import { pitchClassName, tonalityLabel, type Tonality } from "../../domain/midi/tonality";
+import {
   matchNotes,
   patternWriteTargets,
   proposalIsCurrent,
@@ -85,18 +103,27 @@ import {
   TIME_STRIP_HEIGHT,
 } from "./ArrangementPane";
 import { COMPACT_RULER_HEIGHT, PassageRuler, RULER_HEIGHT } from "./PassageRuler";
-import { ROLL_GUTTER } from "./drawExtraction";
+import { ROLL_GUTTER, type ScaleDrawing } from "./drawExtraction";
 import { ExtractionRoll, type RollEdit } from "./ExtractionRoll";
+import { ChordDetails } from "./ChordDetails";
+import { ChromaticReviewPanel, type ReviewActions, type ReviewScope } from "./ChromaticReviewPanel";
+import { HARMONY_LANE_HEIGHT, HarmonyLane, type OwnedSpan } from "./HarmonyLane";
+import { readingUnder, spellingAt, type LaneChord, type LaneTonality } from "./harmonyLaneItems";
+import { TonalityPanel, type AnalysisScope, type TonalityTarget } from "./TonalityPanel";
+import { useHarmonyReading } from "./useHarmonyReading";
 import { NoteInspector } from "./NoteInspector";
 import { RefineStrip, type RefineRequest } from "./RefineStrip";
 import {
+  countPitchClasses,
   invertSelection,
+  keepPitchClass,
   keepInRange,
   keepOuterNotes,
   keepSamePitchOverlaps,
   notesOfPitch,
   REFINE_KINDS,
   selectSamePitch,
+  selectSamePitchClass,
   type RefineKind,
 } from "./refineSelection";
 import {
@@ -111,7 +138,7 @@ import {
   type SnapSettings,
 } from "./noteEditing";
 import { PatternPanel } from "./PatternPanel";
-import { ReconstructionEditorControls } from "./ReconstructionEditorControls";
+import { ReconstructionEditorControls, type ScaleSelection } from "./ReconstructionEditorControls";
 import {
   UNASSIGNED_LANE_ID,
   VISIBILITY_MODES,
@@ -136,6 +163,7 @@ import {
   type StepDirection,
 } from "./extractionView";
 import {
+  barIndexAt,
   buildMusicalGrid,
   clampWindow,
   formatMusicalPosition,
@@ -234,6 +262,8 @@ interface ExtractionWorkspaceProps {
    */
   readonly importedNotes?: readonly MidiNote[];
   readonly extraction: ExtractionState;
+  /** Declared tonalities, intentional notes and named chords. */
+  readonly harmony: HarmonyState;
   readonly settings: ExtractionWorkspaceSettings;
   readonly onSettingsChange: (change: Partial<ExtractionWorkspaceSettings>) => void;
   /** Every document change, with the history label and selection around it. */
@@ -293,7 +323,7 @@ function useIdentityKeys(): (value: object) => number {
 }
 
 export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
-  const { project, extraction, settings, onSettingsChange, dispatch, commandRef } = props;
+  const { project, extraction, harmony, settings, onSettingsChange, dispatch, commandRef } = props;
   const { tracks } = extraction;
   const { ppq } = project;
   const savedViewport =
@@ -409,6 +439,62 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     [selectedNotes],
   );
 
+  // --- Harmony (H1) ---
+  // Declarations are document state; which notes they concern follows from the notes at
+  // once. Only the chords need the engine, and they come in the background.
+  const { global: globalTonality, regions, intentional } = harmony;
+  const segments = useMemo(
+    () => tonalSegments({ global: globalTonality, regions }, grid.endTick),
+    [globalTonality, regions, grid.endTick],
+  );
+  const isDeclared = segments.some(({ tonality }) => tonality !== null);
+  const outsideNotes = useMemo<OutsideNotes>(
+    () => findOutsideNotes(project.notes, segments, { intentional }),
+    [project.notes, segments, intentional],
+  );
+  const scaleDrawing = useMemo<ScaleDrawing | null>(
+    () =>
+      isDeclared
+        ? {
+            segments,
+            rows: settings.guidance.rows,
+            tonic: settings.guidance.tonic,
+            outside: settings.guidance.outside ? outsideNotes : null,
+          }
+        : null,
+    [isDeclared, segments, settings.guidance, outsideNotes],
+  );
+  const [tonalityPanel, setTonalityPanel] = useState<{
+    readonly anchor: HTMLElement;
+    readonly takeFocus: boolean;
+    readonly target: TonalityTarget;
+    readonly initial: Tonality | null;
+  } | null>(null);
+  const [chordDetails, setChordDetails] = useState<{
+    readonly anchor: HTMLElement;
+    readonly takeFocus: boolean;
+    readonly chord: LaneChord;
+  } | null>(null);
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [reviewScope, setReviewScope] = useState<ReviewScope>("view");
+  /** The selection as it was when it was chosen as the scope; reviewing changes it. */
+  const [reviewedIds, setReviewedIds] = useState(NO_IDS);
+  const [analysisScope, setAnalysisScope] = useState<AnalysisScope>("all");
+  const tonalityButton = useRef<HTMLButtonElement>(null);
+  const analysedNotes =
+    analysisScope === "track" && activeTrackId !== null
+      ? notesOfTrack(partition, activeTrackId)
+      : project.notes;
+  const wantsReading = settings.harmonyLane || tonalityPanel !== null;
+  const harmonyInput = useMemo(
+    () =>
+      wantsReading
+        ? { ppq, timeSignatures: project.timeSignatures, notes: analysedNotes, segments }
+        : null,
+    [wantsReading, ppq, project.timeSignatures, analysedNotes, segments],
+  );
+  const chordReading = useHarmonyReading(harmonyInput);
+
   // No invisible selection: a selected note that leaves the view is deselected,
   // and the musician is told, because the next command would otherwise act on
   // fewer notes than they chose. Reselect Previous brings them back.
@@ -509,7 +595,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   // Length split: a transient selection aid. A moved divider belongs to the
   // selection it was set on; any new selection gets a fresh suggestion.
   const [splitRequested, setSplitRequested] = useState(false);
-  const [refineKind, setRefineKind] = useState<"top" | "bottom" | "pitch" | "velocity" | null>(
+  const [refineKind, setRefineKind] = useState<Exclude<RefineKind, "overlaps" | "invert"> | null>(
     null,
   );
   const [thresholdOverride, setThresholdOverride] = useState<{
@@ -579,6 +665,8 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   // A pattern preview plays its own notes once, wherever they are; the loop waits for it.
   const activeLoop = props.loop.enabled && !excerpt ? loopRegion : null;
   const pendingExcerpt = useRef<number | null>(null);
+  /** Start playing once the selection or loop just chosen has been rendered; the status to leave. */
+  const pendingStart = useRef<string | null>(null);
 
   // --- Playback ---
   const muted = useMemo(() => new Set(settings.mutedLaneIds), [settings.mutedLaneIds]);
@@ -725,6 +813,13 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       const { tick, originTick } = beforeExcerpt.current;
       beforeExcerpt.current = null;
       playback.seek(tick, { originTick });
+    }
+    if (pendingStart.current !== null) {
+      const message = pendingStart.current;
+      pendingStart.current = null;
+      if (!playback.isRunning()) startPlayback();
+      // A reason for silence matters more than what was chosen.
+      setStatus((current) => current || message);
     }
   });
 
@@ -954,7 +1049,11 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     : isFocused
       ? RULER_HEIGHT + FOCUS_LINE_HEIGHT
       : COMPACT_RULER_HEIGHT;
-  const rollHeight = Math.max(0, rollPane.height - rollRulerHeight);
+  // The harmony lane shares the roll's time axis, so it sits between ruler and notes.
+  const showLane =
+    settings.harmonyLane && rollPane.height >= MIN_ROLL_WITH_RULER + HARMONY_LANE_HEIGHT;
+  const rollTop = rollRulerHeight + (showLane ? HARMONY_LANE_HEIGHT : 0);
+  const rollHeight = Math.max(0, rollPane.height - rollTop);
   // Collapsing keeps the lane headers in reach; the height before is remembered.
   const arrangementCollapsed = arrangementHeight <= MIN_ARRANGEMENT + 1;
   const expandedHeight = useRef<number | null>(null);
@@ -1397,6 +1496,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     const snapshot = project;
     stopExcerpt();
     setRapidRequested(false);
+    setReviewOpen(false);
     setPatternOpen(true);
     setPatternSeed(seedIds);
     setProposal(null);
@@ -1708,6 +1808,310 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     );
   }
 
+  // --- Harmony: selection by scale, declarations, review and the lane ---
+
+  /** "E Phrygian", or a general name when several collections are declared. */
+  function declaredName(): string {
+    const labels = new Set(
+      segments.flatMap(({ tonality }) => (tonality ? [tonalityLabel(tonality)] : [])),
+    );
+    return labels.size === 1 ? [...labels][0] : "the declared scale";
+  }
+
+  /** Says why and returns false when selecting by the scale makes no sense now. */
+  function canUseScale(): boolean {
+    if (rapid) {
+      setStatus("Leave rapid extraction to select notes");
+      return false;
+    }
+    if (!isDeclared) {
+      setStatus("Nothing is declared yet; press Y to declare a key or mode");
+      return false;
+    }
+    return true;
+  }
+
+  function selectNotes(notes: readonly MidiNote[], message: string) {
+    setPreview(null);
+    setActiveMatchIndex(null);
+    setSelection(new Set(idsOf(notes)));
+    setAnchorId(notes[0]?.id ?? null);
+    setStatus(`${message}${offscreen(notes)}`);
+  }
+
+  function selectPitchClassInPart() {
+    if (rapid) {
+      setStatus("Leave rapid extraction to select notes");
+      return;
+    }
+    if (selectedNotes.length === 0) {
+      setStatus("Select a note first");
+      return;
+    }
+    const notes = selectSamePitchClass(contents.selectable, selectedNotes, ownerOfNote);
+    const first = notes[0];
+    if (!first) {
+      setStatus("Drum notes have no pitch class");
+      return;
+    }
+    const classes = countPitchClasses(selectedNotes);
+    const what =
+      classes.length === 1
+        ? pitchClassName(classes[0].pitchClass, segmentAt(segments, first.startTick).tonality)
+        : `note of ${classes.length} pitch classes`;
+    const where = partNames(new Set(selectedNotes.map(({ id }) => ownerOfNote(id))));
+    selectNotes(
+      notes,
+      `Selected every ${what} in ${where}, all octaves: ${plural(notes.length, "note")}`,
+    );
+  }
+
+  function selectByScale(kind: ScaleSelection) {
+    if (!canUseScale()) return;
+    if (kind === "keep-outside") {
+      const kept = selectedNotes.filter(({ id }) => outsideNotes.outside.has(id));
+      if (kept.length === 0) {
+        setStatus(
+          selectedNotes.length === 0
+            ? "Select some notes first"
+            : `No selected note is outside ${declaredName()}; the selection is unchanged`,
+        );
+        return;
+      }
+      selectNotes(
+        kept,
+        `Kept ${kept.length.toLocaleString()} of ${plural(selectedNotes.length, "note")}: outside ${declaredName()}`,
+      );
+      return;
+    }
+    if (kind === "outside-loop" && !loopRegion) {
+      setStatus("Set a loop first: drag along the top of the ruler, or press Shift+C");
+      return;
+    }
+    // As for a piano key: the part shown or selected in, never every part at once.
+    const owners = pitchKeyOwners();
+    const notes = contents.selectable.filter((note) => {
+      if (!owners.has(ownerOfNote(note.id))) return false;
+      if (kind === "inside") return hasTonalPitch(note) && isOutside(segments, note) === false;
+      return (
+        outsideNotes.outside.has(note.id) &&
+        (kind !== "outside-loop" || isInsideLoop(note.startTick, loopRegion!))
+      );
+    });
+    const where = `${kind === "inside" ? "inside" : "outside"} ${declaredName()} in ${partNames(owners)}${
+      kind === "outside-loop" ? ", in the loop" : ""
+    }`;
+    if (notes.length === 0) setStatus(`No note ${where}; the selection is unchanged`);
+    else selectNotes(notes, `Selected ${plural(notes.length, "note")} ${where}`);
+  }
+
+  /** A harmony change is undoable like any other and leaves notes and selection alone. */
+  function commitHarmony(command: HarmonyCommand, detail = ""): boolean {
+    if (applyHarmonyCommand(harmony, command, () => true) === harmony) {
+      setStatus(
+        command.kind === "addRegion" || command.kind === "changeRegion"
+          ? "Nothing changed; a project holds at most 64 tonal regions"
+          : "Nothing changed",
+      );
+      return false;
+    }
+    setStatus(commitNotes({ kind: "harmony", command }, selectionMemento()) + detail);
+    return true;
+  }
+
+  function markIntentional(notes: readonly MidiNote[]) {
+    commitHarmony(
+      { kind: "markIntentional", notes: notes.map(({ id, pitch }) => ({ id, pitch })) },
+      ". The notes are unchanged; W reviews them",
+    );
+  }
+
+  function toggleIntentional() {
+    if (!canUseScale()) return;
+    const outside = selectedNotes.filter(({ id }) => outsideNotes.outside.has(id));
+    if (outside.length === 0) {
+      setStatus(
+        selectedNotes.length === 0
+          ? "Select some notes first"
+          : `No selected note is outside ${declaredName()}`,
+      );
+      return;
+    }
+    const open = outside.filter(({ id }) => !outsideNotes.intentional.has(id));
+    if (open.length > 0) markIntentional(open);
+    else commitHarmony({ kind: "clearIntentional", noteIds: idsOf(outside) });
+  }
+
+  function openTonality(
+    anchor: HTMLElement | null,
+    takeFocus: boolean,
+    target: TonalityTarget = "project",
+    initial: Tonality | null = null,
+  ) {
+    if (!anchor) return;
+    setChordDetails(null);
+    setTonalityPanel((current) =>
+      current?.anchor === anchor ? null : { anchor, takeFocus, target, initial },
+    );
+  }
+
+  const selectionRange = () => loopAroundNotes(selectedNotes, loopFit, grid, ppq);
+
+  function declareTonality(target: TonalityTarget, tonality: Tonality | null) {
+    const range = target === "loop" ? loopRegion : target === "selection" ? selectionRange() : null;
+    const where = range ? `: ${formatLoop(grid, range)}` : "";
+    if (target === "project") commitHarmony({ kind: "declareGlobal", tonality });
+    else if (typeof target === "object") {
+      commitHarmony({ kind: "changeRegion", regionId: target.regionId, tonality });
+    } else if (range) {
+      const { startTick, endTick } = range;
+      commitHarmony({ kind: "addRegion", startTick, endTick, tonality }, where);
+    }
+    setTonalityPanel(null);
+  }
+
+  function changeSpan(span: OwnedSpan, { startTick, endTick }: TickRange) {
+    const range = { startTick, endTick };
+    commitHarmony(
+      span.kind === "region"
+        ? { kind: "changeRegion", regionId: span.id, range }
+        : { kind: "changeChord", chordId: span.id, range },
+      `: ${formatLoop(grid, range)}`,
+    );
+  }
+
+  function openLaneTonality(item: LaneTonality, anchor: HTMLElement, fromKeyboard: boolean) {
+    openTonality(
+      anchor,
+      fromKeyboard,
+      item.regionId === null ? "project" : { regionId: item.regionId },
+      item.kind === "suggested" ? item.tonality : null,
+    );
+  }
+
+  function openChord(chord: LaneChord, anchor: HTMLElement, takeFocus: boolean) {
+    setTonalityPanel(null);
+    setChordDetails((current) =>
+      current?.chord.key === chord.key ? null : { anchor, takeFocus, chord },
+    );
+  }
+
+  function nameChord(chord: LaneChord, label: string) {
+    const { startTick, endTick, annotation } = chord;
+    commitHarmony(
+      annotation
+        ? { kind: "changeChord", chordId: annotation.id, label }
+        : { kind: "addChord", startTick, endTick, label },
+    );
+    setChordDetails(null);
+  }
+
+  /** Names a chord where the musician says there is one, whatever is read there. */
+  function nameChordHere(anchor: HTMLElement) {
+    const bar = grid.bars[barIndexAt(grid, currentTick)];
+    const range = selectionRange() ?? activeLoop ?? bar;
+    const { startTick, endTick } = range;
+    openChord(
+      { key: "new", startTick, endTick, label: "", kind: "named", annotation: null, span: null },
+      anchor,
+      // The next thing to do is to type the name.
+      true,
+    );
+  }
+
+  function loopPassage({ startTick, endTick }: TickRange, play: boolean) {
+    const region = { startTick, endTick };
+    props.onLoopChange({ region, enabled: true });
+    updateTime((current) => revealInWindow(current, startTick, endTick, grid.endTick, ppq));
+    const message = `Loop: ${formatLoop(grid, region)}`;
+    if (play) pendingStart.current = message;
+    setChordDetails(null);
+    setStatus(play ? "" : message);
+  }
+
+  function toggleLane(shown = !settings.harmonyLane) {
+    onSettingsChange({ harmonyLane: shown });
+    setChordDetails(null);
+    setStatus(
+      !shown
+        ? "Harmony lane hidden"
+        : rollPane.height < MIN_ROLL_WITH_RULER + HARMONY_LANE_HEIGHT
+          ? "Harmony lane on; make the piano roll taller to see it"
+          : "Harmony lane shown: tonalities above, chords below",
+    );
+  }
+
+  function toggleReview() {
+    if (!reviewOpen && patternOpen) closePatternSearch();
+    setReviewOpen(!reviewOpen);
+    setReviewScope("view");
+    setStatus("");
+  }
+
+  function chooseReviewScope(scope: ReviewScope) {
+    if (scope === "selection") setReviewedIds(selectedNoteIds);
+    setReviewScope(scope);
+  }
+
+  /**
+   * The review may list notes of parts this view cannot select. Choosing them is the
+   * explicit request to go there, and the view says where it went.
+   */
+  function goToNotes(notes: readonly MidiNote[]): string {
+    const selectable = new Set(idsOf(contents.selectable));
+    if (notes.every(({ id }) => selectable.has(id))) return "";
+    const owners = new Set(notes.map(({ id }) => ownerOfNote(id)));
+    const [owner] = owners;
+    if (focusedTrackId !== null && owners.size === 1 && owner !== null) {
+      focusTrack(owner);
+      return `Now editing ${trackName(owner)}. `;
+    }
+    if (focusedTrackId !== null) returnToReconstruction();
+    onSettingsChange({ visibility: "all" });
+    return "Showing all tracks. ";
+  }
+
+  function reviewSelect(notes: readonly MidiNote[]) {
+    if (rapid) toggleRapid();
+    const moved = goToNotes(notes);
+    selectNotes(notes, `${moved}Selected ${plural(notes.length, "note")}`);
+  }
+
+  function reviewHear(notes: readonly MidiNote[]) {
+    if (heardIds !== null && notes.length === heardIds.size && heardIds.has(notes[0].id)) {
+      chooseAudition("normal");
+      return;
+    }
+    if (rapid) toggleRapid();
+    const moved = goToNotes(notes);
+    selectNotes(notes, "");
+    setAuditionMode("selected");
+    setStatus("");
+    pendingStart.current = `${moved}Hearing only ${plural(notes.length, "selected note")}; I hears everything again`;
+  }
+
+  function reviewShow(note: MidiNote) {
+    if (rapid) toggleRapid();
+    const moved = goToNotes([note]);
+    selectNotes([note], "");
+    setStatus(
+      `${moved}${formatPitchName(note.pitch)} at ${formatMusicalPosition(grid, note.startTick)} in ${partNames([ownerOfNote(note.id)])}`,
+    );
+    revealNote(note);
+    playback.audition([note]);
+  }
+
+  /** Scrolls, and never zooms, until the note is on screen. */
+  function revealNote({ startTick, endTick, pitch }: MidiNote) {
+    updateTime((current) => revealInWindow(current, startTick, endTick, grid.endTick, ppq));
+    setPitchWindow((current) => {
+      const shown = visiblePitchRange(fullPitchSpan, current);
+      return pitch >= shown.lowestPitch && pitch <= shown.highestPitch
+        ? current
+        : panPitchToReveal(current, fullPitchSpan, { lowestPitch: pitch, highestPitch: pitch });
+    });
+  }
+
   function describePitchKey(pitch: number) {
     if (hoverRef.current && !rapid) {
       hoverRef.current.textContent = `${formatPitchName(pitch)} · Ctrl+click selects it in ${partNames(pitchKeyOwners())}`;
@@ -1862,6 +2266,9 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
           request.kind,
           Math.max(1, Math.round((ppq * 4) / (request.toleranceDenominator ?? 32))),
         );
+        break;
+      case "pitch-class":
+        kept = keepPitchClass(selectedNotes, request.pitchClass ?? 0);
         break;
       case "pitch":
       case "velocity":
@@ -2048,6 +2455,21 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     const absorbed = new Set(plan.absorbed);
     const kept = idsOf(notes).filter((id) => !absorbed.has(id));
     const fragments = plan.survivors.length + plan.absorbed.length;
+    // A joined note keeps the intentional mark that any of its fragments had.
+    const marked = plan.survivors.flatMap((survivor) => {
+      const note = byId.get(survivor.id);
+      const source = notes.find(
+        (part) =>
+          absorbed.has(part.id) &&
+          part.pitch === note?.pitch &&
+          part.channel === note.channel &&
+          ownerOfNote(part.id) === ownerOfNote(survivor.id) &&
+          part.startTick >= note.startTick &&
+          part.startTick < survivor.endTick &&
+          isIntentional(harmony, part),
+      );
+      return note && source ? markAlike(source, [note]) : [];
+    });
     const label = commitNotes(
       {
         kind: "compound",
@@ -2060,6 +2482,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
             }),
           ),
           { kind: "deleteNotes", noteIds: plan.absorbed },
+          ...marked,
         ],
       },
       { noteIds: kept, anchorId: null },
@@ -2067,6 +2490,24 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     );
     setSelection(new Set(kept));
     setStatus(label);
+  }
+
+  /** Gives `others` the intentional mark of `note`, if it has one that counts. */
+  function markAlike(
+    note: MidiNote,
+    others: readonly { readonly id: string; readonly pitch: number }[],
+  ): EditorCommand[] {
+    return isIntentional(harmony, note)
+      ? [
+          {
+            kind: "harmony",
+            command: {
+              kind: "markIntentional",
+              notes: others.map(({ id, pitch }) => ({ id, pitch })),
+            },
+          },
+        ]
+      : [];
   }
 
   function splitSelection() {
@@ -2100,6 +2541,8 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                 { kind: "resizeNoteEnds", noteIds: [note.id], deltaTicks: tick - note.endTick },
                 // The second half belongs to the same track as the first.
                 { kind: "createNote", note: second, ownerTrackId: ownerOfNote(note.id) },
+                // What was meant to be there is still meant to be there, in two notes.
+                ...markAlike(note, [second]),
               ]
             : [],
         ),
@@ -2332,6 +2775,22 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
           : setSelection(new Set(idsOf(contents.selectable)));
       case "selectSamePitch":
         return selectPitchInPart();
+      case "selectSamePitchClass":
+        return selectPitchClassInPart();
+      case "selectOutsideScale":
+        return selectByScale("outside");
+      case "refineOutsideScale":
+        return selectByScale("keep-outside");
+      case "toggleIntentional":
+        return toggleIntentional();
+      case "toggleChromaticReview":
+        return toggleReview();
+      case "toggleTonalityPanel":
+        return tonalityPanel
+          ? setTonalityPanel(null)
+          : openTonality(tonalityButton.current, fromKey);
+      case "toggleHarmonyLane":
+        return toggleLane();
       case "stepNoteEarlier":
         return selectStep("earlier", false);
       case "stepNoteLater":
@@ -2427,9 +2886,28 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
             `velocity ${note.velocity}`,
             `channel ${note.channel + 1}`,
             findTrack(extraction, ownerOf(extraction.ownership, note.id))?.name ?? "Unassigned",
+            ...(outsideNotes.outside.has(note.id)
+              ? [
+                  outsideNotes.intentional.has(note.id)
+                    ? "outside the scale, intentional"
+                    : `outside ${tonalityLabel(segmentAt(segments, note.startTick).tonality!)}`,
+                ]
+              : []),
             ...(ghost ? ["context only"] : []),
           ].join(" · ");
   }
+
+  const review: ReviewActions = {
+    scope: chooseReviewScope,
+    select: reviewSelect,
+    hear: reviewHear,
+    show: reviewShow,
+    mark: markIntentional,
+    clear: (notes) => commitHarmony({ kind: "clearIntentional", noteIds: idsOf(notes) }),
+    declare: (regionId, anchor) =>
+      openTonality(anchor, false, regionId === null ? "project" : { regionId }),
+    close: toggleReview,
+  };
 
   // The panes are memoised and playback re-renders this component many times a
   // second, so they get handlers with a fixed identity that always run the code
@@ -2458,6 +2936,11 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     commitLoop,
     selectPitchKey,
     describePitchKey,
+    openChord,
+    openLaneTonality,
+    loopPassage,
+    changeSpan,
+    review,
   });
   latest.current = {
     runCommand,
@@ -2483,6 +2966,11 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     commitLoop,
     selectPitchKey,
     describePitchKey,
+    openChord,
+    openLaneTonality,
+    loopPassage,
+    changeSpan,
+    review,
   };
   const ownerCounts = useMemo(() => {
     const counts = new Map<string | null, number>();
@@ -2540,6 +3028,22 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       onDelete: (trackId: string) => latest.current.deleteTrack(trackId),
       onSendSelection: (trackId: string | null) => latest.current.sendSelection(trackId),
       onEdit: (edit: RollEdit) => latest.current.applyRollEdit(edit),
+      onOpenChord: (chord: LaneChord, anchor: HTMLElement, fromKeyboard: boolean) =>
+        latest.current.openChord(chord, anchor, fromKeyboard),
+      onOpenTonality: (item: LaneTonality, anchor: HTMLElement, fromKeyboard: boolean) =>
+        latest.current.openLaneTonality(item, anchor, fromKeyboard),
+      onLoopPassage: (range: TickRange) => latest.current.loopPassage(range, false),
+      onSpanChange: (span: OwnedSpan, range: TickRange) => latest.current.changeSpan(span, range),
+      review: {
+        scope: (scope) => latest.current.review.scope(scope),
+        select: (notes) => latest.current.review.select(notes),
+        hear: (notes) => latest.current.review.hear(notes),
+        show: (note) => latest.current.review.show(note),
+        mark: (notes) => latest.current.review.mark(notes),
+        clear: (notes) => latest.current.review.clear(notes),
+        declare: (regionId, anchor) => latest.current.review.declare(regionId, anchor),
+        close: () => latest.current.review.close(),
+      } satisfies ReviewActions,
     }),
     [],
   );
@@ -2618,6 +3122,80 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     ),
     [zoomTime, fitTime],
   );
+
+  // --- The chromatic review: computed only while it is open ---
+  const heardIds = auditionMode === "selected" && !excerpt ? selectedNoteIds : null;
+  const scopeInUse: ReviewScope =
+    (reviewScope === "loop" && !loopRegion) ||
+    (reviewScope === "selection" && reviewedIds.size === 0)
+      ? "view"
+      : reviewScope;
+  const reviewedNotes = useMemo(() => {
+    if (!reviewOpen) return NO_NOTES;
+    switch (scopeInUse) {
+      case "view":
+        return contents.selectable;
+      case "loop":
+        return contents.selectable.filter((note) => isInsideLoop(note.startTick, loopRegion!));
+      case "selection":
+        return project.notes.filter(({ id }) => reviewedIds.has(id));
+      case "unassigned":
+        return partition.unassigned;
+      case "project":
+        return project.notes;
+    }
+  }, [
+    reviewOpen,
+    scopeInUse,
+    contents,
+    loopRegion,
+    project.notes,
+    reviewedIds,
+    partition.unassigned,
+  ]);
+  const chromaticReview = useMemo(
+    () =>
+      buildChromaticReview(
+        reviewedNotes,
+        segments,
+        { intentional },
+        (noteId) => ownerOf(extraction.ownership, noteId),
+        [null, ...tracks.map(({ id }) => id)],
+      ),
+    [reviewedNotes, segments, intentional, extraction.ownership, tracks],
+  );
+  const viewName = focusedTrack
+    ? focusedTrack.name
+    : `This view (${VISIBILITY_MODES.find(({ id }) => id === settings.visibility)?.label})`;
+  const reviewedCount = scopeInUse === "selection" ? reviewedIds.size : selectedNotes.length;
+  const reviewScopes = useMemo<Record<ReviewScope, string | null>>(
+    () => ({
+      view: viewName,
+      loop: loopRegion && `${viewName}, loop ${formatLoop(grid, loopRegion)}`,
+      selection: reviewedCount > 0 ? `Selection (${plural(reviewedCount, "note")})` : null,
+      unassigned: "Unassigned notes",
+      project: "Whole project, every part",
+    }),
+    [viewName, loopRegion, grid, reviewedCount],
+  );
+  const reviewNames = useMemo(
+    () => ({
+      owner: (owner: string | null) =>
+        owner === null ? "Unassigned" : (findTrack(extraction, owner)?.name ?? "a deleted track"),
+      color: (owner: string | null) => findTrack(extraction, owner)?.color ?? UNASSIGNED_COLOR,
+      region: (regionId: string) => {
+        const region = regions.find(({ id }) => id === regionId);
+        return region ? formatLoop(grid, region) : "";
+      },
+    }),
+    [extraction, regions, grid],
+  );
+  const laneActiveKey =
+    chordDetails?.chord.key ??
+    (tonalityPanel && typeof tonalityPanel.target === "object"
+      ? tonalityPanel.target.regionId
+      : null);
+  const tonalityHere = segmentAt(segments, currentTick).tonality;
 
   const controlEventCount = useMemo(
     () => (project.controlTracks ?? []).reduce((sum, track) => sum + track.events.length, 0),
@@ -2808,7 +3386,9 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       </div>
 
       <div
-        className={patternOpen ? "reconstruction-main with-patterns" : "reconstruction-main"}
+        className={
+          patternOpen || reviewOpen ? "reconstruction-main with-patterns" : "reconstruction-main"
+        }
         ref={mainRef}
         style={{ "--pattern-width": `${dockWidth}px` } as React.CSSProperties}
       >
@@ -2892,7 +3472,13 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
               }
             }}
           />
-          <div className="reconstruction-editor">
+          <div
+            className={[
+              "reconstruction-editor",
+              body.width < 1080 ? "snug" : "",
+              body.width < 960 ? "tight" : "",
+            ].join(" ")}
+          >
             <ReconstructionEditorControls
               tracks={tracks}
               activeTrack={activeTrack}
@@ -2917,6 +3503,19 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
               toggleEditTool={() => toggleEditTool()}
               onRefine={startRefine}
               onSelectSamePitch={selectPitchInPart}
+              onSelectSamePitchClass={selectPitchClassInPart}
+              onSelectByScale={selectByScale}
+              hasLoop={loopRegion !== null}
+              tonality={{
+                label: tonalityHere ? tonalityLabel(tonalityHere) : null,
+                declared: isDeclared,
+                open: tonalityPanel !== null && tonalityPanel.anchor === tonalityButton.current,
+                buttonRef: tonalityButton,
+                onOpen: (fromKeyboard) => openTonality(tonalityButton.current, fromKeyboard),
+                openCount: outsideNotes.outside.size - outsideNotes.intentional.size,
+                reviewOpen,
+                onReview: toggleReview,
+              }}
               selectionOwners={selectionOwners}
               ownerCounts={ownerCounts}
               moveMenuOpen={moveMenuOpen && selectedNotes.length > 0}
@@ -2954,6 +3553,10 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                             high: selectionSummary?.highestPitch ?? 127,
                           }
                     }
+                    pitchClasses={
+                      refineKind === "pitch-class" ? countPitchClasses(selectedNotes) : []
+                    }
+                    tonality={segmentAt(segments, selectedNotes[0].startTick).tonality}
                     onApply={applyRefine}
                     onClose={() => setRefineKind(null)}
                   />
@@ -3140,6 +3743,45 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                     />
                   ) : null}
                 </div>
+                {showLane ? (
+                  <div className="harmony-lane-row">
+                    <button
+                      type="button"
+                      className="harmony-lane-add"
+                      style={{ width: ROLL_GUTTER }}
+                      aria-label="Name a chord"
+                      title={`Name a chord yourself, for the selection, the loop, or the bar at the playhead. ${
+                        chordReading.error
+                          ? `Chords could not be read: ${chordReading.error}`
+                          : chordReading.stale
+                            ? "Reading the chords…"
+                            : "Chords are read from " +
+                              (analysisScope === "track" && activeTrack
+                                ? activeTrack.name
+                                : "all notes")
+                      }`}
+                      onClick={(event) => nameChordHere(event.currentTarget)}
+                    >
+                      {chordReading.error ? "!" : chordReading.stale ? "…" : "+"} chord
+                    </button>
+                    <HarmonyLane
+                      width={timeWidth}
+                      ppq={ppq}
+                      grid={grid}
+                      window={view}
+                      segments={segments}
+                      chords={harmony.chords}
+                      reading={chordReading.reading}
+                      stale={chordReading.stale}
+                      activeKey={laneActiveKey}
+                      onOpenChord={stable.onOpenChord}
+                      onOpenTonality={stable.onOpenTonality}
+                      onLoop={stable.onLoopPassage}
+                      onSpanChange={stable.onSpanChange}
+                      onGestureActive={stable.onGestureActive}
+                    />
+                  </div>
+                ) : null}
                 <ExtractionRoll
                   width={timeWidth + ROLL_GUTTER}
                   height={rollHeight}
@@ -3167,10 +3809,11 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                   onPitchKey={stable.onPitchKey}
                   onPitchKeyHover={stable.onPitchKeyHover}
                   focused={isFocused}
+                  scale={scaleDrawing}
                 />
               </div>
               <PitchScrollbar
-                top={rollRulerHeight}
+                top={rollTop}
                 height={rollHeight}
                 fullSpan={fullPitchSpan}
                 window={pitchWindow}
@@ -3224,13 +3867,13 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
           ) : null}
         </div>
 
-        {patternOpen ? (
+        {patternOpen || reviewOpen ? (
           <>
             <div
               className="pattern-dock-splitter"
               role="separator"
               aria-orientation="vertical"
-              aria-label="Resize pattern search"
+              aria-label={patternOpen ? "Resize pattern search" : "Resize the review"}
               aria-valuemin={280}
               aria-valuemax={Math.round(maxPatternWidth)}
               aria-valuenow={Math.round(dockWidth)}
@@ -3257,42 +3900,131 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                 }
               }}
             />
-            <PatternPanel
-              seedCount={patternSeed.length}
-              variation={variation}
-              proposal={currentProposal}
-              searching={searching}
-              error={
-                proposal && !currentProposal
-                  ? "The musical notes changed. Search again."
-                  : patternError
-              }
-              activeIndex={activeMatchIndex}
-              previewing={preview === "seed" ? "Seed" : preview === null ? null : "Match"}
-              rejected={rejectedMatches}
-              notesById={notesById}
-              grid={grid}
-              destinationName={activeTrack?.name ?? null}
-              writes={writeTargets}
-              onVariation={(mode) => {
-                setVariation(mode);
-                void runPatternSearch(patternSeed, mode);
-              }}
-              onSearch={() => void runPatternSearch(patternSeed, variation)}
-              onClose={closePatternSearch}
-              onSeed={(audition) => showPattern("seed", audition)}
-              onMatch={showPattern}
-              onReject={(index) => {
-                setRejectedMatches((previous) => new Set([...previous, index]));
-                setActiveMatchIndex(null);
-                setPreview(null);
-                stopExcerpt();
-              }}
-              onAccept={acceptPattern}
-            />
+            {patternOpen ? (
+              <PatternPanel
+                seedCount={patternSeed.length}
+                variation={variation}
+                proposal={currentProposal}
+                searching={searching}
+                error={
+                  proposal && !currentProposal
+                    ? "The musical notes changed. Search again."
+                    : patternError
+                }
+                activeIndex={activeMatchIndex}
+                previewing={preview === "seed" ? "Seed" : preview === null ? null : "Match"}
+                rejected={rejectedMatches}
+                notesById={notesById}
+                grid={grid}
+                destinationName={activeTrack?.name ?? null}
+                writes={writeTargets}
+                onVariation={(mode) => {
+                  setVariation(mode);
+                  void runPatternSearch(patternSeed, mode);
+                }}
+                onSearch={() => void runPatternSearch(patternSeed, variation)}
+                onClose={closePatternSearch}
+                onSeed={(audition) => showPattern("seed", audition)}
+                onMatch={showPattern}
+                onReject={(index) => {
+                  setRejectedMatches((previous) => new Set([...previous, index]));
+                  setActiveMatchIndex(null);
+                  setPreview(null);
+                  stopExcerpt();
+                }}
+                onAccept={acceptPattern}
+              />
+            ) : (
+              <ChromaticReviewPanel
+                review={chromaticReview}
+                declared={isDeclared}
+                grid={grid}
+                scope={scopeInUse}
+                scopes={reviewScopes}
+                ownerName={reviewNames.owner}
+                ownerColor={reviewNames.color}
+                regionRange={reviewNames.region}
+                heardIds={heardIds}
+                actions={stable.review}
+              />
+            )}
           </>
         ) : null}
       </div>
+      {tonalityPanel ? (
+        <TonalityPanel
+          key={JSON.stringify(tonalityPanel.target)}
+          anchor={tonalityPanel.anchor}
+          takeFocus={tonalityPanel.takeFocus}
+          target={tonalityPanel.target}
+          initial={tonalityPanel.initial}
+          global={globalTonality}
+          regions={regions}
+          loop={loopRegion}
+          selection={selectionRange()}
+          formatRange={(range) => formatLoop(grid, range)}
+          signature={project.keySignatures?.[0] ?? null}
+          signatureCount={project.keySignatures?.length ?? 0}
+          suggestion={
+            chordReading.reading ? leadingSuggestion(chordReading.reading.tonality) : null
+          }
+          reading={chordReading.busy}
+          guidance={settings.guidance}
+          laneShown={settings.harmonyLane}
+          analysisScope={analysisScope}
+          activeTrackName={activeTrack?.name ?? null}
+          onDeclare={declareTonality}
+          onRemoveRegion={(regionId) => {
+            commitHarmony({ kind: "removeRegion", regionId });
+            setTonalityPanel(null);
+          }}
+          onRegionToLoop={(regionId) => {
+            if (loopRegion) changeSpan({ kind: "region", id: regionId }, loopRegion);
+          }}
+          onShowRegion={(regionId) => {
+            const region = regions.find(({ id }) => id === regionId);
+            if (region) {
+              const { startTick, endTick } = region;
+              updateTime((current) =>
+                revealInWindow(current, startTick, endTick, grid.endTick, ppq),
+              );
+            }
+          }}
+          onGuidance={(guidance) => onSettingsChange({ guidance })}
+          onLane={toggleLane}
+          onAnalysisScope={setAnalysisScope}
+          onReview={() => {
+            setTonalityPanel(null);
+            if (!reviewOpen) toggleReview();
+          }}
+          onClose={() => setTonalityPanel(null)}
+        />
+      ) : null}
+      {chordDetails ? (
+        <ChordDetails
+          key={chordDetails.chord.key}
+          anchor={chordDetails.anchor}
+          takeFocus={chordDetails.takeFocus}
+          chord={chordDetails.chord}
+          readHere={
+            chordDetails.chord.span ? null : readingUnder(chordDetails.chord, chordReading.reading)
+          }
+          tonality={spellingAt(segments, chordReading.reading, chordDetails.chord.startTick)}
+          range={formatLoop(grid, chordDetails.chord)}
+          stale={
+            chordReading.stale ||
+            (chordDetails.chord.span !== null &&
+              !chordReading.reading?.spans.includes(chordDetails.chord.span))
+          }
+          onClose={() => setChordDetails(null)}
+          onLoop={loopPassage}
+          onName={nameChord}
+          onRemove={({ annotation }) => {
+            if (annotation) commitHarmony({ kind: "removeChord", chordId: annotation.id });
+            setChordDetails(null);
+          }}
+        />
+      ) : null}
       <footer className="extraction-status">
         {/* What was just done, then why it is quiet: neither may hide the other. */}
         <span role="status">{[status, playback.blockedReason].filter(Boolean).join(" · ")}</span>

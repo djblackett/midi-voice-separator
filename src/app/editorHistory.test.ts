@@ -13,6 +13,7 @@ import {
   type HistoryEntryMeta,
 } from "./editorHistory";
 import { EMPTY_EXTRACTION } from "../domain/midi/partExtraction";
+import { EMPTY_HARMONY } from "../domain/midi/harmonyState";
 
 function snapshot(label: string): EditorSnapshot {
   return {
@@ -23,6 +24,7 @@ function snapshot(label: string): EditorSnapshot {
     voiceLabels: {},
     rangeAssignedNoteIds: new Set(),
     extraction: EMPTY_EXTRACTION,
+    harmony: EMPTY_HARMONY,
     assignmentProvenance: { kind: "imported", algorithmVersion: 1 },
   };
 }

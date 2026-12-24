@@ -15,6 +15,7 @@ import {
   type CurrentEditorCompareState,
 } from "./editorCompare";
 import { EMPTY_EXTRACTION } from "../domain/midi/partExtraction";
+import { EMPTY_HARMONY } from "../domain/midi/harmonyState";
 
 function note(id: string, voiceId: string, overrides: Partial<MidiNote> = {}): MidiNote {
   return {
@@ -72,6 +73,7 @@ function snapshot(
         voiceLabels: {},
         rangeAssignedNoteIds: new Set(),
         extraction: EMPTY_EXTRACTION,
+        harmony: EMPTY_HARMONY,
         ...state,
         noteEdits: state.noteEdits ?? emptyNoteEdits(),
         assignmentProvenance: state.assignmentProvenance ?? {
@@ -163,6 +165,7 @@ describe("editor compare state", () => {
       voiceLabels: {},
       rangeAssignedNoteIds: new Set(),
       extraction: EMPTY_EXTRACTION,
+      harmony: EMPTY_HARMONY,
       assignmentProvenance: {
         kind: "reassigned",
         strategy: rerunSettings.strategy,
@@ -203,6 +206,7 @@ describe("editor compare state", () => {
       voiceLabels: {},
       rangeAssignedNoteIds: new Set(),
       extraction: EMPTY_EXTRACTION,
+      harmony: EMPTY_HARMONY,
       assignmentProvenance: {
         kind: "reassigned",
         strategy: rerunSettings.strategy,
@@ -243,6 +247,7 @@ describe("editor compare state", () => {
       voiceLabels: { "voice-1": "Lead" },
       rangeAssignedNoteIds,
       extraction: EMPTY_EXTRACTION,
+      harmony: EMPTY_HARMONY,
       assignmentProvenance: { kind: "imported", algorithmVersion: 1 },
     });
 

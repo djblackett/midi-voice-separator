@@ -7,7 +7,10 @@ import {
   keepSamePitchOverlaps,
   notesOfPitch,
   onsetGroups,
+  countPitchClasses,
+  keepPitchClass,
   selectSamePitch,
+  selectSamePitchClass,
 } from "./refineSelection";
 
 function note(
@@ -114,6 +117,35 @@ describe("notes of the same pitch", () => {
     expect(selectSamePitch(notes, [], ownerOf)).toEqual([]);
     const selectable = notes.filter(({ id }) => id !== "bass-c-far");
     expect(ids(selectSamePitch(selectable, pick("bass-c"), ownerOf))).toEqual(["bass-c"]);
+  });
+
+  it("finds a pitch class in every octave, within the part of the selected note", () => {
+    expect(ids(selectSamePitchClass(notes, pick("bass-c"), ownerOf))).toEqual([
+      "bass-c",
+      "bass-c-far",
+      "bass-c-high",
+    ]);
+    // C in Bass and E in Lead, never the C in Lead.
+    expect(ids(selectSamePitchClass(notes, pick("bass-c", "lead-e"), ownerOf))).toEqual([
+      "bass-c",
+      "bass-c-far",
+      "bass-c-high",
+      "lead-e",
+      "lead-e-later",
+    ]);
+  });
+
+  it("leaves drums out: their note numbers are not pitches", () => {
+    const drum = { ...note("bass-drum", 36, 0, 10), channel: 9 };
+    expect(ids(selectSamePitchClass([...notes, drum], pick("bass-c"), ownerOf))).not.toContain(
+      "bass-drum",
+    );
+    expect(selectSamePitchClass([...notes, drum], [drum], ownerOf)).toEqual([]);
+    expect(countPitchClasses([drum, ...pick("bass-c", "bass-c-high", "lead-e")])).toEqual([
+      { pitchClass: 0, count: 2 },
+      { pitchClass: 4, count: 1 },
+    ]);
+    expect(ids(keepPitchClass([...notes, drum], 4))).toEqual(["lead-e", "lead-e-later"]);
   });
 
   it("answers a piano key for the given parts only", () => {

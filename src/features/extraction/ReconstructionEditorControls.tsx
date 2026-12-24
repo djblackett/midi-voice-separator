@@ -1,4 +1,5 @@
-import { Fragment, type ReactNode } from "react";
+import { Fragment, type ReactNode, type RefObject } from "react";
+import { focusOriginOf } from "../../app/keyboard/focusPolicy";
 import type { DestinationTrack } from "../../domain/midi/partExtraction";
 import { GHOST_SOURCES, type GhostSource } from "./extractionView";
 import { MoveToMenu, type MoveTarget } from "./MoveToMenu";
@@ -27,6 +28,12 @@ function parseSnap(value: string, current: SnapSettings): SnapSettings {
 
 /** In the same list as the refinements, though it adds notes instead of narrowing. */
 const SAME_PITCH = "same-pitch";
+const SAME_PITCH_CLASS = "same-pitch-class";
+
+/** Selecting by the declared scale: three ways to pick notes and one to narrow. */
+export type ScaleSelection = "outside" | "outside-loop" | "inside" | "keep-outside";
+const isScaleSelection = (value: string): value is ScaleSelection =>
+  ["outside", "outside-loop", "inside", "keep-outside"].includes(value);
 
 interface EditorControlsProps {
   readonly tracks: readonly DestinationTrack[];
@@ -65,6 +72,24 @@ interface EditorControlsProps {
   readonly onMoveTo: (target: MoveTarget) => void;
   /** Set while one track is focused in the main editor. */
   readonly focus: FocusControls | null;
+  readonly onSelectSamePitchClass: () => void;
+  readonly onSelectByScale: (kind: ScaleSelection) => void;
+  readonly hasLoop: boolean;
+  readonly tonality: TonalityControls;
+}
+
+/** The declared tonality at the playhead, and the ways into declaring and reviewing. */
+export interface TonalityControls {
+  readonly label: string | null;
+  /** Something is declared, if not here then elsewhere. */
+  readonly declared: boolean;
+  readonly open: boolean;
+  readonly buttonRef: RefObject<HTMLButtonElement | null>;
+  readonly onOpen: (fromKeyboard: boolean) => void;
+  /** Notes outside the declared scale and not marked as intentional. */
+  readonly openCount: number;
+  readonly reviewOpen: boolean;
+  readonly onReview: () => void;
 }
 
 /** The focused track's controls, which take the place of the extraction ones. */
@@ -103,7 +128,7 @@ export function ReconstructionEditorControls(props: EditorControlsProps) {
     toggleSplit,
     splitStrip,
   } = props;
-  const { editTool, snap, focus, ownerCounts } = props;
+  const { editTool, snap, focus, ownerCounts, tonality } = props;
   // "Extract" takes notes out of the remainder; with owned notes it is a move.
   const verb =
     selectionCount > 0 && (ownerCounts.get(null) ?? 0) < selectionCount ? "Move" : "Extract";
@@ -162,6 +187,30 @@ export function ReconstructionEditorControls(props: EditorControlsProps) {
             )}
           </select>
         </label>
+        <span className="tonality-control">
+          <button
+            ref={tonality.buttonRef}
+            type="button"
+            className="tonality-button"
+            aria-haspopup="dialog"
+            aria-expanded={tonality.open}
+            title="The key or mode you declared, at the playhead. It guides the display and never changes a note (Y)"
+            onClick={(event) => tonality.onOpen(focusOriginOf(event.currentTarget) === "keyboard")}
+          >
+            {tonality.label ?? (tonality.declared ? "No key here" : "Key…")}
+          </button>
+          {tonality.declared ? (
+            <button
+              type="button"
+              aria-pressed={tonality.reviewOpen}
+              aria-label={`Review ${tonality.openCount} notes outside the scale`}
+              title="Notes outside the declared scale that are not marked as intentional, in the whole project. Click to review them (W)"
+              onClick={tonality.onReview}
+            >
+              ◆ {tonality.openCount.toLocaleString()}
+            </button>
+          ) : null}
+        </span>
         <label className="extraction-destination" data-testid="destination">
           <span className="extraction-destination-label">{focus ? "Editing" : "Destination"}</span>
           <span className="extraction-swatch" style={{ background: "var(--destination)" }} />
@@ -285,22 +334,44 @@ export function ReconstructionEditorControls(props: EditorControlsProps) {
           aria-label="Refine selection"
           title="Select the same pitch throughout the part (Ctrl+Shift+A), narrow the selection by a musical property, or invert it (Ctrl+I)"
           value=""
-          disabled={rapid || selectionCount === 0}
-          onChange={(event) =>
-            event.target.value === SAME_PITCH
-              ? props.onSelectSamePitch()
-              : props.onRefine(event.target.value as RefineKind)
-          }
+          disabled={rapid || (selectionCount === 0 && !tonality.declared)}
+          onChange={({ target: { value } }) => {
+            if (value === SAME_PITCH) props.onSelectSamePitch();
+            else if (value === SAME_PITCH_CLASS) props.onSelectSamePitchClass();
+            else if (isScaleSelection(value)) props.onSelectByScale(value);
+            else props.onRefine(value as RefineKind);
+          }}
         >
           <option value="" disabled>
             Refine…
           </option>
-          <option value={SAME_PITCH}>Select same pitch in its part (Ctrl+Shift+A)</option>
-          {REFINE_KINDS.map((kind) => (
-            <option key={kind.id} value={kind.id}>
-              {kind.label}
+          <optgroup label="Select">
+            <option value={SAME_PITCH} disabled={selectionCount === 0}>
+              Select same pitch in its part (Ctrl+Shift+A)
             </option>
-          ))}
+            <option value={SAME_PITCH_CLASS} disabled={selectionCount === 0}>
+              Select same pitch class in its part (P)
+            </option>
+            <option value="outside" disabled={!tonality.declared}>
+              All outside declared scale (Q)
+            </option>
+            <option value="outside-loop" disabled={!tonality.declared || !props.hasLoop}>
+              All outside declared scale, in the loop
+            </option>
+            <option value="inside" disabled={!tonality.declared}>
+              All within declared scale
+            </option>
+          </optgroup>
+          <optgroup label="Keep in the selection">
+            <option value="keep-outside" disabled={!tonality.declared || selectionCount === 0}>
+              Notes outside declared scale (Shift+Q)
+            </option>
+            {REFINE_KINDS.map((kind) => (
+              <option key={kind.id} value={kind.id} disabled={selectionCount === 0}>
+                {kind.label}
+              </option>
+            ))}
+          </optgroup>
         </select>
         <button
           type="button"

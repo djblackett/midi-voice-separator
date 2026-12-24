@@ -156,3 +156,15 @@ Shortcuts never fire while a text field has focus.
 | J | Join selected same-pitch fragments |
 | K | Split the selected notes at the playhead |
 | Alt+Enter | Edit the selected notes' velocity |
+
+### Harmony
+
+| Keys | Command |
+| --- | --- |
+| Y | Declare a key or mode, or close its panel |
+| P | Select same pitch class |
+| Q | Select notes outside the declared scale |
+| Shift+Q | Keep only the selected notes outside the declared scale |
+| D | Mark the selected notes outside the scale as intentional, or clear |
+| W | Review the notes outside the scale, or close the review |
+| H | Show or hide the harmony lane (chords and tonalities) |

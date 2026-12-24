@@ -20,6 +20,7 @@ import { emptyNoteEdits, type EditorCreatedNote } from "./noteEdits";
 import { buildTempoMap } from "./tempoMap";
 import { findVoiceConflicts } from "./voiceConflicts";
 import { EMPTY_EXTRACTION } from "./partExtraction";
+import { EMPTY_HARMONY } from "./harmonyState";
 
 /**
  * The Note Repair closure regression (Phase E1). One document carries every
@@ -80,6 +81,7 @@ function emptyDocument(documentId = "A"): EditorDocument {
     voiceLabels: {},
     rangeAssignedNoteIds: new Set(),
     extraction: EMPTY_EXTRACTION,
+    harmony: EMPTY_HARMONY,
     assignmentProvenance: { kind: "imported", algorithmVersion: 1 },
   };
 }

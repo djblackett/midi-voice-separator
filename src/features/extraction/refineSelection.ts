@@ -1,16 +1,26 @@
+import { hasTonalPitch } from "../../domain/midi/harmonyState";
 import type { MidiNote } from "../../domain/midi/midiProject";
+import { pitchClassOf } from "../../domain/midi/tonality";
 
 /**
  * Selection refinement: narrow (or invert) the current selection by a musical
  * property. Like the length split, these are selection aids only. They never
  * change a note or its owner, and they are not separator heuristics.
  */
-export type RefineKind = "top" | "bottom" | "pitch" | "velocity" | "overlaps" | "invert";
+export type RefineKind =
+  | "top"
+  | "bottom"
+  | "pitch"
+  | "pitch-class"
+  | "velocity"
+  | "overlaps"
+  | "invert";
 
 export const REFINE_KINDS: readonly { readonly id: RefineKind; readonly label: string }[] = [
   { id: "top", label: "Top note of each onset" },
   { id: "bottom", label: "Bottom note of each onset" },
   { id: "pitch", label: "Pitch range" },
+  { id: "pitch-class", label: "One pitch class, in every octave" },
   { id: "velocity", label: "Velocity range" },
   { id: "overlaps", label: "Same-pitch overlaps" },
   { id: "invert", label: "Invert (shown notes not selected)" },
@@ -98,6 +108,24 @@ export function invertSelection(
 
 type OwnerOf = (noteId: string) => string | null;
 
+function selectAlike(
+  selectable: readonly MidiNote[],
+  selected: readonly MidiNote[],
+  ownerOf: OwnerOf,
+  valueOf: (pitch: number) => number,
+): readonly MidiNote[] {
+  const wanted = new Map<string | null, Set<number>>();
+  for (const note of selected) {
+    const owner = ownerOf(note.id);
+    const values = wanted.get(owner);
+    if (values) values.add(valueOf(note.pitch));
+    else wanted.set(owner, new Set([valueOf(note.pitch)]));
+  }
+  return selectable.filter(
+    (note) => wanted.get(ownerOf(note.id))?.has(valueOf(note.pitch)) ?? false,
+  );
+}
+
 /**
  * Every selectable note with the same pitch and the same owner as one of the
  * `selected` notes. Pitches and owners are matched as pairs: C3 in Bass with E3 in
@@ -110,14 +138,37 @@ export function selectSamePitch(
   selected: readonly MidiNote[],
   ownerOf: OwnerOf,
 ): readonly MidiNote[] {
-  const wanted = new Map<string | null, Set<number>>();
-  for (const note of selected) {
-    const owner = ownerOf(note.id);
-    const pitches = wanted.get(owner);
-    if (pitches) pitches.add(note.pitch);
-    else wanted.set(owner, new Set([note.pitch]));
-  }
-  return selectable.filter((note) => wanted.get(ownerOf(note.id))?.has(note.pitch) ?? false);
+  return selectAlike(selectable, selected, ownerOf, (pitch) => pitch);
+}
+
+/**
+ * The same across octaves: a C#4 in Bass gives every C# in Bass. Drum notes have no
+ * pitch class, so neither do they match nor are they matched.
+ */
+export function selectSamePitchClass(
+  selectable: readonly MidiNote[],
+  selected: readonly MidiNote[],
+  ownerOf: OwnerOf,
+): readonly MidiNote[] {
+  return selectAlike(
+    selectable.filter(hasTonalPitch),
+    selected.filter(hasTonalPitch),
+    ownerOf,
+    pitchClassOf,
+  );
+}
+
+/** How often each pitch class occurs, in pitch-class order. */
+export function countPitchClasses(
+  notes: readonly MidiNote[],
+): readonly { readonly pitchClass: number; readonly count: number }[] {
+  const counts = new Array<number>(12).fill(0);
+  for (const note of notes) if (hasTonalPitch(note)) counts[pitchClassOf(note.pitch)] += 1;
+  return counts.flatMap((count, pitchClass) => (count > 0 ? [{ pitchClass, count }] : []));
+}
+
+export function keepPitchClass(notes: readonly MidiNote[], pitchClass: number): MidiNote[] {
+  return notes.filter((note) => hasTonalPitch(note) && pitchClassOf(note.pitch) === pitchClass);
 }
 
 /** The selectable notes of one pitch in the given parts (`null` is Unassigned). */

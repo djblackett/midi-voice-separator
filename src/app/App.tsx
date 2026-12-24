@@ -8,6 +8,7 @@ import {
   EMPTY_EXTRACTION,
   type ExtractionCommand,
 } from "../domain/midi/partExtraction";
+import { EMPTY_HARMONY } from "../domain/midi/harmonyState";
 import {
   formatMidiChannel,
   formatMidiWarningLocation,
@@ -1862,6 +1863,7 @@ export default function App() {
       rangeAssignedNoteIds: new Set(),
       assignmentProvenance,
       extraction: EMPTY_EXTRACTION,
+      harmony: EMPTY_HARMONY,
     });
     setSelectedNoteIds(new Set());
     setSkippedReviewNoteIds(new Set());
@@ -1899,6 +1901,7 @@ export default function App() {
           rangeAssignedNoteIds: new Set(),
           assignmentProvenance,
           extraction: EMPTY_EXTRACTION,
+          harmony: EMPTY_HARMONY,
         },
         {
           strategy: importedProject.strategySuggestion.strategy,
@@ -2247,6 +2250,7 @@ export default function App() {
               rangeAssignedNoteIds,
               assignmentProvenance: editorDocument.assignmentProvenance,
               extraction: editorDocument.extraction,
+              harmony: editorDocument.harmony,
             },
             rerunSettings,
             "before-rerun",
@@ -2303,6 +2307,7 @@ export default function App() {
               rangeAssignedNoteIds,
               assignmentProvenance: reassigned.provenance,
               extraction: editorDocument.extraction,
+              harmony: editorDocument.harmony,
             },
             rerunSettings,
             "after-rerun",
@@ -2387,6 +2392,7 @@ export default function App() {
             rangeAssignedNoteIds,
             assignmentProvenance: editorDocument.assignmentProvenance,
             extraction: editorDocument.extraction,
+            harmony: editorDocument.harmony,
           },
           {
             strategy: separationStrategy,
@@ -2493,9 +2499,10 @@ export default function App() {
         revision: 0,
         ...target.state,
         assignmentProvenance: target.assignmentProvenance,
-        // A comparison is about voices. Side B keeps the current extraction, so
-        // adopting it never rolls part extraction back to an old snapshot.
+        // A comparison is about voices. Side B keeps the current extraction and
+        // harmony, so adopting it never rolls either back to an old snapshot.
         extraction: editorDocument.extraction,
+        harmony: editorDocument.harmony,
       },
       target.id,
     );
@@ -2790,6 +2797,7 @@ export default function App() {
       rangeAssignedNoteIds: new Set(document.rangeAssignedNoteIds),
       assignmentProvenance: document.assignmentProvenance,
       extraction: document.extraction,
+      harmony: document.harmony,
     };
   }
 
@@ -3738,6 +3746,7 @@ export default function App() {
           project={displayedProject}
           importedNotes={project?.notes}
           extraction={editorDocument.extraction}
+          harmony={editorDocument.harmony}
           settings={extractionWorkspace}
           onSettingsChange={changeExtractionWorkspace}
           dispatch={dispatchExtraction}

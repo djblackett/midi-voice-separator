@@ -19,6 +19,7 @@ import {
   singleLayoutSide,
 } from "./comparisonProjection";
 import { EMPTY_EXTRACTION } from "../../domain/midi/partExtraction";
+import { EMPTY_HARMONY } from "../../domain/midi/harmonyState";
 
 function note(id: string, voiceId: string, pitch: number): MidiNote {
   return {
@@ -78,6 +79,7 @@ function document(id: string, assignments: Record<string, string>): EditorDocume
     voiceLabels: {},
     rangeAssignedNoteIds: new Set(),
     extraction: EMPTY_EXTRACTION,
+    harmony: EMPTY_HARMONY,
     assignmentProvenance: { kind: "imported", algorithmVersion: 1 },
   };
 }

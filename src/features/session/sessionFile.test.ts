@@ -17,6 +17,8 @@ import {
 } from "./sessionFile";
 import { ownerOf } from "../../domain/midi/noteOwnership";
 import { EMPTY_EXTRACTION } from "../../domain/midi/partExtraction";
+import { EMPTY_HARMONY, type HarmonyCommand } from "../../domain/midi/harmonyState";
+import { customTonality, namedTonality } from "../../domain/midi/tonality";
 
 function note(id: string, voiceId: string, overrides: Partial<MidiNote> = {}): MidiNote {
   return {
@@ -69,6 +71,7 @@ function documentState(overrides: Partial<EditorDocumentState> = {}): EditorDocu
     voiceLabels: {},
     rangeAssignedNoteIds: new Set(),
     extraction: EMPTY_EXTRACTION,
+    harmony: EMPTY_HARMONY,
     assignmentProvenance: { kind: "imported", algorithmVersion: 1 },
     ...overrides,
   };
@@ -396,6 +399,8 @@ describe("decodeSessionFile round trip", () => {
             mutedLaneIds: ["unassigned"],
             arrangementHeight: 300,
             exportUnassigned: false,
+            guidance: { rows: false, tonic: true, outside: true },
+            harmonyLane: true,
           },
         },
       }),
@@ -431,6 +436,8 @@ describe("decodeSessionFile round trip", () => {
         mutedLaneIds: ["unassigned"],
         arrangementHeight: 300,
         exportUnassigned: false,
+        guidance: { rows: false, tonic: true, outside: true },
+        harmonyLane: true,
       },
     });
   });
@@ -766,7 +773,7 @@ describe("part extraction", () => {
     const file = extractionFile();
     const result = decodeSessionFile(JSON.stringify(file));
 
-    expect(file.formatVersion).toBe(SESSION_FORMAT_VERSION);
+    expect(file.formatVersion).toBe(3);
     if (!result.ok) throw new Error(result.error.message);
     const restored = result.session.branchA.present;
     expect(restored.extraction).toEqual(state.branchA.present.extraction);
@@ -800,5 +807,86 @@ describe("part extraction", () => {
     expect(extraction.ownership.size).toBe(2);
     expect(extraction.nextTrackNumber).toBe(3);
     expect(restored?.notes).toHaveLength(2);
+  });
+});
+
+describe("harmonic guidance", () => {
+  const phrygian = namedTonality(4, "phrygian");
+
+  function declaredState(): SessionState {
+    const commands: HarmonyCommand[] = [
+      { kind: "declareGlobal", tonality: phrygian },
+      { kind: "addRegion", startTick: 480, endTick: 960, tonality: customTonality(0b1011, null) },
+      { kind: "addRegion", startTick: 960, endTick: 1440, tonality: null },
+      { kind: "markIntentional", notes: [{ id: "a", pitch: 61 }] },
+      { kind: "addChord", startTick: 0, endTick: 480, label: "Fmaj7/A" },
+    ];
+    const branchA = commands.reduce(
+      (branch, command) => commit(branch, { kind: "harmony", command }),
+      sessionState().branchA,
+    );
+    return { ...sessionState(), branchA };
+  }
+
+  function declaredFile() {
+    return JSON.parse(encodeSessionFile(declaredState()));
+  }
+
+  function reopen(file: unknown) {
+    const result = decodeSessionFile(JSON.stringify(file));
+    if (!result.ok) throw new Error(result.error.message);
+    return result.session;
+  }
+
+  it("round-trips declarations, intentional notes and chord names", () => {
+    const file = declaredFile();
+    expect(file.formatVersion).toBe(SESSION_FORMAT_VERSION);
+    expect(reopen(file).branchA.present.harmony).toEqual(declaredState().branchA.present.harmony);
+  });
+
+  it("writes an older version, and no harmony, while nothing is declared", () => {
+    const file = JSON.parse(encodeSessionFile(sessionState()));
+    expect(file.formatVersion).toBe(2);
+    expect(JSON.stringify(file.branchA)).not.toContain("harmony");
+  });
+
+  it("opens an older session with nothing declared, key signature or not", () => {
+    const file = JSON.parse(encodeSessionFile(sessionState()));
+    file.projects["project-0"].project.keySignatures = [{ tick: 0, sharps: 1, minor: true }];
+    delete file.preferences.extractionWorkspace.guidance;
+    delete file.preferences.extractionWorkspace.harmonyLane;
+    const session = reopen(file);
+    expect(session.branchA.present.harmony).toBe(EMPTY_HARMONY);
+    expect(session.branchA.present.project?.keySignatures).toEqual([
+      { tick: 0, sharps: 1, minor: true },
+    ]);
+    expect(session.preferences.extractionWorkspace.guidance).toEqual({
+      rows: true,
+      tonic: true,
+      outside: true,
+    });
+    expect(session.preferences.extractionWorkspace.harmonyLane).toBe(false);
+  });
+
+  it("drops damaged entries only, and never turns one into a declaration", () => {
+    const file = declaredFile();
+    const harmony = file.branchA.state.harmony;
+    harmony.global = { scale: "phrygian", tonic: 99, mask: 5 };
+    harmony.regions.push(
+      { id: "region-1", startTick: 5000, endTick: 6000, tonality: null },
+      { id: "region-9", startTick: 500, endTick: 700, tonality: null },
+      { id: "region-10", startTick: 7000, endTick: 8000, tonality: { scale: "nonsense" } },
+      "junk",
+    );
+    harmony.intentional.push(["not-a-note", 1], ["b", 12], 7);
+    harmony.chords.push({ id: "chord-20", startTick: 960, endTick: 900, label: "C" });
+    harmony.nextNumber = 1;
+    const restored = reopen(file).branchA.present.harmony;
+    expect(restored.global).toBeNull();
+    expect(restored.regions.map(({ startTick }) => startTick)).toEqual([480, 960]);
+    expect([...restored.intentional]).toEqual([["a", 1]]);
+    expect(restored.chords).toHaveLength(1);
+    // A new id must not repeat one in use.
+    expect(restored.nextNumber).toBe(4);
   });
 });

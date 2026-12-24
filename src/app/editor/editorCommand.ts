@@ -17,6 +17,12 @@ import {
   type ExtractionCommand,
   type ExtractionState,
 } from "../../domain/midi/partExtraction";
+import {
+  applyHarmonyCommand,
+  withoutNotes,
+  type HarmonyCommand,
+  type HarmonyState,
+} from "../../domain/midi/harmonyState";
 import { withOwner } from "../../domain/midi/noteOwnership";
 import type { VoiceOverrides } from "../../domain/midi/voiceAssignments";
 import type { AssignmentProvenance, EditorDocument } from "./editorDocument";
@@ -85,6 +91,8 @@ export type EditorCommand =
     }
   /** Destination-track and note-ownership changes; never touches note content. */
   | { readonly kind: "extraction"; readonly command: ExtractionCommand }
+  /** Declared tonalities, intentional marks and chord names; never touches note content. */
+  | { readonly kind: "harmony"; readonly command: HarmonyCommand }
   | { readonly kind: "restoreDocument"; readonly document: EditorDocument };
 
 interface DocumentChanges {
@@ -96,6 +104,7 @@ interface DocumentChanges {
   rangeAssignedNoteIds?: ReadonlySet<string>;
   assignmentProvenance?: AssignmentProvenance;
   extraction?: ExtractionState;
+  harmony?: HarmonyState;
 }
 
 function normalizeRangeAssignedNoteIds(
@@ -128,6 +137,7 @@ function commitDocument(doc: EditorDocument, changes: DocumentChanges = {}): Edi
     rangeAssignedNoteIds,
     assignmentProvenance: changes.assignmentProvenance ?? doc.assignmentProvenance,
     extraction: changes.extraction ?? doc.extraction,
+    harmony: changes.harmony ?? doc.harmony,
   };
   return sameDocument(doc, next) ? doc : next;
 }
@@ -171,7 +181,8 @@ function sameDocument(left: EditorDocument, right: EditorDocument): boolean {
     sameRecord(left.voiceLabels, right.voiceLabels) &&
     sameSet(left.rangeAssignedNoteIds, right.rangeAssignedNoteIds) &&
     left.assignmentProvenance === right.assignmentProvenance &&
-    left.extraction === right.extraction
+    left.extraction === right.extraction &&
+    left.harmony === right.harmony
   );
 }
 function applyNoteRepair(doc: EditorDocument, next: EditorDocument["noteEdits"]): EditorDocument {
@@ -246,6 +257,12 @@ function applyExtraction(doc: EditorDocument, command: ExtractionCommand): Edito
   return extraction === doc.extraction ? doc : { ...doc, revision: doc.revision + 1, extraction };
 }
 
+/** Shares every other field with the previous document, like `applyExtraction`. */
+function applyHarmony(doc: EditorDocument, command: HarmonyCommand): EditorDocument {
+  const harmony = applyHarmonyCommand(doc.harmony, command, (noteId) => isLiveNote(doc, noteId));
+  return harmony === doc.harmony ? doc : { ...doc, revision: doc.revision + 1, harmony };
+}
+
 /** The sole editor mutation boundary. It is pure, total, and unwired in A1. */
 export function applyEditorCommand(doc: EditorDocument, command: EditorCommand): EditorDocument {
   switch (command.kind) {
@@ -310,6 +327,7 @@ export function applyEditorCommand(doc: EditorDocument, command: EditorCommand):
           ownership === doc.extraction.ownership
             ? doc.extraction
             : { ...doc.extraction, ownership },
+        harmony: withoutNotes(doc.harmony, gone),
       });
     }
 
@@ -333,6 +351,7 @@ export function applyEditorCommand(doc: EditorDocument, command: EditorCommand):
             findTrack(doc.extraction, command.ownerTrackId ?? null)?.id ?? null,
           ),
         },
+        harmony: withoutNotes(doc.harmony, [command.note.id]),
       });
     }
 
@@ -404,6 +423,9 @@ export function applyEditorCommand(doc: EditorDocument, command: EditorCommand):
     case "extraction":
       return applyExtraction(doc, command.command);
 
+    case "harmony":
+      return applyHarmony(doc, command.command);
+
     case "restoreDocument":
       return commitDocument(doc, {
         project: command.document.project,
@@ -414,6 +436,7 @@ export function applyEditorCommand(doc: EditorDocument, command: EditorCommand):
         rangeAssignedNoteIds: command.document.rangeAssignedNoteIds,
         assignmentProvenance: command.document.assignmentProvenance,
         extraction: command.document.extraction,
+        harmony: command.document.harmony,
       });
   }
 }

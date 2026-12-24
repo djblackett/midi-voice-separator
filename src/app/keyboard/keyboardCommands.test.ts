@@ -300,6 +300,7 @@ describe("workspace separation", () => {
       const isForeign =
         descriptor.group !== "Part extraction" &&
         descriptor.group !== "Note editing" &&
+        descriptor.group !== "Harmony" &&
         !sharedGroups.includes(descriptor.group);
       expect(describeCommandAvailability(descriptor.id, open).available).toBe(!isForeign);
     }
@@ -312,6 +313,24 @@ describe("workspace separation", () => {
     expect(resolveKeyboardCommand(key({ key: "Escape" }), open)).toBe("leaveSelectionOrRapid");
     expect(resolveKeyboardCommand(key({ key: "z", ctrlKey: true }), open)).toBe("undo");
     expect(resolveKeyboardCommand(key({ key: "x" }), context())).toBeNull();
+  });
+
+  it("gives the harmony commands plain letters that nothing else in the workspace uses", () => {
+    const open = context({ extractionOpen: true });
+    for (const [press, command] of [
+      [{ key: "p" }, "selectSamePitchClass"],
+      [{ key: "q" }, "selectOutsideScale"],
+      [{ key: "Q", shiftKey: true }, "refineOutsideScale"],
+      [{ key: "d" }, "toggleIntentional"],
+      [{ key: "w" }, "toggleChromaticReview"],
+      [{ key: "y" }, "toggleTonalityPanel"],
+      [{ key: "h" }, "toggleHarmonyLane"],
+      [{ key: "D", ctrlKey: true, shiftKey: true }, "reselectPrevious"],
+      [{ key: "y", ctrlKey: true }, null],
+      [{ key: "D", shiftKey: true }, null],
+    ] as const) {
+      expect(resolveKeyboardCommand(key(press), open)).toBe(command);
+    }
   });
 
   it("edits notes with the arrows, with or without Alt, and moves the selection with Ctrl", () => {

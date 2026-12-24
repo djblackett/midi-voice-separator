@@ -1,4 +1,7 @@
 import { formatPitchName, type MidiNote } from "../../domain/midi/midiProject";
+import { isOutside, segmentAt, type TonalSegment } from "../../domain/midi/harmonyState";
+import type { OutsideNotes } from "../../domain/midi/chromaticReview";
+import { isInTonality } from "../../domain/midi/tonality";
 import { PIANO_VIEW_GUTTER_WIDTH } from "../piano-roll/viewGeometry";
 import type { RollContents } from "./extractionView";
 import { tickToPixel, visibleGridLines, type MusicalGrid, type TimelineWindow } from "./timeline";
@@ -55,6 +58,17 @@ export interface RollDrawing {
   readonly marquee?: MarqueePreview | null;
   /** One track fills the roll: context recedes further, a silent track less. */
   readonly focused?: boolean;
+  /** The declared collections, as far as they are to be shown. */
+  readonly scale?: ScaleDrawing | null;
+}
+
+export interface ScaleDrawing {
+  readonly segments: readonly TonalSegment[];
+  /** Shade the rows of the collection. */
+  readonly rows: boolean;
+  readonly tonic: boolean;
+  /** Notes that get a mark, or `null` for none. Ghosts never get one. */
+  readonly outside: OutsideNotes | null;
 }
 
 export interface MarqueePreview {
@@ -79,6 +93,93 @@ const FOCUSED_GHOST_ALPHA = 0.22;
 const REMOVAL = "#f87171";
 const SELECTION_OUTLINE = "#f8fafc";
 
+/** Within a declared passage these rows take the place of the black-key rows. */
+const SCALE_ROW = "#121c31";
+const OFF_SCALE_ROW = "#080c17";
+/** The tonic's row: a line under it and a little more light, no colour of its own. */
+const TONIC_ROW = "#1b2843";
+const TONIC_LINE = "#3d5170";
+const TONIC_KEY = "#e2e8f0";
+const MARK = "#f8fafc";
+const MARK_EDGE = "#020617";
+
+function drawScaleRows(
+  context: CanvasRenderingContext2D,
+  drawing: RollDrawing,
+  scale: ScaleDrawing,
+  rollWidth: number,
+  rowHeight: number,
+): void {
+  const { window, lowestPitch, highestPitch } = drawing;
+  const from = window.startTick;
+  const to = window.startTick + window.spanTicks;
+  for (const { startTick, endTick, tonality } of scale.segments) {
+    if (tonality === null || endTick <= from || startTick >= to) continue;
+    const left =
+      ROLL_GUTTER + Math.round(tickToPixel(Math.max(from, startTick), window, rollWidth));
+    const right = ROLL_GUTTER + Math.round(tickToPixel(Math.min(to, endTick), window, rollWidth));
+    for (let pitch = lowestPitch; pitch <= highestPitch; pitch += 1) {
+      const top = (highestPitch - pitch) * rowHeight;
+      const isTonic = scale.tonic && pitch % 12 === tonality.tonic;
+      if (scale.rows) {
+        context.fillStyle = isInTonality(tonality, pitch) ? SCALE_ROW : OFF_SCALE_ROW;
+        context.fillRect(left, top, right - left, rowHeight);
+      }
+      if (isTonic) {
+        context.fillStyle = TONIC_ROW;
+        context.fillRect(left, top, right - left, rowHeight);
+        context.fillStyle = TONIC_LINE;
+        context.fillRect(left, Math.round(top + rowHeight) - 1, right - left, 1);
+      }
+    }
+  }
+}
+
+/** Room the mark takes from a note's name. */
+const MARK_ROOM = 9;
+
+/**
+ * A small pale diamond at the note's start: solid for a note outside the declared
+ * collection, hollow once it is marked as intentional. The note keeps its colour.
+ */
+function drawOutsideMark(
+  context: CanvasRenderingContext2D,
+  left: number,
+  top: number,
+  noteWidth: number,
+  noteHeight: number,
+  intentional: boolean,
+): void {
+  const size = Math.min(3.5, noteHeight / 2 - 0.5, noteWidth / 2);
+  if (size < 1.6) {
+    // Too small for a shape: a light tip says that there is something to see.
+    context.fillStyle = MARK;
+    context.globalAlpha *= intentional ? 0.45 : 1;
+    context.fillRect(left, top, Math.min(1.5, noteWidth), Math.max(1.5, noteHeight));
+    return;
+  }
+  const x = left + Math.min(noteWidth / 2, size + 2);
+  const y = top + noteHeight / 2;
+  context.beginPath();
+  context.moveTo(x, y - size);
+  context.lineTo(x + size, y);
+  context.lineTo(x, y + size);
+  context.lineTo(x - size, y);
+  context.closePath();
+  context.lineWidth = 1;
+  if (intentional) {
+    context.fillStyle = MARK_EDGE;
+    context.globalAlpha *= 0.75;
+    context.fill();
+    context.strokeStyle = MARK;
+  } else {
+    context.fillStyle = MARK;
+    context.fill();
+    context.strokeStyle = MARK_EDGE;
+  }
+  context.stroke();
+}
+
 /** Same rectangles as the shared piano geometry, which hit testing uses. */
 export function drawRoll(context: CanvasRenderingContext2D, drawing: RollDrawing): void {
   const { width, height, grid, window, lowestPitch, highestPitch, contents } = drawing;
@@ -93,6 +194,10 @@ export function drawRoll(context: CanvasRenderingContext2D, drawing: RollDrawing
       context.fillRect(ROLL_GUTTER, (highestPitch - pitch) * rowHeight, rollWidth, rowHeight);
     }
   }
+  const scale = drawing.scale ?? null;
+  if (scale && (scale.rows || scale.tonic)) {
+    drawScaleRows(context, drawing, scale, rollWidth, rowHeight);
+  }
   drawGridLines(context, grid, window, ROLL_GUTTER, rollWidth, height);
 
   context.save();
@@ -103,6 +208,26 @@ export function drawRoll(context: CanvasRenderingContext2D, drawing: RollDrawing
   context.textBaseline = "middle";
 
   const noteHeight = Math.max(2, rowHeight - 2);
+  const marks = scale?.outside ?? null;
+  /** Follows the note's own transparency, so a silent note's mark is quiet too. */
+  const drawMark = (note: MidiNote) => {
+    if (!marks?.outside.has(note.id)) return;
+    const left = ROLL_GUTTER + tickToPixel(note.startTick, window, rollWidth);
+    const right = ROLL_GUTTER + tickToPixel(note.endTick, window, rollWidth);
+    const top = (highestPitch - note.pitch) * rowHeight + 1;
+    const alpha = context.globalAlpha;
+    const fill = context.fillStyle;
+    drawOutsideMark(
+      context,
+      left,
+      top,
+      Math.max(2, right - left),
+      noteHeight,
+      marks.intentional.has(note.id),
+    );
+    context.globalAlpha = alpha;
+    context.fillStyle = fill;
+  };
   const drawNote = (note: MidiNote, outline: boolean, label: boolean) => {
     const left = ROLL_GUTTER + tickToPixel(note.startTick, window, rollWidth);
     const right = ROLL_GUTTER + tickToPixel(note.endTick, window, rollWidth);
@@ -115,9 +240,10 @@ export function drawRoll(context: CanvasRenderingContext2D, drawing: RollDrawing
       context.fillStyle = "rgba(2, 6, 23, 0.55)";
       context.fillRect(left, top, 1.5, noteHeight);
       if (label) {
+        const marked = marks?.outside.has(note.id) && left > ROLL_GUTTER - MARK_ROOM;
         context.fillText(
           formatPitchName(note.pitch),
-          Math.max(left, ROLL_GUTTER) + 4,
+          Math.max(left, ROLL_GUTTER) + 4 + (marked ? MARK_ROOM : 0),
           top + noteHeight / 2,
         );
       }
@@ -174,9 +300,11 @@ export function drawRoll(context: CanvasRenderingContext2D, drawing: RollDrawing
         clearGhosts(note);
         context.globalAlpha = silentAlpha;
         drawNote(note, true, false);
+        drawMark(note);
         context.globalAlpha = 1;
       } else {
         drawNote(note, true, canLabel && note.durationTicks * pixelsPerTick > 30);
+        drawMark(note);
       }
     }
   }
@@ -215,6 +343,7 @@ export function drawRoll(context: CanvasRenderingContext2D, drawing: RollDrawing
       Math.max(0.5, noteWidth - 1.5),
       Math.max(0.5, noteHeight - 1.5),
     );
+    drawMark(note);
   }
   context.globalAlpha = 1;
   if (picking.length > 0) {
@@ -238,6 +367,10 @@ export function drawRoll(context: CanvasRenderingContext2D, drawing: RollDrawing
       context.strokeStyle = SELECTION_HALO;
       context.lineWidth = 2;
       context.strokeRect(left - 1, top - 1, noteWidth + 2, noteHeight + 2);
+      // Where the note would land decides, before it is released there.
+      if (marks && note.channel !== 9 && isOutside(scale!.segments, note)) {
+        drawOutsideMark(context, left, top, noteWidth, noteHeight, false);
+      }
     }
   }
   // Proposals are a separate visual layer and never participate in hit testing.
@@ -272,6 +405,16 @@ export function drawRoll(context: CanvasRenderingContext2D, drawing: RollDrawing
     if (pitch % 12 === 0) {
       context.fillStyle = BAR_LINE;
       context.fillRect(0, Math.round(top + rowHeight), ROLL_GUTTER, 1);
+    }
+  }
+  // The keys show the tonic of the first bar in view; the rows show each passage's own.
+  const tonic = scale?.tonic ? segmentAt(scale.segments, window.startTick).tonality?.tonic : null;
+  if (tonic !== null && tonic !== undefined) {
+    context.fillStyle = TONIC_KEY;
+    for (let pitch = lowestPitch; pitch <= highestPitch; pitch += 1) {
+      if (pitch % 12 !== tonic) continue;
+      const top = (highestPitch - pitch) * rowHeight;
+      context.fillRect(ROLL_GUTTER - 4, top + 0.5, 3, Math.max(1.5, rowHeight - 1.5));
     }
   }
   // Paint labels after every key background so octave names remain readable
@@ -387,6 +530,40 @@ export function drawRuler(
     context.fillText(label, x + 4, laneHeight / 2 + 1);
     clearFrom = x + context.measureText(label).width + 10;
   }
+}
+
+/**
+ * Behind the harmony lane's labels: bar lines, and a mark for every chord change, so
+ * that chords too narrow to name can still be seen.
+ */
+export function drawHarmonyLane(
+  context: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  tonalHeight: number,
+  grid: MusicalGrid,
+  window: TimelineWindow,
+  chords: readonly { readonly startTick: number; readonly endTick: number }[],
+): void {
+  context.fillStyle = LANE_BACKGROUND;
+  context.fillRect(0, 0, width, height);
+  for (const line of visibleGridLines(grid, window, width)) {
+    if (line.kind !== "bar") continue;
+    context.fillStyle = BEAT_LINE;
+    context.fillRect(Math.round(tickToPixel(line.tick, window, width)), 0, 1, height);
+  }
+  context.fillStyle = "#475569";
+  const end = window.startTick + window.spanTicks;
+  let drawnAt = -1;
+  for (const { startTick, endTick } of chords) {
+    if (endTick <= window.startTick || startTick >= end) continue;
+    const x = Math.round(tickToPixel(startTick, window, width));
+    if (x === drawnAt || x < 0) continue;
+    drawnAt = x;
+    context.fillRect(x, tonalHeight + 6, 1, height - tonalHeight - 12);
+  }
+  context.fillStyle = BAR_LINE;
+  context.fillRect(0, height - 1, width, 1);
 }
 
 /** Static whole-piece image. The viewport indicator is drawn independently. */

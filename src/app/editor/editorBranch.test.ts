@@ -4,6 +4,7 @@ import { commit, createEditorBranch, redo, undo } from "./editorBranch";
 import { describeEditorCommand } from "./describeEditorCommand";
 import type { EditorDocument } from "./editorDocument";
 import { EMPTY_EXTRACTION } from "../../domain/midi/partExtraction";
+import { EMPTY_HARMONY } from "../../domain/midi/harmonyState";
 
 function document(): EditorDocument {
   return {
@@ -16,6 +17,7 @@ function document(): EditorDocument {
     voiceLabels: {},
     rangeAssignedNoteIds: new Set(),
     extraction: EMPTY_EXTRACTION,
+    harmony: EMPTY_HARMONY,
     assignmentProvenance: { kind: "imported", algorithmVersion: 1 },
   };
 }

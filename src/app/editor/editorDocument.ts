@@ -1,5 +1,6 @@
 import type { AssignmentProvenance } from "../../domain/midi/assignmentProvenance";
 import type { MidiProject } from "../../domain/midi/midiProject";
+import { EMPTY_HARMONY, type HarmonyState } from "../../domain/midi/harmonyState";
 import { emptyNoteEdits, type NoteEdits } from "../../domain/midi/noteEdits";
 import { EMPTY_EXTRACTION, type ExtractionState } from "../../domain/midi/partExtraction";
 import type { VoiceOverrides } from "../../domain/midi/voiceAssignments";
@@ -24,6 +25,8 @@ export interface EditorDocumentState {
   readonly assignmentProvenance: AssignmentProvenance;
   /** Destination tracks and confirmed note ownership; independent of voices. */
   readonly extraction: ExtractionState;
+  /** Declared tonalities, intentional notes and chord annotations; never note content. */
+  readonly harmony: HarmonyState;
 }
 
 /** The complete, atomic editable value for one editor branch. */
@@ -54,8 +57,9 @@ export function snapshotEditorDocumentState(document: EditorDocumentState): Edit
     voiceLabels: { ...document.voiceLabels },
     rangeAssignedNoteIds: new Set(document.rangeAssignedNoteIds),
     assignmentProvenance: document.assignmentProvenance,
-    // Persistent value, never mutated in place, so sharing it is safe.
+    // Persistent values, never mutated in place, so sharing them is safe.
     extraction: document.extraction,
+    harmony: document.harmony,
   };
 }
 
@@ -69,5 +73,6 @@ export function emptyEditorDocumentState(): EditorDocumentState {
     rangeAssignedNoteIds: new Set(),
     assignmentProvenance: { kind: "imported", algorithmVersion: 1 },
     extraction: EMPTY_EXTRACTION,
+    harmony: EMPTY_HARMONY,
   };
 }
