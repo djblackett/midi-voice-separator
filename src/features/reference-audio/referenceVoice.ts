@@ -63,6 +63,8 @@ interface Strand {
   readonly nodes: Set<AudioBufferSourceNode>;
   readonly stretch: Stretching | null;
   isOver: boolean;
+  /** Once replaced: when its last fade begins. */
+  fadesAt: number;
 }
 
 interface Stretching {
@@ -125,7 +127,13 @@ export class ReferenceVoice {
     const wanted =
       source === null || (needsStretch(source, clock.rate) && this.renderer.failed)
         ? []
-        : wantedStrands(source, clock, now, now + lookaheadSeconds);
+        : wantedStrands(
+            source,
+            clock,
+            now,
+            now + lookaheadSeconds,
+            ReferenceVoice.needsTopUp(source, clock),
+          );
     const lead = ReferenceVoice.leadFor(source, clock.rate) - LEAD_SLACK_SECONDS;
     const earliest = now + lead;
     const kept: Strand[] = [];
@@ -156,6 +164,13 @@ export class ReferenceVoice {
     const handOver = isReplaced ? earliest - CROSSFADE_SECONDS : now;
     for (const strand of this.strands) {
       if (!kept.includes(strand)) this.cut(strand, handOver, CROSSFADE_SECONDS);
+    }
+    if (isReplaced) {
+      // A successor that had not begun was itself replaced, so what it was to follow has
+      // to last until the next one. Otherwise quick changes would add up to silence.
+      for (const strand of [...this.fading]) {
+        if (strand.fadesAt > now) this.cut(strand, handOver, CROSSFADE_SECONDS);
+      }
     }
     this.strands = kept;
     if (source) {
@@ -222,6 +237,7 @@ export class ReferenceVoice {
       nodes,
       stretch,
       isOver: false,
+      fadesAt: Infinity,
     };
     if (!stretch) {
       const node = context.createBufferSource();
@@ -293,6 +309,7 @@ export class ReferenceVoice {
     gain.linearRampToValueAtTime(0, from + fadeSeconds);
     if (!strand.isOver) strand.stretch?.stream.close();
     strand.isOver = true;
+    strand.fadesAt = from;
     this.stopNodes(strand, from + fadeSeconds);
     if (strand.nodes.size === 0) this.letGo(strand);
     else this.fading.add(strand);
@@ -407,6 +424,7 @@ function wantedStrands(
   { loop, notBefore, pass: firstPass, timeOf }: ReferenceClock,
   now: number,
   horizon: number,
+  isToppedUp: boolean,
 ): WantedStrand[] {
   const from = Math.max(loop?.startSeconds ?? -Infinity, scoreAt(map, 0));
   const to = Math.min(loop?.endSeconds ?? Infinity, scoreAt(map, recording.duration));
@@ -414,9 +432,13 @@ function wantedStrands(
   const wanted: WantedStrand[] = [];
   for (let pass = firstPass; ; pass += 1) {
     const startTime = Math.max(notBefore, timeOf(pass, from));
-    if (startTime >= horizon) break;
+    // A single plain pass is scheduled at once, however far ahead: nothing would come back
+    // for it (`needsTopUp`).
+    if (startTime >= horizon && isToppedUp) break;
     const endTime = timeOf(pass, to);
-    if (endTime - now > MIN_PIECE_SECONDS) {
+    // However little is left of it: a pass that sounds goes on to its very end. Only
+    // starting one for so short a rest is not worth it, which `start` decides.
+    if (endTime > now) {
       wanted.push({ origin: timeOf(pass, 0), startTime, endTime });
     }
     if (loop === null) break;

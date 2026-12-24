@@ -131,7 +131,8 @@ describe("resolveDroppedPath", () => {
     const [onDrop, onDropAudio] = [vi.fn(), vi.fn()];
     await listenForMidiFileDrop({ onDragActive: vi.fn(), onDrop, onDropAudio });
     webview.fire({ type: "drop", paths: ["C:\\a\\song.mp3"], position: {} });
-    expect(onDropAudio).toHaveBeenCalledWith("C:\\a\\song.mp3");
+    expect(onDropAudio).toHaveBeenCalledWith("song.mp3", expect.any(Promise));
+    await expect(onDropAudio.mock.calls[0][1]).resolves.toBe("C:\\a\\song.mp3");
     expect(onDrop).not.toHaveBeenCalled();
   });
 

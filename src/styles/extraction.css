@@ -1854,7 +1854,11 @@
   touch-action: none;
   box-shadow: inset 0 0 0 1px #f472b6;
 }
-.waveform-lane:focus-visible {
+.waveform-handle {
+  position: absolute;
+  inset: 0;
+}
+.waveform-handle:focus-visible {
   outline: 2px solid #f8fafc;
   outline-offset: -2px;
 }

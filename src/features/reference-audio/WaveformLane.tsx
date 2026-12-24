@@ -144,6 +144,7 @@ export const WaveformLane = memo(function WaveformLane(props: WaveformLaneProps)
   const latest = useRef(props);
   latest.current = props;
   const rootRef = useRef<HTMLDivElement>(null);
+  const handleRef = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
   const [isDragging, setDragging] = useState(false);
   const draw = useCallback(
@@ -206,15 +207,6 @@ export const WaveformLane = memo(function WaveformLane(props: WaveformLaneProps)
       data-testid="waveform-lane"
       data-start-seconds={scoreStart(map).toFixed(4)}
       style={{ width, height }}
-      role={aligning ? "slider" : undefined}
-      tabIndex={aligning ? 0 : undefined}
-      aria-label={aligning ? "Position of the recording" : undefined}
-      aria-valuenow={aligning ? Math.round(scoreStart(map) * 1000) : undefined}
-      aria-valuetext={
-        aligning
-          ? `starts at ${scoreStart(map).toFixed(3)} seconds, ${props.formatTick(start)}`
-          : undefined
-      }
       title={
         aligning
           ? props.pointIndex >= 0
@@ -222,14 +214,6 @@ export const WaveformLane = memo(function WaveformLane(props: WaveformLaneProps)
             : "Drag to move the recording against the notes (Shift: finer)"
           : "The recording. Click to move the playhead"
       }
-      onKeyDown={(event) => {
-        if (!aligning || event.ctrlKey || event.metaKey || event.altKey) return;
-        const direction = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
-        if (direction === 0) return;
-        event.preventDefault();
-        event.stopPropagation();
-        props.onNudge(direction * (event.shiftKey ? 10 : 1));
-      }}
       onPointerDown={(event) => {
         if (event.button !== 0 || drag.current) return;
         if (!aligning) {
@@ -263,7 +247,7 @@ export const WaveformLane = memo(function WaveformLane(props: WaveformLaneProps)
         const state = endDrag();
         if (state?.moved) props.onDragEnd(state.later);
         // The arrow keys go back to the notes after a drag with the mouse.
-        rootRef.current?.blur();
+        handleRef.current?.blur();
       }}
       onPointerCancel={abandon}
       onLostPointerCapture={abandon}
@@ -274,6 +258,28 @@ export const WaveformLane = memo(function WaveformLane(props: WaveformLaneProps)
         role="img"
         aria-label="Waveform of the recording"
       />
+      {aligning ? (
+        // Beside the points and not around them: a slider hides what it contains.
+        <div
+          ref={handleRef}
+          className="waveform-handle"
+          role="slider"
+          tabIndex={0}
+          aria-label="Position of the recording"
+          aria-valuemin={Math.round(-audio.buffer.duration * 1000)}
+          aria-valuemax={Math.round(tickToSeconds(tempoMap, grid.endTick) * 1000)}
+          aria-valuenow={Math.round(scoreStart(map) * 1000)}
+          aria-valuetext={`starts at ${scoreStart(map).toFixed(3)} seconds, ${props.formatTick(start)}`}
+          onKeyDown={(event) => {
+            if (event.ctrlKey || event.metaKey || event.altKey) return;
+            const direction = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
+            if (direction === 0) return;
+            event.preventDefault();
+            event.stopPropagation();
+            props.onNudge(direction * (event.shiftKey ? 10 : 1));
+          }}
+        />
+      ) : null}
       {points.map(({ tick }, index) => {
         const x = tickToPixel(tick, view, width);
         if (x < 0 || x > width) return null;

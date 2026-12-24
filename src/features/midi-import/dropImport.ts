@@ -11,13 +11,11 @@ export interface FileDropHandlers {
   onDrop: (path: string) => void;
   /** Called with the first dropped `.cvsproj` path, when no MIDI file was dropped. */
   onDropSession?: (path: string) => void;
-  /** Called with the first dropped recording, when neither of the others was dropped. */
-  onDropAudio?: (path: string) => void;
   /**
-   * Asked at the moment of an audio drop; the answer says later whether the project it was
-   * meant for is still open. In a browser the upload of a long recording takes a while.
+   * Called at once with the first dropped recording, when neither of the others was
+   * dropped. In a browser its path follows when it is uploaded, which can take a while.
    */
-  guardAudio?: () => () => boolean;
+  onDropAudio?: (name: string, path: Promise<string>) => void;
   /** Called if a browser-mode drop could not be uploaded to the local server. */
   onError?: (error: unknown) => void;
 }
@@ -44,7 +42,7 @@ function deliver(kind: Dropped["kind"], path: string, handlers: FileDropHandlers
     case "session":
       return handlers.onDropSession?.(path);
     case "audio":
-      return handlers.onDropAudio?.(path);
+      return handlers.onDropAudio?.(path.split(/[\\/]/).pop() ?? path, Promise.resolve(path));
   }
 }
 
@@ -147,11 +145,15 @@ function listenForBrowserFileDrop(handlers: FileDropHandlers): Promise<UnlistenF
     const file = dropped ? files.find((candidate) => candidate.name === dropped.path) : undefined;
     if (!dropped || !file) return;
 
-    const isStillWanted = dropped.kind === "audio" ? handlers.guardAudio?.() : undefined;
+    if (dropped.kind === "audio") {
+      const path = uploadFileToWorkspace(file);
+      // The receiver reports a failure, unless it has no use for the file.
+      path.catch(() => {});
+      handlers.onDropAudio?.(file.name, path);
+      return;
+    }
     void uploadFileToWorkspace(file)
-      .then((path) => {
-        if (isStillWanted?.() ?? true) deliver(dropped.kind, path, handlers);
-      })
+      .then((path) => deliver(dropped.kind, path, handlers))
       .catch((error: unknown) => handlers.onError?.(error));
   };
 

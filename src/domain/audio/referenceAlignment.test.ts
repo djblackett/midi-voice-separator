@@ -129,6 +129,17 @@ describe("sync points", () => {
     }
   });
 
+  it("a point moved out of the recording with the rest goes on from where it is", () => {
+    const shifted = shiftAlignment(withPoints([960, 1], [9600, 9]), 2);
+    expect(shifted.points[0].audioSeconds).toBe(-1);
+    for (const change of [0.001, -0.001]) {
+      const moved = moveSyncPoint(shifted, 0, -1 + change, TEMPO, 60);
+      const at = moved.alignment.points[0].audioSeconds;
+      expect(Math.abs(at + 1)).toBeLessThan(0.0011);
+    }
+    expect(moveSyncPoint(shifted, 0, -0.999, TEMPO, 60).limited).toBe(false);
+  });
+
   it("letting go of the last point leaves the recording where it was", () => {
     const one = withPoints([4_800, 6.2]);
     const free = removeSyncPoint(one, 0, TEMPO);

@@ -68,17 +68,30 @@ function chooseBrowserFile(filters: readonly FileFilter[]): Promise<File | null>
   });
 }
 
+/** A file on its way: natively its path is known at once, in a browser after the upload. */
+export interface ArrivingFile {
+  readonly name: string;
+  readonly path: Promise<string>;
+}
+
+/** Asks the user for one existing file, and answers as soon as it is chosen. */
+export async function chooseFile(filters: readonly FileFilter[]): Promise<ArrivingFile | null> {
+  if (!isBrowserRuntime()) {
+    const selected = await open({ multiple: false, filters: toDialogFilters(filters) });
+    return selected === null
+      ? null
+      : { name: selected.split(/[\\/]/).pop() ?? selected, path: Promise.resolve(selected) };
+  }
+  const file = await chooseBrowserFile(filters);
+  return file && { name: file.name, path: uploadFileToWorkspace(file) };
+}
+
 /**
  * Asks the user for one existing file. Resolves a path the backend can read,
  * or `null` if the user cancelled.
  */
 export async function pickFile(filters: readonly FileFilter[]): Promise<string | null> {
-  if (!isBrowserRuntime()) {
-    const selected = await open({ multiple: false, filters: toDialogFilters(filters) });
-    return selected === null ? null : selected;
-  }
-  const file = await chooseBrowserFile(filters);
-  return file ? uploadFileToWorkspace(file) : null;
+  return (await chooseFile(filters))?.path ?? null;
 }
 
 function uniqueFolder(): string {

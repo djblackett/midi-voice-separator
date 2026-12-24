@@ -182,6 +182,73 @@ describe("recording and notes on one clock", () => {
     expect(context.bufferSources.filter((node) => node.target !== null).length).toBeLessThan(8);
   });
 
+  it("plays every pass to its end, also when notes are edited just before it", async () => {
+    for (const rate of [1, 0.75]) {
+      const engine = new PlaybackEngine({ stretchRenderer: new FakeStretchRenderer() });
+      const loop = { startSeconds: 3, endSeconds: 3.99 };
+      const reference = source();
+      engine.play(score, "chiptune", undefined, { fromSeconds: 3, loop, reference, rate });
+      const context = FakeContext.current;
+      await settle();
+      const period = 0.99 / rate;
+      const start = context.bufferSources[0].startedAt! + 0.003;
+      const silent: number[] = [];
+      for (let step = 1; step < 1500; step += 1) {
+        pass(context, 0.01);
+        await settle();
+        if (step % 7 === 0) engine.update({ notes: [scheduledNote("a", 60 + (step % 5), 1, 2)] });
+        const time = context.currentTime + 0.002;
+        const level = heardAt(context, time).reduce((sum, heard) => sum + heard.level, 0);
+        const toEdge = (((time - start) % period) + period) % period;
+        if (time > start + 0.01 && toEdge < period - 0.004 && level < 0.9) silent.push(time);
+      }
+      expect(silent).toEqual([]);
+      engine.stop();
+    }
+  });
+
+  it("goes on sounding while alignment or speed change faster than stretching begins", async () => {
+    const recording = recordingOf(60);
+    const engine = new PlaybackEngine({ stretchRenderer: new FakeStretchRenderer() });
+    const shifted = (offset: number): ReferenceSource => ({
+      recording,
+      attacks: new Float64Array(),
+      map: mapOf(offset),
+    });
+    engine.play([], "chiptune", undefined, { reference: shifted(0), rate: 0.75, fromSeconds: 5 });
+    const context = FakeContext.current;
+    await settle();
+    pass(context, 0.5);
+    for (let step = 1; step <= 40; step += 1) {
+      engine.update({ reference: shifted(step / 1000) });
+      await settle();
+      for (let part = 0; part < 4; part += 1) {
+        const levels = heardAt(context, context.currentTime).map(({ level }) => level);
+        expect(levels.reduce((sum, level) => sum + level, 0)).toBeGreaterThan(0.9);
+        expect(levels.length).toBeLessThan(3);
+        pass(context, 0.01);
+      }
+    }
+    // The last change is what stays, alone.
+    pass(context, 0.2);
+    await settle();
+    const [heard, ...others] = heardAt(context, context.currentTime);
+    expect(others).toEqual([]);
+    expect(heard.place).toBeCloseTo(engine.getPositionSeconds()! - 0.04, 2);
+    engine.stop();
+    expect(heardAt(context, context.currentTime + 0.05)).toEqual([]);
+  });
+
+  it("starts a recording that begins long after the last note", () => {
+    const engine = new PlaybackEngine();
+    engine.play([scheduledNote("a", 60, 0, 1)], "chiptune", undefined, {
+      reference: source(20, 8),
+    });
+    const context = FakeContext.current;
+    for (let step = 0; step < 36; step += 1) pass(context, 0.25);
+    expect(heardAt(context, context.currentTime)[0].place).toBeCloseTo(9 - LEAD - 8, 3);
+  });
+
   it("is silent after stop, also when a piece was still being stretched", async () => {
     const renderer = new FakeStretchRenderer();
     renderer.isHeld = true;

@@ -6,6 +6,7 @@ import { chooseFile, expect, fixturePath, test } from "./fixtures";
 import { box, geometry, newTrack, openMaterial, status } from "./reconstruction";
 import {
   attachRecording,
+  attachButton,
   attackSeconds,
   beatMaterial,
   burstRecording,
@@ -82,6 +83,21 @@ test.beforeEach(async ({ page }) => {
   await installAudioLog(page);
 });
 
+/** Drops a file on the window, as from the desktop. */
+async function dropFile(page: Page, bytes: Buffer, name: string) {
+  const dataTransfer = await page.evaluateHandle(
+    ([data, fileName]) => {
+      const transfer = new DataTransfer();
+      const decoded = Uint8Array.from(atob(data), (char) => char.charCodeAt(0));
+      transfer.items.add(new File([decoded], fileName));
+      return transfer;
+    },
+    [bytes.toString("base64"), name] as const,
+  );
+  await page.dispatchEvent("body", "dragenter", { dataTransfer });
+  await page.dispatchEvent("body", "drop", { dataTransfer });
+}
+
 test.describe("one clock", () => {
   test("start, seek, pause and stop keep recording and notes together", async ({
     page,
@@ -122,12 +138,48 @@ test.describe("one clock", () => {
     expectTogether(testInfo, "over sixteen passes", result);
     const { recording } = result;
     expect(recording.length).toBeGreaterThan(60);
+    // From the second beat on: a busy machine can take a moment off the first (see below).
     const drift = recording
-      .slice(0, -1)
-      .map((time, index) => (time - recording[0] - index * 0.4) * 1000);
+      .slice(1, -1)
+      .map((time, index) => (time - recording[1] - index * 0.4) * 1000);
     report(testInfo, "drift of the recording against the clock", Math.max(...drift.map(Math.abs)));
     expect(Math.max(...drift.map(Math.abs))).toBeLessThan(2);
     expect(result.peak).toBeLessThan(1);
+  });
+
+  test("a start that takes too long loses its first moment and no time", async ({
+    page,
+  }, testInfo) => {
+    await openMaterial(page, testInfo, material);
+    await attachRecording(page, testInfo, burstRecording(beats, LENGTH));
+    // Once before, because the clock of a new audio context only begins to run later.
+    await page.keyboard.press("Space");
+    await playing(page);
+    await page.getByRole("button", { name: "Stop", exact: true }).click();
+    await page.waitForTimeout(300);
+    // The recording is scheduled 25 ms ahead. The machine is made to need 35.
+    await page.evaluate(() => {
+      const { createBufferSource } = AudioContext.prototype;
+      AudioContext.prototype.createBufferSource = function () {
+        AudioContext.prototype.createBufferSource = createBufferSource;
+        const until = performance.now() + 35;
+        while (performance.now() < until);
+        return createBufferSource.call(this);
+      };
+    });
+    await forgetCapture(page);
+    await page.keyboard.press("Space");
+    const { recording, midi } = await listen(page, 4000);
+    const late = (recording[1] - recording[0] - 0.5) * -1000;
+    report(testInfo, "first beat of a slow start", late);
+    expect(late).toBeGreaterThan(2);
+    expect(late).toBeLessThan(50);
+    const errors = recording
+      .slice(1, -1)
+      .map((time) => Math.min(...midi.map((at) => Math.abs(at - time))) * 1000);
+    expect(errors.length).toBeGreaterThan(4);
+    report(testInfo, "every beat after it", Math.max(...errors));
+    expect(Math.max(...errors)).toBeLessThan(2);
   });
 
   for (const label of ["50%", "75%", "125%"]) {
@@ -186,8 +238,10 @@ test.describe("alignment", () => {
     await page.waitForTimeout(300);
     await forgetCapture(page);
     const { recording, midi } = await listen(page, 2500);
+    // A note just before the capture began has only its burst in it.
     const late = recording
       .slice(0, -1)
+      .filter((time) => time > midi[0])
       .map((time) => (time - Math.max(...midi.filter((at) => at <= time))) * 1000);
     report(testInfo, "30 ms later, measured (last)", late[late.length - 1]);
     for (const value of late) expect(Math.abs(value - 30)).toBeLessThan(3);
@@ -252,7 +306,7 @@ test.describe("alignment", () => {
     await page.mouse.up();
     expect(Number(await waveform(page).getAttribute("data-start-seconds"))).toBe(start);
     await expect(page.getByRole("group", { name: "Align the recording" })).toBeVisible();
-    await waveform(page).focus();
+    await page.getByRole("slider", { name: "Position of the recording" }).focus();
     await page.keyboard.press("ArrowRight");
     expect(Number(await waveform(page).getAttribute("data-start-seconds"))).toBeCloseTo(
       start + 0.001,
@@ -443,19 +497,7 @@ test.describe("files", () => {
   test("a file dropped on the window is attached, and leaves with its project", async ({
     page,
   }, testInfo) => {
-    const drop = async (bytes: Buffer, name: string) => {
-      const dataTransfer = await page.evaluateHandle(
-        ([data, fileName]) => {
-          const transfer = new DataTransfer();
-          const decoded = Uint8Array.from(atob(data), (char) => char.charCodeAt(0));
-          transfer.items.add(new File([decoded], fileName));
-          return transfer;
-        },
-        [bytes.toString("base64"), name] as const,
-      );
-      await page.dispatchEvent("body", "dragenter", { dataTransfer });
-      await page.dispatchEvent("body", "drop", { dataTransfer });
-    };
+    const drop = (bytes: Buffer, name: string) => dropFile(page, bytes, name);
     const theme = burstRecording(beats, 3);
     await page.goto("/");
     await drop(theme, "theme.wav");
@@ -475,6 +517,34 @@ test.describe("files", () => {
     await page.waitForTimeout(1500);
     await expect(waveform(page)).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Attach recording" })).toBeVisible();
+  });
+
+  test("of two files on their way the later one counts, and a wait can be ended", async ({
+    page,
+  }, testInfo) => {
+    await openMaterial(page, testInfo, material);
+    // The first upload is held back until the second has long been taken up.
+    let letGo = () => {};
+    const held = new Promise<void>((resolve) => (letGo = resolve));
+    await page.route(/uploads\?name=slow/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await dropFile(page, burstRecording(beats, 5), "slow.wav");
+    await expect(attachButton(page)).toHaveAttribute("title", "Receiving slow.wav…");
+    await dropFile(page, burstRecording(beats, 3), "quick.wav");
+    await expect(waveform(page)).toBeVisible();
+    await dropFile(page, burstRecording(beats, 5), "slow again.wav");
+    await openRecordingPanel(page);
+    await expect(recordingPanel(page)).toContainText("Receiving slow again.wav…");
+    await recordingPanel(page).getByRole("button", { name: "Cancel" }).click();
+    const arrived = page.waitForResponse(/uploads\?name=slow%20again/);
+    letGo();
+    await arrived;
+    await page.waitForTimeout(500);
+    await openRecordingPanel(page);
+    await expect(recordingPanel(page)).toContainText("quick.wav");
+    await expect(recordingPanel(page)).not.toContainText("slow");
   });
 
   test("a damaged file says so and changes nothing", async ({ page }, testInfo) => {

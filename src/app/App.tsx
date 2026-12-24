@@ -1516,8 +1516,8 @@ export default function App() {
   });
   const referenceLoader = reference.loader;
   const referenceLink = reference.state.link;
-  const handleDroppedRecordingRef = useRef<(path: string) => void>(() => {});
-  handleDroppedRecordingRef.current = (path) => {
+  const handleDroppedRecordingRef = useRef<(name: string, path: Promise<string>) => void>(() => {});
+  handleDroppedRecordingRef.current = (name, path) => {
     if (!displayedProject) {
       setError({
         code: "INVALID_INPUT",
@@ -1527,7 +1527,9 @@ export default function App() {
     }
     // It is heard and seen in the reconstruction workspace.
     changeExtractionWorkspace({ isOpen: true });
-    void referenceLoader.attach(path);
+    referenceLoader
+      .receive(name, path)
+      .catch((referenceError) => setError(toAppCommandError(referenceError)));
   };
 
   useEffect(() => {
@@ -1553,12 +1555,11 @@ export default function App() {
         }
         void handleOpenSessionPath(path);
       },
-      guardAudio: referenceLoader.guard,
-      onDropAudio: (path) => {
+      onDropAudio: (name, path) => {
         if (isImporting || isExporting || isReassigning) {
           return;
         }
-        handleDroppedRecordingRef.current(path);
+        handleDroppedRecordingRef.current(name, path);
       },
       onError: (uploadError) => setError(toAppCommandError(uploadError)),
     }).then((unlistenFn) => {
@@ -1573,7 +1574,7 @@ export default function App() {
       cancelled = true;
       unlisten?.();
     };
-  }, [isImporting, isExporting, isReassigning, referenceLoader]);
+  }, [isImporting, isExporting, isReassigning]);
 
   // --- Session persistence -------------------------------------------------
 

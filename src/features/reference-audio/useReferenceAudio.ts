@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { locateReferenceAudio, readReferenceAudio } from "../../lib/tauri/commands";
-import { pickFile } from "../../platform/files";
+import { chooseFile } from "../../platform/files";
 import { decodeRecording, sha256Hex } from "./decodeRecording";
 import { REFERENCE_AUDIO_FILTER } from "./referenceFormats";
 import { ReferenceLoader, type ReferenceBackend, type ReferenceState } from "./referenceLoader";
@@ -33,10 +33,8 @@ export function useReferenceAudio(options: {
   const state = useSyncExternalStore(loader.subscribe, loader.getState);
   useEffect(() => () => loader.reset(), [loader]);
   const pickThen = (action: (path: string) => Promise<void>) => () => {
-    // Another project may be opened while the dialog, or an upload, is under way.
-    const isStillWanted = loader.guard();
-    pickFile([REFERENCE_AUDIO_FILTER])
-      .then((path) => (path !== null && isStillWanted() ? action(path) : undefined))
+    chooseFile([REFERENCE_AUDIO_FILTER])
+      .then((file) => file && loader.receive(file.name, file.path, action))
       .catch(options.onError);
   };
   return {

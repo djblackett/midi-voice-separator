@@ -12,6 +12,10 @@ const PROBE_TIMEOUT_MS = 5000;
 const FALLBACK_SAMPLE_RATE = 48_000;
 
 const unusable = (message: string) => new Error(message);
+const tooLong = () =>
+  unusable(
+    `This recording is longer than ${MAX_RECORDING_MINUTES} minutes. Attach only the part that belongs to this piece.`,
+  );
 
 function deviceSampleRate(): number {
   try {
@@ -58,9 +62,7 @@ export async function decodeRecording(bytes: ArrayBuffer): Promise<AudioBuffer> 
     // Before decoding: afterwards the memory would already have been needed.
     const seconds = await probeSeconds(bytes);
     if (seconds !== null && seconds > MAX_RECORDING_MINUTES * 60) {
-      throw unusable(
-        `This recording is longer than ${MAX_RECORDING_MINUTES} minutes. Attach only the part that belongs to this piece.`,
-      );
+      throw tooLong();
     }
   }
   let buffer: AudioBuffer;
@@ -69,6 +71,8 @@ export async function decodeRecording(bytes: ArrayBuffer): Promise<AudioBuffer> 
   } catch {
     throw unusable("The file is damaged, or in a format that cannot be decoded here.");
   }
+  // For files whose header says nothing, and long ones at a very low bit rate.
+  if (buffer.duration > MAX_RECORDING_MINUTES * 60) throw tooLong();
   if (!(buffer.duration > 0)) throw unusable("The file contains no sound.");
   return buffer;
 }

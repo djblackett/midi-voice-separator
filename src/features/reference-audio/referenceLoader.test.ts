@@ -236,12 +236,78 @@ describe("ReferenceLoader", () => {
     expect(other.getState()).toMatchObject({ phase: { kind: "failed" }, link, audio: null });
   });
 
-  it("a file chosen for the last project is not wanted in the next", async () => {
-    const { loader } = await attached();
-    const isStillWanted = loader.guard();
-    expect(isStillWanted()).toBe(true);
-    void loader.open(null, null);
-    expect(isStillWanted()).toBe(false);
+  it("keeps an alignment made while a replacement is loading", async () => {
+    const { loader, state, backend } = await attached();
+    const { durationSeconds } = state().link!;
+    const other = `/other ${durationSeconds}s.flac`;
+    void loader.attach(other);
+    loader.align(ALIGNED);
+    await backend.deliver(other, 2);
+    expect(state().link).toMatchObject({ path: other, alignment: ALIGNED });
+  });
+
+  describe("files that take a while to arrive", () => {
+    it("the one chosen last wins, whichever arrives last", async () => {
+      const { loader, state, backend } = await attached();
+      const [slow, quick] = [pending<string>(), pending<string>()];
+      void loader.receive("slow 1s.wav", slow.promise);
+      expect(state()).toMatchObject({
+        phase: { kind: "loading", step: "receiving" },
+        fileName: "slow 1s.wav",
+      });
+      void loader.receive("quick 1s.mp3", quick.promise);
+      quick.resolve("/quick 1s.mp3");
+      await settle();
+      await backend.deliver("/quick 1s.mp3");
+      slow.resolve("/slow 1s.wav");
+      await settle();
+      expect(backend.reads.has("/slow 1s.wav")).toBe(false);
+      expect(state()).toMatchObject({ phase: { kind: "ready" }, fileName: "quick 1s.mp3" });
+    });
+
+    it("cancelling, or another project, ends the wait", async () => {
+      for (const end of ["remove", "reset"] as const) {
+        const { loader, state, backend } = await attached();
+        const file = pending<string>();
+        void loader.receive("late 1s.wav", file.promise);
+        const before = state().audio;
+        loader[end]();
+        expect(state().phase.kind).toBe(end === "remove" ? "ready" : "none");
+        expect(state().audio).toBe(end === "remove" ? before : null);
+        file.resolve("/late 1s.wav");
+        await settle();
+        expect(backend.reads.has("/late 1s.wav")).toBe(false);
+      }
+    });
+
+    it("one that is missing stays missing when the wait for another file ends", async () => {
+      const { loader, state } = setUp();
+      await loader.open(link, null);
+      expect(state().phase).toEqual({ kind: "missing" });
+      void loader.receive("late 1s.wav", pending<string>().promise);
+      loader.remove();
+      expect(state()).toMatchObject({ phase: { kind: "missing" }, link, fileName: link.fileName });
+    });
+
+    it("an earlier file that fails to arrive does not end the wait for a later one", async () => {
+      const { loader, state } = await attached();
+      const earlier = pending<string>();
+      const received = loader.receive("earlier 1s.wav", earlier.promise);
+      void loader.receive("later 1s.wav", pending<string>().promise);
+      earlier.reject(new Error("The connection was lost."));
+      await expect(received).resolves.toBeUndefined();
+      expect(state()).toMatchObject({ phase: { kind: "loading" }, fileName: "later 1s.wav" });
+    });
+
+    it("a failed arrival leaves everything as it was and is reported", async () => {
+      const { loader, state } = await attached();
+      const before = state();
+      const file = pending<string>();
+      const received = loader.receive("late 1s.wav", file.promise);
+      file.reject(new Error("The connection was lost."));
+      await expect(received).rejects.toThrow("The connection was lost.");
+      expect(state()).toMatchObject({ phase: { kind: "ready" }, link: before.link });
+    });
   });
 
   it("steps back through alignments, one drag at a time", async () => {

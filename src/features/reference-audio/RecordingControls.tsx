@@ -33,6 +33,7 @@ const MONITORS: readonly {
 
 const LOADING_STEPS = {
   finding: "Looking for",
+  receiving: "Receiving",
   reading: "Reading",
   decoding: "Decoding",
   drawing: "Measuring",

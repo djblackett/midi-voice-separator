@@ -21,7 +21,7 @@ import type { ReferenceSource } from "./referenceVoice";
 import { phaseText } from "./RecordingControls";
 import type { ReferenceAudio } from "./useReferenceAudio";
 
-/** While something is dragged, the sound follows at this pace; each change is a crossfade. */
+/** The sound follows a drag or a held key at this pace; each change is a crossfade. */
 const LIVE_ALIGNMENT_MS = 150;
 
 const MONITOR_NAMES: Readonly<Record<Monitor, string>> = {
@@ -78,9 +78,6 @@ export function useRecordingWorkspace(inputs: Inputs) {
   const settled = useMemo(() => usableAlignment(saved, tempoMap), [saved, tempoMap]);
   const alignment = draft ?? settled;
   const map = useMemo(() => buildReferenceMap(alignment, tempoMap), [alignment, tempoMap]);
-  const pacedMap = usePaced(map, LIVE_ALIGNMENT_MS);
-  // Only a drag is paced: any other change is heard at once.
-  const heardMap = draft === null ? map : pacedMap;
   const isReady = audio !== null;
   const aligning = isAligning && isReady;
   const pointIndex = alignment.points.findIndex(({ tick }) => tick === pointTick);
@@ -90,10 +87,13 @@ export function useRecordingWorkspace(inputs: Inputs) {
     if (!audio) setAligning(false);
   }, [audio]);
 
-  const source = useMemo<ReferenceSource | null>(
-    () => audio && { recording: audio.buffer, attacks: audio.analysis.attacks, map: heardMap },
-    [audio, heardMap],
+  const current = useMemo<ReferenceSource | null>(
+    () => audio && { recording: audio.buffer, attacks: audio.analysis.attacks, map },
+    [audio, map],
   );
+  const paced = usePaced(current, LIVE_ALIGNMENT_MS);
+  // Only the alignment is paced. Another recording, or none, is heard at once.
+  const source = paced?.recording === current?.recording ? paced : current;
   const { volumes } = settings;
   const monitor: Monitor = isReady ? settings.monitor : "midi";
   const transport = useMemo<TransportRecording>(

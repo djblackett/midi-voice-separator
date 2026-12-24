@@ -29,7 +29,10 @@ export interface LoadedRecording {
 
 export type ReferencePhase =
   | { readonly kind: "none" }
-  | { readonly kind: "loading"; readonly step: "finding" | "reading" | "decoding" | "drawing" }
+  | {
+      readonly kind: "loading";
+      readonly step: "finding" | "receiving" | "reading" | "decoding" | "drawing";
+    }
   | { readonly kind: "ready" }
   /** The session has a recording whose file is not where it was. */
   | { readonly kind: "missing" }
@@ -92,7 +95,8 @@ export class ReferenceLoader {
   private state = EMPTY;
   private readonly listeners = new Set<() => void>();
   private load = 0;
-  private project = 0;
+  /** The phase that the present or last load began from. */
+  private resting: ReferencePhase = EMPTY.phase;
   private removed: Pick<ReferenceState, "link" | "audio" | "phase" | "fileName"> | null = null;
   private steps: ReferenceAlignment[] = [];
   private gesture: string | null = null;
@@ -107,6 +111,7 @@ export class ReferenceLoader {
   readonly getState = (): ReferenceState => this.state;
 
   private set(change: Partial<ReferenceState>): void {
+    if (this.state.phase.kind !== "loading") this.resting = this.state.phase;
     this.state = {
       ...this.state,
       ...change,
@@ -117,15 +122,31 @@ export class ReferenceLoader {
     for (const listener of this.listeners) listener();
   }
 
-  /** Answers whether the project is still the one it was when this was called. */
-  readonly guard = (): (() => boolean) => {
-    const { project } = this;
-    return () => project === this.project;
+  /**
+   * Waits for a file that is on its way to the host (an upload) and then takes it up. The
+   * file chosen last is the one that counts, whichever arrives last. Rejects if it does
+   * not arrive although it is still wanted.
+   */
+  readonly receive = async (
+    fileName: string,
+    arrival: Promise<string>,
+    takeUp: (path: string) => Promise<void> = this.attach,
+  ): Promise<void> => {
+    const load = ++this.load;
+    this.set({ phase: { kind: "loading", step: "receiving" }, fileName });
+    let path: string;
+    try {
+      path = await arrival;
+    } catch (error) {
+      if (load !== this.load) return;
+      this.stopWaiting();
+      throw error;
+    }
+    if (load === this.load) await takeUp(path);
   };
 
   /** Another project, or none: nothing of the last one may remain or still arrive. */
   readonly reset = (): void => {
-    this.project += 1;
     this.load += 1;
     this.removed = null;
     this.forgetSteps();
@@ -166,15 +187,15 @@ export class ReferenceLoader {
    */
   readonly attach = async (path: string): Promise<void> => {
     const load = ++this.load;
-    const { link: before, audio: audioBefore, phase, fileName } = this.state;
-    const settled =
-      phase.kind === "loading" ? { kind: audioBefore ? "ready" : "none" } : { ...phase };
+    const { link: before, fileName } = this.state;
     try {
       const { byteLength, sha256, audio } = await this.fetch(path, load);
       const { duration } = audio.buffer;
+      // Read again: the recording in use could be aligned further in the meantime.
+      const { link } = this.state;
       const isSameLength =
-        before !== null && Math.abs(before.durationSeconds - duration) <= SAME_LENGTH_SECONDS;
-      const hadAlignment = before !== null && !sameAlignment(before.alignment, UNALIGNED);
+        link !== null && Math.abs(link.durationSeconds - duration) <= SAME_LENGTH_SECONDS;
+      const hadAlignment = link !== null && !sameAlignment(link.alignment, UNALIGNED);
       this.removed = null;
       if (!isSameLength) this.forgetSteps();
       this.set({
@@ -186,7 +207,7 @@ export class ReferenceLoader {
           byteLength,
           sha256,
           durationSeconds: duration,
-          alignment: isSameLength ? before.alignment : UNALIGNED,
+          alignment: isSameLength ? link.alignment : UNALIGNED,
         },
         fileName: nameOf(path),
         audio,
@@ -202,7 +223,7 @@ export class ReferenceLoader {
         return;
       }
       this.set({
-        phase: settled.kind === "none" ? { kind: "missing" } : (settled as ReferencePhase),
+        phase: this.phaseWithout(),
         fileName: before.fileName ?? fileName,
         notice: `${nameOf(path)} was not attached. ${messageOf(error)}`,
       });
@@ -275,19 +296,28 @@ export class ReferenceLoader {
     }
   }
 
+  /** Where a load of another file leaves a session's recording when nothing comes of it. */
+  private phaseWithout(): ReferencePhase {
+    if (this.state.audio) return { kind: "ready" };
+    const { resting } = this;
+    return resting.kind === "missing" || resting.kind === "failed"
+      ? resting
+      : { kind: "failed", message: "Loading was cancelled." };
+  }
+
+  /** Ends a load. The session keeps its recording, and what was loaded before stays. */
+  private stopWaiting(): void {
+    const { link, fileName } = this.state;
+    this.load += 1;
+    if (link === null) this.set(EMPTY);
+    else this.set({ phase: this.phaseWithout(), fileName: link.fileName ?? fileName });
+  }
+
   /** Stops waiting for a file, or takes the recording away. The file is not touched. */
   readonly remove = (): void => {
     const { phase, link, audio, fileName } = this.state;
+    if (phase.kind === "loading") return this.stopWaiting();
     this.load += 1;
-    if (phase.kind === "loading" && audio) {
-      this.set({ phase: { kind: "ready" }, fileName: link?.fileName ?? fileName });
-      return;
-    }
-    if (phase.kind === "loading" && link) {
-      // Only the waiting ends. The session keeps its recording.
-      this.set({ phase: { kind: "failed", message: "Loading was cancelled." } });
-      return;
-    }
     if (link) this.removed = { link, audio, phase, fileName };
     this.set(EMPTY);
   };

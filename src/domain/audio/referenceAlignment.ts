@@ -187,7 +187,10 @@ export function moveSyncPoint(
 ): { readonly alignment: ReferenceAlignment; readonly limited: boolean } {
   const { points } = alignment;
   const place = tickToSeconds(tempoMap, points[index].tick);
-  let [lowest, highest] = [0, recordingSeconds];
+  // Moving everything can have taken the point out of the recording. It then stays movable
+  // from where it is, and does not jump back.
+  const present = points[index].audioSeconds;
+  let [lowest, highest] = [Math.min(0, present), Math.max(recordingSeconds, present)];
   const before = points[index - 1];
   const after = points[index + 1];
   if (before) {
