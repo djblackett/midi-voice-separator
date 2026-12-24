@@ -50,6 +50,20 @@ pub struct MidiProjectDto {
     /// controllers are unchanged and older sessions still load.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub control_tracks: Vec<ControlTrackDto>,
+    /// Key signature events of the source file, in tick order. Notation only: the
+    /// app offers them as suggestions and never treats them as the piece's tonality.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub key_signatures: Vec<KeySignatureDto>,
+}
+
+/// One MIDI key signature event: accidentals from -7 (flats) to 7 (sharps), and
+/// the file's own major or minor flag, which many programs leave at major.
+#[derive(Debug, Clone, Copy, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct KeySignatureDto {
+    pub tick: u64,
+    pub sharps: i8,
+    pub minor: bool,
 }
 
 /// One source track's channel messages other than notes (sustain and other

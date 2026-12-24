@@ -81,6 +81,15 @@ pub async fn analyze_music(request: AnalyzeMusicRequestDto) -> Result<MusicRepor
 }
 
 #[tauri::command]
+pub async fn read_harmony(
+    request: operations::harmony::ReadHarmonyRequest,
+) -> Result<chiptune_voice_engine::midi::harmony::Reading, AppError> {
+    tauri::async_runtime::spawn_blocking(move || operations::harmony::read_harmony(request))
+        .await
+        .map_err(|_| AppError::analysis_failed())?
+}
+
+#[tauri::command]
 pub async fn search_patterns(
     request: operations::patterns::PatternSearchRequest,
 ) -> Result<chiptune_voice_engine::midi::patterns::PatternReport, AppError> {

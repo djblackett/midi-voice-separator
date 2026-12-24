@@ -9,9 +9,9 @@ use crate::error::AppError;
 
 use super::control_events::{control_event, control_track_name};
 use super::model::{
-    AssignmentReason, ControlTrackDto, MidiNoteDto, MidiProjectDto, MidiVoiceDto, MidiWarningCode,
-    MidiWarningDto, SeparationStrategy, StrategySuggestionDto, TempoChangeDto, TimeSignatureDto,
-    VoiceRoleDto,
+    AssignmentReason, ControlTrackDto, KeySignatureDto, MidiNoteDto, MidiProjectDto, MidiVoiceDto,
+    MidiWarningCode, MidiWarningDto, SeparationStrategy, StrategySuggestionDto, TempoChangeDto,
+    TimeSignatureDto, VoiceRoleDto,
 };
 use super::voice_assignment::{
     assign_heuristic_voices, summarize_assigned_voices, summarize_separation_quality,
@@ -60,6 +60,7 @@ pub fn parse_midi_project(path: &Path, bytes: &[u8]) -> Result<MidiProjectDto, A
     let mut notes = Vec::new();
     let mut tempo_changes = Vec::new();
     let mut time_signatures = Vec::new();
+    let mut key_signatures = Vec::new();
     let mut warnings = Vec::new();
     let mut max_tick = 0_u64;
     let mut sequence = 0_u64;
@@ -149,6 +150,16 @@ pub fn parse_midi_project(path: &Path, bytes: &[u8]) -> Result<MidiProjectDto, A
                         tick: absolute_tick,
                         numerator: *numerator,
                         denominator: 2_u8.saturating_pow(u32::from(*denominator_power)),
+                    });
+                }
+                // Out-of-range accidentals name no key, so there is nothing to suggest.
+                TrackEventKind::Meta(MetaMessage::KeySignature(sharps, minor))
+                    if (-7..=7).contains(sharps) =>
+                {
+                    key_signatures.push(KeySignatureDto {
+                        tick: absolute_tick,
+                        sharps: *sharps,
+                        minor: *minor,
                     });
                 }
                 _ => {}
@@ -247,6 +258,7 @@ pub fn parse_midi_project(path: &Path, bytes: &[u8]) -> Result<MidiProjectDto, A
         separation_summary,
         strategy_suggestion,
         control_tracks,
+        key_signatures,
     })
 }
 
@@ -786,6 +798,35 @@ mod tests {
         assert!(!patterns.figures.is_empty());
         assert_eq!(patterns, figures::recognize(&b));
         assert_eq!(harmony::analyze(&a).unwrap(), harmony::analyze(&b).unwrap());
+    }
+
+    #[test]
+    fn keeps_key_signatures_as_written_and_ignores_impossible_ones() {
+        let key = |delta: u32, sharps, minor| TrackEvent {
+            delta: delta.into(),
+            kind: TrackEventKind::Meta(MetaMessage::KeySignature(sharps, minor)),
+        };
+        let smf = Smf {
+            header: Header::new(Format::SingleTrack, Timing::Metrical(480.into())),
+            tracks: vec![vec![
+                key(0, 1, true),
+                key(480, 9, false),
+                key(480, -3, false),
+                TrackEvent {
+                    delta: 0.into(),
+                    kind: TrackEventKind::Meta(MetaMessage::EndOfTrack),
+                },
+            ]],
+        };
+        let mut bytes = vec![];
+        smf.write_std(&mut bytes).unwrap();
+        let project = parse_midi_project(Path::new("keys.mid"), &bytes).unwrap();
+        let found: Vec<_> = project
+            .key_signatures
+            .iter()
+            .map(|k| (k.tick, k.sharps, k.minor))
+            .collect();
+        assert_eq!(found, [(0, 1, true), (960, -3, false)]);
     }
 
     #[test]

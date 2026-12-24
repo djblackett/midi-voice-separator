@@ -4,6 +4,7 @@
 //! uses, so a host only has to deserialize arguments and serialize results.
 
 pub mod analysis;
+pub mod harmony;
 pub mod midi;
 pub mod patterns;
 pub mod recovery;

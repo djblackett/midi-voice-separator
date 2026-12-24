@@ -430,6 +430,30 @@ fn musical_analysis_runs_read_only_through_http_with_compact_results() {
     assert_eq!(status, 422);
     assert_eq!(invalid["code"], "INVALID_ANALYSIS_REQUEST");
 
+    // H1 chord reading: a compact request, a declared tonality as evidence.
+    let mut request = json!({
+        "requestId": "http-harmony", "ppq": 480, "timeSignatures": [],
+        "notes": [[0, 960, 48, 0], [0, 960, 64, 1], [0, 960, 67, 1],
+                  [960, 1920, 43, 0], [960, 1920, 59, 1], [960, 1920, 65, 1]],
+        "declared": [{ "start": 0, "mask": 0xAB5, "tonic": 0 }],
+    });
+    let (status, read) = invoke(&server, "read_harmony", json!({ "request": request }));
+    assert_eq!(status, 200, "{read}");
+    let labels: Vec<_> = read["spans"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|s| (&s["start"], &s["verdict"], &s["readings"][0]["chord"]))
+        .collect();
+    assert_eq!(labels.len(), 2, "{read}");
+    assert_eq!(*labels[0].2, json!({ "root": 0, "quality": "Major" }));
+    assert_eq!(*labels[1].2, json!({ "root": 7, "quality": "Dominant7" }));
+    assert_eq!((labels[1].0, labels[1].1), (&json!(960), &json!("chord")));
+    request["declared"] = json!([{ "start": 0, "mask": 0x1000, "tonic": null }]);
+    let (status, invalid) = invoke(&server, "read_harmony", json!({ "request": request }));
+    assert_eq!(status, 422);
+    assert_eq!(invalid["code"], "INVALID_ANALYSIS_REQUEST");
+
     // Analysis neither wrote files nor changed what a re-import returns.
     assert_eq!(list_files(&server.root), workspace_files_before);
     let (_, reimported) = invoke(&server, "import_midi", json!({ "path": uploaded }));

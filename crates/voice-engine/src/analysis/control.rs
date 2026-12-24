@@ -156,9 +156,11 @@ impl Controller {
             .spawn(move || {
                 // The slot is released only when the work really ends, even if
                 // the caller has already given up on it.
-                let _slot = slot;
+                let slot = slot;
                 let stop = || worker_flag.load(Ordering::SeqCst);
                 let result = work(&stop);
+                // Before the answer: a caller that has it may ask again at once.
+                drop(slot);
                 let _ = sender.send(result);
             });
         if spawned.is_err() {
@@ -208,7 +210,11 @@ mod tests {
             .run_bounded("ok", Duration::from_secs(5), |_| Ok::<_, WorkError>(7))
             .unwrap();
         assert_eq!(value, 7);
-        wait_until_idle(&controller);
+        assert_eq!(
+            controller.in_flight(),
+            0,
+            "an answer means the slot is free"
+        );
         assert!(!controller.cancel("ok"), "finished ids are unregistered");
     }
 

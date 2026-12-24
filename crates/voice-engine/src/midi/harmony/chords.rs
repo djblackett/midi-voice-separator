@@ -34,7 +34,7 @@ const DICTIONARY: [Quality; 13] = [
     Fifth,
 ];
 impl Quality {
-    fn intervals(self) -> &'static [u8] {
+    pub(super) fn intervals(self) -> &'static [u8] {
         match self {
             Major => &[0, 4, 7],
             Minor => &[0, 3, 7],

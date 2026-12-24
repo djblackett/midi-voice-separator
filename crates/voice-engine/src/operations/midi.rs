@@ -347,6 +347,7 @@ mod tests {
                 reason: "test fixture".to_string(),
             },
             control_tracks: Vec::new(),
+            key_signatures: Vec::new(),
         }
     }
 

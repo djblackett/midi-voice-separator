@@ -5,11 +5,13 @@ use super::timeline::Timeline;
 use serde::Serialize;
 mod chords;
 mod evidence;
+mod reading;
 mod resolution;
 mod tonal;
 
 pub use chords::{witnesses_in, Bass, Candidate, Chord, ChordPath, Quality, Segment};
 pub use evidence::Observation;
+pub use reading::{read, ChordReading, Guide, Reading, ReadingSpan, TonalSpan, Verdict};
 pub use resolution::{Motion, Resolution};
 pub use tonal::{Centre, Function, Key, KeyFit, Mode, Modulation};
 

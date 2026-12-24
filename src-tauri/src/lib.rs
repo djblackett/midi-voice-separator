@@ -17,6 +17,7 @@ pub fn run() {
             commands::evaluate_assignment,
             commands::analyze_music,
             commands::search_patterns,
+            commands::read_harmony,
             commands::inspect_music_structure,
             commands::cancel_music_analysis,
             commands::save_analysis_report,
