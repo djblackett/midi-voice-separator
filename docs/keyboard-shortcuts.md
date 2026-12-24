@@ -168,3 +168,11 @@ Shortcuts never fire while a text field has focus.
 | D | Mark the selected notes outside the scale as intentional, or clear |
 | W | Review the notes outside the scale, or close the review |
 | H | Show or hide the harmony lane (chords and tonalities) |
+
+### Reference recording
+
+| Keys | Command |
+| --- | --- |
+| A | Switch between recording and MIDI (A/B) |
+| Shift+A | Hear recording and MIDI together (again to return) |
+| B | Show or hide the recording's waveform |

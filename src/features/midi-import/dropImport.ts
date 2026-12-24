@@ -2,6 +2,7 @@ import { getCurrentWebview } from "@tauri-apps/api/webview";
 import type { UnlistenFn } from "@tauri-apps/api/event";
 import { uploadFileToWorkspace } from "../../platform/files";
 import { isBrowserRuntime } from "../../platform/runtime";
+import { REFERENCE_AUDIO_EXTENSIONS } from "../reference-audio/referenceFormats";
 
 export interface FileDropHandlers {
   /** Called whenever a drag carrying files enters/moves over the window, or leaves/completes it. */
@@ -10,6 +11,13 @@ export interface FileDropHandlers {
   onDrop: (path: string) => void;
   /** Called with the first dropped `.cvsproj` path, when no MIDI file was dropped. */
   onDropSession?: (path: string) => void;
+  /** Called with the first dropped recording, when neither of the others was dropped. */
+  onDropAudio?: (path: string) => void;
+  /**
+   * Asked at the moment of an audio drop; the answer says later whether the project it was
+   * meant for is still open. In a browser the upload of a long recording takes a while.
+   */
+  guardAudio?: () => () => boolean;
   /** Called if a browser-mode drop could not be uploaded to the local server. */
   onError?: (error: unknown) => void;
 }
@@ -23,20 +31,39 @@ function isSessionPath(path: string): boolean {
   return path.toLowerCase().endsWith(".cvsproj");
 }
 
+const isAudioPath = (path: string) =>
+  REFERENCE_AUDIO_EXTENSIONS.some((extension) => path.toLowerCase().endsWith(`.${extension}`));
+
+type Dropped = { readonly kind: "midi" | "session" | "audio"; readonly path: string };
+
+/** Hands a drop to the handler for its kind. */
+function deliver(kind: Dropped["kind"], path: string, handlers: FileDropHandlers): void {
+  switch (kind) {
+    case "midi":
+      return handlers.onDrop(path);
+    case "session":
+      return handlers.onDropSession?.(path);
+    case "audio":
+      return handlers.onDropAudio?.(path);
+  }
+}
+
 /**
  * Resolves one drop payload to a single action. A MIDI file wins over a session
  * file when both are present, matching the toolbar order (import is the primary
  * action) rather than silently doing both.
  */
-export function resolveDroppedPath(
-  paths: readonly string[],
-): { readonly kind: "midi" | "session"; readonly path: string } | null {
+export function resolveDroppedPath(paths: readonly string[]): Dropped | null {
   const midiPath = paths.find(isMidiPath);
   if (midiPath) {
     return { kind: "midi", path: midiPath };
   }
   const sessionPath = paths.find(isSessionPath);
-  return sessionPath ? { kind: "session", path: sessionPath } : null;
+  if (sessionPath) {
+    return { kind: "session", path: sessionPath };
+  }
+  const audioPath = paths.find(isAudioPath);
+  return audioPath ? { kind: "audio", path: audioPath } : null;
 }
 
 /**
@@ -68,11 +95,7 @@ function listenForNativeFileDrop(handlers: FileDropHandlers): Promise<UnlistenFn
       case "drop": {
         handlers.onDragActive(false);
         const dropped = resolveDroppedPath(event.payload.paths);
-        if (dropped?.kind === "midi") {
-          handlers.onDrop(dropped.path);
-        } else if (dropped?.kind === "session") {
-          handlers.onDropSession?.(dropped.path);
-        }
+        if (dropped) deliver(dropped.kind, dropped.path, handlers);
         break;
       }
       case "leave":
@@ -124,13 +147,10 @@ function listenForBrowserFileDrop(handlers: FileDropHandlers): Promise<UnlistenF
     const file = dropped ? files.find((candidate) => candidate.name === dropped.path) : undefined;
     if (!dropped || !file) return;
 
+    const isStillWanted = dropped.kind === "audio" ? handlers.guardAudio?.() : undefined;
     void uploadFileToWorkspace(file)
       .then((path) => {
-        if (dropped.kind === "midi") {
-          handlers.onDrop(path);
-        } else {
-          handlers.onDropSession?.(path);
-        }
+        if (isStillWanted?.() ?? true) deliver(dropped.kind, path, handlers);
       })
       .catch((error: unknown) => handlers.onError?.(error));
   };

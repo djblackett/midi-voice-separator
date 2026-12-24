@@ -301,6 +301,7 @@ describe("workspace separation", () => {
         descriptor.group !== "Part extraction" &&
         descriptor.group !== "Note editing" &&
         descriptor.group !== "Harmony" &&
+        descriptor.group !== "Reference recording" &&
         !sharedGroups.includes(descriptor.group);
       expect(describeCommandAvailability(descriptor.id, open).available).toBe(!isForeign);
     }

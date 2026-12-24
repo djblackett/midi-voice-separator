@@ -1765,3 +1765,205 @@
 .reconstruction-editor.tight .extraction-destination select {
   max-width: 9ch;
 }
+
+/* W4. The reference recording. Pink is its own: not a track colour, not the amber loop,
+   not the violet of auditioning and harmony. */
+.short {
+  display: none;
+}
+.monitor-control {
+  display: inline-flex;
+}
+.extraction-shell .monitor-control > button {
+  margin-left: -1px;
+  padding-inline: 8px;
+  border-radius: 0;
+  white-space: nowrap;
+}
+.extraction-shell .monitor-control > button:first-child {
+  margin-left: 0;
+  border-radius: 4px 0 0 4px;
+}
+.extraction-shell .monitor-control > button:last-child {
+  padding-inline: 5px;
+  border-radius: 0 4px 4px 0;
+}
+.extraction-shell .monitor-control > button[aria-pressed="true"] {
+  z-index: 1;
+  border-color: #f472b6;
+  background: #831843;
+  color: #fce7f3;
+}
+.extraction-shell .monitor-control > .unavailable {
+  color: #fcd34d;
+}
+.extraction-shell .attach-recording {
+  border-style: dashed;
+  color: #cbd5e1;
+  white-space: nowrap;
+}
+.recording-panel .recording-volume {
+  display: grid;
+  grid-template-columns: 72px 1fr 40px;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
+}
+.recording-panel .recording-volume output {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.recording-panel .recording-volume input {
+  min-width: 0;
+  accent-color: #f472b6;
+}
+.recording-panel header strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recording-panel .recording-view {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.recording-panel .recording-problem {
+  color: #fcd34d;
+}
+
+.waveform-row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+}
+.extraction-shell .waveform-button {
+  height: 100%;
+  color: #f9a8d4;
+}
+.waveform-lane {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+.waveform-lane canvas {
+  display: block;
+}
+.waveform-lane.aligning {
+  cursor: ew-resize;
+  touch-action: none;
+  box-shadow: inset 0 0 0 1px #f472b6;
+}
+.waveform-lane:focus-visible {
+  outline: 2px solid #f8fafc;
+  outline-offset: -2px;
+}
+.waveform-lane .sync-point {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  border-left: 1px dashed #fbcfe8;
+  pointer-events: none;
+}
+.extraction-shell .waveform-lane button.sync-point {
+  width: 13px;
+  margin-left: -6px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(#fbcfe8, #fbcfe8) center / 1px 100% no-repeat;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.waveform-lane button.sync-point::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 1px;
+  border: 5.5px solid transparent;
+  border-top: 8px solid #fbcfe8;
+}
+.extraction-shell .waveform-lane button.sync-point[aria-pressed="true"] {
+  background: linear-gradient(#fff, #fff) center / 3px 100% no-repeat;
+}
+.waveform-lane button.sync-point[aria-pressed="true"]::before {
+  border-top-color: #fff;
+}
+.waveform-resizer {
+  position: absolute;
+  right: 0;
+  bottom: -3px;
+  left: 0;
+  z-index: 3;
+  height: 6px;
+  cursor: ns-resize;
+  touch-action: none;
+}
+.waveform-resizer:hover,
+.waveform-resizer:focus-visible {
+  background: rgb(244 114 182 / 0.5);
+  outline: none;
+}
+.align-strip {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  gap: 6px;
+  padding: 0 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: #2a1323;
+  color: #fbcfe8;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.extraction-shell .align-strip button,
+.extraction-shell .align-strip select {
+  flex: none;
+  padding: 2px 7px;
+}
+.align-strip .align-nudges {
+  display: inline-flex;
+  gap: 2px;
+}
+.extraction-shell .align-strip .align-nudges button {
+  min-width: 34px;
+  padding: 2px 4px;
+  font-variant-numeric: tabular-nums;
+}
+.align-strip input {
+  width: 8ch;
+  margin: 0 4px;
+  padding: 2px 5px;
+  border: 1px solid #475569;
+  border-radius: 4px;
+  background: #0b1120;
+  color: #f1f5f9;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.align-strip .align-end {
+  position: sticky;
+  right: 0;
+  display: inline-flex;
+  gap: 4px;
+  margin-left: auto;
+  background: #2a1323;
+}
+.extraction-shell .align-strip .align-done {
+  border-color: #f472b6;
+  background: #831843;
+}
+@media (max-width: 1460px) {
+  .extraction-toolbar .long {
+    display: none;
+  }
+  .extraction-toolbar .short {
+    display: inline;
+  }
+  .extraction-shell .attach-recording span {
+    display: none;
+  }
+}

@@ -113,6 +113,22 @@ export function pointsProblem(points: readonly SyncPoint[], tempoMap: TempoMap):
   return null;
 }
 
+/**
+ * The alignment without the points that cannot stand under this tempo map, earlier ones
+ * having precedence. Only a damaged or foreign file has any.
+ */
+export function usableAlignment(
+  alignment: ReferenceAlignment,
+  tempoMap: TempoMap,
+): ReferenceAlignment {
+  if (pointsProblem(alignment.points, tempoMap) === null) return alignment;
+  const points: SyncPoint[] = [];
+  for (const point of alignment.points) {
+    if (pointsProblem([...points.slice(-1), point], tempoMap) === null) points.push(point);
+  }
+  return { ...alignment, points: points.slice(0, MAX_SYNC_POINTS) };
+}
+
 /** Moves the whole recording later against the score, by an amount of the recording's own time. */
 export function shiftAlignment(
   alignment: ReferenceAlignment,

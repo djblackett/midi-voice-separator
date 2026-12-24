@@ -47,6 +47,7 @@ export interface ReferenceState {
   readonly notice: string | null;
   /** The recording that was removed last can be brought back. */
   readonly canRestore: boolean;
+  readonly removedName: string | null;
   readonly canStepBack: boolean;
 }
 
@@ -57,6 +58,7 @@ const EMPTY: ReferenceState = {
   audio: null,
   notice: null,
   canRestore: false,
+  removedName: null,
   canStepBack: false,
 };
 
@@ -90,6 +92,7 @@ export class ReferenceLoader {
   private state = EMPTY;
   private readonly listeners = new Set<() => void>();
   private load = 0;
+  private project = 0;
   private removed: Pick<ReferenceState, "link" | "audio" | "phase" | "fileName"> | null = null;
   private steps: ReferenceAlignment[] = [];
   private gesture: string | null = null;
@@ -108,13 +111,21 @@ export class ReferenceLoader {
       ...this.state,
       ...change,
       canRestore: this.removed !== null,
+      removedName: this.removed?.link?.fileName ?? null,
       canStepBack: this.steps.length > 0,
     };
     for (const listener of this.listeners) listener();
   }
 
+  /** Answers whether the project is still the one it was when this was called. */
+  readonly guard = (): (() => boolean) => {
+    const { project } = this;
+    return () => project === this.project;
+  };
+
   /** Another project, or none: nothing of the last one may remain or still arrive. */
   readonly reset = (): void => {
+    this.project += 1;
     this.load += 1;
     this.removed = null;
     this.forgetSteps();
@@ -272,8 +283,12 @@ export class ReferenceLoader {
       this.set({ phase: { kind: "ready" }, fileName: link?.fileName ?? fileName });
       return;
     }
+    if (phase.kind === "loading" && link) {
+      // Only the waiting ends. The session keeps its recording.
+      this.set({ phase: { kind: "failed", message: "Loading was cancelled." } });
+      return;
+    }
     if (link) this.removed = { link, audio, phase, fileName };
-    if (phase.kind === "loading") this.removed = null;
     this.set(EMPTY);
   };
 

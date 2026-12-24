@@ -13,6 +13,7 @@ import {
   scoreAt,
   shiftAlignment,
   UNALIGNED,
+  usableAlignment,
   type ReferenceAlignment,
 } from "./referenceAlignment";
 
@@ -109,6 +110,14 @@ describe("sync points", () => {
     expect(near).toEqual({ ok: false, reason: expect.stringMatching(/close/) });
     const beyond = addSyncPoint(UNALIGNED, 960 * 5, TEMPO, 3);
     expect(beyond).toEqual({ ok: false, reason: expect.stringMatching(/does not reach/) });
+  });
+
+  it("a damaged file keeps the points that agree with the ones before them", () => {
+    const damaged = withPoints([960, 1], [1920, 0.5], [2880, 3], [2880, 4]);
+    expect(usableAlignment(damaged, TEMPO).points.map(({ tick }) => tick)).toEqual([960, 2880]);
+    expect(pointsProblem(usableAlignment(damaged, TEMPO).points, TEMPO)).toBeNull();
+    const sound = withPoints([960, 1], [1920, 2]);
+    expect(usableAlignment(sound, TEMPO)).toBe(sound);
   });
 
   it("a moved point stops where its neighbours would no longer allow it", () => {

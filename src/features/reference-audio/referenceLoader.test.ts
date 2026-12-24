@@ -221,6 +221,29 @@ describe("ReferenceLoader", () => {
     expect(state().canRestore).toBe(false);
   });
 
+  it("cancelling the wait for a session's recording keeps the recording in the session", async () => {
+    const { loader, state } = await attached();
+    loader.align(ALIGNED);
+    const link = state().link!;
+    const backend = new SlowBackend();
+    backend.located = "/found 1s.wav";
+    const other = new ReferenceLoader(backend);
+    void other.open(link, null);
+    await settle();
+    expect(other.getState().phase.kind).toBe("loading");
+    other.remove();
+    await backend.deliver("/found 1s.wav");
+    expect(other.getState()).toMatchObject({ phase: { kind: "failed" }, link, audio: null });
+  });
+
+  it("a file chosen for the last project is not wanted in the next", async () => {
+    const { loader } = await attached();
+    const isStillWanted = loader.guard();
+    expect(isStillWanted()).toBe(true);
+    void loader.open(null, null);
+    expect(isStillWanted()).toBe(false);
+  });
+
   it("steps back through alignments, one drag at a time", async () => {
     const { loader, state } = await attached();
     const offset = () => state().link!.alignment.offsetSeconds;

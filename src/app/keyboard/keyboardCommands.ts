@@ -83,6 +83,9 @@ export type ExtractionCommandId =
   | "playFaster"
   | "auditionSelectedOnly"
   | "auditionExcludeSelected"
+  | "switchMonitor"
+  | "hearBothSources"
+  | "toggleWaveform"
   | "selectAllVisible"
   | "selectSamePitch"
   | "selectSamePitchClass"
@@ -174,6 +177,7 @@ export const KEYBOARD_COMMAND_GROUPS = [
   "Part extraction",
   "Note editing",
   "Harmony",
+  "Reference recording",
 ] as const;
 
 export type KeyboardCommandGroup = (typeof KEYBOARD_COMMAND_GROUPS)[number];
@@ -322,7 +326,7 @@ function extractionSpec(
     readonly alt?: boolean;
     readonly mutating?: boolean;
     readonly repeatable?: boolean;
-    readonly group?: "Part extraction" | "Note editing" | "Harmony";
+    readonly group?: "Part extraction" | "Note editing" | "Harmony" | "Reference recording";
   } = {},
 ): CommandSpec {
   return {
@@ -398,6 +402,19 @@ const extractionSpecs: readonly CommandSpec[] = [
     "o",
     "Hear all but the selected notes (again to return)",
   ),
+  extractionSpec("switchMonitor", "a", "Switch between recording and MIDI (A/B)", {
+    group: "Reference recording",
+    shift: false,
+    ctrlOrMeta: false,
+  }),
+  extractionSpec("hearBothSources", "a", "Hear recording and MIDI together (again to return)", {
+    group: "Reference recording",
+    shift: true,
+    ctrlOrMeta: false,
+  }),
+  extractionSpec("toggleWaveform", "b", "Show or hide the recording's waveform", {
+    group: "Reference recording",
+  }),
   extractionSpec("selectAllVisible", "a", "Select every selectable note shown", {
     ctrlOrMeta: true,
     shift: false,
@@ -804,6 +821,7 @@ const EXTRACTION_GROUPS: ReadonlySet<KeyboardCommandGroup> = new Set([
   "Part extraction",
   "Note editing",
   "Harmony",
+  "Reference recording",
 ]);
 
 /**

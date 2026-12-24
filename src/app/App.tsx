@@ -285,6 +285,7 @@ import {
   type PlaybackScope,
   type VoiceMix,
 } from "../features/playback/scheduledNotes";
+import { useReferenceAudio } from "../features/reference-audio/useReferenceAudio";
 import { AssignmentMetricPanel } from "../features/assignment-metric/AssignmentMetricPanel";
 import { useAssignmentMetricComparison } from "../features/assignment-metric/useAssignmentMetricComparison";
 
@@ -1506,6 +1507,29 @@ export default function App() {
     currentViewCapabilities,
   ]);
 
+  const sessionPathRef = useRef(sessionPath);
+  sessionPathRef.current = sessionPath;
+  // The recording outlives a visit to the separation editor, so it is kept up here.
+  const reference = useReferenceAudio({
+    sessionPath: () => sessionPathRef.current,
+    onError: (referenceError) => setError(toAppCommandError(referenceError)),
+  });
+  const referenceLoader = reference.loader;
+  const referenceLink = reference.state.link;
+  const handleDroppedRecordingRef = useRef<(path: string) => void>(() => {});
+  handleDroppedRecordingRef.current = (path) => {
+    if (!displayedProject) {
+      setError({
+        code: "INVALID_INPUT",
+        message: "Import the MIDI file first, then drop its recording.",
+      });
+      return;
+    }
+    // It is heard and seen in the reconstruction workspace.
+    changeExtractionWorkspace({ isOpen: true });
+    void referenceLoader.attach(path);
+  };
+
   useEffect(() => {
     // The listener registration is itself async (it's real Tauri IPC), so
     // a cleanup that runs before it resolves (e.g. React StrictMode's
@@ -1529,6 +1553,13 @@ export default function App() {
         }
         void handleOpenSessionPath(path);
       },
+      guardAudio: referenceLoader.guard,
+      onDropAudio: (path) => {
+        if (isImporting || isExporting || isReassigning) {
+          return;
+        }
+        handleDroppedRecordingRef.current(path);
+      },
       onError: (uploadError) => setError(toAppCommandError(uploadError)),
     }).then((unlistenFn) => {
       if (cancelled) {
@@ -1542,7 +1573,7 @@ export default function App() {
       cancelled = true;
       unlisten?.();
     };
-  }, [isImporting, isExporting, isReassigning]);
+  }, [isImporting, isExporting, isReassigning, referenceLoader]);
 
   // --- Session persistence -------------------------------------------------
 
@@ -1584,8 +1615,16 @@ export default function App() {
       activeSide: editorActiveSide,
       snapshots: namedSnapshots,
       preferences: sessionPreferences,
+      referenceAudio: referenceLink,
     }),
-    [editorBranchA, editorBranchB, editorActiveSide, namedSnapshots, sessionPreferences],
+    [
+      editorBranchA,
+      editorBranchB,
+      editorActiveSide,
+      namedSnapshots,
+      sessionPreferences,
+      referenceLink,
+    ],
   );
 
   const currentMarker = useMemo(() => sessionMarker(currentSessionState), [currentSessionState]);
@@ -1595,8 +1634,6 @@ export default function App() {
   // Read by the autosave interval, which must not re-subscribe on every edit.
   const sessionStateRef = useRef(currentSessionState);
   sessionStateRef.current = currentSessionState;
-  const sessionPathRef = useRef(sessionPath);
-  sessionPathRef.current = sessionPath;
   // The close guard subscribes once, so it reads dirtiness through a ref.
   const hasUnsavedChangesRef = useRef(hasUnsavedChanges);
   hasUnsavedChangesRef.current = hasUnsavedChanges;
@@ -1604,7 +1641,8 @@ export default function App() {
   // recovery folder, never to the musician's .cvsproj (useSessionRecovery.ts).
   const recovery = useSessionRecovery({
     isDirty: hasUnsavedChanges,
-    encodeSession: () => encodeSessionFile(sessionStateRef.current),
+    encodeSession: () =>
+      encodeSessionFile(sessionStateRef.current, undefined, sessionPathRef.current),
     sessionPath: () => sessionPathRef.current,
   });
 
@@ -1695,6 +1733,7 @@ export default function App() {
     resetSplitNavigation();
 
     setSessionPath(path);
+    void referenceLoader.open(session.referenceAudio ?? null, path);
     // Recovered work was, by definition, never written to its `.cvsproj`, so it
     // stays dirty until the user saves it -- restoring must not imply saved.
     setSavedMarker(isRecovered ? null : sessionMarker(session));
@@ -1926,6 +1965,8 @@ export default function App() {
     setSavedMarker(null);
     setSessionError(null);
     setSessionStatus(null);
+    // The recording was of the piece that is being replaced.
+    referenceLoader.reset();
     // The replaced session's autosave stays restorable for the retention period.
     recovery.beginSession();
   }
@@ -1944,6 +1985,7 @@ export default function App() {
     currentMarker.snapshotsKey,
     currentMarker.activeSide,
     currentMarker.preferencesKey,
+    currentMarker.referenceKey,
   ]);
 
   // Leaving the page or hiding the window writes the recovery copy at once, so a
@@ -3620,7 +3662,10 @@ export default function App() {
   );
   const dropOverlay = isDragOver ? (
     <div className="drop-overlay" role="status" aria-live="polite">
-      <p>Drop a .mid to import, or a .cvsproj to open a saved session</p>
+      <p>
+        Drop a .mid to import, or a .cvsproj to open a saved session
+        {displayedProject ? ", or an audio file to use as the reference recording" : ""}
+      </p>
     </div>
   ) : null;
 
@@ -3756,6 +3801,7 @@ export default function App() {
           onInstrumentChange={setInstrument}
           loop={passageLoop}
           onLoopChange={changePassageLoop}
+          reference={reference}
           isExporting={isExporting}
           onExport={() => void handleExport("parts")}
           commandRef={extractionCommandRef}

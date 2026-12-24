@@ -121,6 +121,20 @@ describe("resolveDroppedPath", () => {
     });
   });
 
+  it("takes a recording when nothing else was dropped", async () => {
+    expect(resolveDroppedPath(["C:\\a\\Theme.FLAC"])).toEqual({
+      kind: "audio",
+      path: "C:\\a\\Theme.FLAC",
+    });
+    expect(resolveDroppedPath(["C:\\a\\song.mp3", "C:\\a\\work.cvsproj"])?.kind).toBe("session");
+    const webview = setUpWebviewMock();
+    const [onDrop, onDropAudio] = [vi.fn(), vi.fn()];
+    await listenForMidiFileDrop({ onDragActive: vi.fn(), onDrop, onDropAudio });
+    webview.fire({ type: "drop", paths: ["C:\\a\\song.mp3"], position: {} });
+    expect(onDropAudio).toHaveBeenCalledWith("C:\\a\\song.mp3");
+    expect(onDrop).not.toHaveBeenCalled();
+  });
+
   it("prefers a MIDI file when a drop carries both kinds", () => {
     expect(resolveDroppedPath(["C:\\a\\work.cvsproj", "C:\\a\\song.mid"])).toEqual({
       kind: "midi",

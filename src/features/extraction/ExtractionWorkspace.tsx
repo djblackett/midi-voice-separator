@@ -106,6 +106,12 @@ import { COMPACT_RULER_HEIGHT, PassageRuler, RULER_HEIGHT } from "./PassageRuler
 import { ROLL_GUTTER, type ScaleDrawing } from "./drawExtraction";
 import { ExtractionRoll, type RollEdit } from "./ExtractionRoll";
 import { ChordDetails } from "./ChordDetails";
+import { MIN_WAVEFORM_HEIGHT } from "./extractionSettings";
+import { ALIGN_STRIP_HEIGHT, AlignStrip } from "../reference-audio/AlignStrip";
+import { MonitorControl, RecordingPanel } from "../reference-audio/RecordingControls";
+import { WaveformLane, WaveformResizer } from "../reference-audio/WaveformLane";
+import { useRecordingWorkspace } from "../reference-audio/useRecordingWorkspace";
+import type { ReferenceAudio } from "../reference-audio/useReferenceAudio";
 import { ChromaticReviewPanel, type ReviewActions, type ReviewScope } from "./ChromaticReviewPanel";
 import { HARMONY_LANE_HEIGHT, HarmonyLane, type OwnedSpan } from "./HarmonyLane";
 import { readingUnder, spellingAt, type LaneChord, type LaneTonality } from "./harmonyLaneItems";
@@ -211,6 +217,8 @@ const MIN_ARRANGEMENT = 128;
 const MIN_ROLL = 255;
 /** A roll lower than this keeps its whole height for notes. */
 const MIN_ROLL_WITH_RULER = 140;
+/** What the waveform always leaves to the notes under it. */
+const MIN_NOTES_HEIGHT = 96;
 /** The coloured line across the top of a focused track. */
 const FOCUS_LINE_HEIGHT = 3;
 
@@ -220,6 +228,8 @@ const DURING_GESTURE: ReadonlySet<ExtractionCommandId> = new Set([
   "restartPassage",
   "playSlower",
   "playFaster",
+  "switchMonitor",
+  "hearBothSources",
   "zoomTimeIn",
   "zoomTimeOut",
   "previousTimelinePage",
@@ -276,6 +286,8 @@ interface ExtractionWorkspaceProps {
   readonly onInstrumentChange: (instrument: Instrument) => void;
   readonly loop: PassageLoop;
   readonly onLoopChange: (loop: PassageLoop) => void;
+  /** The original recording, if one is attached. */
+  readonly reference: ReferenceAudio;
   readonly isExporting: boolean;
   readonly onExport: () => void;
   /** The app's keyboard handler and palette run commands through this. */
@@ -761,12 +773,38 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     return silent;
   }, [excerpt, audibleNotes.length, playbackSource.notes.length, project.notes, audition]);
   const [stopBehaviour, setStopBehaviour] = useState<StopBehaviour>(loadStopBehaviour);
+  const formatTick = useCallback((tick: number) => formatMusicalPosition(grid, tick), [grid]);
+  const firstNoteTick = useMemo(
+    () =>
+      project.notes.length === 0
+        ? null
+        : project.notes.reduce((first, { startTick }) => Math.min(first, startTick), Infinity),
+    [project.notes],
+  );
+  const recording = useRecordingWorkspace({
+    reference: props.reference,
+    settings: settings.recording,
+    onSettings: (next) => onSettingsChange({ recording: next }),
+    tempoMap,
+    firstNoteTick,
+    formatTick,
+    suspended: excerpt !== null,
+    setStatus,
+  });
+  const [recordingPanel, setRecordingPanel] = useState<{
+    readonly anchor: HTMLElement;
+    readonly takeFocus: boolean;
+  } | null>(null);
+  const recordingButton = useRef<HTMLButtonElement>(null);
+  const toggleRecordingPanel = (anchor: HTMLElement | null, takeFocus: boolean) =>
+    setRecordingPanel((current) => (current || !anchor ? null : { anchor, takeFocus }));
   const playback = usePlaybackEngine(
     playbackSource,
     props.instrument,
     audition,
     speed,
     stopBehaviour === "return",
+    recording.transport,
   );
   const { currentTick, isPlaying } = playback;
   useEffect(() => {
@@ -865,7 +903,8 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       return;
     }
     // Selected only plays the selection whatever the mix, so an empty mix is no reason for silence.
-    if (audition.mode !== "selected" && mixNoteIds.size === 0) {
+    // Nor is any silence of the notes while the recording is there to be heard.
+    if (!recording.isHeard && audition.mode !== "selected" && mixNoteIds.size === 0) {
       setStatus(
         silentSourceReason(
           listening,
@@ -875,16 +914,18 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       );
       return;
     }
-    const silent = !activeLoop
-      ? silentAuditionReason(
-          audition,
-          audibleNotes.length,
-          audibleAheadCount(audition.mode, audibleNotes, tick),
-        )
-      : // An empty loop of the plain mix still plays, and the transport says it is silent.
-        audition.mode === "normal"
-        ? null
-        : transportSilence(playbackSource, audition, tick);
+    const silent = recording.isHeard
+      ? null
+      : !activeLoop
+        ? silentAuditionReason(
+            audition,
+            audibleNotes.length,
+            audibleAheadCount(audition.mode, audibleNotes, tick),
+          )
+        : // An empty loop of the plain mix still plays, and the transport says it is silent.
+          audition.mode === "normal"
+          ? null
+          : transportSilence(playbackSource, audition, tick);
     if (silent) {
       setStatus(silent);
       return;
@@ -899,7 +940,11 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     // Starting Selected only goes to the selection, and brings it into view if
     // its beginning is off screen. Changing mode or selection while playing
     // never reaches this code, so it cannot move the playhead or the view.
-    const start = audition.mode === "selected" ? planAuditionStart(audibleNotes, tick, ppq) : null;
+    // With the recording alone the selection is not what is listened to.
+    const start =
+      audition.mode === "selected" && recording.monitor !== "recording"
+        ? planAuditionStart(audibleNotes, tick, ppq)
+        : null;
     if (start !== null && start.action === "seek") {
       updateTime((current) => windowForAuditionStart(current, start, grid.endTick, ppq));
       playback.playFrom(start.startTick);
@@ -1049,7 +1094,22 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   // The harmony lane shares the roll's time axis, so it sits between ruler and notes.
   const showLane =
     settings.harmonyLane && rollPane.height >= MIN_ROLL_WITH_RULER + HARMONY_LANE_HEIGHT;
-  const rollTop = rollRulerHeight + (showLane ? HARMONY_LANE_HEIGHT : 0);
+  const { audio } = props.reference.state;
+  const alignHeight = recording.align.isOpen ? ALIGN_STRIP_HEIGHT : 0;
+  const waveformRoom =
+    rollPane.height -
+    rollRulerHeight -
+    alignHeight -
+    (showLane ? HARMONY_LANE_HEIGHT : 0) -
+    MIN_NOTES_HEIGHT;
+  const waveformHeight =
+    !audio || !settings.recording.waveform
+      ? 0
+      : recording.align.isOpen || waveformRoom >= MIN_WAVEFORM_HEIGHT
+        ? Math.max(MIN_WAVEFORM_HEIGHT, Math.min(settings.recording.waveformHeight, waveformRoom))
+        : 0;
+  const rollTop =
+    rollRulerHeight + alignHeight + waveformHeight + (showLane ? HARMONY_LANE_HEIGHT : 0);
   const rollHeight = Math.max(0, rollPane.height - rollTop);
   // Collapsing keeps the lane headers in reach; the height before is remembered.
   const arrangementCollapsed = arrangementHeight <= MIN_ARRANGEMENT + 1;
@@ -2764,6 +2824,12 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
         return chooseAudition(auditionMode === "selected" ? "normal" : "selected");
       case "auditionExcludeSelected":
         return chooseAudition(auditionMode === "exclude" ? "normal" : "exclude");
+      case "switchMonitor":
+        return excerpt ? undefined : recording.switchMonitor();
+      case "hearBothSources":
+        return excerpt ? undefined : recording.toggleBoth();
+      case "toggleWaveform":
+        return recording.toggleWaveform();
       case "selectAllVisible":
         // Rapid mode moves notes only through a gesture on the roll.
         return rapid
@@ -2851,7 +2917,9 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       case "editNoteProperties":
         return focusVelocity();
       case "leaveSelectionOrRapid":
-        if (selectedNotes.length > 0) {
+        if (recording.align.isOpen) {
+          recording.align.close();
+        } else if (selectedNotes.length > 0) {
           setSelection(NO_IDS);
         } else if (rapid) {
           toggleRapid();
@@ -2937,6 +3005,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     loopPassage,
     changeSpan,
     review,
+    align: recording.align,
   });
   latest.current = {
     runCommand,
@@ -2967,6 +3036,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     loopPassage,
     changeSpan,
     review,
+    align: recording.align,
   };
   const ownerCounts = useMemo(() => {
     const counts = new Map<string | null, number>();
@@ -3016,6 +3086,11 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
         gestureActive.current = active;
       },
       onSeek: (tick: number) => latest.current.seekFromRuler(tick),
+      onSelectPoint: (tick: number | null) => latest.current.align.selectPoint(tick),
+      onAlignDrag: (later: number) => latest.current.align.drag(later),
+      onAlignDragEnd: (later: number) => latest.current.align.endDrag(later),
+      onAlignDragCancel: () => latest.current.align.cancelDrag(),
+      onAlignNudge: (milliseconds: number) => latest.current.align.nudge(milliseconds),
       onLoopCommit: (region: LoopRegion, isNew: boolean) =>
         latest.current.commitLoop(region, isNew),
       onActivate: (trackId: string) => latest.current.activate(trackId),
@@ -3274,6 +3349,15 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
           onClear={clearLoop}
           onSpeed={chooseSpeed}
         />
+        <MonitorControl
+          reference={props.reference}
+          monitor={recording.monitor}
+          disabled={excerpt !== null}
+          panelOpen={recordingPanel !== null}
+          panelButton={recordingButton}
+          onMonitor={recording.choose}
+          onPanel={(fromKeyboard) => toggleRecordingPanel(recordingButton.current, fromKeyboard)}
+        />
         <select
           className="listening-choice"
           aria-label="Listen to"
@@ -3306,9 +3390,11 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
               className={audition.mode === mode.id ? "active" : undefined}
               disabled={excerpt !== null}
               title={excerpt ? "Pattern preview plays its own notes" : mode.hint}
+              aria-label={mode.label}
               onClick={() => chooseAudition(mode.id)}
             >
-              {mode.label}
+              <span className="long">{mode.label}</span>
+              <span className="short">{mode.label.split(" ")[0]}</span>
             </button>
           ))}
           {audition.mode === "selected" ? (
@@ -3348,10 +3434,14 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
           <label>
             <input
               type="checkbox"
+              aria-label="Include unassigned"
               checked={settings.exportUnassigned}
               onChange={(event) => onSettingsChange({ exportUnassigned: event.target.checked })}
             />
-            Include unassigned
+            <span className="long">Include unassigned</span>
+            <span className="short" title="Include unassigned notes in the export">
+              Unassigned
+            </span>
           </label>
           <button
             type="button"
@@ -3739,6 +3829,58 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                     />
                   ) : null}
                 </div>
+                {recording.align.isOpen ? (
+                  <AlignStrip
+                    align={recording.align}
+                    map={recording.map}
+                    playheadTick={currentTick}
+                    formatTick={formatTick}
+                  />
+                ) : null}
+                {audio && waveformHeight > 0 ? (
+                  <div className="waveform-row" style={{ height: waveformHeight }}>
+                    <button
+                      type="button"
+                      className="harmony-lane-add waveform-button"
+                      style={{ width: ROLL_GUTTER }}
+                      aria-label="Recording settings, from the waveform"
+                      title={`${props.reference.state.fileName ?? "Recording"}: levels, alignment and file`}
+                      onClick={(event) =>
+                        toggleRecordingPanel(event.currentTarget, event.detail === 0)
+                      }
+                    >
+                      Rec
+                    </button>
+                    <WaveformLane
+                      width={timeWidth}
+                      height={waveformHeight}
+                      grid={grid}
+                      window={view}
+                      tempoMap={tempoMap}
+                      audio={audio}
+                      map={recording.map}
+                      points={recording.align.alignment.points}
+                      aligning={recording.align.isOpen}
+                      pointIndex={recording.align.pointIndex}
+                      formatTick={formatTick}
+                      onSeek={stable.onSeek}
+                      onSelectPoint={stable.onSelectPoint}
+                      onDrag={stable.onAlignDrag}
+                      onDragEnd={stable.onAlignDragEnd}
+                      onDragCancel={stable.onAlignDragCancel}
+                      onNudge={stable.onAlignNudge}
+                      onGestureActive={stable.onGestureActive}
+                    />
+                    <WaveformResizer
+                      height={waveformHeight}
+                      onHeight={(height) =>
+                        onSettingsChange({
+                          recording: { ...settings.recording, waveformHeight: height },
+                        })
+                      }
+                    />
+                  </div>
+                ) : null}
                 {showLane ? (
                   <div className="harmony-lane-row">
                     <button
@@ -3947,6 +4089,18 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
           </>
         ) : null}
       </div>
+      {recordingPanel ? (
+        <RecordingPanel
+          anchor={recordingPanel.anchor}
+          takeFocus={recordingPanel.takeFocus}
+          reference={props.reference}
+          settings={settings.recording}
+          alignmentText={recording.align.summary}
+          onSettings={(next) => onSettingsChange({ recording: next })}
+          onAlign={recording.align.open}
+          onClose={() => setRecordingPanel(null)}
+        />
+      ) : null}
       {tonalityPanel ? (
         <TonalityPanel
           key={JSON.stringify([tonalityPanel.target, tonalityPanel.initial])}
