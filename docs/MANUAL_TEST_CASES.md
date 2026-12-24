@@ -697,6 +697,37 @@ Pending the musician whose feedback prompted it, and the native window. Automati
 - **Roll ruler.** Is 24 px enough to read and hit, at 100% and on a scaled display? Is anything duplicated or missing when a track is focused?
 - **Native window.** Repeat the steps above in the desktop app at the sizes you use, maximized and on a scaled display. The transport should stay on one row at 1280 px and wider.
 
+## W4 synchronized reference audio — manual acceptance
+
+Pending a musician, ears and the native window. Automation covers where recording and notes lie in the
+rendered sound, that editing does not interrupt the recording, files, sessions and recovery. A script
+drove the Windows app through attaching, playing, saving and reopening, with the file dialogs answered
+by the script. Nobody has listened. Use your own recordings and do not add them to the repository. Guide:
+[Reference audio](reference-audio.md).
+
+- **The main question.** Take a questionable bass line. Loop it, focus the bass, hear the recording,
+  switch to the bass, select the suspicious pitch, hear it against the recording, correct it, listen,
+  switch back, go on. Did you ever have to stop the loop or find your place again? Compare the time with
+  a second program playing the recording.
+- **Together.** Align a recording with clear attacks. Do notes and recording fuse with **Both**, over
+  speakers and headphones, after ten minutes of looping, and after editing under it?
+- **Aligning.** Align three pieces: one with a lead-in, one that runs slightly fast or slow, one with a
+  wandering tempo. How long did each take? Was it ever unclear whether a drag would seek, loop or move?
+- **Switching.** Press `A` quickly and in mid-note. Any clicks? Is it always clear what you are hearing?
+  Are the two loud enough against each other without the panel?
+- **Loop edges.** Loop one beat, one bar and an uneven passage of the recording. Do the edges click or
+  distract?
+- **Slow.** Listen at 75% and 50% to bass, chords, drums and a full mix. Can you still tell the pitches?
+  Where does the sound mislead you?
+- **Waveform.** Does it help to find attacks at your usual zoom, or does it cost too much height? Try it
+  at 1280×720 and on a scaled display.
+- **Files, native.** Attach with the real dialog and by dropping. Save, move session and recording
+  together, open. Rename the recording, open, locate it. Replace it by another encoding. Try a network
+  drive and a file name with accents.
+- **Trouble.** Unplug the output or switch devices while playing; let the computer sleep. What happens to
+  sound and position?
+- **Keys.** Work for ten minutes with `A`, `Shift+A` and `B`. Note any pressed by accident.
+
 ## H1 assisted harmonic reconstruction — manual acceptance
 
 Pending a musician and the native window. Automation covers which notes are marked, selected and exported, that playback continues, and that work is saved and recovered. The chord reader was scored on annotated classical music only. None of it shows that the feature helps. Use [Harmonic guidance (H1)](reconstruction-workspace.md#harmonic-guidance-h1) with a real transcription that has wrong pitches.

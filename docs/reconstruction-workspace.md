@@ -255,7 +255,7 @@ open.
 
 - The time readout is the time in the music, so it runs slower than a clock at 50%.
 - Tracks have only a few synth timbres between them, so two tracks may sound alike.
-- Reference audio (W4) and comparing two versions of a passage are not part of this milestone.
+- Comparing two versions of a passage is not part of this milestone.
 - Whether loop seams, fades and slowed passages _sound_ right has not been judged by a listener.
 
 ## Transport and rulers (W3.1)
@@ -417,6 +417,14 @@ measured. See [chord reading](chord-reading.md).
 - The notes can suggest a major or minor key only. Modes have to be declared.
 - The lane is hidden when the roll is less than 180 px high, and the status line says so.
 - `P` ignores drum notes. A project holds at most 64 regions.
+
+## The original recording (W4)
+
+**Attach recording** on the transport row, or dropping an audio file on the window, puts the original
+recording under the same transport as the notes. `A` switches between recording and MIDI while playing,
+`Shift+A` plays both, and `B` shows or hides the waveform above the notes. Loop, speed, selection
+auditioning and editing work as before and never interrupt it. Alignment, files, measurements and limits:
+[Reference audio](reference-audio.md).
 
 ## Undo, redo and the selection
 

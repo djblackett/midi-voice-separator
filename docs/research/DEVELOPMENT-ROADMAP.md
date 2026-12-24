@@ -81,7 +81,15 @@ W3.1 and W4 on `feat/h1-assisted-harmonic-reconstruction`; see
 [Harmonic reconstruction milestones](#harmonic-reconstruction-milestones). It takes nothing from the W
 programme and does not change its order.
 
-Next: **W4** (local reference audio with explicit alignment and a waveform or spectral pane on the shared timeline), **W5** (productivity work chosen from observed friction, including any interaction log), and **W6** (musician validation). E3–E5 stay paused until W6 findings say which automation would remove real effort.
+**W4 (December 2026).** Synchronized reference audio, on `feat/w4-reference-audio`; usage, measurements
+and limits in [Reference audio](../reference-audio.md). A recording is attached by link, aligned by offset
+or sync points, drawn above the roll, and played from the clock of the notes, looped and slowed without a
+change of pitch. A spectral view was not built: the waveform answers when something is played, and a
+spectrogram would be the first candidate if musicians still cannot tell which pitch it is. Listening,
+native use by a person and representative recordings are pending in the
+[manual protocol](../MANUAL_TEST_CASES.md).
+
+Next: a musician's use of W4 together with H1, then **W5** (productivity work chosen from observed friction, including any interaction log), and **W6** (musician validation). E3–E5 stay paused until W6 findings say which automation would remove real effort.
 
 W1 establishes pane geometry, navigation and the shared command path for W2–W5. W2 integrates note correction before advanced productivity. W3 supplies passage-level transport controls for W4 synchronization. The manual programme is successful on its own practical reconstruction criteria. E-series automation can resume based on the musician's findings.
 
@@ -99,8 +107,8 @@ replace any part of it. They show and select, and the musician decides.
 Where they meet the W programme:
 
 - **W4** (reference audio) answers the question that H1 raises: is this unusual note in the recording?
-  A review group or a chord already sets the loop that W4 would play from the recording. W4 remains the
-  next milestone, and it would raise the value of H2 and H3.
+  A review group or a chord sets the loop, and `A` plays it from the recording. W4 is implemented. H2,
+  H3 and the correction diagnostics (H1.1) are unchanged and still wait for their own gates.
 - **W5** can take up friction found while using H1.
 - **W6** should include a passage with wrong pitches, done with and without H1. The correction
   diagnostics would supply its counts.

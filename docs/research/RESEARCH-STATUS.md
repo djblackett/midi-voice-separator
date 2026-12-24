@@ -25,4 +25,6 @@ W3.1 refines W3 from a musician's feedback: same-pitch selection, plain arrow ke
 
 H1 (declared keys and regions, scale-aware roll, pitch-class selection, chromatic review, harmony lane) is implemented; see [Harmonic guidance](../reconstruction-workspace.md#harmonic-guidance-h1). The chord figures of the harmonic anomaly research were reproduced with separate scoring code and the approach was adapted for production with hand-set tables; see [chord reading](../chord-reading.md). Its note-flagging results were not re-measured and nothing ranks notes. Musical benefit, accuracy on game music and native use are unmeasured. W4 is still next.
 
+W4 (a reference recording under the transport of the notes, alignment, waveform, A/B, pitch-true speeds) is implemented; see [Reference audio](../reference-audio.md). Recording and notes lie within half a millisecond in the rendered output at unit speed and within about 3 ms at 50%, measured on synthetic bursts in Chromium. The Windows app was driven by a script. The sound of stretched material and the benefit to a musician are unverified.
+
 Manual acceptance remains in [checklist](../MANUAL_TEST_CASES.md). Update this register after each milestone with verified code, evidence and limitations.

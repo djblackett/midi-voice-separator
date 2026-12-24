@@ -361,6 +361,15 @@ Keep the project working under those constraints:
   and no harmony code may change a note. Usage: `docs/reconstruction-workspace.md#harmonic-guidance-h1`.
 - `crates/voice-engine/src/midi/harmony/reading.rs`, `operations/harmony.rs`: the chord reader behind
   the lane (`read_harmony` on both hosts), separate from M4. Evidence: `docs/chord-reading.md`.
+- `src/domain/audio/referenceAlignment.ts` (W4, pure): the one mapping from score seconds to recording
+  seconds, by offset or sync points. `src/features/reference-audio/`: `referenceLoader.ts` (state of the
+  recording outside React; every load is numbered so a late one changes nothing), `referenceLink.ts` (what a
+  session keeps, never audio), `referenceVoice.ts` (schedules the recording from the playback engine's
+  anchor), `timeStretch.ts` with `stretchWorker.ts` (pitch-true speeds), `recordingAnalysis.ts` (peaks,
+  attacks), `monitor.ts` (levels), and the UI: `useRecordingWorkspace.ts`, `RecordingControls.tsx`,
+  `WaveformLane.tsx`, `AlignStrip.tsx`. A new `ReferenceSource` object means a new recording or alignment,
+  so memoize it. MIDI edits must not touch the recording's schedule, nor listening changes the MIDI's.
+  Rust side: `operations/reference_audio.rs`. Usage and evidence: `docs/reference-audio.md`.
 - `crates/voice-engine/src/midi/control_events.rs`: non-note channel messages, kept verbatim per
   source track. Only the parts export writes them; `App.tsx` drops them for the voices export.
 - `e2e/`: permanent Playwright end-to-end suite (`*.e2e.ts`, run via
@@ -411,14 +420,15 @@ workspace navigation/layout, and W2 integrated note editing with its interaction
 W2.5 workflow refinement (ownership moves, subtractive selection, track focus, ghost notes) and W3
 passage listening (loops, live changes while playing, slow auditioning) with its W3.1 refinements
 (same-pitch selection, plain arrow editing, return-to-start, roll ruler) are implemented, as is H1
-assisted harmonic reconstruction (declared keys, chromatic review, harmony lane). The current priority is the W1–W6 manual-workflow programme in
-`docs/research/DEVELOPMENT-ROADMAP.md`; W4 (synchronized reference audio) is next. E3–E5 remain
+assisted harmonic reconstruction (declared keys, chromatic review, harmony lane) and W4 synchronized
+reference audio (`docs/reference-audio.md`). The current priority is the W1–W6 manual-workflow programme in
+`docs/research/DEVELOPMENT-ROADMAP.md`; a musician's acceptance of W4 and H1, then W5, is next. E3–E5 remain
 proposed and are paused while manual workflow maturity is prioritized.
 
 Outstanding acceptance for implemented milestones is manual, recorded in `docs/MANUAL_TEST_CASES.md`: the
 Feature 6 audio/ergonomics pass, Feature 8/9 native "D2" evidence, the note-repair manual
 pass, the part extraction pass, E2 pattern discovery, W1 reconstruction workspace, W2 with
-native-window crash recovery, W2.5, W3, W3.1 and H1. These need a person (listening to audio, a real native window) and cannot be claimed from
+native-window crash recovery, W2.5, W3, W3.1, H1 and W4. These need a person (listening to audio, a real native window) and cannot be claimed from
 automation.
 
 Browser mode was added during the offline-portability preparation: the engine was split into

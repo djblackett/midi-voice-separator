@@ -129,6 +129,11 @@ See the [product vision](docs/product-vision.md) for the originating workflow an
   one drag, `Esc` abandons a drag with nothing committed, and every gesture or key press is
   one undoable step. Corrections are a sparse layer over the immutable import: they travel
   through snapshots, A/B branches, playback, export, and re-run rebasing as one value.
+- Reference audio in the part extraction workspace: attach the original recording (WAV, FLAC, MP3,
+  M4A, Ogg, Opus), align it with the notes, see its waveform above the roll, and switch between
+  recording and MIDI with one key while looping, slowing down (without a change of pitch) and
+  editing. The session links to the file and never contains it. See
+  [Reference audio](docs/reference-audio.md).
 - Smart fix suggestions: conservative, advisory correction suggestions — nearby
   low-confidence clusters, suspicious tiny voices worth merging, and melodic phrases split
   across two voices — each with a plain-language reason and a one-click action that goes

@@ -1,6 +1,7 @@
 # W4 synchronized reference audio: design
 
-Status: being implemented on `feat/w4-reference-audio`, from H1 (`5150baf`).
+Status: implemented on `feat/w4-reference-audio`, from H1 (`5150baf`). Usage, measurements and limits:
+[Reference audio](../../reference-audio.md).
 
 ## Purpose
 
@@ -46,8 +47,8 @@ editing. The recording is evidence. It is never a part, and it never changes a n
 
 - `src/domain/audio/referenceAlignment.ts`: alignment, sync points, the mapping. Pure.
 - `src/features/reference-audio/`: `timeStretch.ts`, `stretchWorker.ts`, `stretchRenderer.ts`;
-  `referenceVoice.ts` (the recording's scheduler, driven by the playback engine); `waveformPeaks.ts`,
-  `WaveformLane.tsx`; `referenceLoader.ts` (loading states, outside React); `RecordingControls.tsx`,
+  `referenceVoice.ts` (the recording's scheduler, driven by the playback engine); `recordingAnalysis.ts`
+  (peaks, attacks, first sound), `WaveformLane.tsx`; `referenceLoader.ts` (loading states, outside React); `RecordingControls.tsx`,
   `AlignStrip.tsx`; `referenceLink.ts` (what is saved).
 - `crates/voice-engine/src/operations/reference_audio.rs`: finding and reading the file, for both hosts.
 
