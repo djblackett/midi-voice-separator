@@ -509,21 +509,21 @@ nodes. 150 random editing sessions match an independent model of the score
 (`src/features/playback/playbackRandom.test.ts`).
 
 **H1 harmonic guidance (December 2026).** Same environment and 20,000-note material, no other suite
-active, three runs of `e2e-browser/harmony-performance.e2e.ts` with a declared key, the harmony lane
+active, four runs of `e2e-browser/harmony-performance.e2e.ts` with a declared key, the harmony lane
 open and playback running. From the input to the painted frame.
 
-| Operation                                         | Time       |
-| ------------------------------------------------- | ---------- |
-| Declare a key                                     | 76–78 ms   |
-| Select every note outside the scale in a part     | 50–52 ms   |
-| Select the same pitch class                       | 33–54 ms   |
-| Mark thousands of notes as intentional            | 61–69 ms   |
-| Open the review                                   | 68–96 ms   |
-| Transpose all notes outside the scale in a part   | 346–361 ms |
-| Undo that                                         | 643–678 ms |
-| Page scroll without guidance / with guidance      | 34 / 49 ms |
-| Chords for the whole piece, first time            | 145–162 ms |
-| Chords again after an edit, with its 250 ms pause | 329–343 ms |
+| Operation                                         | Time             |
+| ------------------------------------------------- | ---------------- |
+| Declare a key                                     | 76–86 ms         |
+| Select every note outside the scale in a part     | 34–52 ms         |
+| Select the same pitch class                       | 33–54 ms         |
+| Mark thousands of notes as intentional            | 49–69 ms         |
+| Open the review                                   | 46–96 ms         |
+| Transpose all notes outside the scale in a part   | 346–361 ms       |
+| Undo that                                         | 635–678 ms       |
+| Page scroll without guidance / with guidance      | 34–49 / 49–50 ms |
+| Chords for the whole piece, first time            | 145–169 ms       |
+| Chords again after an edit, with its 250 ms pause | 315–343 ms       |
 
 Playback kept its onsets without a gap throughout. The W3.1 build and this one were compared in
 alternating runs of the W2.5 and W3 benchmarks and of a transposition of 10,000 notes while playing.

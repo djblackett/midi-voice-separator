@@ -3133,3 +3133,10 @@ Branch `feat/h1-assisted-harmonic-reconstruction`, from `947e3e1` (the W3.1 tip)
   were measured again on the changed reader and did not move.
 - **Deferred.** Correction diagnostics are specified in
   `docs/research/H1-CORRECTION-DIAGNOSTICS-SPEC.md` and not built. H2 and H3 are on the roadmap only.
+
+Validation on Windows, on the final code: 1,403 Vitest tests, lint, TypeScript, build; 298 Rust tests,
+Clippy and format; native Clippy and format. The mocked-IPC suite (257) and the real-browser suite (142)
+passed, run in parallel parts and not in one uninterrupted run. Timings with 20,000 notes overlap those
+of the W3.1 build in alternating runs (`docs/reconstruction-workspace.md#performance-observations`).
+`format:check` reports only research reports that this work does not touch. No musician has used H1 yet,
+and listening and native-window use are pending (`docs/MANUAL_TEST_CASES.md`). Next: W4.
