@@ -148,6 +148,8 @@ export function RecordingPanel(props: {
   readonly reference: ReferenceAudio;
   readonly settings: RecordingSettings;
   readonly alignmentText: string;
+  /** The piano roll is high enough to show the waveform above the notes. */
+  readonly waveformFits: boolean;
   readonly onSettings: (settings: RecordingSettings) => void;
   readonly onAlign: () => void;
   readonly onClose: () => void;
@@ -255,6 +257,9 @@ export function RecordingPanel(props: {
               Large
             </button>
           </p>
+          {settings.waveform && !props.waveformFits ? (
+            <p>Make the piano roll taller to see the waveform.</p>
+          ) : null}
         </>
       ) : null}
       <footer>

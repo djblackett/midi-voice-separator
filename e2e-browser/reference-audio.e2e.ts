@@ -334,6 +334,28 @@ test.describe("listening", () => {
   });
 });
 
+test("the waveform is resized at its edge, also above the harmony lane", async ({
+  page,
+}, testInfo) => {
+  await openMaterial(page, testInfo, material);
+  await attachRecording(page, testInfo, burstRecording(beats, LENGTH));
+  await page.keyboard.press("h");
+  await expect(page.getByTestId("harmony-lane")).toBeVisible();
+  const height = async () => (await waveform(page).boundingBox())!.height;
+  expect(await height()).toBe(40);
+  const edge = page.getByRole("separator", { name: "Resize the waveform" });
+  const { x, y } = (await edge.boundingBox())!;
+  await page.mouse.move(x + 200, y + 4);
+  await page.mouse.down();
+  await page.mouse.move(x + 200, y + 20, { steps: 3 });
+  await page.mouse.up();
+  expect(await height()).toBe(56);
+  await page.keyboard.press("b");
+  await expect(waveform(page)).toHaveCount(0);
+  await page.keyboard.press("b");
+  expect(await height()).toBe(56);
+});
+
 test("editing never interrupts the recording", async ({ page }, testInfo) => {
   await openMaterial(page, testInfo, material);
   await attachRecording(page, testInfo, burstRecording(beats, LENGTH));

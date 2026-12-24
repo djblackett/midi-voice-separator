@@ -1833,7 +1833,8 @@
 
 .waveform-row {
   position: relative;
-  z-index: 2;
+  /* Over the harmony lane, which would cover half of the resizer. */
+  z-index: 3;
   display: flex;
 }
 .extraction-shell .waveform-button {

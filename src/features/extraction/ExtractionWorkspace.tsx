@@ -2829,7 +2829,11 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       case "hearBothSources":
         return excerpt ? undefined : recording.toggleBoth();
       case "toggleWaveform":
-        return recording.toggleWaveform();
+        recording.toggleWaveform();
+        if (audio && !settings.recording.waveform && waveformRoom < MIN_WAVEFORM_HEIGHT) {
+          setStatus("Waveform on; make the piano roll taller to see it");
+        }
+        return;
       case "selectAllVisible":
         // Rapid mode moves notes only through a gesture on the roll.
         return rapid
@@ -4096,6 +4100,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
           reference={props.reference}
           settings={settings.recording}
           alignmentText={recording.align.summary}
+          waveformFits={waveformRoom >= MIN_WAVEFORM_HEIGHT}
           onSettings={(next) => onSettingsChange({ recording: next })}
           onAlign={recording.align.open}
           onClose={() => setRecordingPanel(null)}

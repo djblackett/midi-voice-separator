@@ -93,6 +93,9 @@ test("a long recording keeps everything prompt with 20,000 notes", async ({ page
   };
   const empty = await heap();
 
+  // The offline check copies every request through the test, which takes longer than the
+  // upload of a recording that is being timed. The other tests keep it.
+  await page.context().unrouteAll();
   const started = performance.now();
   await attachRecording(page, testInfo, longRecording(1), "long.wav");
   await expect(waveform(page)).toBeVisible();
