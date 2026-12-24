@@ -10,6 +10,7 @@ import type {
   CrossImportComparisonResponse,
   RoundTripVerificationReport,
 } from "../../src/lib/tauri/commands";
+import type { HarmonyReading } from "../../src/domain/midi/harmonyReading";
 
 /**
  * Fakes the Tauri IPC boundary so Playwright can drive the real frontend
@@ -49,6 +50,8 @@ export interface TauriMockOptions {
   compareExternal?: (
     request: CrossImportComparisonRequest,
   ) => CrossImportComparisonResponse | Promise<CrossImportComparisonResponse>;
+  /** Answer to `read_harmony`; defaults to a reading that names nothing. */
+  harmony?: HarmonyReading | CommandError;
   importPath?: string;
   exportPath?: string;
   /** Report returned by `export_midi`; defaults to a verified report for the mock project. */
@@ -128,6 +131,7 @@ export async function installFakeTauri(page: Page, options: TauriMockOptions): P
       recentSessions,
       sessionSaveError,
       confirmResponse,
+      harmony,
     }) => {
       // A real in-memory session filesystem, so a save followed by an open in
       // the same test round-trips the actual payload the app wrote rather than
@@ -414,6 +418,15 @@ export async function installFakeTauri(page: Page, options: TauriMockOptions): P
               },
             };
           }
+          if (cmd === "read_harmony") {
+            if (harmony && "code" in harmony) {
+              throw harmony;
+            }
+            return harmony ?? { frameTicks: 120, spans: [], tonality: [] };
+          }
+          if (cmd === "cancel_music_analysis") {
+            return false;
+          }
           if (cmd === "reassign_voices") {
             if (reassignError) {
               throw reassignError;
@@ -468,6 +481,7 @@ export async function installFakeTauri(page: Page, options: TauriMockOptions): P
       recentSessions: options.recentSessions ?? [],
       sessionSaveError: options.sessionSaveError,
       confirmResponse: options.confirmResponse ?? true,
+      harmony: options.harmony,
     },
   );
 }

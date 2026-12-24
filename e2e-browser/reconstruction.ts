@@ -28,9 +28,14 @@ export const moveMenu = (page: Page) => page.getByRole("menu", { name: "Move the
 export const count = (notes: number) =>
   `${notes.toLocaleString("en-US")} note${notes === 1 ? "" : "s"}`;
 
-export async function openMaterial(page: Page, testInfo: TestInfo, material: Material) {
+export async function openMaterial(
+  page: Page,
+  testInfo: TestInfo,
+  material: Material,
+  extraEvents: Parameters<typeof encodeMaterial>[1] = [],
+) {
   const path = testInfo.outputPath(material.fileName);
-  await writeFile(path, encodeMaterial(material));
+  await writeFile(path, encodeMaterial(material, extraEvents));
   await page.goto("/");
   await chooseFile(page, () => page.getByRole("button", { name: "Import MIDI" }).click(), path);
   await page.getByRole("button", { name: "Part extraction" }).click();
