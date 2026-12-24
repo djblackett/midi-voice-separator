@@ -40,6 +40,7 @@ function readSpans<T extends TickRange & { readonly id: string }>(
       ({ id, startTick, endTick }) =>
         typeof id === "string" &&
         new RegExp(`^${prefix}-\\d+$`).test(id) &&
+        Number.isSafeInteger(Number(id.split("-")[1]) + 1) &&
         Number.isSafeInteger(startTick) &&
         Number.isSafeInteger(endTick) &&
         (startTick as number) >= 0 &&

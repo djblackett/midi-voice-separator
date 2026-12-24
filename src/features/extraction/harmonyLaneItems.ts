@@ -132,7 +132,7 @@ export function laneTonalities(
       const suggestion = suggestedTonality(span);
       const from = Math.max(startTick, span.start);
       const to = Math.min(endTick, span.end);
-      if (!suggestion || to <= from) return [];
+      if (to <= from) return [];
       return [
         {
           key: `suggested-${from}`,

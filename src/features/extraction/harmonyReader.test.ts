@@ -5,11 +5,9 @@ import type { MidiNote } from "../../domain/midi/midiProject";
 import { HarmonyReader, READ_DELAY_MS, type HarmonyInput } from "./harmonyReader";
 
 const segments = tonalSegments(EMPTY_HARMONY, 100);
-const timeSignatures: HarmonyInput["timeSignatures"] = [];
 /** Inputs differ by identity, as the document's do; the pitch tells them apart here. */
 const inputOf = (pitch: number): HarmonyInput => ({
   ppq: 480,
-  timeSignatures,
   segments,
   notes: [{ startTick: 0, endTick: 10, pitch, channel: 0 } as MidiNote],
 });
@@ -90,16 +88,34 @@ describe("HarmonyReader", () => {
     const { reader, calls, states } = harness();
     reader.want(inputOf(1));
     await settle();
-    calls[0].reject({ code: "ANALYSIS_BUSY", message: "busy" });
-    await settle(1000);
-    expect(calls).toHaveLength(2);
-    calls[1].reject({ code: "INVALID_ANALYSIS_REQUEST", message: "Too long" });
+    for (let refusal = 0; refusal < 20; refusal += 1) {
+      calls[refusal].reject({ code: "ANALYSIS_BUSY", message: "busy" });
+      await settle(5000);
+      expect(calls).toHaveLength(refusal + 2);
+    }
+    calls[20].reject({ code: "INVALID_ANALYSIS_REQUEST", message: "Too long" });
     await settle(5000);
-    expect(calls).toHaveLength(2);
+    expect(calls).toHaveLength(21);
     expect(states[states.length - 1]).toEqual({ frameTicks: null, busy: false, error: "Too long" });
     reader.want(inputOf(2));
     await settle(READ_DELAY_MS);
-    expect(calls).toHaveLength(3);
+    expect(calls).toHaveLength(22);
+  });
+
+  it("reads again when a withdrawn input is wanted before its cancelled answer", async () => {
+    const { reader, calls, states } = harness();
+    const input = inputOf(1);
+    reader.want(input);
+    await settle();
+    reader.want(null);
+    reader.want(input);
+    await settle();
+    calls[0].reject({ code: "ANALYSIS_CANCELLED", message: "cancelled" });
+    await settle();
+    expect(calls).toHaveLength(2);
+    calls[1].resolve(readingOf(1));
+    await settle();
+    expect(states[states.length - 1]).toEqual({ frameTicks: 1, busy: false, error: "" });
   });
 
   it("stops when nobody is looking, and does not read the same input again", async () => {

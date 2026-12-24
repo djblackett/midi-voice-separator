@@ -24,19 +24,19 @@ describe("spans", () => {
     { start: 0, end: 100, tonic: 0, mode: "Major" },
     { start: 100, end: 150, tonic: 9, mode: "Minor" },
     { start: 200, end: 260, tonic: 9, mode: "Minor" },
-    { start: 260, end: 900, tonic: 4, mode: null },
+    { start: 260, end: 330, tonic: 4, mode: "Major" },
   ];
 
   it("are found by time, half-open", () => {
     expect(spanAt(spans, 99)).toBe(spans[0]);
     expect(spanAt(spans, 100)).toBe(spans[1]);
     expect(spanAt(spans, 150)).toBeNull();
-    expect(spanAt(spans, 900)).toBeNull();
+    expect(spanAt(spans, 330)).toBeNull();
     expect(spanAt([], 0)).toBeNull();
   });
 
-  it("suggest the key that lasts longest, never the declared collection itself", () => {
+  it("suggest the key that lasts longest", () => {
     expect(tonalityLabel(leadingSuggestion(spans)!)).toBe("A natural minor");
-    expect(leadingSuggestion([spans[3]])).toBeNull();
+    expect(leadingSuggestion([])).toBeNull();
   });
 });

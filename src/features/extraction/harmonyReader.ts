@@ -1,11 +1,10 @@
 import type { TonalSegment } from "../../domain/midi/harmonyState";
 import type { HarmonyReading, ReadHarmonyRequest } from "../../domain/midi/harmonyReading";
-import type { MidiNote, TimeSignature } from "../../domain/midi/midiProject";
+import type { MidiNote } from "../../domain/midi/midiProject";
 
 /** Everything a reading depends on. Mute, solo, selection and playback are not among it. */
 export interface HarmonyInput {
   readonly ppq: number;
-  readonly timeSignatures: readonly TimeSignature[];
   readonly notes: readonly MidiNote[];
   readonly segments: readonly TonalSegment[];
 }
@@ -27,8 +26,9 @@ export const IDLE_READER: HarmonyReaderState = {
 
 /** Long enough to sit out a held arrow key, short enough to feel live. */
 export const READ_DELAY_MS = 250;
+/** While the engine is busy with other work, ever less often. */
 const RETRY_DELAY_MS = 600;
-const MAX_RETRIES = 5;
+const LONGEST_RETRY_DELAY_MS = 5_000;
 
 export interface HarmonyReaderDependencies {
   readonly read: (request: ReadHarmonyRequest) => Promise<HarmonyReading>;
@@ -43,7 +43,6 @@ export function sameHarmonyInput(left: HarmonyInput | null, right: HarmonyInput 
     (left !== null &&
       right !== null &&
       left.ppq === right.ppq &&
-      left.timeSignatures === right.timeSignatures &&
       left.notes === right.notes &&
       left.segments === right.segments)
   );
@@ -53,7 +52,6 @@ function requestOf(input: HarmonyInput, requestId: string): ReadHarmonyRequest {
   return {
     requestId,
     ppq: input.ppq,
-    timeSignatures: input.timeSignatures,
     notes: input.notes.map(({ startTick, endTick, pitch, channel }) => [
       startTick,
       endTick,
@@ -77,7 +75,11 @@ function requestOf(input: HarmonyInput, requestId: string): ReadHarmonyRequest {
 export class HarmonyReader {
   private state = IDLE_READER;
   private wanted: HarmonyInput | null = null;
-  private running: { readonly id: string; readonly input: HarmonyInput } | null = null;
+  private running: {
+    readonly id: string;
+    readonly input: HarmonyInput;
+    withdrawn: boolean;
+  } | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private retries = 0;
 
@@ -90,6 +92,7 @@ export class HarmonyReader {
     this.retries = 0;
     this.clearTimer();
     if (this.running && !sameHarmonyInput(this.running.input, input)) {
+      this.running.withdrawn = true;
       this.dependencies.cancel(this.running.id);
     }
     if (input === null || sameHarmonyInput(input, this.state.input)) {
@@ -133,7 +136,8 @@ export class HarmonyReader {
     // A run that was told to stop comes back here when it has.
     if (input === null || this.running) return;
     const id = this.dependencies.newRequestId();
-    this.running = { id, input };
+    const run = { id, input, withdrawn: false };
+    this.running = run;
     let reading: HarmonyReading | null = null;
     let failure: { readonly code?: string; readonly message?: string } | null = null;
     try {
@@ -150,9 +154,13 @@ export class HarmonyReader {
     if (reading) {
       this.retries = 0;
       this.publish({ reading, input, busy: false, error: "" });
-    } else if (failure?.code === "ANALYSIS_BUSY" && this.retries < MAX_RETRIES) {
+    } else if (failure?.code === "ANALYSIS_BUSY") {
+      const delay = Math.min(RETRY_DELAY_MS * 2 ** this.retries, LONGEST_RETRY_DELAY_MS);
       this.retries += 1;
-      this.schedule(RETRY_DELAY_MS);
+      this.schedule(delay);
+    } else if (run.withdrawn) {
+      // Told to stop for an input that is wanted again by now.
+      if (this.timer === null) this.schedule(0);
     } else {
       this.publish({ busy: false, error: failure?.message ?? "The chords could not be read." });
     }

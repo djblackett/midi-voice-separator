@@ -432,7 +432,7 @@ fn musical_analysis_runs_read_only_through_http_with_compact_results() {
 
     // H1 chord reading: a compact request, a declared tonality as evidence.
     let mut request = json!({
-        "requestId": "http-harmony", "ppq": 480, "timeSignatures": [],
+        "requestId": "http-harmony", "ppq": 480,
         "notes": [[0, 960, 48, 0], [0, 960, 64, 1], [0, 960, 67, 1],
                   [960, 1920, 43, 0], [960, 1920, 59, 1], [960, 1920, 65, 1]],
         "declared": [{ "start": 0, "mask": 0xAB5, "tonic": 0 }],

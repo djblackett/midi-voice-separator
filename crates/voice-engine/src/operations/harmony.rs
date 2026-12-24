@@ -4,7 +4,6 @@ use crate::{
     error::AppError,
     midi::{
         harmony::{read, Guide, Reading},
-        model::TimeSignatureDto,
         timeline::{Event, Timeline},
     },
 };
@@ -32,7 +31,6 @@ pub struct ReadHarmonyRequest {
     pub request_id: String,
     pub ppq: u16,
     pub notes: Vec<SoundingNote>,
-    pub time_signatures: Vec<TimeSignatureDto>,
     pub declared: Vec<DeclaredTonality>,
 }
 
@@ -68,8 +66,8 @@ pub fn read_harmony(request: ReadHarmonyRequest) -> Result<Reading, AppError> {
                 tonic: d.tonic,
             })
             .collect();
-        let timeline = Timeline::new("harmony", request.ppq, events, request.time_signatures)
-            .map_err(refusal)?;
+        // The reader does not use the meter, and a file's meters may conflict.
+        let timeline = Timeline::new("harmony", request.ppq, events, vec![]).map_err(refusal)?;
         let result = read(&timeline, &guides, cancelled);
         if cancelled() {
             return Err(WorkError::Cancelled);

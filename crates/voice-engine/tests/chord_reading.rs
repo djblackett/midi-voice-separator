@@ -77,10 +77,7 @@ fn reads_a_cadence_with_boundaries_on_the_notes() {
     );
     assert!(r.spans.iter().all(|s| s.verdict == Verdict::Chord));
     assert_eq!(r.tonality.len(), 1);
-    assert_eq!(
-        (r.tonality[0].tonic, r.tonality[0].mode),
-        (Some(0), Some(Mode::Major))
-    );
+    assert_eq!((r.tonality[0].tonic, r.tonality[0].mode), (0, Mode::Major));
 }
 
 #[test]
@@ -212,8 +209,8 @@ fn a_declared_region_guides_only_its_own_time() {
     let guides = [
         Guide {
             start: 4 * Q,
-            mask: 0b0101_1010_1011,
-            tonic: Some(1),
+            mask: C_MAJOR,
+            tonic: Some(9),
         },
         Guide {
             start: 8 * Q,
@@ -221,12 +218,41 @@ fn a_declared_region_guides_only_its_own_time() {
             tonic: None,
         },
     ];
-    // D flat and E flat fit several keys about equally: here the declaration decides.
-    let dyad: &[u8] = &[49, 63];
-    let r = reading(halves(&[C, G7, dyad, dyad, C, G7]), &guides);
-    let inside: Vec<_> = r.tonality.iter().filter(|t| t.tonic == Some(1)).collect();
-    assert_eq!(inside.len(), 1, "{:?}", r.tonality);
-    assert_eq!((inside[0].start, inside[0].end), (4 * Q, 8 * Q));
+    // C and E belong to C major and to A minor: here the declaration counts.
+    let dyad: &[u8] = &[64, 72];
+    let chords = [C, G7, dyad, dyad, C, G7];
+    let (free, guided) = (
+        reading(halves(&chords), &[]),
+        reading(halves(&chords), &guides),
+    );
+    let within = |r: &Reading, from: u64, to: u64| -> Vec<_> {
+        r.spans
+            .iter()
+            .filter(|s| s.start >= from && s.end <= to)
+            .map(|s| (s.start, s.readings.clone()))
+            .collect()
+    };
+    assert_eq!(within(&free, 0, 4 * Q), within(&guided, 0, 4 * Q));
+    assert_ne!(within(&free, 4 * Q, 8 * Q), within(&guided, 4 * Q, 8 * Q));
+    assert_eq!(within(&free, 8 * Q, 12 * Q), within(&guided, 8 * Q, 12 * Q));
+}
+
+#[test]
+fn the_suggested_key_never_echoes_the_declaration() {
+    let chords: Vec<&[u8]> = [C, F, &[43, 59, 62, 67], C].repeat(8);
+    let free = reading(halves(&chords), &[]).tonality;
+    assert_eq!((free[0].tonic, free[0].mode), (0, Mode::Major));
+    for tonic in 0..12u8 {
+        let mask = (0..12)
+            .filter(|p| C_MAJOR >> p & 1 == 1)
+            .fold(0, |m, p| m | 1 << ((p + u16::from(tonic)) % 12));
+        let guide = Guide {
+            start: 0,
+            mask,
+            tonic: Some(tonic),
+        };
+        assert_eq!(free, reading(halves(&chords), &[guide]).tonality);
+    }
 }
 
 #[test]

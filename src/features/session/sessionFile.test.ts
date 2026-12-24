@@ -876,6 +876,7 @@ describe("harmonic guidance", () => {
       { id: "region-1", startTick: 5000, endTick: 6000, tonality: null },
       { id: "region-9", startTick: 500, endTick: 700, tonality: null },
       { id: "region-10", startTick: 7000, endTick: 8000, tonality: { scale: "nonsense" } },
+      { id: `region-${"9".repeat(21)}`, startTick: 8000, endTick: 9000, tonality: null },
       "junk",
     );
     harmony.intentional.push(["not-a-note", 1], ["b", 12], 7);

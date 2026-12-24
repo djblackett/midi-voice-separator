@@ -6,8 +6,8 @@ what a declared key changes. Using the lane is described in the
 
 ## What it does
 
-The reader takes the sounding notes, the meter and the declared tonality and returns chord spans and
-tonal areas. It is about 580 lines in
+The reader takes the sounding notes and the declared tonality and returns chord spans and tonal
+areas. It is about 600 lines in
 [reading.rs](../crates/voice-engine/src/midi/harmony/reading.rs), uses the existing timeline and
 chord vocabulary, and needs no trained model, extra dependency or network.
 
@@ -16,10 +16,12 @@ chord vocabulary, and needs no trained model, extra dependency or network.
 2. Each of 144 chords (12 roots, 12 qualities) is scored by how well it explains those weights and
    that bass. Plain triads need less evidence than sevenths and other extras.
 3. Two passes, forwards and backwards, let neighbouring frames support each other. Chords prefer to
-   stay, and to change on strong beats.
+   stay. The meter plays no part.
 4. A key path runs alongside, so chords that fit the surrounding key are slightly preferred. A
    declared tonality adds evidence to that path. It never rules a chord out.
-5. Neighbouring frames with the same best chord become one span, with its alternatives.
+5. The key that the panel suggests comes from a second path without any declaration, so it never repeats
+   what the musician declared.
+6. Neighbouring frames with the same best chord become one span, with its alternatives.
 
 A span is one of four things: silent; **sparse** (fewer than two pitch classes, so no name);
 **unclear** (shown with "?": the best root has under 45% of the support); or a **chord**.
@@ -95,6 +97,8 @@ this repository). Its chord claims were measured again here with separately writ
 
 ## How the numbers were made, and their limits
 
+- The scoring program called the shipped `read` function. It was run again after the independent review
+  changed the reader, and every chord figure above was the same.
 - Settings were chosen on separate development movements and then frozen. One earlier variant (root
   67.0%, triad 58.3%) was scored on the held-out movements before the freeze because of a script
   error. No setting was changed in response, but the held-out set was seen twice.
@@ -120,7 +124,7 @@ this repository). Its chord claims were measured again here with separately writ
 ## Contract for callers
 
 `read_harmony` exists on both hosts and is read-only, bounded (50,000 notes, 32,768 frames) and
-cancellable. It shares the engine's one analysis slot. The frontend's
+cancellable. It shares the engine's two analysis slots with the Analysis Laboratory and pattern search. The frontend's
 [harmonyReader.ts](../src/features/extraction/harmonyReader.ts) waits 250 ms after an edit, keeps at
 most one request running and one wanted, and shows an answer as current only for the exact notes and
 declarations it was made from. Readings are never stored and never overwrite a name the musician kept.

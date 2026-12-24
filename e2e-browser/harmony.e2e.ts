@@ -180,6 +180,62 @@ test("the review finds, steps through, plays and settles groups of notes", async
   await expect(page.getByRole("region", { name: "Pattern search" })).toBeHidden();
 });
 
+test("correcting while stepping skips no note, and a suggestion never echoes a declaration", async ({
+  page,
+}, testInfo) => {
+  await openLead(page, testInfo);
+  await page.keyboard.press("y");
+  const suggestion = panel(page).locator(".tonality-suggestions p").last();
+  await expect(suggestion).toHaveText("The notes suggest A natural minor");
+  await declare(page, "F", "Major (Ionian)");
+  await page.keyboard.press("y");
+  await expect(suggestion).toHaveText("The notes suggest A natural minor");
+  await declare(page, "E", "Phrygian");
+
+  await page.keyboard.press("f");
+  await page.keyboard.press("w");
+  const next = review(page).getByRole("button", { name: "Next C#" });
+  for (const place of ["C#5 at 2.2", "C#5 at 4.2", "C#6 at 5.4"]) {
+    await next.click();
+    await expect(status(page)).toHaveText(`${place} in Lead`);
+    await page.keyboard.press("ArrowDown");
+    await expect(review(page).getByLabel("Position among C#")).toHaveText(/^–/);
+  }
+
+  // A mark also reaches the second half of a note that is at another pitch just now.
+  await next.click();
+  await expect(status(page)).toHaveText("C#5 at 6.3 in Lead");
+  await page.keyboard.press("d");
+  await page.keyboard.press("ArrowUp");
+  const view = await geometry(page);
+  const ruler = (await page
+    .getByRole("img", { name: /Bar ruler/ })
+    .last()
+    .boundingBox())!;
+  await page.mouse.click(view.x(5 * BAR + 960 + 240), ruler.y + ruler.height - 4);
+  await page.keyboard.press("k");
+  await expect(status(page)).toHaveText(/^Split 1 note/);
+  await page.keyboard.press("ArrowDown");
+  await review(page).getByLabel("Review scope").selectOption("project");
+  await expect(review(page)).toContainText("2 intentional");
+  await page.keyboard.press("Escape");
+
+  // A region without a tonality shows that, and not the project's key.
+  await page.keyboard.press("w");
+  await page.keyboard.press("f");
+  await page.keyboard.press("h");
+  await showing(page, "All tracks").click();
+  await expect(chords(page).first()).toBeVisible();
+  await box(page, [85, 66], { ticks: [6 * BAR + 10, 8 * BAR - 1] });
+  await expect(selection(page)).toHaveText("8 notes selected");
+  await page.keyboard.press("y");
+  await panel(page).getByLabel("Scale or mode").selectOption("none");
+  await panel(page).getByLabel("Applies to").selectOption("selection");
+  await panel(page).getByRole("button", { name: "Declare no tonality here" }).click();
+  await tonalities(page).nth(1).click();
+  await expect(panel(page).getByLabel("Scale or mode")).toHaveValue("none");
+});
+
 test("regions, marks and chord names survive transfers, undo and a crash", async ({
   page,
 }, testInfo) => {

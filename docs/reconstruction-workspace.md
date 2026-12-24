@@ -381,14 +381,14 @@ number and bars.
 
 A mark belongs to the note and the pitch class it had:
 
-| What happens                                         | The mark                                                 |
-| ---------------------------------------------------- | -------------------------------------------------------- |
-| Moved to another part, time, octave, region or saved | Stays                                                    |
-| Transposed to another pitch class                    | Rests, and counts again if the pitch class comes back    |
-| Declaration changes so that the note is inside       | Rests                                                    |
-| Split                                                | Both halves have it                                      |
-| Joined                                               | The result has it if any part had it at that pitch class |
-| Deleted                                              | Goes, and returns with undo                              |
+| What happens                                         | The mark                                              |
+| ---------------------------------------------------- | ----------------------------------------------------- |
+| Moved to another part, time, octave, region or saved | Stays                                                 |
+| Transposed to another pitch class                    | Rests, and counts again if the pitch class comes back |
+| Declaration changes so that the note is inside       | Rests                                                 |
+| Split                                                | Both halves have it                                   |
+| Joined                                               | The result has it if any part had it                  |
+| Deleted                                              | Goes, and returns with undo                           |
 
 ### The harmony lane
 

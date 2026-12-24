@@ -61,15 +61,15 @@ pub struct ReadingSpan {
     pub bass: Option<u8>,
 }
 
-/// The tonal centre the notes suggest, never a declaration.
+/// The major or minor key the notes suggest. Declarations have no part in it, so that
+/// it can be compared with them.
 #[derive(Clone, Copy, Debug, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct TonalSpan {
     pub start: u64,
     pub end: u64,
-    pub tonic: Option<u8>,
-    /// Absent where the declared collection explains the notes best.
-    pub mode: Option<Mode>,
+    pub tonic: u8,
+    pub mode: Mode,
 }
 
 #[derive(Clone, Debug, Serialize, PartialEq, Eq)]
@@ -145,10 +145,14 @@ fn chord_mask(c: usize) -> u16 {
     chord(c).tones().fold(0, |m, p| m | 1 << p)
 }
 
+/// The key of one of the first 24 tonal states.
+fn key(state: usize) -> (u8, Mode) {
+    let mode = if state < 12 { Mode::Major } else { Mode::Minor };
+    ((state % 12) as u8, mode)
+}
+
 /// One tonal state: an inferred key, or a collection the musician declared.
 struct Tonality {
-    tonic: Option<u8>,
-    mode: Option<Mode>,
     /// Log weight of each pitch class for the tonal layer.
     profile: [f64; 12],
     /// Log weight of each pitch class for each chord, and the chords' prior shares.
@@ -218,8 +222,6 @@ impl Tonality {
         let sum: f64 = prior.iter().sum();
         prior.iter_mut().for_each(|p| *p /= sum);
         Self {
-            tonic,
-            mode,
             profile: profile.map(|v| (v / total).ln()),
             emit,
             prior,
@@ -235,13 +237,21 @@ struct Frame {
     low: Option<u8>,
 }
 
-fn frames(t: &Timeline, size: u64, count: usize) -> Vec<Frame> {
+fn frames(
+    t: &Timeline,
+    size: u64,
+    count: usize,
+    cancelled: &dyn Fn() -> bool,
+) -> Option<Vec<Frame>> {
     let mut out = vec![Frame::default(); count];
-    for e in t
+    let pitched = t
         .events()
         .iter()
-        .filter(|e| e.channel != 9 && e.start < e.end)
-    {
+        .filter(|e| e.channel != 9 && e.start < e.end);
+    for (i, e) in pitched.enumerate() {
+        if i % 256 == 0 && cancelled() {
+            return None;
+        }
         for f in e.start / size..=(e.end - 1) / size {
             let ticks = e.end.min((f + 1) * size) - e.start.max(f * size);
             out[f as usize].mass[usize::from(e.pitch % 12)] += ticks as f64 / size as f64;
@@ -266,7 +276,7 @@ fn frames(t: &Timeline, size: u64, count: usize) -> Vec<Frame> {
             .max_by_key(|&p| (row[p], std::cmp::Reverse(p)))
             .map(|p| p as u8);
     }
-    out
+    Some(out)
 }
 
 fn best(row: &[f64]) -> usize {
@@ -283,11 +293,19 @@ fn guide_at(guides: &[Guide], tick: u64) -> Option<usize> {
 
 /// The tonal state of every frame: the most coherent path over the 24 major and
 /// minor keys and the declared collections, which only compete where declared.
-fn tonal_path(frames: &[Frame], active: &[Option<usize>], states: &[Tonality]) -> Vec<usize> {
+fn tonal_path(
+    frames: &[Frame],
+    active: &[Option<usize>],
+    states: &[Tonality],
+    cancelled: &dyn Fn() -> bool,
+) -> Option<Vec<usize>> {
     let n = states.len();
     let mut score = vec![0.0; n];
     let mut back = vec![0u8; n * frames.len()];
     for (t, frame) in frames.iter().enumerate() {
+        if t % 256 == 0 && cancelled() {
+            return None;
+        }
         let declared = active[t];
         // Leaving or entering a declared region costs nothing: the musician put it there.
         let cost = if t > 0 && declared != active[t - 1] {
@@ -324,7 +342,7 @@ fn tonal_path(frames: &[Frame], active: &[Option<usize>], states: &[Tonality]) -
         path[t] = k;
         k = usize::from(back[t * n + k]);
     }
-    path
+    Some(path)
 }
 
 /// Support of every chord in every frame, normalised per frame.
@@ -346,6 +364,9 @@ fn support(
         .collect();
     let mut likelihood = vec![0.0; NC * frames.len()];
     for (t, frame) in frames.iter().enumerate() {
+        if t % 256 == 0 && cancelled() {
+            return None;
+        }
         let row = &mut likelihood[t * NC..][..NC];
         let state = &states[path[t]];
         for (c, value) in row.iter_mut().enumerate() {
@@ -429,15 +450,11 @@ pub fn read(
         return Err("chord reading budget exceeded");
     }
     let count = end.div_ceil(size) as usize;
-    let frames = frames(t, size, count);
+    let frames = frames(t, size, count, cancelled).ok_or("cancelled")?;
     let mut states: Vec<Tonality> = (0..24)
         .map(|k| {
-            let tonic = (k % 12) as u8;
-            let (mode, steps) = if k < 12 {
-                (Mode::Major, MAJOR)
-            } else {
-                (Mode::Minor, NATURAL_MINOR)
-            };
+            let (tonic, mode) = key(k);
+            let steps = if k < 12 { MAJOR } else { NATURAL_MINOR };
             Tonality::new(mask_of(tonic, &steps), Some(tonic), Some(mode))
         })
         .collect();
@@ -454,7 +471,13 @@ pub fn read(
     let active: Vec<Option<usize>> = (0..count as u64)
         .map(|f| guide_at(guides, f * size).map(|i| same(&guides[i])))
         .collect();
-    let path = tonal_path(&frames, &active, &states);
+    let path = tonal_path(&frames, &active, &states, cancelled).ok_or("cancelled")?;
+    // What the notes suggest by themselves: the 24 keys, with nothing declared.
+    let unguided = if active.iter().all(Option::is_none) {
+        path.clone()
+    } else {
+        tonal_path(&frames, &vec![None; count], &states[..24], cancelled).ok_or("cancelled")?
+    };
     let support = support(&frames, &path, &states, cancelled).ok_or("cancelled")?;
     let mut spans: Vec<ReadingSpan> = vec![];
     let label = |f: usize| frames[f].low.map(|_| best(&support[f * NC..][..NC]));
@@ -479,9 +502,9 @@ pub fn read(
         }
     }
     let mut tonality: Vec<TonalSpan> = vec![];
-    for (f, &k) in path.iter().enumerate() {
+    for (f, &k) in unguided.iter().enumerate() {
         let end = ((f as u64 + 1) * size).min(end);
-        let (tonic, mode) = (states[k].tonic, states[k].mode);
+        let (tonic, mode) = key(k);
         match tonality
             .last_mut()
             .filter(|s| (s.tonic, s.mode) == (tonic, mode))

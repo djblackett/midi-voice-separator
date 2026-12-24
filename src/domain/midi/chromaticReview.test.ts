@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildChromaticReview, findOutsideNotes } from "./chromaticReview";
+import { buildChromaticReview, findOutsideNotes, stepReview } from "./chromaticReview";
 import { applyHarmonyCommand, EMPTY_HARMONY, tonalSegments } from "./harmonyState";
 import type { MidiNote } from "./midiProject";
 import { namedTonality } from "./tonality";
@@ -85,5 +85,27 @@ describe("chromatic review", () => {
     // One accidental away: few notes outside, so the notes are the question.
     expect(under(7)).toEqual([]);
     expect(under(6)).toMatchObject([{ regionId: null, judged: 12 }]);
+  });
+});
+
+describe("stepReview", () => {
+  const notes = [note("a", 0, 61), note("b", 10, 61), note("b8", 10, 73), note("c", 20, 61)];
+  const without = (...ids: string[]) => notes.filter(({ id }) => !ids.includes(id));
+
+  it("walks both ways and wraps round", () => {
+    expect(stepReview(notes, null, 1)?.id).toBe("a");
+    expect(stepReview(notes, null, -1)?.id).toBe("c");
+    expect(stepReview(notes, notes[1], 1)?.id).toBe("b8");
+    expect(stepReview(notes, notes[3], 1)?.id).toBe("a");
+    expect(stepReview(notes, notes[0], -1)?.id).toBe("c");
+    expect(stepReview([], notes[0], 1)).toBeNull();
+  });
+
+  it("skips no note after the one shown has left the group", () => {
+    expect(stepReview(without("a"), notes[0], 1)?.id).toBe("b");
+    expect(stepReview(without("b"), notes[1], 1)?.id).toBe("b8");
+    expect(stepReview(without("b8"), notes[2], -1)?.id).toBe("b");
+    expect(stepReview(without("c"), notes[3], 1)?.id).toBe("a");
+    expect(stepReview(without("a"), notes[0], -1)?.id).toBe("c");
   });
 });

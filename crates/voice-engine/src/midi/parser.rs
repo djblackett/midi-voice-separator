@@ -258,8 +258,16 @@ pub fn parse_midi_project(path: &Path, bytes: &[u8]) -> Result<MidiProjectDto, A
         separation_summary,
         strategy_suggestion,
         control_tracks,
-        key_signatures,
+        key_signatures: in_force(key_signatures),
     })
+}
+
+/// Key signatures in time order, without those that repeat the one before: many files
+/// write the same signature into every track.
+fn in_force(mut signatures: Vec<KeySignatureDto>) -> Vec<KeySignatureDto> {
+    signatures.sort_by_key(|signature| signature.tick);
+    signatures.dedup_by_key(|signature| (signature.sharps, signature.minor));
+    signatures
 }
 
 /// Identifies MIDI exported by this app without assigning it again. This is
@@ -827,6 +835,17 @@ mod tests {
             .map(|k| (k.tick, k.sharps, k.minor))
             .collect();
         assert_eq!(found, [(0, 1, true), (960, -3, false)]);
+    }
+
+    #[test]
+    fn orders_key_signatures_of_several_tracks_and_drops_repeats() {
+        let at = |tick, sharps| KeySignatureDto {
+            tick,
+            sharps,
+            minor: false,
+        };
+        let written = vec![at(7680, 2), at(0, -3), at(0, -3), at(960, -3)];
+        assert_eq!(in_force(written), [at(0, -3), at(7680, 2)]);
     }
 
     #[test]

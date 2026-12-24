@@ -3103,3 +3103,33 @@ four efficiency cores; each was rerun until understood. The four playback regres
 W3 code. `format:check` reports only research reports that this work does not touch. The musician's
 confirmation, listening, native-window use and `Ctrl+Shift+A` through a real operating system are
 pending (`docs/MANUAL_TEST_CASES.md`). Next: W4.
+
+## 2026-12-23 — H1 assisted harmonic reconstruction
+
+Branch `feat/h1-assisted-harmonic-reconstruction`, from `947e3e1` (the W3.1 tip). Usage:
+`docs/reconstruction-workspace.md#harmonic-guidance-h1`. Design:
+`docs/superpowers/specs/2026-12-23-h1-assisted-harmonic-reconstruction-design.md`.
+
+- **Added.** Declared keys, modes, custom collections and regions; scale rows, tonic row and marks for
+  notes outside; selection by pitch class and by scale; a review of notes outside the scale with
+  intentional marks; a harmony lane with chords read from the notes, alternatives, names of the
+  musician's own and loops. All of it is one undoable document layer, saved in session format 4.
+- **Chord reader.** A second reader beside M4, adapted from the harmonic anomaly research with tables
+  set by hand. Root right 66.6% against 53.7% on 451 annotated classical movements, at 97.7% against
+  79.9% coverage (`docs/chord-reading.md`). Not measured on game music. A declared key hardly improves
+  chord names.
+- **Engine fix.** A finished analysis answered before it freed its slot, so an immediate next request
+  was sometimes refused as busy.
+- **Found by tests and screenshots during the work.** The key button pushed the editing strip onto
+  another row beside an open dock at 1280 px; a button clicked before the key panel opened got Space
+  back when it closed; two long command names matched unrelated palette searches. All fixed.
+- **Independent review** in a fresh context found two significant defects and seven minor ones. The key
+  that "the notes suggest" repeated whatever the musician had declared; stepping through a review group
+  skipped a note after each correction. Also: a region without a tonality opened showing the project's
+  key; conflicting time signatures in a file disabled chord reading; key signatures of several tracks
+  were out of order; an outdated suggestion looked current; a withdrawn read could end as an error; a
+  resting intentional mark was lost on split and join; and the chord report claimed a use of the meter
+  that the reader does not make. All are fixed, with tests, and so are its four nits. The chord figures
+  were measured again on the changed reader and did not move.
+- **Deferred.** Correction diagnostics are specified in
+  `docs/research/H1-CORRECTION-DIAGNOSTICS-SPEC.md` and not built. H2 and H3 are on the roadmap only.

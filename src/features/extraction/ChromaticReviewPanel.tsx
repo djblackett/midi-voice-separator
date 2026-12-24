@@ -1,8 +1,10 @@
 import { memo, useState } from "react";
-import type {
-  ChromaticGroup,
-  ChromaticReview,
-  ChromaticSection,
+import {
+  stepReview,
+  type ChromaticGroup,
+  type ChromaticReview,
+  type ChromaticSection,
+  type ReviewPosition,
 } from "../../domain/midi/chromaticReview";
 import { formatPitchName, type MidiNote } from "../../domain/midi/midiProject";
 import { pitchClassName, tonalityLabel } from "../../domain/midi/tonality";
@@ -65,21 +67,19 @@ function GroupRow(props: {
   readonly actions: ReviewActions;
 }) {
   const { section, group, notes, marked, grid, heard, actions } = props;
-  const [at, setAt] = useState<number | null>(null);
+  const [at, setAt] = useState<ReviewPosition | null>(null);
   const name = pitchClassName(group.pitchClass, section.tonality);
   const what = `${name}${marked ? ", intentional" : ""}`;
-  const index = at === null ? null : Math.min(at, notes.length - 1);
+  // A note that was corrected or marked is no longer in the row, and nothing is shown
+  // in its place until the next step.
+  const index = at === null ? -1 : notes.findIndex(({ id }) => id === at.id);
+  const current = index < 0 ? null : notes[index];
   const step = (offset: -1 | 1) => {
-    const next =
-      index === null
-        ? offset > 0
-          ? 0
-          : notes.length - 1
-        : (index + offset + notes.length) % notes.length;
-    setAt(next);
-    actions.show(notes[next]);
+    const next = stepReview(notes, at, offset);
+    if (!next) return;
+    setAt({ id: next.id, startTick: next.startTick, pitch: next.pitch });
+    actions.show(next);
   };
-  const current = index === null ? null : notes[index];
   return (
     <li className={marked ? "marked" : undefined}>
       <button
@@ -104,7 +104,7 @@ function GroupRow(props: {
           ‹
         </button>
         <output aria-label={`Position among ${what}`}>
-          {index === null ? "–" : index + 1}/{notes.length}
+          {index < 0 ? "–" : index + 1}/{notes.length}
         </output>
         <button type="button" aria-label={`Next ${what}`} onClick={() => step(1)}>
           ›

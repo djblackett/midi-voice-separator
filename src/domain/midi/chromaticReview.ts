@@ -77,6 +77,36 @@ export function findOutsideNotes(
   return { outside, intentional };
 }
 
+/** Where a walk through a group stands. The note may have left the group since. */
+export interface ReviewPosition {
+  readonly id: string;
+  readonly startTick: number;
+  readonly pitch: number;
+}
+
+/**
+ * The next or previous note of a group in time order, wrapping round. A corrected or
+ * marked note leaves the group; the walk goes on from where it was and skips nothing.
+ */
+export function stepReview<T extends ReviewPosition>(
+  notes: readonly T[],
+  at: ReviewPosition | null,
+  offset: -1 | 1,
+): T | null {
+  if (notes.length === 0) return null;
+  const forward = offset > 0;
+  const wrapped = forward ? notes[0] : notes[notes.length - 1];
+  if (at === null) return wrapped;
+  const index = notes.findIndex(({ id }) => id === at.id);
+  if (index >= 0) return notes[index + offset] ?? wrapped;
+  const after = notes.findIndex(
+    ({ startTick, pitch }) =>
+      startTick > at.startTick || (startTick === at.startTick && pitch >= at.pitch),
+  );
+  const next = after < 0 ? notes.length : after;
+  return notes[forward ? next : next - 1] ?? wrapped;
+}
+
 /** Groups the notes outside by declaration, part and pitch class. Judges nothing. */
 export function buildChromaticReview(
   notes: readonly MidiNote[],

@@ -35,6 +35,8 @@ interface TonalityPanelProps {
   /** The key signature in force at the start, if the file has one. */
   readonly signature: KeySignature | null;
   readonly signatureCount: number;
+  /** Where it begins, when that is not the start of the piece. */
+  readonly signatureStart: string | null;
   /** What the notes suggest; `null` while unknown. */
   readonly suggestion: Tonality | null;
   readonly reading: boolean;
@@ -76,19 +78,25 @@ const keyOfTarget = (target: TonalityTarget) =>
 /** Declares what the musician takes the music to be in. It changes no note. */
 export function TonalityPanel(props: TonalityPanelProps) {
   const { regions, guidance, signature, suggestion } = props;
-  const [chosen, setTarget] = useState(props.target);
-  // Undo may take a region away while its panel is open.
-  const target =
-    typeof chosen === "string" || regions.some(({ id }) => id === chosen.regionId)
-      ? chosen
-      : "project";
+  const [target, setTarget] = useState(props.target);
   const regionOf = (at: TonalityTarget) =>
     typeof at === "string" ? null : (regions.find(({ id }) => id === at.regionId) ?? null);
   const declaredAt = (at: TonalityTarget): Tonality | null =>
     at === "project" ? props.global : (regionOf(at)?.tonality ?? null);
   const [draft, setDraft] = useState<Draft>(() =>
-    draftOf(props.initial ?? declaredAt(props.target) ?? props.global),
+    draftOf(
+      props.initial ??
+        // A new region starts from the project's key; one that says "none" shows that.
+        (typeof props.target === "string" && props.target !== "project"
+          ? props.global
+          : declaredAt(props.target)),
+    ),
   );
+  if (typeof target !== "string" && regionOf(target) === null) {
+    // Undo took the region away while its panel was open.
+    setTarget("project");
+    setDraft(draftOf(props.global));
+  }
   const tonality = tonalityOf(draft);
   const region = regionOf(target);
   const isNew = target === "loop" || target === "selection";
@@ -268,6 +276,7 @@ export function TonalityPanel(props: TonalityPanelProps) {
               <p title="A key signature says which notes have accidentals, not the tonic or the mode">
                 File’s key signature: {describeSignature(signature)} {suggest(major)}{" "}
                 {suggest(minor)}
+                {props.signatureStart ? ` (from ${props.signatureStart})` : ""}
                 {props.signatureCount > 1 ? ` (first of ${props.signatureCount})` : ""}
               </p>
             ) : null}

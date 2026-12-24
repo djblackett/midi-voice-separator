@@ -487,11 +487,8 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       : project.notes;
   const wantsReading = settings.harmonyLane || tonalityPanel !== null;
   const harmonyInput = useMemo(
-    () =>
-      wantsReading
-        ? { ppq, timeSignatures: project.timeSignatures, notes: analysedNotes, segments }
-        : null,
-    [wantsReading, ppq, project.timeSignatures, analysedNotes, segments],
+    () => (wantsReading ? { ppq, notes: analysedNotes, segments } : null),
+    [wantsReading, ppq, analysedNotes, segments],
   );
   const chordReading = useHarmonyReading(harmonyInput);
 
@@ -2455,10 +2452,11 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     const absorbed = new Set(plan.absorbed);
     const kept = idsOf(notes).filter((id) => !absorbed.has(id));
     const fragments = plan.survivors.length + plan.absorbed.length;
-    // A joined note keeps the intentional mark that any of its fragments had.
+    // A joined note keeps the intentional mark that any of its fragments had; one that
+    // counts at this pitch goes before one that rests.
     const marked = plan.survivors.flatMap((survivor) => {
       const note = byId.get(survivor.id);
-      const source = notes.find(
+      const fragments = notes.filter(
         (part) =>
           absorbed.has(part.id) &&
           part.pitch === note?.pitch &&
@@ -2466,9 +2464,12 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
           ownerOfNote(part.id) === ownerOfNote(survivor.id) &&
           part.startTick >= note.startTick &&
           part.startTick < survivor.endTick &&
-          isIntentional(harmony, part),
+          intentional.has(part.id),
       );
-      return note && source ? markAlike(source, [note]) : [];
+      if (!note || isIntentional(harmony, note)) return [];
+      const counting = fragments.find((part) => isIntentional(harmony, part));
+      const source = counting ?? (intentional.has(note.id) ? undefined : fragments[0]);
+      return source ? markAlike(source, [note]) : [];
     });
     const label = commitNotes(
       {
@@ -2492,22 +2493,17 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     setStatus(label);
   }
 
-  /** Gives `others` the intentional mark of `note`, if it has one that counts. */
-  function markAlike(
-    note: MidiNote,
-    others: readonly { readonly id: string; readonly pitch: number }[],
-  ): EditorCommand[] {
-    return isIntentional(harmony, note)
-      ? [
+  /** Gives `others` the intentional mark of `note`, also one that rests at another pitch. */
+  function markAlike(note: MidiNote, others: readonly { readonly id: string }[]): EditorCommand[] {
+    const pitch = intentional.get(note.id);
+    return pitch === undefined
+      ? []
+      : [
           {
             kind: "harmony",
-            command: {
-              kind: "markIntentional",
-              notes: others.map(({ id, pitch }) => ({ id, pitch })),
-            },
+            command: { kind: "markIntentional", notes: others.map(({ id }) => ({ id, pitch })) },
           },
-        ]
-      : [];
+        ];
   }
 
   function splitSelection() {
@@ -3953,7 +3949,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       </div>
       {tonalityPanel ? (
         <TonalityPanel
-          key={JSON.stringify(tonalityPanel.target)}
+          key={JSON.stringify([tonalityPanel.target, tonalityPanel.initial])}
           anchor={tonalityPanel.anchor}
           takeFocus={tonalityPanel.takeFocus}
           target={tonalityPanel.target}
@@ -3965,8 +3961,15 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
           formatRange={(range) => formatLoop(grid, range)}
           signature={project.keySignatures?.[0] ?? null}
           signatureCount={project.keySignatures?.length ?? 0}
+          signatureStart={
+            project.keySignatures?.[0]?.tick
+              ? formatMusicalPosition(grid, project.keySignatures[0].tick)
+              : null
+          }
           suggestion={
-            chordReading.reading ? leadingSuggestion(chordReading.reading.tonality) : null
+            chordReading.reading && !chordReading.stale
+              ? leadingSuggestion(chordReading.reading.tonality)
+              : null
           }
           reading={chordReading.busy}
           guidance={settings.guidance}

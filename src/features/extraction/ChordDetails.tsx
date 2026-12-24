@@ -30,7 +30,8 @@ function names(mask: number, tonality: Tonality | null): string {
 export function ChordDetails(props: ChordDetailsProps) {
   const { chord, tonality, readHere } = props;
   const { span, annotation } = chord;
-  const plain = chord.label.replace(/\?$/, "");
+  // The lane marks an unclear reading with "?"; in a name of the musician's own it stays.
+  const plain = annotation ? annotation.label : chord.label.replace(/\?$/, "");
   const [label, setLabel] = useState(annotation?.label ?? plain);
   const [best, ...rivals] = span?.readings ?? [];
   const bass = span?.bass ?? null;

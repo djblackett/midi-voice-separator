@@ -50,7 +50,7 @@ pub struct MidiProjectDto {
     /// controllers are unchanged and older sessions still load.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub control_tracks: Vec<ControlTrackDto>,
-    /// Key signature events of the source file, in tick order. Notation only: the
+    /// Key signatures of the source file in tick order, repeats left out. Notation only: the
     /// app offers them as suggestions and never treats them as the piece's tonality.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub key_signatures: Vec<KeySignatureDto>,

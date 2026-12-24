@@ -1,4 +1,3 @@
-import type { TimeSignature } from "./midiProject";
 import { namedTonality, pitchClassName, pitchClassOf, type Tonality } from "./tonality";
 
 /**
@@ -41,12 +40,12 @@ export interface ReadingSpan {
   readonly bass: number | null;
 }
 
+/** The key the notes suggest by themselves; a declaration has no part in it. */
 export interface TonalSpan {
   readonly start: number;
   readonly end: number;
-  readonly tonic: number | null;
-  /** `null` where the declared collection explains the notes best. */
-  readonly mode: "Major" | "Minor" | null;
+  readonly tonic: number;
+  readonly mode: "Major" | "Minor";
 }
 
 export interface HarmonyReading {
@@ -60,7 +59,6 @@ export interface ReadHarmonyRequest {
   readonly ppq: number;
   /** `[start tick, end tick, pitch, channel]`. */
   readonly notes: readonly (readonly [number, number, number, number])[];
-  readonly timeSignatures: readonly TimeSignature[];
   /** Mask 0 means that nothing is declared from that tick on. */
   readonly declared: readonly {
     readonly start: number;
@@ -98,10 +96,8 @@ export function chordName(
 }
 
 /** The familiar key an inferred tonal span stands for, for naming and as a suggestion. */
-export function suggestedTonality({ tonic, mode }: TonalSpan): Tonality | null {
-  return tonic === null || mode === null
-    ? null
-    : namedTonality(tonic, mode === "Major" ? "major" : "minor");
+export function suggestedTonality({ tonic, mode }: TonalSpan): Tonality {
+  return namedTonality(tonic, mode === "Major" ? "major" : "minor");
 }
 
 export function spanAt<T extends { readonly start: number; readonly end: number }>(
@@ -124,7 +120,6 @@ export function spanAt<T extends { readonly start: number; readonly end: number 
 export function leadingSuggestion(spans: readonly TonalSpan[]): Tonality | null {
   const ticks = new Map<string, { span: TonalSpan; total: number }>();
   for (const span of spans) {
-    if (span.tonic === null || span.mode === null) continue;
     const key = `${span.tonic}${span.mode}`;
     const entry = ticks.get(key) ?? { span, total: 0 };
     entry.total += span.end - span.start;
