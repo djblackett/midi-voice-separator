@@ -1,4 +1,4 @@
-import { expect, importFixture, test } from "./fixtures";
+import { chooseFile, expect, fixturePath, importFixture, test } from "./fixtures";
 
 // Simulates a machine with no usable audio output: Web Audio is missing
 // entirely, or the context cannot be created. Playback must report that it is
@@ -23,6 +23,16 @@ for (const variant of ["missing", "throws"] as const) {
 
     await page.getByRole("button", { name: "Play" }).click();
     await expect(page.getByText(/Audio playback is unavailable on this machine/)).toBeVisible();
+
+    // A recording can still be looked at, even if it cannot be heard.
+    await page.getByRole("button", { name: "Part extraction" }).click();
+    await chooseFile(
+      page,
+      () => page.getByRole("button", { name: "Attach recording" }).click(),
+      fixturePath("audio/bursts.flac"),
+    );
+    await expect(page.getByTestId("waveform-lane")).toBeVisible();
+    await page.getByRole("button", { name: "Separation editor" }).click();
 
     // Audition on click must not throw either (pageErrors would catch it).
     await page.getByLabel("Select notes in Voice 1", { exact: true }).click();

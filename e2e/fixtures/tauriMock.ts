@@ -83,6 +83,8 @@ export interface TauriMockOptions {
       hasComparison: boolean;
     };
   }[];
+  /** Recordings on disk, as base64 by path. The file dialog answers with the first one. */
+  audioFiles?: Record<string, string>;
   /** When set, `save_session` rejects with this. */
   sessionSaveError?: CommandError;
   /**
@@ -132,6 +134,7 @@ export async function installFakeTauri(page: Page, options: TauriMockOptions): P
       sessionSaveError,
       confirmResponse,
       harmony,
+      audioFiles,
     }) => {
       // A real in-memory session filesystem, so a save followed by an open in
       // the same test round-trips the actual payload the app wrote rather than
@@ -213,10 +216,11 @@ export async function installFakeTauri(page: Page, options: TauriMockOptions): P
       const confirmPrompts: string[] = [];
       (window as unknown as { __confirmPrompts: string[] }).__confirmPrompts = confirmPrompts;
 
-      const isSessionDialog = (args: unknown) =>
+      const isDialogFor = (args: unknown, extension: string) =>
         (args as { options?: { filters?: { extensions?: string[] }[] } })?.options?.filters?.some(
-          (filter) => filter.extensions?.includes("cvsproj"),
+          (filter) => filter.extensions?.includes(extension),
         ) ?? false;
+      const isSessionDialog = (args: unknown) => isDialogFor(args, "cvsproj");
 
       (
         window as unknown as { __TAURI_EVENT_PLUGIN_INTERNALS__: unknown }
@@ -247,6 +251,21 @@ export async function installFakeTauri(page: Page, options: TauriMockOptions): P
               project: importedProject,
               provenance: { kind: "imported", algorithmVersion: 1 },
             };
+          }
+          if (cmd === "plugin:dialog|open" && isDialogFor(args, "flac")) {
+            return Object.keys(audioFiles)[0] ?? null;
+          }
+          if (cmd === "locate_reference_audio") {
+            const { path } = (args as { request: { path: string } }).request;
+            const contents = audioFiles[path];
+            return contents === undefined ? null : { path, byteLength: atob(contents).length };
+          }
+          if (cmd === "read_reference_audio") {
+            const contents = audioFiles[(args as { path: string }).path];
+            if (contents === undefined) {
+              throw { code: "FILE_NOT_FOUND", message: "The recording could not be found." };
+            }
+            return Uint8Array.from(atob(contents), (char) => char.charCodeAt(0)).buffer;
           }
           if (cmd === "plugin:dialog|open") {
             return isSessionDialog(args) ? sessionOpenPath : importPath;
@@ -482,6 +501,7 @@ export async function installFakeTauri(page: Page, options: TauriMockOptions): P
       sessionSaveError: options.sessionSaveError,
       confirmResponse: options.confirmResponse ?? true,
       harmony: options.harmony,
+      audioFiles: options.audioFiles ?? {},
     },
   );
 }
