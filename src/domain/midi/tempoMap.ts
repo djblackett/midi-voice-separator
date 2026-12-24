@@ -49,35 +49,31 @@ export function buildTempoMap(tempoChanges: readonly TempoChange[], ppq: number)
   return { segments };
 }
 
-function segmentForTick(tempoMap: TempoMap, tick: number): TempoSegment {
-  let result = tempoMap.segments[0];
-  for (const segment of tempoMap.segments) {
-    if (segment.startTick > tick) {
-      break;
-    }
-    result = segment;
+/**
+ * The last segment starting at or before a place. A binary search: files with a tempo
+ * change on every beat exist, and drawing asks for a place per pixel column.
+ */
+function segmentAt(
+  { segments }: TempoMap,
+  axis: "startTick" | "startSeconds",
+  place: number,
+): TempoSegment {
+  let [low, high] = [0, segments.length - 1];
+  while (low < high) {
+    const middle = (low + high + 1) >> 1;
+    if (segments[middle][axis] <= place) low = middle;
+    else high = middle - 1;
   }
-  return result;
-}
-
-function segmentForSeconds(tempoMap: TempoMap, seconds: number): TempoSegment {
-  let result = tempoMap.segments[0];
-  for (const segment of tempoMap.segments) {
-    if (segment.startSeconds > seconds) {
-      break;
-    }
-    result = segment;
-  }
-  return result;
+  return segments[low];
 }
 
 export function tickToSeconds(tempoMap: TempoMap, tick: number): number {
-  const segment = segmentForTick(tempoMap, tick);
+  const segment = segmentAt(tempoMap, "startTick", tick);
   return segment.startSeconds + (tick - segment.startTick) * segment.secondsPerTick;
 }
 
 export function secondsToTick(tempoMap: TempoMap, seconds: number): number {
-  const segment = segmentForSeconds(tempoMap, seconds);
+  const segment = segmentAt(tempoMap, "startSeconds", seconds);
   if (segment.secondsPerTick <= 0) {
     return segment.startTick;
   }
