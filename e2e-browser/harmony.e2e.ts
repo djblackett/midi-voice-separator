@@ -299,6 +299,16 @@ test("the harmony lane loops, follows edits and stays aligned with the roll", as
   expect(await leadPitches(page, testInfo)).toEqual(pitches);
 });
 
+test("a button clicked before the key panel does not get Space back from it", async ({
+  page,
+}, testInfo) => {
+  await openLead(page, testInfo);
+  await showing(page, "All tracks").click();
+  await declare(page, "E", "Phrygian");
+  await page.keyboard.press("Space");
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+});
+
 test("a custom collection, no scale snapping, and nothing invented for an older session", async ({
   page,
 }, testInfo) => {

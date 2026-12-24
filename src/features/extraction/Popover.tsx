@@ -51,6 +51,11 @@ export function Popover(props: PopoverProps) {
     // Opened by a shortcut, the focus goes back to the page and not to the button, or
     // the next Space would open it again.
     const before = document.activeElement;
+    // A control that was only clicked has no claim to Space or the arrow keys.
+    const returns =
+      before instanceof HTMLElement &&
+      before !== document.body &&
+      focusOriginOf(before) === "keyboard";
     rootRef.current
       ?.querySelector<HTMLElement>("[data-first-focus]")
       ?.focus({ preventScroll: true });
@@ -58,9 +63,7 @@ export function Popover(props: PopoverProps) {
       // Only if the focus is still ours to give back.
       const active = document.activeElement;
       const lost = active === null || active === document.body;
-      if (lost && before instanceof HTMLElement && before !== document.body) {
-        before.focus({ preventScroll: true });
-      }
+      if (lost && returns) before.focus({ preventScroll: true });
     };
   }, [anchor, takeFocus]);
 
