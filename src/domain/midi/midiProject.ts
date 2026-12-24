@@ -1,3 +1,5 @@
+import type { KeySignature } from "./tonality";
+
 export interface MidiProject {
   fileName: string;
   format: string;
@@ -13,6 +15,8 @@ export interface MidiProject {
   strategySuggestion: StrategySuggestion;
   /** Absent when the file has none, and in sessions saved before this existed. */
   controlTracks?: ControlTrack[];
+  /** As written in the file. A suggestion at most, never the piece's tonality. */
+  keySignatures?: KeySignature[];
 }
 
 /**

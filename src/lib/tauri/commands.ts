@@ -1,6 +1,7 @@
 import { invokeBackend } from "../../platform/backend";
 import type { AssignmentProvenance } from "../../domain/midi/assignmentProvenance";
 import type { MidiProject, SeparationStrategy } from "../../domain/midi/midiProject";
+import type { HarmonyReading, ReadHarmonyRequest } from "../../domain/midi/harmonyReading";
 import type { PatternReport, PatternVariation } from "../../domain/midi/patternProposals";
 import type {
   AmbiguousCorrespondenceGroup,
@@ -28,6 +29,7 @@ const COMMANDS = {
   analyzeMusic: "analyze_music",
   searchPatterns: "search_patterns",
   inspectMusicStructure: "inspect_music_structure",
+  readHarmony: "read_harmony",
   cancelMusicAnalysis: "cancel_music_analysis",
   saveAnalysisReport: "save_analysis_report",
   saveSession: "save_session",
@@ -475,6 +477,15 @@ export async function searchPatterns(
         variation,
       },
     });
+  } catch (error) {
+    throw toCommandError(error);
+  }
+}
+
+/** Chords and tonal areas of the sounding notes, read afresh and never stored. */
+export async function readHarmony(request: ReadHarmonyRequest): Promise<HarmonyReading> {
+  try {
+    return await invokeBackend<HarmonyReading>(COMMANDS.readHarmony, { request });
   } catch (error) {
     throw toCommandError(error);
   }
