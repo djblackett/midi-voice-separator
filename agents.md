@@ -352,6 +352,15 @@ Keep the project working under those constraints:
   preconditions. `src/features/extraction/PatternPanel.tsx` presents the transient
   results, while acceptance uses the ordinary guarded extraction command.
   See `docs/pattern-discovery.md` for E2 evidence and limitations.
+- `src/domain/midi/tonality.ts`, `harmonyState.ts`, `chromaticReview.ts`, `harmonyReading.ts` (H1, all
+  pure): scales as 12-bit sets, the undoable harmony layer (declaration, regions, intentional marks,
+  chord names), grouping of notes outside the scale, and chord DTOs. In `src/features/extraction/`:
+  `TonalityPanel.tsx`, `ChromaticReviewPanel.tsx`, `HarmonyLane.tsx`, `ChordDetails.tsx`, `Popover.tsx`,
+  and `harmonyReader.ts` (debounced, single flight, refuses stale answers). Saved through
+  `src/features/session/harmonyPersistence.ts`. Declared, inferred and written keys must stay distinct,
+  and no harmony code may change a note. Usage: `docs/reconstruction-workspace.md#harmonic-guidance-h1`.
+- `crates/voice-engine/src/midi/harmony/reading.rs`, `operations/harmony.rs`: the chord reader behind
+  the lane (`read_harmony` on both hosts), separate from M4. Evidence: `docs/chord-reading.md`.
 - `crates/voice-engine/src/midi/control_events.rs`: non-note channel messages, kept verbatim per
   source track. Only the parts export writes them; `App.tsx` drops them for the voices export.
 - `e2e/`: permanent Playwright end-to-end suite (`*.e2e.ts`, run via
@@ -401,14 +410,15 @@ workspace navigation/layout, and W2 integrated note editing with its interaction
 (crash recovery, labelled undo restoring the selection, selection refinement, lookahead playback),
 W2.5 workflow refinement (ownership moves, subtractive selection, track focus, ghost notes) and W3
 passage listening (loops, live changes while playing, slow auditioning) with its W3.1 refinements
-(same-pitch selection, plain arrow editing, return-to-start, roll ruler) are implemented. The current priority is the W1–W6 manual-workflow programme in
+(same-pitch selection, plain arrow editing, return-to-start, roll ruler) are implemented, as is H1
+assisted harmonic reconstruction (declared keys, chromatic review, harmony lane). The current priority is the W1–W6 manual-workflow programme in
 `docs/research/DEVELOPMENT-ROADMAP.md`; W4 (synchronized reference audio) is next. E3–E5 remain
 proposed and are paused while manual workflow maturity is prioritized.
 
 Outstanding acceptance for implemented milestones is manual, recorded in `docs/MANUAL_TEST_CASES.md`: the
 Feature 6 audio/ergonomics pass, Feature 8/9 native "D2" evidence, the note-repair manual
 pass, the part extraction pass, E2 pattern discovery, W1 reconstruction workspace, W2 with
-native-window crash recovery, W2.5, W3 and W3.1. These need a person (listening to audio, a real native window) and cannot be claimed from
+native-window crash recovery, W2.5, W3, W3.1 and H1. These need a person (listening to audio, a real native window) and cannot be claimed from
 automation.
 
 Browser mode was added during the offline-portability preparation: the engine was split into

@@ -696,3 +696,18 @@ Pending the musician whose feedback prompted it, and the native window. Automati
 - **Rulers.** Click on, just inside and just outside both ends of a loop, on both rulers. Every click should move the playhead. Note any accidental loop edit. Is it clear why the loop turned off after a click outside it? Is the strip for drawing loops easy to find?
 - **Roll ruler.** Is 24 px enough to read and hit, at 100% and on a scaled display? Is anything duplicated or missing when a track is focused?
 - **Native window.** Repeat the steps above in the desktop app at the sizes you use, maximized and on a scaled display. The transport should stay on one row at 1280 px and wider.
+
+## H1 assisted harmonic reconstruction — manual acceptance
+
+Pending a musician and the native window. Automation covers which notes are marked, selected and exported, that playback continues, and that work is saved and recovered. The chord reader was scored on annotated classical music only. None of it shows that the feature helps. Use [Harmonic guidance (H1)](reconstruction-workspace.md#harmonic-guidance-h1) with a real transcription that has wrong pitches.
+
+- **The main question.** Correct the wrong pitches of one part with declared key, `P`, `Q`, `W` and `D`. Correct a similar part without them. Record time, notes missed and notes changed by mistake. Is it substantially faster?
+- **Wrong or intended.** Listen to each marked note before deciding. How many were right as they were? Did the marks ever push you towards changing a good note?
+- **Marks.** In a dense passage at your usual zoom, are the diamonds, scale rows and tonic row visible but quiet? Check them on every track colour, with ghost notes, and with any colour-vision difference.
+- **Declaring.** Declare a mode, a custom collection and a region for a modulation. Is it clear what is suggested and what you declared? Declare a wrong key on purpose: does the review's warning help?
+- **Loop.** With a loop playing, select, hear alone, transpose, mark and undo. Listen for gaps or restarts.
+- **Intentional.** Mark notes, move them to other parts, save and reopen. Did any mark appear or vanish unexpectedly?
+- **Chords.** Compare the lane with your own reading of 32 bars of game music. Count right, wrong and "?" bars. Note arpeggios, pedal basses and thin textures. Is the support figure understood as intended?
+- **Lane.** Name chords, drag their edges, double-click to loop. Note each time a click did something else than you expected, near the ruler above all.
+- **Keys.** Work for ten minutes with `Y`, `P`, `Q`, `D`, `W` and `H`. Note any you pressed by accident; `D` and `Q` lie close to other keys in use.
+- **Native window.** Repeat the main steps in the desktop app, also on a scaled display and at 1280×720 with the review open.

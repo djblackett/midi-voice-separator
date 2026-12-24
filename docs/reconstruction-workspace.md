@@ -300,6 +300,124 @@ above its notes. Beats are numbered (`5.2`) once there is room.
   **Refine…** and `Ctrl`+click on a key do the same without it.
 - A roll less than 140 px high drops its small ruler and keeps the room for notes.
 
+## Harmonic guidance (H1)
+
+Tell the workspace which key or mode the music is in, and it shows which notes lie outside it, selects
+them, and names the chords. It never changes a note, never limits what you can draw or move, and never
+calls a note wrong. With nothing declared the workspace looks and behaves as before.
+
+### Find and correct a pitch that does not fit
+
+For example, a lead that has C sharp throughout where E Phrygian has C:
+
+1. Press **`Y`** (or **Key…** in the editing strip). Choose **E** and **Phrygian**, then **Declare E
+   Phrygian**.
+2. Focus the part (`F`). Small pale diamonds mark its notes outside the scale.
+3. Click one C sharp and press **`P`**: every C sharp in the part is selected, in all octaves.
+4. Press **`I`** to hear only those notes. Loop a passage (`C`) if you like; nothing here stops playback.
+5. Shift-drag over notes that are meant to be there to take them out of the selection, or select them and
+   press **`D`** to mark them as intentional.
+6. Press **`↓`**. The notes move a semitone, and playback carries on with the new pitch.
+7. Press **`I`** again to hear them among the other parts.
+
+### Declare a key or mode
+
+- The panel offers the seven modes from major (Ionian) to Locrian, natural, harmonic and melodic minor,
+  Phrygian dominant, and **Custom notes**. Click any of the twelve notes to change a scale into a
+  collection of your own, with or without a tonic.
+- **Melodic minor is the ascending form in both directions**: raised sixth and seventh, not the natural
+  ones. Tick a custom collection if a passage uses both.
+- **Suggestions** come from two places and are named as such: the file's key signature, which can mean a
+  major or its relative minor key, and the key that the notes suggest. Clicking one only fills in the
+  form. Nothing is declared until you press **Declare**, and an older session opens with nothing declared.
+- The key button shows the declaration at the playhead. Beside it, **◆** counts the notes still to look
+  at in the whole project.
+
+### Regions
+
+Set a loop or select some notes, press `Y`, and choose the new region under **Applies to**. A region has
+its own scale, or none.
+
+- Regions never overlap. A new or resized one trims, splits or replaces what is under it.
+- A note belongs to the region where it **starts**, also if it is held into the next one.
+- Move the edges in the harmony lane, or with **Fit to loop** in the panel. **Remove region** lets the
+  whole project's declaration apply again.
+
+### What the roll shows
+
+**Scale rows** are lighter, the **tonic row** a little more so, and **notes outside** carry a diamond.
+Turn each on or off in the panel. Colours still mean ownership only. Ghost notes carry no diamonds, and
+drum notes (channel 10) are never judged.
+
+### Select by pitch class or scale
+
+| Command                                               | Selects                                                             |
+| ----------------------------------------------------- | ------------------------------------------------------------------- |
+| `Ctrl+Shift+A`                                        | The same pitch, as before: C3 never brings C2                       |
+| `P`                                                   | The same pitch class in every octave, in the parts of the selection |
+| `Q`                                                   | The notes outside the declared scale                                |
+| `Shift+Q`                                             | Of the selected notes, only those outside the scale                 |
+| **Refine… → All within declared scale**               | The notes inside the scale                                          |
+| **Refine… → All outside declared scale, in the loop** | Those outside that start inside the loop                            |
+| **Refine… → One pitch class**                         | Of the selected notes, one pitch class                              |
+
+`Q` and its relatives work in the focused track or the only part shown. In **All tracks** they use the
+parts already selected in, or else the destination, or else Unassigned. They never take ghost or hidden
+notes, and the status line names the part.
+
+### Review notes outside the scale
+
+**`W`** opens the review in the dock. It lists the notes by part, declaration and pitch class, with their
+number and bars.
+
+- Click a group to select it. **‹** and **›** go from note to note. **Hear** selects the group and plays
+  only it, also inside a loop. Every ordinary key then works on the selection.
+- The scope is what the view shows. It can also be the loop, the selection, the unassigned notes, or the
+  whole project. Choosing a group that the view cannot select changes the view and says so.
+- **Intentional** marks a group (`D` marks the selection). The notes stay as they are and leave the list.
+  **n intentional** shows them again, with **Clear**.
+- If a third or more of the notes under a declaration lie outside it, the review says that the declaration
+  may not fit. Major pieces often have around a tenth of their notes outside the key.
+
+A mark belongs to the note and the pitch class it had:
+
+| What happens                                         | The mark                                                 |
+| ---------------------------------------------------- | -------------------------------------------------------- |
+| Moved to another part, time, octave, region or saved | Stays                                                    |
+| Transposed to another pitch class                    | Rests, and counts again if the pitch class comes back    |
+| Declaration changes so that the note is inside       | Rests                                                    |
+| Split                                                | Both halves have it                                      |
+| Joined                                               | The result has it if any part had it at that pitch class |
+| Deleted                                              | Goes, and returns with undo                              |
+
+### The harmony lane
+
+**`H`** shows a lane under the roll's ruler with tonal regions above and chords below.
+
+- Chords in plain type are **read from the notes**. A **?** means that several roots explain the notes
+  about equally well. Chords with a solid outline are **named by you**.
+- Click a chord for its notes, missing tones, other notes heard, bass or inversion, and other likely
+  readings. **Loop and play** repeats it. Double-clicking a chord or region sets the loop.
+- **Keep this name**, another reading, or a name of your own fixes the chord. It stays when the notes
+  change, its edges can be dragged, and **Remove** returns to the reading. **+ chord** beside the lane
+  names the selected notes' passage or the loop.
+- Chords are read from all notes, or from the active track if you choose that in the panel. Mute, solo
+  and what you listen to never change them.
+- After an edit the lane keeps the old names, faded, until the new reading arrives. Editing and playback
+  do not wait for it.
+
+**Support** compares readings with each other. It is not a probability of being right. On annotated
+classical scores the root was right for about two thirds of the time; on game music it has not been
+measured. See [chord reading](chord-reading.md).
+
+### Limits
+
+- Nothing ranks notes by suspicion or proposes a correction.
+- Exported files carry no key signatures, chord names or marks. They are kept in the session.
+- The notes can suggest a major or minor key only. Modes have to be declared.
+- The lane is hidden when the roll is less than 180 px high, and the status line says so.
+- `P` ignores drum notes. A project holds at most 64 regions.
+
 ## Undo, redo and the selection
 
 Undo restores the document and the selection and anchor from just before the operation; redo restores the selection from just after it. Selecting notes never adds a history entry. Every entry carries a label shown in the Undo and Redo tooltips and in the status line after undoing ("Undid: Extract 43 notes to Bass"). **Reselect previous** (`Ctrl+Shift+D`) brings back the selection that was replaced or cleared, which turns "I extracted to the wrong track" into select-previous, change destination, `X`. Notes that leave the view (for example by switching to Active track) are deselected with a notice rather than staying invisibly selected. The rules are in [interaction architecture](interaction-architecture.md).
@@ -389,6 +507,30 @@ That is the time given to Web Audio, not a recording of the output. Live audio n
 passes shows less than a nanosecond of error, and ten minutes of looping holds a bounded number of
 nodes. 150 random editing sessions match an independent model of the score
 (`src/features/playback/playbackRandom.test.ts`).
+
+**H1 harmonic guidance (December 2026).** Same environment and 20,000-note material, no other suite
+active, three runs of `e2e-browser/harmony-performance.e2e.ts` with a declared key, the harmony lane
+open and playback running. From the input to the painted frame.
+
+| Operation                                         | Time       |
+| ------------------------------------------------- | ---------- |
+| Declare a key                                     | 76–78 ms   |
+| Select every note outside the scale in a part     | 50–52 ms   |
+| Select the same pitch class                       | 33–54 ms   |
+| Mark thousands of notes as intentional            | 61–69 ms   |
+| Open the review                                   | 68–96 ms   |
+| Transpose all notes outside the scale in a part   | 346–361 ms |
+| Undo that                                         | 643–678 ms |
+| Page scroll without guidance / with guidance      | 34 / 49 ms |
+| Chords for the whole piece, first time            | 145–162 ms |
+| Chords again after an edit, with its 250 ms pause | 329–343 ms |
+
+Playback kept its onsets without a gap throughout. The W3.1 build and this one were compared in
+alternating runs of the W2.5 and W3 benchmarks and of a transposition of 10,000 notes while playing.
+Their ranges overlap: for example 324–339 against 297–305 ms to subtract half of the notes, and 391–732
+against 405–720 ms for the transposition. Editing thousands of notes at once during playback was
+therefore already this slow. Some runs took twice as long on either build, because Windows moved the
+test processes to its efficiency cores; they are left out of these ranges.
 
 ### Remaining usability work
 

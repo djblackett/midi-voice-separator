@@ -23,4 +23,6 @@ W3 (passage loops, live changes during playback, slow auditioning) is implemente
 
 W3.1 refines W3 from a musician's feedback: same-pitch selection, plain arrow keys, a choice of what ending playback does, rulers that separate seeking from loop editing, and a ruler on the piano roll. Four ways playback could go on after it was ended were reproduced and fixed; see [Transport and rulers](../reconstruction-workspace.md#transport-and-rulers-w31). Evidence is automated and in browser mode. The musician has not yet confirmed the fixes. W4 is next.
 
+H1 (declared keys and regions, scale-aware roll, pitch-class selection, chromatic review, harmony lane) is implemented; see [Harmonic guidance](../reconstruction-workspace.md#harmonic-guidance-h1). The chord figures of the harmonic anomaly research were reproduced with separate scoring code and the approach was adapted for production with hand-set tables; see [chord reading](../chord-reading.md). Its note-flagging results were not re-measured and nothing ranks notes. Musical benefit, accuracy on game music and native use are unmeasured. W4 is still next.
+
 Manual acceptance remains in [checklist](../MANUAL_TEST_CASES.md). Update this register after each milestone with verified code, evidence and limitations.

@@ -76,9 +76,34 @@ within a loop was not added beyond the existing **Imported reference** listening
 No session field, document state or host command was added. Confirmation by the musician, listening
 and native use are pending in the [manual protocol](../MANUAL_TEST_CASES.md).
 
+**H1 (December 2026).** Assisted harmonic reconstruction, the first harmonic milestone, was built between
+W3.1 and W4 on `feat/h1-assisted-harmonic-reconstruction`; see
+[Harmonic reconstruction milestones](#harmonic-reconstruction-milestones). It takes nothing from the W
+programme and does not change its order.
+
 Next: **W4** (local reference audio with explicit alignment and a waveform or spectral pane on the shared timeline), **W5** (productivity work chosen from observed friction, including any interaction log), and **W6** (musician validation). E3–E5 stay paused until W6 findings say which automation would remove real effort.
 
 W1 establishes pane geometry, navigation and the shared command path for W2–W5. W2 integrates note correction before advanced productivity. W3 supplies passage-level transport controls for W4 synchronization. The manual programme is successful on its own practical reconstruction criteria. E-series automation can resume based on the musician's findings.
+
+## Harmonic reconstruction milestones
+
+These help the musician find and understand pitch errors. They complement the W programme and do not
+replace any part of it. They show and select, and the musician decides.
+
+| Milestone                           | Status and next gate                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| H1 assisted harmonic reconstruction | Implemented. Declared keys, modes and regions, scale-aware roll, pitch-class selection, review of notes outside the scale with intentional marks, and a harmony lane. [Guide](../reconstruction-workspace.md#harmonic-guidance-h1), [chord evidence](../chord-reading.md). Next gate: a musician corrects a real transcription with it and says whether it is faster.                                                      |
+| H2 repetition-assisted correction   | Proposed. Extend E2 from finding related passages to comparing them note by note, showing differences in pitch, timing and duration between aligned repeats, and letting the musician carry one version over. A difference may be a written variation. Needs E2's natural-match precision, which is still unmeasured.                                                                                                      |
+| H3 contextual anomaly detection     | Proposed, gated by evidence. An explained ranking of notes worth a look, from harmony, repetition and part context. The research results come from artificial damage on classical scores. Requires real Melodyne errors first, gathered as the [correction diagnostics specification](H1-CORRECTION-DIAGNOSTICS-SPEC.md) describes, and must beat reviewing by declared scale (H1) in effort, not only in rank statistics. |
+
+Where they meet the W programme:
+
+- **W4** (reference audio) answers the question that H1 raises: is this unusual note in the recording?
+  A review group or a chord already sets the loop that W4 would play from the recording. W4 remains the
+  next milestone, and it would raise the value of H2 and H3.
+- **W5** can take up friction found while using H1.
+- **W6** should include a passage with wrong pitches, done with and without H1. The correction
+  diagnostics would supply its counts.
 
 ## Interactive extraction milestones
 

@@ -202,6 +202,22 @@ can therefore still open any session that does not use extraction, and it refuse
 file with an explanation rather than losing the tracks. Older sessions open here with every
 note unassigned.
 
+A session with a declared tonality, tonal regions, intentional notes or kept chord names is written
+as format 4, with a `harmony` record beside `extraction`:
+
+| Field         | Content                                                                               |
+| ------------- | ------------------------------------------------------------------------------------- |
+| `global`      | The declaration for the whole project, or `null`                                      |
+| `regions`     | `{ id, startTick, endTick, tonality }`, half-open, in order; `tonality` may be `null` |
+| `intentional` | `[note id, pitch class it was marked at]`                                             |
+| `chords`      | `{ id, startTick, endTick, label }`                                                   |
+| `nextNumber`  | The next free number for region and chord ids                                         |
+
+A tonality is `{ tonic, mask, scale }`: a pitch class or `null`, a 12-bit set with bit 0 for C, and
+the name of the scale. A session without the record opens with nothing declared. The file's key
+signature and the chords read from the notes are never saved as declarations. A damaged region,
+mark or chord is left out and costs nothing else.
+
 In a damaged file, unknown note ids are ignored, a note claimed twice goes to the first track,
 and an invalid colour is replaced.
 

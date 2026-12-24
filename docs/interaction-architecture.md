@@ -6,13 +6,13 @@ setting. Undo, autosave and export are only as trustworthy as these boundaries.
 
 ## Five kinds of state
 
-| Kind      | What it is                                                                                                                                                | Where it lives                                                                                                            | Saved in a session | Undoable                      |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----------------------------- |
-| Document  | The musician's work: the imported project, note-content edits, voice corrections, destination tracks and note ownership                                   | `EditorDocument` (`src/app/editor/editorDocument.ts`), changed only through `applyEditorCommand`                          | Yes                | Yes, one entry per command    |
-| Selection | Which notes the next command acts on, and the anchor for keyboard stepping                                                                                | Local to each workspace (`ExtractionWorkspace`'s `selection`/`anchorId`; the editor's `selectedNoteIds`)                  | No                 | Rides along with undo entries |
-| View      | Time and pitch windows, visibility mode, track focus and ghosts, panel sizes, the active destination, which workspace is open                             | Component state, plus `ExtractionWorkspaceSettings`, which persists the view preferences a musician expects to find again | Partly             | No                            |
-| Listening | The listening source, the audition mode (Normal, Selected only, Exclude selected), mute, solo, the instrument, the passage loop, the speed, the transport | `ExtractionWorkspace` and `usePlaybackEngine`; mute is in `ExtractionWorkspaceSettings`                                   | Mute and the loop  | No                            |
-| Proposals | Suggestions the musician has not accepted: pattern matches, smart-fix suggestions, the length-split preview, disagreement maps                            | Transient component state, bound to the project snapshot they were computed from (`proposalIsCurrent`)                    | No                 | No                            |
+| Kind      | What it is                                                                                                                                                                         | Where it lives                                                                                                            | Saved in a session | Undoable                      |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----------------------------- |
+| Document  | The musician's work: the imported project, note-content edits, voice corrections, destination tracks and note ownership, declared tonality, intentional notes and kept chord names | `EditorDocument` (`src/app/editor/editorDocument.ts`), changed only through `applyEditorCommand`                          | Yes                | Yes, one entry per command    |
+| Selection | Which notes the next command acts on, and the anchor for keyboard stepping                                                                                                         | Local to each workspace (`ExtractionWorkspace`'s `selection`/`anchorId`; the editor's `selectedNoteIds`)                  | No                 | Rides along with undo entries |
+| View      | Time and pitch windows, visibility mode, track focus and ghosts, panel sizes, the active destination, which workspace is open                                                      | Component state, plus `ExtractionWorkspaceSettings`, which persists the view preferences a musician expects to find again | Partly             | No                            |
+| Listening | The listening source, the audition mode (Normal, Selected only, Exclude selected), mute, solo, the instrument, the passage loop, the speed, the transport                          | `ExtractionWorkspace` and `usePlaybackEngine`; mute is in `ExtractionWorkspaceSettings`                                   | Mute and the loop  | No                            |
+| Proposals | Suggestions the musician has not accepted: pattern matches, smart-fix suggestions, the length-split preview, disagreement maps                                                     | Transient component state, bound to the project snapshot they were computed from (`proposalIsCurrent`)                    | No                 | No                            |
 
 ## Invariants
 
@@ -43,7 +43,15 @@ setting. Undo, autosave and export are only as trustworthy as these boundaries.
    `ExtractionWorkspaceSettings`. While focused, the active track _is_ the focused track, so
    drawing, pattern acceptance and the track keys need no special case; the saved destination is
    untouched. What focus must give back on leaving is held in one `ReconstructionPlace`.
-10. **Ghosts are drawn, never offered.** They reach the canvas as `RollContents.ghosts` only. Hit
+10. **Declared, inferred and written tonality never mix.** Only the musician's declaration is in the
+    document (`EditorDocument.harmony`), and only a click turns a key signature or an inferred key into
+    one. Chord readings are transient, carry the exact notes and declarations they were made from, and
+    never replace a chord name the musician kept.
+11. **Harmony never touches notes.** A `harmony` command changes declarations, regions, intentional
+    marks and chord names, in one undo entry, and nothing else. No edit is limited by a scale.
+12. **Analysis is separate from listening.** Mute, solo and auditioning do not change what chords are
+    read from.
+13. **Ghosts are drawn, never offered.** They reach the canvas as `RollContents.ghosts` only. Hit
     testing, marquee, refinement and pattern seeds read the selectable notes, so a ghost cannot be
     acted on by omission.
 
