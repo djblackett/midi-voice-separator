@@ -100,6 +100,9 @@ from the first two.
 - **Changed file:** the app says so. A file of another length needs a look at its alignment.
 - **Replace…** keeps the alignment if the new file is as long as the old one (within 0.1 s), otherwise it
   starts afresh and says so. If the new file cannot be used, the old one stays.
+- **While a file is on its way**, the button says so and **Cancel** ends the wait. If you choose another
+  file in the meantime, the one chosen last counts. A replacement does not stop you from aligning the
+  recording you have; that work is kept if the new file has the same length.
 - **Remove** takes the recording out of the session. **Bring back** undoes that until another project is
   opened. Attaching and removing are not in the undo history, which is for notes.
 - In browser mode the file is copied into the local workspace folder, as MIDI files are, because a browser
@@ -118,8 +121,9 @@ corrected, so there is nothing that could drift. Loop passes are computed from t
 the end of the pass before. A change to the notes reconciles the notes only; a new alignment replaces the
 recording only, with a 3 ms crossfade.
 
-At a loop edge the recording is faded over 3 ms, as notes are cut there. While the waveform is dragged,
-the sound follows about seven times a second.
+At a loop edge the recording is faded over 3 ms, as notes are cut there. While the waveform is dragged or
+an arrow key is held, the sound follows about seven times a second, and what sounded before goes on until
+its successor is ready.
 
 ### Measurements
 
@@ -135,12 +139,14 @@ between a burst and its note in the rendered sound.
 | 3% slow recording corrected by two points                        | 0.38 ms            |
 | 125% / 75% / 50% speed                                           | 0.2 / 1.3 / 3.1 ms |
 | Every beat of the recording during 40 editing commands           | on its grid        |
+| Start on a machine made 35 ms too slow: first beat / all later   | 29 ms late / 0.44  |
 | MP3, FLAC, Opus, M4A / Ogg Vorbis, first sound of each burst     | 0.06 / 2.4 ms      |
 
 About 0.4 ms of these is the attack of a note, which does not begin at full level. The Ogg figure is the
 codec's smear before an attack and not a shift. These numbers say where sound lies in the rendered output:
 
-- **Scheduling** is exact to the sample at unit speed.
+- **Scheduling** is exact to the sample at unit speed. Sound is scheduled 25 ms ahead. If the computer is too
+  busy for that when playback starts, the first moment is missing and the rest is in its place.
 - **Output latency** of the sound card comes afterwards and is the same for recording and notes. It was not
   measured.
 - **The playhead on screen** is redrawn 20 times a second, so it may be 50 ms behind the sound. It is not used
@@ -155,9 +161,9 @@ codec's smear before an attack and not a shift. These numbers say where sound li
 | --------------------------------------------------------------- | -------------------------------------- |
 | Attach a 42 MB WAV: read, decode, measure                       | 1.4 s; Windows app 1.6 s               |
 | Start / switch A/B / change speed, to the first change of sound | 8 / 9 / 3 ms                           |
-| Move all notes / undo / focus / return, both playing            | 159 / 213 / 118 / 168 ms               |
-| Main thread for a zoom step with / without the waveform         | 28 / 34 ms, no difference beyond noise |
-| Main thread while playing: MIDI / both / both at 75%            | 7.7 / 7.4 / 8.5%                       |
+| Move all notes / undo / focus / return, both playing            | 176 / 237 / 149 / 181 ms               |
+| Main thread for a zoom step with / without the waveform         | 32 / 39 ms, no difference beyond noise |
+| Main thread while playing: MIDI / both / both at 75%            | 6.3 / 6.1 / 6.5%                       |
 | Memory: before / with recording / after 5 replacements          | 20 / 113 / 118 MB, constant            |
 
 Without a recording, alternating runs of the H1 build and this one overlap in every operation of the
@@ -168,6 +174,8 @@ W2.5 and W3 benchmarks (start 3–4 and 3–5 ms, loop 9–10 and 11–13 ms, cl
 
 - One recording. The separation editor and the pattern preview play without it.
 - No automatic alignment beyond the first sound, no tempo detection and no transcription.
+- If the part of the app that stretches sound crashes, the recording stays silent at other speeds until the
+  app is reloaded. The status line says so, and 100% goes on working.
 - No editing, effects or export of audio, and no volume curve.
 - How stretched sound, crossfades and loop edges _sound_ has not been judged by a listener, and no
   musician has used this yet. See the [manual protocol](MANUAL_TEST_CASES.md).

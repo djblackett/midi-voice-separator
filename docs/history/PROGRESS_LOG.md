@@ -3140,3 +3140,38 @@ passed, run in parallel parts and not in one uninterrupted run. Timings with 20,
 of the W3.1 build in alternating runs (`docs/reconstruction-workspace.md#performance-observations`).
 `format:check` reports only research reports that this work does not touch. No musician has used H1 yet,
 and listening and native-window use are pending (`docs/MANUAL_TEST_CASES.md`). Next: W4.
+
+## 2026-12-24 — W4 synchronized reference audio
+
+Branch `feat/w4-reference-audio`, from `5150baf` (the H1 tip). Usage and measurements:
+`docs/reference-audio.md`. Design: `docs/superpowers/specs/2026-12-23-w4-reference-audio-design.md`.
+
+- **Added.** One reference recording per session, from the first import on: attach, replace, locate and
+  remove; a waveform on the shared time axis; alignment by offset and sync points; MIDI / Both / Recording
+  on `A` and `Shift+A` with two levels; 50 to 125% speed at the original pitch; saved as a link in session
+  format 5, never as audio. New command `locate_reference_audio` and a read of the file on both hosts.
+- **One clock.** The recording is scheduled by the playback engine from the anchor the notes use. There is
+  no media element and nothing that corrects a position. Edits touch the notes' schedule only, alignment the
+  recording's only, and listening changes neither.
+- **Measured in rendered sound.** Recording and notes within 0.44 ms at 100%, constant over 16 loop passes;
+  0.2, 1.3 and 3.1 ms at 125, 75 and 50%. Without a recording, timings overlap the H1 build's.
+- **Found by tests and screenshots during the work.** An upload that finished after another project was
+  imported attached itself there; the waveform's edge could not be grasped under the harmony lane; a low
+  roll hid the waveform without a word. All fixed.
+- **Independent review** in a fresh context found nine defects. Editing notes just before a loop turn could
+  cut the recording up to 20 ms early; quick alignment or speed changes silenced a stretched recording;
+  an alignment made while a replacement loaded was lost; of two uploads the last to finish won, and Remove did
+  not cancel one; a sync point shifted out of the recording jumped when moved; a recording starting more than
+  3 s after the last note never started; the waveform's slider hid its sync points from assistive technology;
+  the length limit could be passed by files without a length in their header. These eight are fixed, all but
+  the last two with regression tests that failed before.
+- **Deferred.** The ninth: a crashed stretch worker is reported but only replaced after a reload. Also
+  tempo detection, automatic alignment beyond the first sound, and several recordings.
+
+Validation on Windows, on the final code: 1,489 Vitest tests, lint, TypeScript, build; 311 Rust tests,
+Clippy and format; native Clippy and format. The real-browser suite passed (163, in three parallel parts,
+and the recording's performance test alone). Of the 260 mocked-IPC tests four timed out while Rust was being
+compiled beside them and passed when run again. The Windows app was driven by a script with its file dialogs
+answered for it: five formats load, play, slow down, save and reopen. `format:check` reports only research
+reports that this work does not touch. Nobody has listened to the result yet. Next: a musician's acceptance
+of W4 and H1 (`docs/MANUAL_TEST_CASES.md`), then W5.

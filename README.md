@@ -323,8 +323,9 @@ exited explicitly before switching views; nothing silently changes tool or view 
 
 Session persistence does not save undo/redo history. Named snapshots are the durable restore
 mechanism; a reopened session starts with an empty undo stack, as in every comparable editor.
-The `.cvsproj` format is versioned (currently 3, or 2 for a session without destination tracks, so
-builds from before part extraction can still open it): a file written by a newer build is refused with
+The `.cvsproj` format is versioned (currently 5 with a reference recording, 4 with harmony
+declarations, 3 with destination tracks and otherwise 2, so that older builds can open whatever they
+understand): a file written by a newer build is refused with
 an explanation rather than partially read, earlier versions remain readable, and unknown enum
 values and stale note-edit entries in an older or hand-edited file degrade to defaults instead of
 failing the whole load. A malformed _delta_ is the one exception that never degrades — it yields
