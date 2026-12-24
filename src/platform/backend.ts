@@ -18,7 +18,29 @@ export async function invokeBackend<T>(
   if (!isBrowserRuntime()) {
     return args === undefined ? invoke<T>(command) : invoke<T>(command, args);
   }
+  const response = await postCommand(command, args);
+  return parseBody(await response.text()) as T;
+}
 
+/** Like {@link invokeBackend}, for a command that answers with raw bytes instead of JSON. */
+export async function invokeBackendForBytes(
+  command: string,
+  args: Record<string, unknown>,
+): Promise<ArrayBuffer> {
+  if (!isBrowserRuntime()) return invoke<ArrayBuffer>(command, args);
+  return (await postCommand(command, args)).arrayBuffer();
+}
+
+function parseBody(text: string): unknown {
+  try {
+    return text.length > 0 ? (JSON.parse(text) as unknown) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Resolves only for a successful answer. */
+async function postCommand(command: string, args?: Record<string, unknown>): Promise<Response> {
   let response: Response;
   try {
     response = await fetch(`${BROWSER_API_BASE}/invoke/${encodeURIComponent(command)}`, {
@@ -34,23 +56,13 @@ export async function invokeBackend<T>(
     };
   }
 
-  const text = await response.text();
-  let body: unknown = null;
-  if (text.length > 0) {
-    try {
-      body = JSON.parse(text);
-    } catch {
-      body = null;
-    }
-  }
-
   if (!response.ok) {
     throw (
-      body ?? {
+      parseBody(await response.text()) ?? {
         code: "BACKEND_ERROR",
         message: `The browser-mode server returned HTTP ${response.status}.`,
       }
     );
   }
-  return body as T;
+  return response;
 }

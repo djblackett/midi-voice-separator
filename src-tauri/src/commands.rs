@@ -22,6 +22,7 @@ use chiptune_voice_engine::{
         self,
         analysis::SaveAnalysisReportResultDto,
         recovery::{RecoveredSessionDto, RecoverySummaryDto, RecoveryWriteDto},
+        reference_audio::{LocateReferenceAudioRequest, ReferenceAudioFile},
         session::{RecentSessionDto, SaveSessionResultDto},
         BackendStatus,
     },
@@ -143,6 +144,22 @@ pub async fn save_session(
     contents: String,
 ) -> Result<SaveSessionResultDto, AppError> {
     operations::session::save_session(&path, &contents)
+}
+
+// A recording is tens of megabytes. It crosses the bridge as raw bytes, not as JSON.
+
+#[tauri::command]
+pub async fn read_reference_audio(path: String) -> Result<tauri::ipc::Response, AppError> {
+    operations::reference_audio::read_reference_audio(&path).map(tauri::ipc::Response::new)
+}
+
+#[tauri::command]
+pub async fn locate_reference_audio(
+    request: LocateReferenceAudioRequest,
+) -> Result<Option<ReferenceAudioFile>, AppError> {
+    Ok(operations::reference_audio::locate_reference_audio(
+        &request,
+    ))
 }
 
 #[tauri::command]

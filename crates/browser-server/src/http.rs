@@ -15,6 +15,9 @@ use std::{
 /// sent back for export, small enough that a runaway client cannot exhaust
 /// memory.
 pub const MAX_BODY_BYTES: usize = 128 * 1024 * 1024;
+/// Uploads may also be recordings, as large as the engine will read.
+pub const MAX_UPLOAD_BYTES: usize =
+    chiptune_voice_engine::operations::reference_audio::MAX_REFERENCE_AUDIO_BYTES as usize;
 const MAX_HEADER_BYTES: usize = 64 * 1024;
 
 #[derive(Debug)]
@@ -133,7 +136,12 @@ pub fn read_request(stream: &TcpStream) -> Result<Request, RequestError> {
             .map_err(|_| RequestError::Malformed("invalid content-length"))?,
         None => 0,
     };
-    if content_length > MAX_BODY_BYTES {
+    let limit = if target.starts_with("/api/uploads") {
+        MAX_UPLOAD_BYTES
+    } else {
+        MAX_BODY_BYTES
+    };
+    if content_length > limit {
         return Err(RequestError::TooLarge);
     }
     let mut body = vec![0u8; content_length];

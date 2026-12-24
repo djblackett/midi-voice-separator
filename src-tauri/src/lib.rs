@@ -18,6 +18,8 @@ pub fn run() {
             commands::analyze_music,
             commands::search_patterns,
             commands::read_harmony,
+            commands::locate_reference_audio,
+            commands::read_reference_audio,
             commands::inspect_music_structure,
             commands::cancel_music_analysis,
             commands::save_analysis_report,

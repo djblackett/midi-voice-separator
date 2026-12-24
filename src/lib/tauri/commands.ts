@@ -1,4 +1,4 @@
-import { invokeBackend } from "../../platform/backend";
+import { invokeBackend, invokeBackendForBytes } from "../../platform/backend";
 import type { AssignmentProvenance } from "../../domain/midi/assignmentProvenance";
 import type { MidiProject, SeparationStrategy } from "../../domain/midi/midiProject";
 import type { HarmonyReading, ReadHarmonyRequest } from "../../domain/midi/harmonyReading";
@@ -30,6 +30,8 @@ const COMMANDS = {
   searchPatterns: "search_patterns",
   inspectMusicStructure: "inspect_music_structure",
   readHarmony: "read_harmony",
+  locateReferenceAudio: "locate_reference_audio",
+  readReferenceAudio: "read_reference_audio",
   cancelMusicAnalysis: "cancel_music_analysis",
   saveAnalysisReport: "save_analysis_report",
   saveSession: "save_session",
@@ -486,6 +488,33 @@ export async function searchPatterns(
 export async function readHarmony(request: ReadHarmonyRequest): Promise<HarmonyReading> {
   try {
     return await invokeBackend<HarmonyReading>(COMMANDS.readHarmony, { request });
+  } catch (error) {
+    throw toCommandError(error);
+  }
+}
+
+export interface LocateReferenceAudioRequest {
+  readonly path: string;
+  readonly relativePath: string | null;
+  readonly byteLength: number;
+  readonly sessionPath: string | null;
+}
+
+/** Where a session's recording is now, or `null` when it cannot be found. */
+export async function locateReferenceAudio(
+  request: LocateReferenceAudioRequest,
+): Promise<{ readonly path: string; readonly byteLength: number } | null> {
+  try {
+    return await invokeBackend(COMMANDS.locateReferenceAudio, { request });
+  } catch (error) {
+    throw toCommandError(error);
+  }
+}
+
+/** The bytes of a recording. The file itself is only ever read. */
+export async function readReferenceAudio(path: string): Promise<ArrayBuffer> {
+  try {
+    return await invokeBackendForBytes(COMMANDS.readReferenceAudio, { path });
   } catch (error) {
     throw toCommandError(error);
   }

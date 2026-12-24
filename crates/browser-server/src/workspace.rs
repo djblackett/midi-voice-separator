@@ -20,7 +20,9 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 
-use chiptune_voice_engine::error::AppError;
+use chiptune_voice_engine::{
+    error::AppError, operations::reference_audio::has_reference_audio_extension,
+};
 use serde_json::Value;
 
 /// Top-level folders a workspace path may name.
@@ -125,7 +127,34 @@ impl Workspace {
     /// sanitized form of the browser-supplied file name so the engine derives
     /// the same display name and extension the user chose.
     pub fn store_upload(&self, file_name: &str, bytes: &[u8]) -> std::io::Result<String> {
-        let workspace_path = format!("uploads/{}/{}", unique_id(), sanitize_file_name(file_name));
+        let name = sanitize_file_name(file_name);
+        if has_reference_audio_extension(Path::new(&name)) {
+            return self.store_recording(&name, bytes);
+        }
+        self.store_at(format!("uploads/{}/{name}", unique_id()), bytes)
+    }
+
+    /// Recordings are large and tend to be chosen again, so one that is already here is
+    /// not stored twice. The fingerprint only finds it; the bytes decide.
+    fn store_recording(&self, name: &str, bytes: &[u8]) -> std::io::Result<String> {
+        let fingerprint = bytes.iter().fold(0xcbf2_9ce4_8422_2325_u64, |hash, byte| {
+            (hash ^ u64::from(*byte)).wrapping_mul(0x0000_0100_0000_01b3)
+        });
+        let workspace_path = format!("uploads/audio-{fingerprint:016x}/{name}");
+        let absolute = self.root.join(&workspace_path);
+        if !absolute.exists() {
+            return self.store_at(workspace_path, bytes);
+        }
+        let is_same =
+            fs::metadata(&absolute)?.len() == bytes.len() as u64 && fs::read(&absolute)? == bytes;
+        if is_same {
+            Ok(workspace_path)
+        } else {
+            self.store_at(format!("uploads/{}/{name}", unique_id()), bytes)
+        }
+    }
+
+    fn store_at(&self, workspace_path: String, bytes: &[u8]) -> std::io::Result<String> {
         let absolute = self.root.join(&workspace_path);
         if let Some(parent) = absolute.parent() {
             fs::create_dir_all(parent)?;
@@ -246,6 +275,25 @@ mod tests {
         assert_eq!(value["path"], "sessions/x/work.cvsproj");
         assert_eq!(value["entries"][0]["path"], "sessions/x/work.cvsproj");
         assert_eq!(value["label"], "unrelated text");
+        fs::remove_dir_all(workspace.root()).ok();
+    }
+
+    #[test]
+    fn a_recording_is_stored_once_and_everything_else_afresh() {
+        let workspace = workspace();
+        let first = workspace.store_upload("song.wav", b"sound").unwrap();
+        assert_eq!(workspace.store_upload("song.wav", b"sound").unwrap(), first);
+        assert_ne!(workspace.store_upload("song.wav", b"other").unwrap(), first);
+        // A copy that was cut short is not taken for the real one.
+        fs::write(workspace.resolve(&first).unwrap(), b"sou").unwrap();
+        let again = workspace.store_upload("song.wav", b"sound").unwrap();
+        assert_ne!(again, first);
+        assert_eq!(
+            fs::read(workspace.resolve(&again).unwrap()).unwrap(),
+            b"sound"
+        );
+        let midi = workspace.store_upload("song.mid", b"notes").unwrap();
+        assert_ne!(workspace.store_upload("song.mid", b"notes").unwrap(), midi);
         fs::remove_dir_all(workspace.root()).ok();
     }
 

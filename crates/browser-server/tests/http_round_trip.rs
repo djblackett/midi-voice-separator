@@ -592,3 +592,56 @@ fn analysis_reports_are_written_inside_the_workspace_and_downloadable() {
         assert_eq!(status, 422, "{path}: {error}");
     }
 }
+
+#[test]
+fn a_recording_is_uploaded_found_and_read_back_unaltered() {
+    let server = start_server();
+    let bytes: Vec<u8> = (0..70_000u32).map(|value| (value % 251) as u8).collect();
+    let path = upload(&server, "my song.flac", &bytes);
+    assert_eq!(upload(&server, "my song.flac", &bytes), path);
+
+    let (status, found) = invoke(
+        &server,
+        "locate_reference_audio",
+        json!({ "request": {
+            "path": path,
+            "relativePath": "../../outside.wav",
+            "byteLength": bytes.len(),
+            "sessionPath": "sessions/x/song.cvsproj",
+        } }),
+    );
+    assert_eq!(status, 200, "{found}");
+    assert_eq!(found, json!({ "path": path, "byteLength": bytes.len() }));
+
+    let read = local(
+        &server,
+        "POST",
+        "/api/invoke/read_reference_audio",
+        json!({ "path": path }).to_string().as_bytes(),
+    );
+    assert_eq!(read.status, 200);
+    assert!(read.headers.contains("application/octet-stream"));
+    assert_eq!(read.body, bytes);
+}
+
+#[test]
+fn recordings_outside_the_workspace_are_neither_found_nor_read() {
+    let server = start_server();
+    std::fs::write(server.root.join("secret.wav"), b"secret").unwrap();
+    let absolute = server.root.join("secret.wav").display().to_string();
+    for path in [absolute.as_str(), "../secret.wav", "uploads/../secret.wav"] {
+        let (status, found) = invoke(
+            &server,
+            "locate_reference_audio",
+            json!({ "request": { "path": path } }),
+        );
+        assert_eq!((status, found), (200, Value::Null), "{path}");
+        let (status, error) = invoke(&server, "read_reference_audio", json!({ "path": path }));
+        assert_eq!(status, 422, "{path}");
+        assert_eq!(error["code"], "INVALID_REQUEST");
+    }
+    let midi = upload(&server, "song.mid", b"notes");
+    let (status, error) = invoke(&server, "read_reference_audio", json!({ "path": midi }));
+    assert_eq!(status, 422);
+    assert_eq!(error["code"], "UNSUPPORTED_FILE_EXTENSION");
+}

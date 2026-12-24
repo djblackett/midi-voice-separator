@@ -10,6 +10,7 @@
 //!
 //! - `POST /api/invoke/<command>`: JSON arguments in, JSON result out. Engine
 //!   errors are returned as `422` with the engine's `{ code, message }` body.
+//!   `read_reference_audio` returns the file's bytes instead of JSON.
 //! - `POST /api/uploads?name=<file name>`: raw bytes in, `{ "path": ... }` out,
 //!   naming the stored copy by its workspace path (see [`workspace`]).
 //! - `GET /api/files/<workspace path>`: downloads a workspace file.
@@ -224,6 +225,16 @@ fn invoke(command: &str, body: &[u8], config: &ServerConfig) -> Response {
         }
     };
 
+    if command == "read_reference_audio" {
+        let bytes = arg::<String>(&args, "path")
+            .and_then(|path| config.workspace.resolve(&path))
+            .and_then(|path| operations::reference_audio::read_reference_audio(&path));
+        return match bytes {
+            Ok(bytes) => Response::new(200, "application/octet-stream", bytes),
+            Err(error) => app_error_response(&error),
+        };
+    }
+
     let result = dispatch(command, &args, &config.workspace);
     match result {
         Ok(Some(mut value)) => {
@@ -300,6 +311,22 @@ fn dispatch(command: &str, args: &Value, workspace: &Workspace) -> Result<Option
         "load_session" => {
             let path = workspace.resolve(&arg::<String>(args, "path")?)?;
             to_json(session::load_session(&path))
+        }
+        "locate_reference_audio" => {
+            // Only the full workspace path can lead anywhere: a session reaches this host
+            // as an upload of its own, without the folder it was in. Paths from outside
+            // (a session saved by the native app) are simply not found.
+            let mut request: operations::reference_audio::LocateReferenceAudioRequest =
+                arg(args, "request")?;
+            request.relative_path = None;
+            request.session_path = None;
+            to_json(Ok(match workspace.resolve(&request.path) {
+                Ok(path) => {
+                    request.path = path;
+                    operations::reference_audio::locate_reference_audio(&request)
+                }
+                Err(_) => None,
+            }))
         }
         "write_session_recovery" => {
             // Stored as the workspace path the frontend gave, after checking it

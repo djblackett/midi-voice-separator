@@ -9,6 +9,8 @@ pub enum AppErrorCode {
     FileNotFound,
     PermissionDenied,
     UnreadableFile,
+    /// A reference recording too large to be held in memory.
+    FileTooLarge,
     WriteFailed,
     InvalidMidi,
     UnsupportedTimingFormat,

@@ -8,6 +8,7 @@ pub mod harmony;
 pub mod midi;
 pub mod patterns;
 pub mod recovery;
+pub mod reference_audio;
 pub mod session;
 
 use serde::Serialize;
