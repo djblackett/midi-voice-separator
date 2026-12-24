@@ -1,3 +1,9 @@
+import {
+  ReferenceVoice,
+  type ReferenceClock,
+  type ReferenceSource,
+} from "../reference-audio/referenceVoice";
+import { WorkerStretchRenderer, type StretchRenderer } from "../reference-audio/stretchRenderer";
 import { nearestSamplePitch, PianoSampler } from "./pianoSampler";
 import type { ScheduledNote } from "./scheduledNotes";
 
@@ -81,6 +87,8 @@ interface Run {
   usePiano: boolean;
   /** The audibility in force; notes not yet scheduled read it when their turn comes. */
   isAudible: (noteId: string) => boolean;
+  /** The recording sounding along, on the same anchor. */
+  reference: ReferenceSource | null;
   /** Everything before this place has been handed to the audio graph (or skipped as inaudible). */
   nextPass: number;
   nextIndex: number;
@@ -93,6 +101,13 @@ export interface RunChange {
   readonly rate?: number;
   readonly instrument?: Instrument;
   readonly isAudible?: (noteId: string) => boolean;
+  readonly reference?: ReferenceSource | null;
+}
+
+/** How loud the two sources are, 0 to 1. A silent one goes on, so it can come back at any moment. */
+export interface SourceLevels {
+  readonly midi: number;
+  readonly reference: number;
 }
 
 export interface RunOptions {
@@ -101,6 +116,8 @@ export interface RunOptions {
   readonly loop?: LoopSeconds | null;
   /** 1 is the written tempo, 0.5 half speed. Pitch is unaffected. */
   readonly rate?: number;
+  /** A recording to sound along with the notes. */
+  readonly reference?: ReferenceSource | null;
 }
 
 /**
@@ -117,6 +134,7 @@ const TOP_UP_INTERVAL_MS = 250;
 export interface PlaybackEngineOptions {
   /** Seconds of the score kept scheduled ahead of the clock; `Infinity` schedules everything at once. */
   readonly lookaheadSeconds?: number;
+  readonly stretchRenderer?: StretchRenderer;
 }
 
 /**
@@ -127,6 +145,9 @@ export interface PlaybackEngineOptions {
 export const MIN_PASS_SECONDS = 0.05;
 /** Scheduled times this close are the same event. */
 const SAME_TIME_SECONDS = 0.0005;
+
+/** Long enough not to click, short enough to compare one source with the other. */
+const LEVEL_RAMP_SECONDS = 0.008;
 
 /** Fade applied to a note cut while it sounds, so removing it does not click. */
 const CUT_FADE_SECONDS = 0.015;
@@ -227,9 +248,44 @@ export class PlaybackEngine {
   private run: Run | null = null;
   private topUpTimer: ReturnType<typeof setInterval> | null = null;
   private readonly lookaheadSeconds: number;
+  /** Every note passes through the first bus and the recording through the second. */
+  private buses: { readonly midi: GainNode; readonly reference: GainNode } | null = null;
+  private levels: SourceLevels = { midi: 1, reference: 1 };
+  private referenceVoice: ReferenceVoice | null = null;
+  private readonly renderer: StretchRenderer;
 
   constructor(options: PlaybackEngineOptions = {}) {
     this.lookaheadSeconds = options.lookaheadSeconds ?? DEFAULT_LOOKAHEAD_SECONDS;
+    this.renderer = options.stretchRenderer ?? new WorkerStretchRenderer();
+  }
+
+  /** Whether the recording cannot be slowed down or sped up here, and is silent instead. */
+  get cannotStretch(): boolean {
+    return this.renderer.failed;
+  }
+
+  set onCannotStretch(listener: (() => void) | null) {
+    this.renderer.onFailure = listener;
+  }
+
+  /** Starts what slows a recording down, so that the first Play need not wait for it. */
+  prepareStretching(): void {
+    this.renderer.warm();
+  }
+
+  /** Sets how loud the two sources are, at once and without touching what is scheduled. */
+  setLevels(levels: SourceLevels): void {
+    if (levels.midi === this.levels.midi && levels.reference === this.levels.reference) return;
+    this.levels = levels;
+    if (!this.buses || !this.audioContext) return;
+    const now = this.audioContext.currentTime;
+    for (const source of ["midi", "reference"] as const) {
+      const { gain } = this.buses[source];
+      const current = gain.value;
+      gain.cancelScheduledValues(now);
+      gain.setValueAtTime(current, now);
+      gain.linearRampToValueAtTime(levels[source], now + LEVEL_RAMP_SECONDS);
+    }
   }
 
   private getAudioContext(): AudioContext {
@@ -246,8 +302,21 @@ export class PlaybackEngine {
           cause instanceof Error ? cause.message : "The audio context could not be created.",
         );
       }
+      const context = this.audioContext;
+      const bus = (level: number) => {
+        const gain = context.createGain();
+        gain.gain.value = level;
+        gain.connect(context.destination);
+        return gain;
+      };
+      this.buses = { midi: bus(this.levels.midi), reference: bus(this.levels.reference) };
+      this.referenceVoice = new ReferenceVoice(context, this.buses.reference, this.renderer);
     }
     return this.audioContext;
+  }
+
+  private midiOutput(context: AudioContext): AudioNode {
+    return this.buses?.midi ?? context.destination;
   }
 
   getCurrentTime(): number {
@@ -278,7 +347,7 @@ export class PlaybackEngine {
   private getPianoBus(context: AudioContext): DynamicsCompressorNode {
     if (!this.pianoBus) {
       this.pianoBus = context.createDynamicsCompressor();
-      this.pianoBus.connect(context.destination);
+      this.pianoBus.connect(this.midiOutput(context));
     }
     return this.pianoBus;
   }
@@ -307,9 +376,11 @@ export class PlaybackEngine {
     }
     const loop = playableLoop(options.loop ?? null);
     const rate = playableRate(options.rate ?? 1);
+    const reference = options.reference ?? null;
     this.clearTopUp();
     this.run = {
-      anchorTime: context.currentTime,
+      // A recording has to be scheduled a moment ahead, and the notes wait for it.
+      anchorTime: context.currentTime + ReferenceVoice.leadFor(reference, rate),
       anchorSeconds: insideLoop(options.fromSeconds ?? 0, loop),
       rate,
       loop,
@@ -318,6 +389,7 @@ export class PlaybackEngine {
       passNotes: notesOfPass(scheduledNotes, loop, rate),
       usePiano: this.canPlayPiano(instrument),
       isAudible,
+      reference,
       nextPass: 0,
       nextIndex: 0,
     };
@@ -337,7 +409,8 @@ export class PlaybackEngine {
     if (!run || !audioContext) {
       return null;
     }
-    const position = unwrappedPosition(run, audioContext.currentTime);
+    // Until the first sample is due, the music waits where it will begin.
+    const position = Math.max(run.anchorSeconds, unwrappedPosition(run, audioContext.currentTime));
     if (run.loop === null) {
       return position;
     }
@@ -393,6 +466,7 @@ export class PlaybackEngine {
     }
     const now = context.currentTime;
     this.forgetSpent(now);
+    this.syncReference(run, now);
     // After a long gap between top-ups (a suspended machine), whole passes may
     // have gone by. They are skipped, not worked through.
     const currentPass = run.loop === null ? 0 : passAt(run, unwrappedPosition(run, now));
@@ -416,7 +490,22 @@ export class PlaybackEngine {
   }
 
   private hasMoreToSchedule(run: Run): boolean {
-    return run.passNotes.length > 0 && (run.loop !== null || run.nextIndex < run.passNotes.length);
+    return (
+      (run.passNotes.length > 0 && (run.loop !== null || run.nextIndex < run.passNotes.length)) ||
+      (run.reference !== null && ReferenceVoice.needsTopUp(run.reference, run))
+    );
+  }
+
+  /** Brings the recording in line with the run. Nothing that already is gets touched. */
+  private syncReference(run: Run, now: number): void {
+    const clock: ReferenceClock = {
+      rate: run.rate,
+      loop: run.loop,
+      notBefore: run.anchorTime,
+      pass: run.loop === null ? 0 : passAt(run, unwrappedPosition(run, now)),
+      timeOf: (pass, seconds) => this.timeOf(run, pass, seconds),
+    };
+    this.referenceVoice?.sync(run.reference, clock, this.lookaheadSeconds);
   }
 
   private keepToppedUp(): void {
@@ -473,7 +562,8 @@ export class PlaybackEngine {
       // Only these move the mapping between score and clock, so only they set a
       // new anchor: exactly where the old mapping says the score is now.
       run.anchorSeconds = insideLoop(this.getPositionSeconds() ?? 0, loop);
-      run.anchorTime = now;
+      // (A run waiting for its first sample goes on waiting.)
+      run.anchorTime = Math.max(now, run.anchorTime);
       run.rate = rate;
       run.loop = loop;
       run.period = passPeriod(loop, rate);
@@ -489,6 +579,10 @@ export class PlaybackEngine {
     if (change.isAudible !== undefined) {
       run.isAudible = change.isAudible;
     }
+    if (change.reference !== undefined) {
+      run.reference = change.reference;
+    }
+    this.syncReference(run, now);
     this.reconcile(run, context, now);
     this.clearTopUp();
     this.keepToppedUp();
@@ -657,7 +751,7 @@ export class PlaybackEngine {
     gain.gain.linearRampToValueAtTime(0, endTime);
 
     oscillator.connect(gain);
-    gain.connect(context.destination);
+    gain.connect(this.midiOutput(context));
     oscillator.start(startTime);
     oscillator.stop(endTime);
 
@@ -719,6 +813,7 @@ export class PlaybackEngine {
       this.cut(node, now);
     }
     this.activeNodes = new Set();
+    this.referenceVoice?.stop(CUT_FADE_SECONDS);
     this.run = null;
   }
 
@@ -727,5 +822,8 @@ export class PlaybackEngine {
     this.audioContext?.close().catch(() => {});
     this.audioContext = null;
     this.pianoBus = null;
+    this.buses = null;
+    this.referenceVoice = null;
+    this.renderer.dispose();
   }
 }

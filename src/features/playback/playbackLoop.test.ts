@@ -440,7 +440,7 @@ describe("stopping", () => {
     expect(a.stoppedAt).toBeGreaterThan(10.5);
     expect(a.stoppedAt).toBeLessThan(10.53);
     expect(b.stoppedAt).toBe(10.5);
-    const ramp = context.gains[0].gain.calls.filter((call) => call.kind === "ramp");
+    const ramp = context.noteGains[0].gain.calls.filter((call) => call.kind === "ramp");
     expect(ramp[ramp.length - 1].value).toBe(0);
     expect(hz(60)).toBeCloseTo(a.frequency.value, 6);
   });

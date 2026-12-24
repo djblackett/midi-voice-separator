@@ -78,7 +78,7 @@ describe("PlaybackEngine live audibility", () => {
     const context = FakeContext.current;
     context.currentTime = 11;
     engine.setAudible(() => false);
-    const calls = context.gains[0].gain.calls;
+    const calls = context.noteGains[0].gain.calls;
     const ramps = calls.filter((call) => call.kind === "ramp");
     const ramp = ramps[ramps.length - 1];
     expect(ramp.value).toBe(0);

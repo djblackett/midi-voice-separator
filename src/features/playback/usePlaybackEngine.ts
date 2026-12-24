@@ -1,9 +1,10 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import type { Instrument } from "./playbackEngine";
 import { NORMAL_AUDITION, type AuditionState } from "./auditionMode";
-import { Transport, type PlaybackSource } from "./transport";
+import { NO_RECORDING, Transport, type PlaybackSource, type TransportRecording } from "./transport";
 
-export { transportSilence, type PlaybackSource } from "./transport";
+export { NO_RECORDING, transportSilence } from "./transport";
+export type { PlaybackSource, TransportRecording } from "./transport";
 
 export interface PlaybackControls extends Pick<
   Transport,
@@ -37,11 +38,19 @@ export function usePlaybackEngine(
   auditionFilter: AuditionState = NORMAL_AUDITION,
   speed = 1,
   returnAtEnd = false,
+  recording: TransportRecording = NO_RECORDING,
 ): PlaybackControls {
   const ref = useRef<Transport | null>(null);
   ref.current ??= new Transport();
   const transport = ref.current;
-  transport.setInputs({ source, instrument, audition: auditionFilter, speed, returnAtEnd });
+  transport.setInputs({
+    source,
+    instrument,
+    audition: auditionFilter,
+    speed,
+    returnAtEnd,
+    recording,
+  });
   const state = useSyncExternalStore(transport.subscribe, transport.getState);
 
   useEffect(() => transport.clearReason(), [transport, source?.scope, source?.mix]);
@@ -54,8 +63,14 @@ export function usePlaybackEngine(
       auditionFilter.mode,
       auditionFilter.noteIds,
       auditionFilter.eligibleIds,
+      recording.source,
     ],
   );
+  useEffect(
+    () => transport.applyLevels(),
+    [transport, recording.monitor, recording.volumes.midi, recording.volumes.recording],
+  );
+  useEffect(() => transport.prepareRecording(), [transport, recording.source, speed]);
   useEffect(() => transport.applyInstrument(), [transport, instrument]);
   useEffect(() => () => transport.dispose(), [transport]);
 

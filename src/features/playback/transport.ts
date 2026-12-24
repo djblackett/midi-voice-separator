@@ -20,6 +20,14 @@ import {
   type AuditionState,
 } from "./auditionMode";
 import {
+  FULL_VOLUMES,
+  silentRecordingReason,
+  sourceLevels,
+  type Monitor,
+  type MonitorVolumes,
+} from "../reference-audio/monitor";
+import { needsStretch, type ReferenceSource } from "../reference-audio/referenceVoice";
+import {
   buildAuditionNotes,
   buildScheduledNotes,
   filterNotesForPlaybackScope,
@@ -126,6 +134,22 @@ function loopSeconds(tempoMap: TempoMap, loop: LoopRegion | null): LoopSeconds |
     : null;
 }
 
+/** The recording under the transport, and which of recording and MIDI is heard. */
+export interface TransportRecording {
+  readonly source: ReferenceSource | null;
+  readonly monitor: Monitor;
+  readonly volumes: MonitorVolumes;
+}
+
+export const NO_RECORDING: TransportRecording = {
+  source: null,
+  monitor: "midi",
+  volumes: FULL_VOLUMES,
+};
+
+const CANNOT_STRETCH_MESSAGE =
+  "The recording can only be heard at 100% speed and without a time scale here";
+
 export interface TransportInputs {
   readonly source: PlaybackSource | null;
   readonly instrument: Instrument;
@@ -135,6 +159,7 @@ export interface TransportInputs {
   readonly speed: number;
   /** Where the playhead goes when the piece runs out: back to where it started, or left there. */
   readonly returnAtEnd: boolean;
+  readonly recording?: TransportRecording;
 }
 
 export interface TransportState {
@@ -182,10 +207,16 @@ export class Transport {
   private timer: ReturnType<typeof setInterval> | null = null;
   /** A loop just left by seeking outside it, until the source says so too. */
   private leftLoop: LoopRegion | null = null;
+  /** Why no note sounds, as last worked out; the recording may sound all the same. */
+  private silentNotes: string | null = null;
   /** One stable predicate for the engine: it always answers for the latest audition. */
   private readonly isAudible = (noteId: string) => isNoteAudible(this.inputs.audition, noteId);
 
-  constructor(private readonly engine: PlaybackEngine = new PlaybackEngine()) {}
+  constructor(private readonly engine: PlaybackEngine = new PlaybackEngine()) {
+    engine.onCannotStretch = () => {
+      if (this.state.phase === "playing") this.report(this.state.currentTick);
+    };
+  }
 
   readonly subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
@@ -220,6 +251,39 @@ export class Transport {
   private loop(): LoopRegion | null {
     const loop = this.inputs.source?.loop ?? null;
     return loop === this.leftLoop ? null : loop;
+  }
+
+  private recording(): TransportRecording {
+    return this.inputs.recording ?? NO_RECORDING;
+  }
+
+  private levels() {
+    const { monitor, volumes } = this.recording();
+    return sourceLevels(monitor, volumes);
+  }
+
+  private hearsRecording(): boolean {
+    return this.recording().source !== null && this.recording().monitor !== "midi";
+  }
+
+  /** What to say about silence at a place, from the sources that are meant to be heard. */
+  private silence(tick: number): string | null {
+    const { source: reference, monitor } = this.recording();
+    if (!reference || monitor === "midi" || !this.score) return this.silentNotes;
+    const { tempoMap } = this.score;
+    const recording =
+      this.engine.cannotStretch && needsStretch(reference, this.inputs.speed)
+        ? CANNOT_STRETCH_MESSAGE
+        : silentRecordingReason(
+            reference,
+            tickToSeconds(tempoMap, tick),
+            loopSeconds(tempoMap, this.loop()),
+          );
+    return monitor === "recording" ? recording : (recording ?? this.silentNotes);
+  }
+
+  private report(tick: number): void {
+    this.set({ currentTick: tick, blockedReason: this.silence(tick) });
   }
 
   /** Ends the run or the pending start: nothing scheduled remains, and nothing can begin later. */
@@ -290,17 +354,20 @@ export class Transport {
     // nothing in it yet. An audition with nothing to hear is a mistake to report.
     const goesOn = this.wanted.resumes && tick === this.wanted.tick;
     const place = { currentTick: tick, originTick: goesOn ? this.state.originTick : tick };
-    if (emptyReason || (silence && audition.mode !== "normal")) {
+    if (!this.hearsRecording() && (emptyReason || (silence && audition.mode !== "normal"))) {
       this.set({ phase: "stopped", ...place, blockedReason: silence });
       return;
     }
     const score = prepareScore(source, this.score);
     this.score = score;
+    this.silentNotes = silence;
     try {
+      this.engine.setLevels(this.levels());
       this.engine.play(score.scheduled, instrument, this.isAudible, {
         fromSeconds: tickToSeconds(score.tempoMap, tick),
         loop: loopSeconds(score.tempoMap, source.loop),
         rate: speed,
+        reference: this.recording().source,
       });
     } catch {
       // No usable audio output. Report it next to the transport and stay
@@ -308,7 +375,7 @@ export class Transport {
       this.set({ phase: "stopped", ...place, blockedReason: AUDIO_UNAVAILABLE_MESSAGE });
       return;
     }
-    this.set({ phase: "playing", ...place, blockedReason: silence });
+    this.set({ phase: "playing", ...place, blockedReason: this.silence(tick) });
     this.timer = setInterval(() => this.followPlayhead(), PLAYHEAD_UPDATE_INTERVAL_MS);
   }
 
@@ -317,7 +384,9 @@ export class Transport {
     if (!source || this.state.phase !== "playing") return;
     const tick = this.playheadTick();
     if (this.loop() !== null || tick < source.durationTicks) {
-      this.set({ currentTick: tick });
+      // Without a recording the reason stays as it was: only that comes and goes on its own.
+      if (this.hearsRecording()) this.report(tick);
+      else this.set({ currentTick: tick });
       return;
     }
     this.halt();
@@ -407,6 +476,8 @@ export class Transport {
     if (this.isRunning() || notes.length === 0) return;
     const { source, instrument } = this.inputs;
     try {
+      // What was clicked is heard, even while listening to the recording alone.
+      this.engine.setLevels(sourceLevels("midi", this.recording().volumes));
       this.engine.play(
         buildAuditionNotes(notes, source?.presentationKeyByVoiceId ?? new Map()),
         instrument,
@@ -417,6 +488,7 @@ export class Transport {
   };
 
   clearReason(): void {
+    this.silentNotes = null;
     this.set({ blockedReason: null });
   }
 
@@ -456,6 +528,7 @@ export class Transport {
       loop: loopSeconds(score.tempoMap, source.loop),
       rate: speed,
       isAudible: this.isAudible,
+      reference: this.recording().source,
     });
     const tick = this.playheadTick();
     const { emptyReason } = filterNotesForPlaybackScope(
@@ -464,14 +537,28 @@ export class Transport {
       source.mix,
       source.scope,
     );
-    if (emptyReason) {
+    if (emptyReason && this.recording().source === null) {
       this.halt();
       this.isPaused = true;
       this.set({ phase: "stopped", currentTick: tick, blockedReason: emptyReason });
       return;
     }
     // Keep running silently rather than stop mid-comparison, but say why it is quiet.
-    this.set({ currentTick: tick, blockedReason: transportSilence(source, audition, tick) });
+    this.silentNotes = emptyReason ?? transportSilence(source, audition, tick);
+    this.report(tick);
+  }
+
+  /** Changes which source is heard and how loud. Nothing is scheduled, cut or moved for it. */
+  applyLevels(): void {
+    if (this.state.phase !== "playing") return;
+    this.engine.setLevels(this.levels());
+    this.report(this.playheadTick());
+  }
+
+  /** Gets a changed speed ready for a recording while there is time. */
+  prepareRecording(): void {
+    const { source } = this.recording();
+    if (source && needsStretch(source, this.inputs.speed)) this.engine.prepareStretching();
   }
 
   /**
