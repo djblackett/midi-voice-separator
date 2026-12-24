@@ -38,7 +38,7 @@ export function defaultSessionFileName(midiFileName: string | undefined): string
  */
 export async function saveSessionTo(path: string, state: SessionState): Promise<SavedSession> {
   const savedAt = Date.now();
-  const contents = encodeSessionFile(state, savedAt);
+  const contents = encodeSessionFile(state, savedAt, path);
   const result = await saveSession(path, contents);
   // Browser mode hands the written file back as a download; native: no-op.
   deliverSavedFile(result.path);

@@ -1,3 +1,5 @@
+import type { Monitor, MonitorVolumes } from "../reference-audio/monitor";
+
 /**
  * Workspace settings that outlive one visit: saved with the session so it
  * reopens where the musician left off, but never part of undo, because none of
@@ -44,6 +46,22 @@ export interface ScaleGuidance {
   readonly outside: boolean;
 }
 
+/** How this session's recording is heard and shown. It only matters while there is one. */
+export interface RecordingSettings {
+  readonly monitor: Monitor;
+  /** Recordings differ in loudness, so the balance belongs to the session. */
+  readonly volumes: MonitorVolumes;
+  readonly waveform: boolean;
+  readonly waveformHeight: number;
+}
+
+export const MIN_WAVEFORM_HEIGHT = 28;
+export const COMPACT_WAVEFORM_HEIGHT = 40;
+export const EXPANDED_WAVEFORM_HEIGHT = 112;
+export const MAX_WAVEFORM_HEIGHT = 220;
+export const clampWaveformHeight = (height: number) =>
+  Math.round(Math.min(MAX_WAVEFORM_HEIGHT, Math.max(MIN_WAVEFORM_HEIGHT, height)));
+
 export interface ExtractionWorkspaceSettings {
   readonly isOpen: boolean;
   readonly visibility: VisibilityMode;
@@ -55,6 +73,7 @@ export interface ExtractionWorkspaceSettings {
   readonly guidance: ScaleGuidance;
   /** Whether the lane of chords and declared tonalities is shown. */
   readonly harmonyLane: boolean;
+  readonly recording: RecordingSettings;
 }
 
 /** Lane id of the unassigned remainder; never a destination track id. */
@@ -69,6 +88,12 @@ export const DEFAULT_EXTRACTION_WORKSPACE: ExtractionWorkspaceSettings = {
   exportUnassigned: true,
   guidance: { rows: true, tonic: true, outside: true },
   harmonyLane: false,
+  recording: {
+    monitor: "both",
+    volumes: { midi: 1, recording: 1 },
+    waveform: true,
+    waveformHeight: COMPACT_WAVEFORM_HEIGHT,
+  },
 };
 
 export function isVisibilityMode(value: unknown): value is VisibilityMode {

@@ -1,6 +1,7 @@
 import type { EditorDocument } from "../../app/editor/editorDocument";
 import type { NamedSnapshot } from "../../app/editorSnapshots";
 import type { BranchId } from "../../app/editor/editorBranch";
+import { linkKey } from "../reference-audio/referenceLink";
 import type { SessionPreferences, SessionState } from "./sessionFile";
 
 /**
@@ -19,6 +20,8 @@ export interface SessionMarker {
   readonly snapshotsKey: string;
   readonly activeSide: BranchId;
   readonly preferencesKey: string;
+  /** Which recording, and how it is aligned. How loud it is and how it is shown is not work. */
+  readonly referenceKey: string;
 }
 
 /**
@@ -64,6 +67,7 @@ export function sessionMarker(state: SessionState): SessionMarker {
     snapshotsKey: snapshotsKey(state.snapshots),
     activeSide: state.activeSide,
     preferencesKey: preferencesKey(state.preferences),
+    referenceKey: linkKey(state.referenceAudio),
   };
 }
 
@@ -77,7 +81,8 @@ export function isSessionDirty(saved: SessionMarker | null, current: SessionMark
     saved.documentB !== current.documentB ||
     saved.snapshotsKey !== current.snapshotsKey ||
     saved.activeSide !== current.activeSide ||
-    saved.preferencesKey !== current.preferencesKey
+    saved.preferencesKey !== current.preferencesKey ||
+    saved.referenceKey !== current.referenceKey
   );
 }
 

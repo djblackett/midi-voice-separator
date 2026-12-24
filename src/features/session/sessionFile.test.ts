@@ -17,6 +17,8 @@ import {
 } from "./sessionFile";
 import { ownerOf } from "../../domain/midi/noteOwnership";
 import { EMPTY_EXTRACTION } from "../../domain/midi/partExtraction";
+import { relativePathFrom, type ReferenceLink } from "../reference-audio/referenceLink";
+import { isSessionDirty, sessionMarker } from "./sessionDirty";
 import { EMPTY_HARMONY, type HarmonyCommand } from "../../domain/midi/harmonyState";
 import { customTonality, namedTonality } from "../../domain/midi/tonality";
 
@@ -401,6 +403,12 @@ describe("decodeSessionFile round trip", () => {
             exportUnassigned: false,
             guidance: { rows: false, tonic: true, outside: true },
             harmonyLane: true,
+            recording: {
+              monitor: "recording",
+              volumes: { midi: 0.25, recording: 0.75 },
+              waveform: false,
+              waveformHeight: 90,
+            },
           },
         },
       }),
@@ -438,6 +446,12 @@ describe("decodeSessionFile round trip", () => {
         exportUnassigned: false,
         guidance: { rows: false, tonic: true, outside: true },
         harmonyLane: true,
+        recording: {
+          monitor: "recording",
+          volumes: { midi: 0.25, recording: 0.75 },
+          waveform: false,
+          waveformHeight: 90,
+        },
       },
     });
   });
@@ -840,7 +854,7 @@ describe("harmonic guidance", () => {
 
   it("round-trips declarations, intentional notes and chord names", () => {
     const file = declaredFile();
-    expect(file.formatVersion).toBe(SESSION_FORMAT_VERSION);
+    expect(file.formatVersion).toBe(4);
     expect(reopen(file).branchA.present.harmony).toEqual(declaredState().branchA.present.harmony);
   });
 
@@ -889,5 +903,109 @@ describe("harmonic guidance", () => {
     expect(restored.chords).toHaveLength(1);
     // A new id must not repeat one in use.
     expect(restored.nextNumber).toBe(4);
+  });
+});
+
+describe("the reference recording in a session", () => {
+  const link: ReferenceLink = {
+    path: "C:\\music\\audio\\song.wav",
+    relativePath: null,
+    fileName: "song.wav",
+    byteLength: 1234,
+    sha256: "ab12",
+    durationSeconds: 61.5,
+    alignment: { offsetSeconds: -0.25, points: [{ tick: 480, audioSeconds: 1.125 }] },
+  };
+  const attached = () => sessionState({ referenceAudio: link });
+
+  it("round-trips the link and its alignment, also as seen from the session", () => {
+    const text = encodeSessionFile(attached(), 0, "C:\\music\\work\\song.cvsproj");
+    expect(JSON.parse(text).formatVersion).toBe(SESSION_FORMAT_VERSION);
+    const result = decodeSessionFile(text);
+    expect(result.ok && result.session.referenceAudio).toEqual({
+      ...link,
+      relativePath: "../audio/song.wav",
+    });
+  });
+
+  it("is absent, and the format older, without a recording", () => {
+    const file = JSON.parse(encodeSessionFile(sessionState({ referenceAudio: null })));
+    expect(file.formatVersion).toBe(2);
+    expect("referenceAudio" in file).toBe(false);
+    expect(roundTrip(sessionState()).referenceAudio).toBeNull();
+  });
+
+  it("opens sessions from before recordings with the default listening setup", () => {
+    const file = JSON.parse(encodeSessionFile(sessionState()));
+    delete file.preferences.extractionWorkspace.recording;
+    const result = decodeSessionFile(JSON.stringify(file));
+    expect(result.ok && result.session.preferences.extractionWorkspace.recording).toEqual(
+      defaultSessionPreferences().extractionWorkspace.recording,
+    );
+  });
+
+  it("drops what is damaged and keeps the rest", () => {
+    const file = JSON.parse(encodeSessionFile(attached()));
+    file.referenceAudio.alignment.points = [
+      { tick: 960, audioSeconds: 2 },
+      { tick: 480, audioSeconds: 1 },
+      { tick: 1440, audioSeconds: 1.5 },
+      { tick: "x", audioSeconds: 3 },
+      null,
+    ];
+    file.referenceAudio.sha256 = 7;
+    file.preferences.extractionWorkspace.recording = { monitor: "loud", volumes: { midi: 9 } };
+    const result = decodeSessionFile(JSON.stringify(file));
+    if (!result.ok) throw new Error();
+    expect(result.session.referenceAudio?.alignment.points).toEqual([
+      { tick: 480, audioSeconds: 1 },
+      { tick: 960, audioSeconds: 2 },
+    ]);
+    expect(result.session.referenceAudio?.sha256).toBeNull();
+    expect(result.session.preferences.extractionWorkspace.recording.volumes.midi).toBe(1);
+    for (const broken of [5, {}, { path: "" }, []]) {
+      file.referenceAudio = broken;
+      const again = decodeSessionFile(JSON.stringify(file));
+      expect(again.ok && again.session.referenceAudio).toBeNull();
+    }
+  });
+
+  it("counts attaching and aligning as unsaved work, finding the file elsewhere not", () => {
+    const saved = sessionMarker(attached());
+    const branchA = attached().branchA;
+    const dirty = (referenceAudio: ReferenceLink | null) =>
+      isSessionDirty(
+        { ...saved, documentA: branchA.present },
+        sessionMarker(sessionState({ branchA, referenceAudio })),
+      );
+    expect(dirty(link)).toBe(false);
+    expect(dirty({ ...link, foundAt: "D:\\song.wav" })).toBe(false);
+    expect(dirty(null)).toBe(true);
+    expect(dirty({ ...link, alignment: { offsetSeconds: 0, points: [] } })).toBe(true);
+    // The next save then records where it was found.
+    const text = encodeSessionFile(
+      sessionState({ referenceAudio: { ...link, foundAt: "D:\\song.wav" } }),
+      0,
+      "C:\\work\\song.cvsproj",
+    );
+    const { referenceAudio } = JSON.parse(text);
+    expect(referenceAudio.path).toBe("D:\\song.wav");
+    expect(referenceAudio.relativePath).toBeNull();
+    expect("foundAt" in referenceAudio).toBe(false);
+  });
+});
+
+describe("relativePathFrom", () => {
+  it.each([
+    ["/home/a/work/s.cvsproj", "/home/a/audio/x.wav", "../audio/x.wav"],
+    ["/home/a/s.cvsproj", "/home/a/x.wav", "x.wav"],
+    ["/home/a/s.cvsproj", "/home/A/x.wav", "../A/x.wav"],
+    ["C:\\Work\\s.cvsproj", "c:\\work\\Audio\\x.wav", "Audio/x.wav"],
+    ["C:\\s.cvsproj", "D:\\x.wav", null],
+    ["\\\\nas\\music\\a\\s.cvsproj", "\\\\NAS\\music\\x.wav", "../x.wav"],
+    ["\\\\nas\\music\\s.cvsproj", "\\\\nas\\other\\x.wav", null],
+    ["/a/s.cvsproj", "C:\\x.wav", null],
+  ])("%s to %s", (session, file, expected) => {
+    expect(relativePathFrom(session, file)).toBe(expected);
   });
 });

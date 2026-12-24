@@ -25,11 +25,18 @@ import {
 } from "../../domain/midi/partExtraction";
 import type { PitchMarker } from "../../domain/midi/rangeRules";
 import {
+  clampWaveformHeight,
   DEFAULT_EXTRACTION_WORKSPACE,
   isVisibilityMode,
   type ExtractionWorkspaceSettings,
+  type RecordingSettings,
   type ScaleGuidance,
 } from "../extraction/extractionSettings";
+import {
+  linkForSaving,
+  readReferenceLink,
+  type ReferenceLink,
+} from "../reference-audio/referenceLink";
 import { readHarmony, serializeHarmony, type SerializedHarmony } from "./harmonyPersistence";
 import type { AssignmentRule } from "../../domain/midi/assignmentRules";
 import type { AssignmentMode } from "../../lib/tauri/commands";
@@ -81,8 +88,11 @@ export const SESSION_FILE_KIND = "chiptune-voice-separator/session";
  *   without extraction work are still written as version 2.
  * - 4: documents may carry declared tonalities, intentional notes and chord names
  *   (`harmony`). Written only when some document has them, for the same reason.
+ * - 5: the session may name a reference recording and its alignment
+ *   (`referenceAudio`). Written only when it does, for the same reason.
  */
-export const SESSION_FORMAT_VERSION = 4;
+export const SESSION_FORMAT_VERSION = 5;
+const FORMAT_VERSION_WITHOUT_REFERENCE_AUDIO = 4;
 const FORMAT_VERSION_WITHOUT_HARMONY = 3;
 const FORMAT_VERSION_WITHOUT_EXTRACTION = 2;
 
@@ -138,6 +148,8 @@ export interface SessionState {
   readonly activeSide: BranchId;
   readonly snapshots: readonly NamedSnapshot[];
   readonly preferences: SessionPreferences;
+  /** The recording under the whole session, on either side of a comparison. */
+  readonly referenceAudio?: ReferenceLink | null;
 }
 
 interface SerializedNoteEdits {
@@ -206,6 +218,7 @@ export interface SessionFile {
   readonly activeSide: BranchId;
   readonly snapshots: readonly SerializedSnapshot[];
   readonly preferences: SessionPreferences;
+  readonly referenceAudio?: ReferenceLink;
 }
 
 /**
@@ -300,7 +313,15 @@ export function summarizeSession(state: SessionState): SessionSummary {
   };
 }
 
-export function serializeSession(state: SessionState, savedAt: number = Date.now()): SessionFile {
+/**
+ * `sessionPath` is where the file will be, as far as that is known: the recording is also
+ * remembered as seen from there, so that the two can be moved together.
+ */
+export function serializeSession(
+  state: SessionState,
+  savedAt: number = Date.now(),
+  sessionPath: string | null = null,
+): SessionFile {
   const projects = new ProjectTable();
   const branchA = serializeBranch(state.branchA, projects);
   const branchB = state.branchB ? serializeBranch(state.branchB, projects) : null;
@@ -318,11 +339,13 @@ export function serializeSession(state: SessionState, savedAt: number = Date.now
 
   return {
     kind: SESSION_FILE_KIND,
-    formatVersion: states.some((state) => state?.harmony !== undefined)
+    formatVersion: state.referenceAudio
       ? SESSION_FORMAT_VERSION
-      : states.some((state) => state?.extraction !== undefined)
-        ? FORMAT_VERSION_WITHOUT_HARMONY
-        : FORMAT_VERSION_WITHOUT_EXTRACTION,
+      : states.some((state) => state?.harmony !== undefined)
+        ? FORMAT_VERSION_WITHOUT_REFERENCE_AUDIO
+        : states.some((state) => state?.extraction !== undefined)
+          ? FORMAT_VERSION_WITHOUT_HARMONY
+          : FORMAT_VERSION_WITHOUT_EXTRACTION,
     savedAt,
     summary: summarizeSession(state),
     projects: projects.entries,
@@ -331,6 +354,9 @@ export function serializeSession(state: SessionState, savedAt: number = Date.now
     activeSide: state.activeSide,
     snapshots,
     preferences: state.preferences,
+    referenceAudio: state.referenceAudio
+      ? linkForSaving(state.referenceAudio, sessionPath)
+      : undefined,
   };
 }
 
@@ -358,8 +384,12 @@ export function serializeSession(state: SessionState, savedAt: number = Date.now
  * so it shows up as an editing hitch rather than a slow save (the native write
  * is already off-thread; see `commands/session.rs`).
  */
-export function encodeSessionFile(state: SessionState, savedAt?: number): string {
-  return JSON.stringify(serializeSession(state, savedAt));
+export function encodeSessionFile(
+  state: SessionState,
+  savedAt?: number,
+  sessionPath: string | null = null,
+): string {
+  return JSON.stringify(serializeSession(state, savedAt, sessionPath));
 }
 
 export type SessionLoadErrorCode =
@@ -752,6 +782,24 @@ function readExtractionWorkspace(value: unknown): ExtractionWorkspaceSettings {
     exportUnassigned: value.exportUnassigned !== false,
     guidance: readGuidance(value.guidance),
     harmonyLane: value.harmonyLane === true,
+    recording: readRecordingSettings(value.recording),
+  };
+}
+
+/** Absent before reference recordings existed. */
+function readRecordingSettings(value: unknown): RecordingSettings {
+  const defaults = DEFAULT_EXTRACTION_WORKSPACE.recording;
+  if (!isRecord(value)) return defaults;
+  const volumeOf = (volume: unknown) =>
+    typeof volume === "number" && volume >= 0 && volume <= 1 ? volume : 1;
+  const volumes = isRecord(value.volumes) ? value.volumes : {};
+  return {
+    monitor: readEnum(value.monitor, ["midi", "both", "recording"] as const, defaults.monitor),
+    volumes: { midi: volumeOf(volumes.midi), recording: volumeOf(volumes.recording) },
+    waveform: value.waveform !== false,
+    waveformHeight: clampWaveformHeight(
+      asFiniteNumber(value.waveformHeight, defaults.waveformHeight),
+    ),
   };
 }
 
@@ -903,6 +951,7 @@ export function decodeSessionFile(contents: string): SessionLoadResult {
     activeSide: restoredB ? readEnum(parsed.activeSide, ["A", "B"] as const, "A") : "A",
     snapshots,
     preferences: readPreferences(parsed.preferences),
+    referenceAudio: readReferenceLink(parsed.referenceAudio),
   };
 
   return {
