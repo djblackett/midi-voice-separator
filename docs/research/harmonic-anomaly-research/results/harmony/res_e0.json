@@ -1,0 +1,262 @@
+{
+ "ABC": {
+  "notes": 231662,
+  "out_keysig": 13.91,
+  "out_globalkey": 13.72,
+  "out_localkey_extminor": 6.95,
+  "nonchord": 17.74,
+  "nonchord_and_out_local": 2.51,
+  "out_localkey_natural": 9.89,
+  "nonchord_and_out_local_nat": 3.12
+ },
+ "ALL": {
+  "notes": 1087290,
+  "out_keysig": 14.33,
+  "out_globalkey": 12.08,
+  "out_localkey_extminor": 7.9,
+  "nonchord": 15.94,
+  "nonchord_and_out_local": 2.32,
+  "out_localkey_natural": 11.34,
+  "nonchord_and_out_local_nat": 3.02
+ },
+ "bach_en_fr_suites": {
+  "notes": 56150,
+  "out_keysig": 12.2,
+  "out_globalkey": 6.25,
+  "out_localkey_extminor": 4.18,
+  "nonchord": 22.09,
+  "nonchord_and_out_local": 0.96,
+  "out_localkey_natural": 10.12,
+  "nonchord_and_out_local_nat": 2.58
+ },
+ "bartok_bagatelles": {
+  "notes": 9527,
+  "out_keysig": 36.15,
+  "out_globalkey": 27.52,
+  "out_localkey_extminor": 26.49,
+  "nonchord": 29.06,
+  "nonchord_and_out_local": 11.17,
+  "out_localkey_natural": 29.93,
+  "nonchord_and_out_local_nat": 12.66
+ },
+ "beethoven_piano_sonatas": {
+  "notes": 161170,
+  "out_keysig": 15.49,
+  "out_globalkey": 14.2,
+  "out_localkey_extminor": 9.7,
+  "nonchord": 12.91,
+  "nonchord_and_out_local": 2.47,
+  "out_localkey_natural": 12.91,
+  "nonchord_and_out_local_nat": 3.01
+ },
+ "c_schumann_lieder": {
+  "notes": 10223,
+  "out_keysig": 10.78,
+  "out_globalkey": 10.12,
+  "out_localkey_extminor": 9.98,
+  "nonchord": 3.9,
+  "nonchord_and_out_local": 0.77,
+  "out_localkey_natural": 10.63,
+  "nonchord_and_out_local_nat": 0.77
+ },
+ "chopin_mazurkas": {
+  "notes": 55804,
+  "out_keysig": 14.19,
+  "out_globalkey": 12.1,
+  "out_localkey_extminor": 8.3,
+  "nonchord": 13.51,
+  "nonchord_and_out_local": 2.12,
+  "out_localkey_natural": 11.99,
+  "nonchord_and_out_local_nat": 2.78
+ },
+ "corelli": {
+  "notes": 68005,
+  "out_keysig": 10.48,
+  "out_globalkey": 3.27,
+  "out_localkey_extminor": 1.56,
+  "nonchord": 11.34,
+  "nonchord_and_out_local": 0.26,
+  "out_localkey_natural": 5.16,
+  "nonchord_and_out_local_nat": 0.61
+ },
+ "couperin_concerts": {
+  "notes": 34675,
+  "out_keysig": 8.73,
+  "out_globalkey": 4.6,
+  "out_localkey_extminor": 1.4,
+  "nonchord": 23.33,
+  "nonchord_and_out_local": 0.49,
+  "out_localkey_natural": 6.38,
+  "nonchord_and_out_local_nat": 1.67
+ },
+ "debussy_suite_bergamasque": {
+  "notes": 7773,
+  "out_keysig": 10.18,
+  "out_globalkey": 9.39,
+  "out_localkey_extminor": 6.79,
+  "nonchord": 14.83,
+  "nonchord_and_out_local": 1.35,
+  "out_localkey_natural": 13.2,
+  "nonchord_and_out_local_nat": 2.55
+ },
+ "dvorak_silhouettes": {
+  "notes": 10151,
+  "out_keysig": 10.66,
+  "out_globalkey": 8.81,
+  "out_localkey_extminor": 3.97,
+  "nonchord": 11.91,
+  "nonchord_and_out_local": 0.99,
+  "out_localkey_natural": 6.05,
+  "nonchord_and_out_local_nat": 1.08
+ },
+ "grieg_lyric_pieces": {
+  "notes": 62543,
+  "out_keysig": 16.49,
+  "out_globalkey": 14.0,
+  "out_localkey_extminor": 11.13,
+  "nonchord": 16.73,
+  "nonchord_and_out_local": 2.76,
+  "out_localkey_natural": 14.36,
+  "nonchord_and_out_local_nat": 3.4
+ },
+ "liszt_pelerinage": {
+  "notes": 58577,
+  "out_keysig": 24.34,
+  "out_globalkey": 22.95,
+  "out_localkey_extminor": 17.21,
+  "nonchord": 17.28,
+  "nonchord_and_out_local": 4.78,
+  "out_localkey_natural": 20.43,
+  "nonchord_and_out_local_nat": 5.33
+ },
+ "mahler_kindertotenlieder": {
+  "notes": 5586,
+  "out_keysig": 20.43,
+  "out_globalkey": 15.77,
+  "out_localkey_extminor": 14.54,
+  "nonchord": 30.02,
+  "nonchord_and_out_local": 6.39,
+  "out_localkey_natural": 20.05,
+  "nonchord_and_out_local_nat": 9.33
+ },
+ "medtner_tales": {
+  "notes": 41262,
+  "out_keysig": 17.53,
+  "out_globalkey": 13.47,
+  "out_localkey_extminor": 10.16,
+  "nonchord": 18.67,
+  "nonchord_and_out_local": 2.25,
+  "out_localkey_natural": 14.97,
+  "nonchord_and_out_local_nat": 3.88
+ },
+ "monteverdi_madrigals": {
+  "notes": 16900,
+  "out_keysig": 7.67,
+  "out_globalkey": 4.25,
+  "out_localkey_extminor": 2.31,
+  "nonchord": 9.72,
+  "nonchord_and_out_local": 0.46,
+  "out_localkey_natural": 6.93,
+  "nonchord_and_out_local_nat": 1.18
+ },
+ "mozart_piano_sonatas": {
+  "notes": 103355,
+  "out_keysig": 10.32,
+  "out_globalkey": 10.09,
+  "out_localkey_extminor": 6.65,
+  "nonchord": 16.17,
+  "nonchord_and_out_local": 2.88,
+  "out_localkey_natural": 8.07,
+  "nonchord_and_out_local_nat": 3.09
+ },
+ "poulenc_mouvements_perpetuels": {
+  "notes": 1520,
+  "out_keysig": 19.47,
+  "out_globalkey": 3.29,
+  "out_localkey_extminor": 3.29,
+  "nonchord": 20.39,
+  "nonchord_and_out_local": 1.25,
+  "out_localkey_natural": 3.75,
+  "nonchord_and_out_local_nat": 1.71
+ },
+ "rachmaninoff_piano": {
+  "notes": 9881,
+  "out_keysig": 22.46,
+  "out_globalkey": 12.93,
+  "out_localkey_extminor": 12.94,
+  "nonchord": 14.32,
+  "nonchord_and_out_local": 3.13,
+  "out_localkey_natural": 22.36,
+  "nonchord_and_out_local_nat": 5.33
+ },
+ "ravel_piano": {
+  "notes": 13491,
+  "out_keysig": 24.25,
+  "out_globalkey": 24.36,
+  "out_localkey_extminor": 19.14,
+  "nonchord": 18.85,
+  "nonchord_and_out_local": 6.64,
+  "out_localkey_natural": 22.28,
+  "nonchord_and_out_local_nat": 7.19
+ },
+ "scarlatti_sonatas": {
+  "notes": 64010,
+  "out_keysig": 11.96,
+  "out_globalkey": 7.52,
+  "out_localkey_extminor": 4.63,
+  "nonchord": 16.95,
+  "nonchord_and_out_local": 1.35,
+  "out_localkey_natural": 9.12,
+  "nonchord_and_out_local_nat": 2.43
+ },
+ "schubert_winterreise": {
+  "notes": 26331,
+  "out_keysig": 12.86,
+  "out_globalkey": 10.12,
+  "out_localkey_extminor": 6.96,
+  "nonchord": 7.07,
+  "nonchord_and_out_local": 0.73,
+  "out_localkey_natural": 10.46,
+  "nonchord_and_out_local_nat": 1.01
+ },
+ "schumann_kinderszenen": {
+  "notes": 4969,
+  "out_keysig": 9.74,
+  "out_globalkey": 7.97,
+  "out_localkey_extminor": 4.51,
+  "nonchord": 9.42,
+  "nonchord_and_out_local": 1.01,
+  "out_localkey_natural": 6.54,
+  "nonchord_and_out_local_nat": 1.05
+ },
+ "tchaikovsky_seasons": {
+  "notes": 18174,
+  "out_keysig": 15.49,
+  "out_globalkey": 15.38,
+  "out_localkey_extminor": 7.3,
+  "nonchord": 10.77,
+  "nonchord_and_out_local": 2.01,
+  "out_localkey_natural": 10.98,
+  "nonchord_and_out_local_nat": 2.85
+ },
+ "wagner_overtures": {
+  "notes": 7060,
+  "out_keysig": 15.93,
+  "out_globalkey": 17.14,
+  "out_localkey_extminor": 12.83,
+  "nonchord": 14.52,
+  "nonchord_and_out_local": 3.24,
+  "out_localkey_natural": 15.5,
+  "nonchord_and_out_local_nat": 3.67
+ },
+ "wf_bach_sonatas": {
+  "notes": 8491,
+  "out_keysig": 12.79,
+  "out_globalkey": 11.61,
+  "out_localkey_extminor": 8.1,
+  "nonchord": 16.38,
+  "nonchord_and_out_local": 2.28,
+  "out_localkey_natural": 10.26,
+  "nonchord_and_out_local_nat": 2.73
+ }
+}

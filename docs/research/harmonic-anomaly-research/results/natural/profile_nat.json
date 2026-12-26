@@ -1,0 +1,86 @@
+{
+ "maestro": {
+  "raw_notes": 22030,
+  "corrections": 16591,
+  "kinds": {
+   "added (the transcription missed it)": [
+    6239,
+    37.6
+   ],
+   "length changed": [
+    4450,
+    26.8
+   ],
+   "removed, other": [
+    2090,
+    12.6
+   ],
+   "removed, at an overtone of a kept note": [
+    1110,
+    6.7
+   ],
+   "fragment or repeat removed": [
+    901,
+    5.4
+   ],
+   "moved in time": [
+    888,
+    5.4
+   ],
+   "octave": [
+    539,
+    3.2
+   ],
+   "other pitch change": [
+    229,
+    1.4
+   ],
+   "semitone": [
+    145,
+    0.9
+   ]
+  }
+ },
+ "render": {
+  "raw_notes": 19812,
+  "corrections": 10873,
+  "kinds": {
+   "fragment or repeat removed": [
+    3447,
+    31.7
+   ],
+   "moved in time": [
+    1584,
+    14.6
+   ],
+   "length changed": [
+    1490,
+    13.7
+   ],
+   "added (the transcription missed it)": [
+    1480,
+    13.6
+   ],
+   "removed, at an overtone of a kept note": [
+    1341,
+    12.3
+   ],
+   "removed, other": [
+    1065,
+    9.8
+   ],
+   "octave": [
+    313,
+    2.9
+   ],
+   "other pitch change": [
+    97,
+    0.9
+   ],
+   "semitone": [
+    56,
+    0.5
+   ]
+  }
+ }
+}

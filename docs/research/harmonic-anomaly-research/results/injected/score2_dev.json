@@ -1,0 +1,261 @@
+{
+ "TH": {
+  "0": {
+   "0.8": 4.88407976759396,
+   "0.5": 3.417798826044387,
+   "0.3": 2.366422903055695
+  },
+  "-0.5": {
+   "0.8": 4.701829330977841,
+   "0.5": 3.2032716569219777,
+   "0.3": 2.2318024116277684
+  },
+  "-1": {
+   "0.8": 4.616347305956092,
+   "0.5": 3.0935672766320206,
+   "0.3": 2.140136968738592
+  },
+  "-1.5": {
+   "0.8": 4.566142878416469,
+   "0.5": 3.0340614834959316,
+   "0.3": 2.0853757681995906
+  },
+  "-2": {
+   "0.8": 4.574474001250174,
+   "0.5": 3.027284410284272,
+   "0.3": 2.073665781157252
+  }
+ },
+ "AP/0": 0.6345693110965239,
+ "cat/0": {
+  "chord tone inside the key": 0.3,
+  "chord tone outside the local key (altered/borrowed)": 5.3,
+  "diatonic non-chord tone": 1.6,
+  "chromatic passing note (step in, step on)": 30.8,
+  "chromatic neighbour (returns)": 33.6,
+  "chromatic, resolves by semitone": 29.5,
+  "other chromatic non-chord tone": 18.5,
+  "suspension-like (held over a chord change, steps down)": 1.3,
+  "grace note": 6.0,
+  "within 4 quarters after a key change": 1.3,
+  "applied dominant or leading-tone chord tone": 5.7
+ },
+ "pair/0/0.8": [
+  0.800109829763866,
+  0.39166666666666666,
+  0.8011019283746557,
+  0.39086021505376345,
+  0.9788506970481281,
+  0.9756254888206219
+ ],
+ "pair/0/0.5": [
+  0.5,
+  0.6701612903225806,
+  0.5006545161615145,
+  0.6682795698924732,
+  2.6801480370576427,
+  2.669128575613663
+ ],
+ "pair/0/0.3": [
+  0.30000487971502465,
+  0.8263440860215053,
+  0.3058407079646018,
+  0.8129032258064516,
+  5.507849350523694,
+  5.314874391577906
+ ],
+ "AP/-0.5": 0.6350749354462301,
+ "cat/-0.5": {
+  "chord tone inside the key": 0.3,
+  "chord tone outside the local key (altered/borrowed)": 5.1,
+  "diatonic non-chord tone": 1.6,
+  "chromatic passing note (step in, step on)": 22.0,
+  "chromatic neighbour (returns)": 26.2,
+  "chromatic, resolves by semitone": 34.8,
+  "other chromatic non-chord tone": 22.8,
+  "suspension-like (held over a chord change, steps down)": 1.5,
+  "grace note": 6.3,
+  "within 4 quarters after a key change": 1.3,
+  "applied dominant or leading-tone chord tone": 5.3
+ },
+ "pair/-0.5/0.8": [
+  0.8,
+  0.39946236559139786,
+  0.80113482842475,
+  0.39852150537634407,
+  0.9984707137654574,
+  0.9947079708333669
+ ],
+ "pair/-0.5/0.5": [
+  0.5,
+  0.6733870967741935,
+  0.5008526431939011,
+  0.6711021505376344,
+  2.6930488699676673,
+  2.679341735000766
+ ],
+ "pair/-0.5/0.3": [
+  0.3,
+  0.8290322580645161,
+  0.3078485125393441,
+  0.8150537634408602,
+  5.52585676312727,
+  5.294179305451408
+ ],
+ "AP/-1": 0.62601537116724,
+ "cat/-1": {
+  "chord tone inside the key": 0.3,
+  "chord tone outside the local key (altered/borrowed)": 4.7,
+  "diatonic non-chord tone": 1.8,
+  "chromatic passing note (step in, step on)": 12.1,
+  "chromatic neighbour (returns)": 15.6,
+  "chromatic, resolves by semitone": 37.8,
+  "other chromatic non-chord tone": 24.4,
+  "suspension-like (held over a chord change, steps down)": 1.5,
+  "grace note": 6.5,
+  "within 4 quarters after a key change": 1.2,
+  "applied dominant or leading-tone chord tone": 4.9
+ },
+ "pair/-1/0.8": [
+  0.8000541858574912,
+  0.39690860215053764,
+  0.8011966276856133,
+  0.3959677419354839,
+  0.992020297310445,
+  0.9882575543783545
+ ],
+ "pair/-1/0.5": [
+  0.5,
+  0.6494623655913978,
+  0.5013019477137798,
+  0.6469086021505376,
+  2.5973676925516505,
+  2.5804353493572427
+ ],
+ "pair/-1/0.3": [
+  0.3,
+  0.8221774193548387,
+  0.3090712409210323,
+  0.8064516129032258,
+  5.480166313237598,
+  5.217580610048136
+ ],
+ "AP/-1.5": 0.609839466263076,
+ "cat/-1.5": {
+  "chord tone inside the key": 0.3,
+  "chord tone outside the local key (altered/borrowed)": 4.4,
+  "diatonic non-chord tone": 1.8,
+  "chromatic passing note (step in, step on)": 4.8,
+  "chromatic neighbour (returns)": 6.4,
+  "chromatic, resolves by semitone": 38.7,
+  "other chromatic non-chord tone": 24.9,
+  "suspension-like (held over a chord change, steps down)": 1.5,
+  "grace note": 6.6,
+  "within 4 quarters after a key change": 1.2,
+  "applied dominant or leading-tone chord tone": 4.5
+ },
+ "pair/-1.5/0.8": [
+  0.8001649257833975,
+  0.39126344086021503,
+  0.8013793103448276,
+  0.3904569892473118,
+  0.9777756276389594,
+  0.9742816520591611
+ ],
+ "pair/-1.5/0.5": [
+  0.5,
+  0.6223118279569892,
+  0.5014685086478843,
+  0.6196236559139785,
+  2.4887856822256085,
+  2.4707782696220324
+ ],
+ "pair/-1.5/0.3": [
+  0.30001007252215955,
+  0.8006720430107527,
+  0.3094934692577254,
+  0.7834677419354839,
+  5.336644547113574,
+  5.061964313070963
+ ],
+ "AP/-2": 0.5894744584115832,
+ "cat/-2": {
+  "chord tone inside the key": 0.3,
+  "chord tone outside the local key (altered/borrowed)": 4.3,
+  "diatonic non-chord tone": 1.7,
+  "chromatic passing note (step in, step on)": 1.8,
+  "chromatic neighbour (returns)": 2.6,
+  "chromatic, resolves by semitone": 38.7,
+  "other chromatic non-chord tone": 25.0,
+  "suspension-like (held over a chord change, steps down)": 1.5,
+  "grace note": 6.2,
+  "within 4 quarters after a key change": 1.2,
+  "applied dominant or leading-tone chord tone": 4.4
+ },
+ "pair/-2/0.8": [
+  0.8001727613014684,
+  0.3735215053763441,
+  0.8012135221034383,
+  0.3727150537634409,
+  0.9334290145107494,
+  0.9302038062832432
+ ],
+ "pair/-2/0.5": [
+  0.5,
+  0.5966397849462366,
+  0.5014183592420288,
+  0.5939516129032258,
+  2.386116553649995,
+  2.368646675751003
+ ],
+ "pair/-2/0.3": [
+  0.3000053154733429,
+  0.7586021505376344,
+  0.3096600471221811,
+  0.7419354838709677,
+  5.056320198672827,
+  4.7910468219604425
+ ],
+ "amb/0-1.6": [
+  0.05178878111318062,
+  0.6749311294765841,
+  0.6862745098039216,
+  0.558675305975522
+ ],
+ "amb/1.6-1.8": [
+  0.19031147448457142,
+  0.6327433628318584,
+  0.6832764505119454,
+  0.6977136115948542
+ ],
+ "amb/1.8-2.0": [
+  0.3161107213984503,
+  0.5245659401551533,
+  0.6302707501109631,
+  0.9700161091960992
+ ],
+ "amb/2.0-2.2": [
+  0.26828894640510226,
+  0.45976577257272383,
+  0.6012845849802372,
+  1.2803756693924286
+ ],
+ "amb/2.2-2.4": [
+  0.13310165587565748,
+  0.4122505161734343,
+  0.578743961352657,
+  1.6522029372496663
+ ],
+ "amb/2.4-2.7": [
+  0.038664871300753356,
+  0.29707112970711297,
+  0.49477351916376305,
+  2.1726190476190474
+ ],
+ "amb/2.7-9": [
+  0.0017335494222845763,
+  0.2,
+  0.3157894736842105,
+  3.8860103626943006
+ ]
+}

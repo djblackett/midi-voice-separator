@@ -1,0 +1,29 @@
+name,source,commit,licence,role
+asap,https://github.com/fosfrancesco/asap-dataset,afc815c75c42e83a79c03feb6da8a35e77d4c6b8,CC BY-NC-SA 4.0,beats and keys for the MAESTRO crops
+dcml_ABC,https://github.com/DCMLab/ABC,b6b7d38500bacb30c81db7e09d8790df1a2edd46,CC BY-NC-SA 4.0,development
+dcml_bach_en_fr_suites,https://github.com/DCMLab/bach_en_fr_suites,9cd6d362ed8246ed8edfc425944862ed88ddf1a5,CC BY-NC-SA 4.0,held-out
+dcml_bartok_bagatelles,https://github.com/DCMLab/bartok_bagatelles,c6221f6ecb4dbcd476e827f6bf8705bdcb15c8a9,CC BY-NC-SA 4.0,held-out
+dcml_beethoven_piano_sonatas,https://github.com/DCMLab/beethoven_piano_sonatas,ea7181bff88abc8713257234f7ec4033178c57a9,CC BY-NC-SA 4.0,development
+dcml_c_schumann_lieder,https://github.com/DCMLab/c_schumann_lieder,9ed9255559c670a79a76bc1b21a911b16efe492d,CC BY-NC-SA 4.0,held-out
+dcml_chopin_mazurkas,https://github.com/DCMLab/chopin_mazurkas,5931135e614985023b96de2a291c74b7ef90b287,CC BY-NC-SA 4.0,development
+dcml_corelli,https://github.com/DCMLab/corelli,5d58a0f3982da87de3d1e74cf1808c807d72fafb,CC BY-NC-SA 4.0,development
+dcml_couperin_concerts,https://github.com/DCMLab/couperin_concerts,49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a,CC BY-NC-SA 4.0,held-out
+dcml_debussy_suite_bergamasque,https://github.com/DCMLab/debussy_suite_bergamasque,322ece590e536924308a551a69d9c1520248d3d5,CC BY-NC-SA 4.0,held-out
+dcml_dvorak_silhouettes,https://github.com/DCMLab/dvorak_silhouettes,f228006fcd8696c809cfc8e701ed215cec3d07f1,CC BY-NC-SA 4.0,held-out
+dcml_grieg_lyric_pieces,https://github.com/DCMLab/grieg_lyric_pieces,91a304563521f3f273b8c0aadec1ce2ede2d1384,CC BY-NC-SA 4.0,held-out
+dcml_liszt_pelerinage,https://github.com/DCMLab/liszt_pelerinage,f1cfd308adba5763aad3a18885eac48d42449fc4,CC BY-NC-SA 4.0,held-out
+dcml_mahler_kindertotenlieder,https://github.com/DCMLab/mahler_kindertotenlieder,9122b6d313b94185ad6a42710ad09b7c59d31af5,CC BY-NC-SA 4.0,held-out
+dcml_medtner_tales,https://github.com/DCMLab/medtner_tales,1d2e58ba8d329463829e45e75900af43be4256bf,CC BY-NC-SA 4.0,held-out
+dcml_monteverdi_madrigals,https://github.com/DCMLab/monteverdi_madrigals,6e1adc73a865b50fb8b8f38661f06c4fad8c2b53,CC BY-NC-SA 4.0,held-out
+dcml_mozart_piano_sonatas,https://github.com/DCMLab/mozart_piano_sonatas,5337257a5318711e6302cfe85c3f1a6ade3c6271,CC BY-NC-SA 4.0,development
+dcml_poulenc_mouvements_perpetuels,https://github.com/DCMLab/poulenc_mouvements_perpetuels,7793981bf4bc9dbcc1d14de4c17abb4cb412ce4b,CC BY-NC-SA 4.0,held-out
+dcml_rachmaninoff_piano,https://github.com/DCMLab/rachmaninoff_piano,a73f3246a764215863000357c81309b210a43f15,CC BY-NC-SA 4.0,held-out
+dcml_ravel_piano,https://github.com/DCMLab/ravel_piano,5a97ccee5383a87dc38688733a59dba499ef44d9,CC BY-NC-SA 4.0,held-out
+dcml_scarlatti_sonatas,https://github.com/DCMLab/scarlatti_sonatas,7750a6086db69c48e5e65f71565d24bd0f68513a,CC BY-NC-SA 4.0,held-out
+dcml_schubert_winterreise,https://github.com/DCMLab/schubert_winterreise,da2e281eec9bbcf8ae1e981f63f913a1a99b5edb,CC BY-NC-SA 4.0,development
+dcml_schumann_kinderszenen,https://github.com/DCMLab/schumann_kinderszenen,ee929c1556bc937fe1ea7303cac4476e37caa4d1,CC BY-NC-SA 4.0,development
+dcml_tchaikovsky_seasons,https://github.com/DCMLab/tchaikovsky_seasons,5af15033c5f9c282f38fcf71234b86349e61e8c3,CC BY-NC-SA 4.0,development
+dcml_wagner_overtures,https://github.com/DCMLab/wagner_overtures,fe316b6ce8ba1e5f5ee01a01b323f3d13a876382,CC BY-NC-SA 4.0,held-out
+dcml_wf_bach_sonatas,https://github.com/DCMLab/wf_bach_sonatas,379e50dd389dbdbcf77f5eb88ecac7841c7ed0e4,CC BY-NC-SA 4.0,held-out
+pop909,https://github.com/music-x-lab/POP909-Dataset,d83e6edba6872a704f5d3b8b32f5cb540088dae6,MIT,held-out pop check
+wir,https://github.com/MarkGotham/When-in-Rome,1c61fe41b8c2910296d7d2bcbf6476c7c1f2fe35,"mixed, per source: see its README","downloaded, not used in any result"

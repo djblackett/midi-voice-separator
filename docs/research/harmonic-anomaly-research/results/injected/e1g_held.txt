@@ -1,0 +1,8 @@
+auto clean: best per-note gain quantiles [3.06 5.06 5.93 7.43] pieces with any positive group 0.97
+auto 0.3 105 class only: count rule 0.72 group test 0.67;  class and direction: top1 0.43 top3 0.77 found above clean-90% threshold 0.30
+auto 0.6 112 class only: count rule 0.81 group test 0.71;  class and direction: top1 0.46 top3 0.79 found above clean-90% threshold 0.30
+auto 1.0 112 class only: count rule 0.77 group test 0.67;  class and direction: top1 0.45 top3 0.79 found above clean-90% threshold 0.34
+declared clean: best per-note gain quantiles [1.33 2.63 4.   4.41] pieces with any positive group 0.66
+declared 0.3 105 class only: count rule 0.72 group test 0.64;  class and direction: top1 0.48 top3 0.70 found above clean-90% threshold 0.26
+declared 0.6 112 class only: count rule 0.82 group test 0.71;  class and direction: top1 0.51 top3 0.78 found above clean-90% threshold 0.24
+declared 1.0 112 class only: count rule 0.85 group test 0.67;  class and direction: top1 0.46 top3 0.78 found above clean-90% threshold 0.26

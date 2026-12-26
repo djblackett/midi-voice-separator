@@ -1,0 +1,39 @@
+
+ornament weight 0: AP 0.635 thresholds {0.8: 4.88, 0.5: 3.42, 0.3: 2.37}
+  clean % flagged at .5: [('chord tone inside the key', 0.3), ('chord tone outside the local', 5.3), ('chromatic passing note (step', 30.8), ('chromatic neighbour (returns', 33.6), ('chromatic, resolves by semit', 29.5), ('other chromatic non-chord to', 18.5)]
+  t=0.8: plain P 0.800 R 0.392 | one per clash P 0.801 R 0.391 flags/100 0.98->0.98
+  t=0.5: plain P 0.500 R 0.670 | one per clash P 0.501 R 0.668 flags/100 2.68->2.67
+  t=0.3: plain P 0.300 R 0.826 | one per clash P 0.306 R 0.813 flags/100 5.51->5.31
+
+ornament weight -0.5: AP 0.635 thresholds {0.8: 4.7, 0.5: 3.2, 0.3: 2.23}
+  clean % flagged at .5: [('chord tone inside the key', 0.3), ('chord tone outside the local', 5.1), ('chromatic passing note (step', 22.0), ('chromatic neighbour (returns', 26.2), ('chromatic, resolves by semit', 34.8), ('other chromatic non-chord to', 22.8)]
+  t=0.8: plain P 0.800 R 0.399 | one per clash P 0.801 R 0.399 flags/100 1.00->0.99
+  t=0.5: plain P 0.500 R 0.673 | one per clash P 0.501 R 0.671 flags/100 2.69->2.68
+  t=0.3: plain P 0.300 R 0.829 | one per clash P 0.308 R 0.815 flags/100 5.53->5.29
+
+ornament weight -1: AP 0.626 thresholds {0.8: 4.62, 0.5: 3.09, 0.3: 2.14}
+  clean % flagged at .5: [('chord tone inside the key', 0.3), ('chord tone outside the local', 4.7), ('chromatic passing note (step', 12.1), ('chromatic neighbour (returns', 15.6), ('chromatic, resolves by semit', 37.8), ('other chromatic non-chord to', 24.4)]
+  t=0.8: plain P 0.800 R 0.397 | one per clash P 0.801 R 0.396 flags/100 0.99->0.99
+  t=0.5: plain P 0.500 R 0.649 | one per clash P 0.501 R 0.647 flags/100 2.60->2.58
+  t=0.3: plain P 0.300 R 0.822 | one per clash P 0.309 R 0.806 flags/100 5.48->5.22
+
+ornament weight -1.5: AP 0.610 thresholds {0.8: 4.57, 0.5: 3.03, 0.3: 2.09}
+  clean % flagged at .5: [('chord tone inside the key', 0.3), ('chord tone outside the local', 4.4), ('chromatic passing note (step', 4.8), ('chromatic neighbour (returns', 6.4), ('chromatic, resolves by semit', 38.7), ('other chromatic non-chord to', 24.9)]
+  t=0.8: plain P 0.800 R 0.391 | one per clash P 0.801 R 0.390 flags/100 0.98->0.97
+  t=0.5: plain P 0.500 R 0.622 | one per clash P 0.501 R 0.620 flags/100 2.49->2.47
+  t=0.3: plain P 0.300 R 0.801 | one per clash P 0.309 R 0.783 flags/100 5.34->5.06
+
+ornament weight -2: AP 0.589 thresholds {0.8: 4.57, 0.5: 3.03, 0.3: 2.07}
+  clean % flagged at .5: [('chord tone inside the key', 0.3), ('chord tone outside the local', 4.3), ('chromatic passing note (step', 1.8), ('chromatic neighbour (returns', 2.6), ('chromatic, resolves by semit', 38.7), ('other chromatic non-chord to', 25.0)]
+  t=0.8: plain P 0.800 R 0.374 | one per clash P 0.801 R 0.373 flags/100 0.93->0.93
+  t=0.5: plain P 0.500 R 0.597 | one per clash P 0.501 R 0.594 flags/100 2.39->2.37
+  t=0.3: plain P 0.300 R 0.759 | one per clash P 0.310 R 0.742 flags/100 5.06->4.79
+
+unpredictability of surroundings (mean surprise of 80 neighbours): share of notes | precision, recall at normal | clean flags per 100
+0-1.6: 0.05 | 0.67 0.69 | 0.56
+1.6-1.8: 0.19 | 0.63 0.68 | 0.70
+1.8-2.0: 0.32 | 0.52 0.63 | 0.97
+2.0-2.2: 0.27 | 0.46 0.60 | 1.28
+2.2-2.4: 0.13 | 0.41 0.58 | 1.65
+2.4-2.7: 0.04 | 0.30 0.49 | 2.17
+2.7-9: 0.00 | 0.20 0.32 | 3.89

@@ -1,0 +1,32 @@
+{
+ "edits": 245,
+ "0-4": {
+  "notes": 10275,
+  "share_changed_over_0_1": 0.15425790754257906
+ },
+ "4-8": {
+  "notes": 9951,
+  "share_changed_over_0_1": 0.024821625967239472
+ },
+ "8-16": {
+  "notes": 18437,
+  "share_changed_over_0_1": 0.017898790475673918
+ },
+ "16-32": {
+  "notes": 32261,
+  "share_changed_over_0_1": 0.004277610737422895
+ },
+ "32-64": {
+  "notes": 48811,
+  "share_changed_over_0_1": 0.0030730777898424536
+ },
+ "64+": {
+  "notes": 83260,
+  "share_changed_over_0_1": 0.00271438866202258
+ },
+ "furthest_change_quarters_quantiles_50_90_max": [
+  10.0,
+  107.9,
+  234.0
+ ]
+}

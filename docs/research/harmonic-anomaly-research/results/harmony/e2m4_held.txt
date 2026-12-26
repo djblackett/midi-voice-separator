@@ -1,0 +1,10 @@
+0 auto root 54.0% of all frames; names a chord on 80.0%, right 67.5% of those
+0 declared root 54.0% of all frames; names a chord on 80.1%, right 67.4% of those
+0 declared_x6 root 55.4% of all frames; names a chord on 84.5%, right 65.6% of those
+0 declared_x15 root 55.7% of all frames; names a chord on 87.1%, right 63.9% of those
+0 auto_x6 root 55.9% of all frames; names a chord on 84.4%, right 66.2% of those
+0.05 auto root 46.9% of all frames; names a chord on 73.0%, right 64.2% of those
+0.05 declared root 47.2% of all frames; names a chord on 73.3%, right 64.4% of those
+0.05 declared_x6 root 48.7% of all frames; names a chord on 77.3%, right 63.0% of those
+0.05 declared_x15 root 50.3% of all frames; names a chord on 81.2%, right 62.0% of those
+0.05 auto_x6 root 48.2% of all frames; names a chord on 76.3%, right 63.2% of those

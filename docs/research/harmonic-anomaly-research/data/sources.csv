@@ -1,0 +1,24 @@
+authors,year,title,venue,link,reading_depth
+"de Reuse, T.; Fujinaga, I.",2022,A Transformer-Based 'Spellchecker' for Detecting Errors in OMR Output,ISMIR,https://archives.ismir.net/ismir2022/paper/000095.pdf,full
+"de Reuse, T.",2024,"PhD thesis, McGill University (error detection in recognised scores)",McGill eScholarship,https://escholarship.mcgill.ca/downloads/08612v24d,part
+"Chou, B. S.-H.; Jajal, P.; Eliopoulos, N. J.; Nadolsky, T.; Yang, C.-Y.; Ravi, N.; Davis, J. C.; Yun, K. Y.-J.; Lu, Y.-H.",2025,Detecting Music Performance Errors with Transformers,arXiv,https://arxiv.org/abs/2501.02030,abstract
+"Hiramatsu, Y.; Shibata, G.; Nishikimi, R.; Nakamura, E.; Yoshii, K.",2021,Statistical Correction of Transcribed Melody Notes Based on Probabilistic Integration of a Music Language Model and a Transcription Error Model,ICASSP,https://eita-nakamura.github.io/articles/Hiramatsu_etal_TranscriptionCorrection_ICASSP2021.pdf,full
+"Ycart, A.; Liu, L.; Benetos, E.; Pearce, M.",2020,Investigating the Perceptual Validity of Evaluation Metrics for Automatic Piano Music Transcription,TISMIR,https://core.ac.uk/download/326029946.pdf,full
+"Hu, P.; Marták, L. S.; Cancino-Chacón, C.; Widmer, G.",2024,Towards Musically Informed Evaluation of Piano Transcription Models,arXiv,https://arxiv.org/abs/2406.08454,abstract
+"Shibata, K.; Nakamura, E.; Yoshii, K.",2021,Non-Local Musical Statistics as Guides for Audio-to-Score Piano Transcription,arXiv 2008.12710; DOI 10.1016/j.ins.2021.03.014,https://arxiv.org/abs/2008.12710,abstract
+"Masada, K.; Bunescu, R.",2018,"Chord Recognition in Symbolic Music: A Segmental CRF Model, Segment-Level Features, and Comparative Evaluations on Classical and Popular Music",arXiv,https://arxiv.org/abs/1810.10002,full
+"Ju, Y.; Condit-Schultz, N.; Arthur, C.; Fujinaga, I.",2017,Non-chord Tone Identification Using Deep Neural Networks,DLfM,https://simssa.ca/assets/files/Non-chord-ToneID.pdf,slides
+"Nápoles López, N.; Arthur, C.; Fujinaga, I.",2019,Key-Finding Based on a Hidden Markov Model and Key Profiles,DLfM,https://napulen.github.io/media/justkeydding/napoles19key.pdf,full
+"McLeod, A.; Rohrmeier, M.",2021,A Modular System for the Harmonic Analysis of Musical Scores using a Large Vocabulary,ISMIR,https://infoscience.epfl.ch/record/292857/files/ismir-harmony.pdf,full
+"Gotham, M.; Micchi, G.; Nápoles López, N.; Sailor, M.",2023,When in Rome: A Meta-corpus of Functional Harmony,TISMIR,https://github.com/MarkGotham/When-in-Rome,full
+"Hentschel, J.; and others",2023,An Annotated Corpus of Tonal Piano Music from the Long 19th Century,Empirical Musicology Review,https://zenodo.org/records/8329516,part
+"Bountouridis, D.; Brown, D. G.; Koops, H. V.; Wiering, F.; Veltkamp, R. C.",2017,Melody Retrieval and Classification Using Biologically-Inspired Techniques,EvoMUSART,https://webspace.science.uu.nl/~veltk101/publications/art/evomusart2017-melody.pdf,full
+"Raphael, C.; Stoddard, J.",2004,Functional Harmonic Analysis Using Probabilistic Models,Computer Music Journal,https://muse.jhu.edu/article/172078,record
+"Pardo, B.; Birmingham, W. P.",2002,Algorithms for Chordal Analysis,Computer Music Journal,https://muse.jhu.edu/article/172092,record
+"Temperley, D.",2009,A Unified Probabilistic Model for Polyphonic Music Analysis,Journal of New Music Research,https://doi.org/10.1080/09298210902928495,abstract
+"McLeod, A.; Owers, J.; Yoshii, K.",2020,The MIDI Degradation Toolkit: Symbolic Music Augmentation and Correction,ISMIR; arXiv 2010.00059,https://arxiv.org/abs/2010.00059,read for V4
+"Bittner, R. M.; Bosch, J. J.; Rubinstein, D.; Meseguer-Brocal, G.; Ewert, S.",2022,A Lightweight Instrument-Agnostic Model for Polyphonic Note Transcription and Multipitch Estimation,ICASSP; arXiv 2203.09893,https://arxiv.org/abs/2203.09893,read for V4
+"Klapuri, A.",2006,Multiple Fundamental Frequency Estimation by Summing Harmonic Amplitudes,ISMIR,,read for the transcription package
+"Wang, Z.; and others",2020,POP909: A Pop-song Dataset for Music Arrangement Generation,ISMIR; arXiv 2008.07142,https://arxiv.org/abs/2008.07142,dataset README
+"Foscarin, F.; and others",2020,ASAP: a dataset of aligned scores and performances for piano transcription,ISMIR,https://github.com/fosfrancesco/asap-dataset,dataset README
+Celemony,2026,Melodyne help centre: Note Assignment; key track; chord track,manual,https://helpcenter.celemony.com/M5/doc/melodyneEditor5/en/M5tour_NA_Mode_1?env=live,part

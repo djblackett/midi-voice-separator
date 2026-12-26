@@ -1,0 +1,36 @@
+# Blues in C: E flat against E, passing F sharp
+# id onset_quarters duration_quarters midi_pitch part
+n0 0 4 36 bass
+n1 0 4 55 keys
+n2 0 4 58 keys
+n3 0 0.5 63 lead
+n4 0 4 64 keys
+n5 0.5 0.5 64 lead
+n6 1 1 67 lead
+n7 2 1 70 lead
+n8 3 1 67 lead
+n9 4 4 36 bass
+n10 4 4 55 keys
+n11 4 4 58 keys
+n12 4 4 64 keys
+n13 4 1 72 lead
+n14 5 0.5 70 lead
+n15 5.5 0.5 67 lead
+n16 6 0.5 66 lead
+n17 6.5 0.5 65 lead
+n18 7 1 63 lead
+n19 8 4 41 bass
+n20 8 4 57 keys
+n21 8 4 63 keys
+n22 8 4 65 keys
+n23 8 1 65 lead
+n24 9 0.5 68 lead
+n25 9.5 0.5 69 lead
+n26 10 2 72 lead
+n27 12 4 36 bass
+n28 12 4 55 keys
+n29 12 4 58 keys
+n30 12 0.5 63 lead
+n31 12 4 64 keys
+n32 12.5 0.5 64 lead
+n33 13 3 60 lead

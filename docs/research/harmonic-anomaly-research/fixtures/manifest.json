@@ -1,0 +1,657 @@
+{
+ "format": 1,
+ "times": "quarter notes from the start",
+ "true_pitch": "-1 means the note should not exist",
+ "fixtures": [
+  {
+   "name": "p01-phrygian-clean",
+   "title": "E Phrygian, nothing wrong",
+   "declare": [
+    [
+     0,
+     "E",
+     "phrygian"
+    ]
+   ],
+   "errors": [],
+   "traps": [],
+   "error_kind": null,
+   "decidable_from_notes": "yes",
+   "comment": "Six statements of one motif over A minor. The correct output is an empty list.",
+   "true_pitch": {},
+   "twin": null,
+   "grid": 12,
+   "notes": 120
+  },
+  {
+   "name": "p02-phrygian-one-wrong",
+   "title": "One of six statements has C# for C",
+   "declare": [
+    [
+     0,
+     "E",
+     "phrygian"
+    ]
+   ],
+   "errors": [
+    "n72"
+   ],
+   "traps": [],
+   "error_kind": "semitone",
+   "decidable_from_notes": "likely",
+   "comment": "Held C# over A minor, five other statements with C.",
+   "true_pitch": {
+    "n72": 72
+   },
+   "twin": "p03-phrygian-one-varied",
+   "grid": 12,
+   "notes": 120
+  },
+  {
+   "name": "p03-phrygian-one-varied",
+   "title": "The same notes, written on purpose",
+   "declare": [
+    [
+     0,
+     "E",
+     "phrygian"
+    ]
+   ],
+   "errors": [],
+   "traps": [
+    "n72"
+   ],
+   "error_kind": null,
+   "decidable_from_notes": "no",
+   "comment": "Note for note identical to p02. No symbolic method can tell the two apart; only the musician or the recording can.",
+   "true_pitch": {},
+   "twin": "p02-phrygian-one-wrong",
+   "grid": 12,
+   "notes": 120
+  },
+  {
+   "name": "p04-phrygian-every-c-wrong",
+   "title": "Every C in the lead became C#",
+   "declare": [
+    [
+     0,
+     "E",
+     "phrygian"
+    ]
+   ],
+   "errors": [
+    "n12",
+    "n21",
+    "n28",
+    "n44",
+    "n72",
+    "n82",
+    "n88",
+    "n104",
+    "n112"
+   ],
+   "traps": [],
+   "error_kind": "semitone, systematic",
+   "decidable_from_notes": "with a declared collection",
+   "comment": "Repeats agree with each other, so repetition speaks for the wrong note.",
+   "true_pitch": {
+    "n12": 72,
+    "n21": 72,
+    "n28": 72,
+    "n44": 72,
+    "n72": 72,
+    "n82": 72,
+    "n88": 72,
+    "n104": 72,
+    "n112": 72
+   },
+   "twin": "p05-phrygian-raised-sixth-lead",
+   "grid": 12,
+   "notes": 120
+  },
+  {
+   "name": "p05-phrygian-raised-sixth-lead",
+   "title": "The same notes as an intended raised sixth",
+   "declare": [
+    [
+     0,
+     "E",
+     "phrygian"
+    ]
+   ],
+   "errors": [],
+   "traps": [
+    "n12",
+    "n21",
+    "n28",
+    "n44",
+    "n72",
+    "n82",
+    "n88",
+    "n104",
+    "n112"
+   ],
+   "error_kind": null,
+   "decidable_from_notes": "no",
+   "comment": "",
+   "true_pitch": {},
+   "twin": "p04-phrygian-every-c-wrong",
+   "grid": 12,
+   "notes": 120
+  },
+  {
+   "name": "p06-phrygian-passing",
+   "title": "C# as a passing note between C and D",
+   "declare": [
+    [
+     0,
+     "E",
+     "phrygian"
+    ]
+   ],
+   "errors": [],
+   "traps": [
+    "n37"
+   ],
+   "error_kind": null,
+   "decidable_from_notes": "yes",
+   "comment": "Short, off the beat, step in and step out in one direction.",
+   "true_pitch": {},
+   "twin": null,
+   "grid": 12,
+   "notes": 121
+  },
+  {
+   "name": "p07-phrygian-a-major",
+   "title": "One bar of A major: every part has C#",
+   "declare": [
+    [
+     0,
+     "E",
+     "phrygian"
+    ]
+   ],
+   "errors": [],
+   "traps": [
+    "n101",
+    "n104"
+   ],
+   "error_kind": null,
+   "decidable_from_notes": "yes",
+   "comment": "Modal mixture supported by the harmony.",
+   "true_pitch": {},
+   "twin": null,
+   "grid": 12,
+   "notes": 120
+  },
+  {
+   "name": "p08-overtone-ghost",
+   "title": "Short C#6 over a held A3",
+   "declare": [
+    [
+     0,
+     "E",
+     "phrygian"
+    ]
+   ],
+   "errors": [
+    "n12"
+   ],
+   "traps": [],
+   "error_kind": "spurious (fifth partial of A3)",
+   "decidable_from_notes": "likely",
+   "comment": "The right correction is to remove the note, not to move it to C.",
+   "true_pitch": {
+    "n12": -1
+   },
+   "twin": null,
+   "grid": 12,
+   "notes": 121
+  },
+  {
+   "name": "m01-modulation",
+   "title": "E Phrygian, then B minor",
+   "declare": [
+    [
+     0,
+     "E",
+     "phrygian"
+    ],
+    [
+     32,
+     "B",
+     "minor"
+    ]
+   ],
+   "errors": [],
+   "traps": [
+    "n55",
+    "n65",
+    "n69",
+    "n83",
+    "n85",
+    "n89",
+    "n92",
+    "n50",
+    "n53",
+    "n63",
+    "n66",
+    "n67",
+    "n71",
+    "n87",
+    "n90",
+    "n91",
+    "n95"
+   ],
+   "error_kind": null,
+   "decidable_from_notes": "yes",
+   "comment": "Declared as two regions. With only the first region declared, every C# and F# after bar 8 is outside.",
+   "true_pitch": {},
+   "twin": null,
+   "grid": 12,
+   "notes": 99
+  },
+  {
+   "name": "t01-applied-dominants",
+   "title": "C major with A7, D7 and a suspension",
+   "declare": [
+    [
+     0,
+     "C",
+     "major"
+    ]
+   ],
+   "errors": [],
+   "traps": [
+    "n8",
+    "n12",
+    "n34",
+    "n37",
+    "n43"
+   ],
+   "error_kind": null,
+   "decidable_from_notes": "yes",
+   "comment": "",
+   "true_pitch": {},
+   "twin": null,
+   "grid": 12,
+   "notes": 50
+  },
+  {
+   "name": "t02-neapolitan-augmented-sixth",
+   "title": "C minor with D flat major and an augmented sixth",
+   "declare": [
+    [
+     0,
+     "C",
+     "minor"
+    ]
+   ],
+   "errors": [],
+   "traps": [
+    "n14",
+    "n17",
+    "n20",
+    "n38",
+    "n39"
+   ],
+   "error_kind": null,
+   "decidable_from_notes": "yes",
+   "comment": "",
+   "true_pitch": {},
+   "twin": null,
+   "grid": 12,
+   "notes": 52
+  },
+  {
+   "name": "j01-modal-jazz-side-slip",
+   "title": "D Dorian, fourth chords, one bar slipped up a semitone",
+   "declare": [
+    [
+     0,
+     "D",
+     "dorian"
+    ]
+   ],
+   "errors": [],
+   "traps": [
+    "n70",
+    "n71",
+    "n72",
+    "n73",
+    "n74",
+    "n75",
+    "n76",
+    "n77",
+    "n78",
+    "n79",
+    "n80",
+    "n81",
+    "n82",
+    "n83",
+    "n84",
+    "n85",
+    "n86",
+    "n87",
+    "n88"
+   ],
+   "error_kind": null,
+   "decidable_from_notes": "yes",
+   "comment": "",
+   "true_pitch": {},
+   "twin": null,
+   "grid": 12,
+   "notes": 136
+  },
+  {
+   "name": "j02-blues",
+   "title": "Blues in C: E flat against E, passing F sharp",
+   "declare": [
+    [
+     0,
+     "C",
+     "blues"
+    ]
+   ],
+   "errors": [],
+   "traps": [
+    "n3",
+    "n18",
+    "n30",
+    "n16",
+    "n24"
+   ],
+   "error_kind": null,
+   "decidable_from_notes": "yes",
+   "comment": "",
+   "true_pitch": {},
+   "twin": null,
+   "grid": 12,
+   "notes": 34
+  },
+  {
+   "name": "f01-chromatic-mediants",
+   "title": "Film-style third relations: C minor, A flat minor, E minor",
+   "declare": [],
+   "errors": [],
+   "traps": [],
+   "error_kind": null,
+   "decidable_from_notes": "yes",
+   "comment": "No single collection holds this. A declared key would mark most of it.",
+   "true_pitch": {},
+   "twin": null,
+   "grid": 12,
+   "notes": 44
+  },
+  {
+   "name": "o01-whole-tone-one-wrong",
+   "title": "Whole-tone passage with one wrong note",
+   "declare": [
+    [
+     0,
+     "C",
+     "whole-tone"
+    ]
+   ],
+   "errors": [
+    "n33"
+   ],
+   "traps": [],
+   "error_kind": "semitone",
+   "decidable_from_notes": "with a declared collection",
+   "comment": "",
+   "true_pitch": {
+    "n33": 72
+   },
+   "twin": null,
+   "grid": 12,
+   "notes": 56
+  },
+  {
+   "name": "o02-free-atonal",
+   "title": "Free atonal texture",
+   "declare": [],
+   "errors": [],
+   "traps": [],
+   "error_kind": null,
+   "decidable_from_notes": "no",
+   "comment": "Nothing can be called unusual here. The tool should say that it has no basis, and stay quiet.",
+   "true_pitch": {},
+   "twin": null,
+   "grid": 12,
+   "notes": 144
+  },
+  {
+   "name": "r01-ostinato-one-wrong",
+   "title": "Ostinato, eight bars, one wrong note",
+   "declare": [
+    [
+     0,
+     "A",
+     "minor"
+    ]
+   ],
+   "errors": [
+    "n41"
+   ],
+   "traps": [],
+   "error_kind": "semitone",
+   "decidable_from_notes": "yes",
+   "comment": "",
+   "true_pitch": {
+    "n41": 72
+   },
+   "twin": null,
+   "grid": 12,
+   "notes": 72
+  },
+  {
+   "name": "r02-diatonic-sequence",
+   "title": "Sequence inside C major: thirds change size",
+   "declare": [
+    [
+     0,
+     "C",
+     "major"
+    ]
+   ],
+   "errors": [],
+   "traps": [
+    "n3",
+    "n5",
+    "n6",
+    "n7",
+    "n11",
+    "n13",
+    "n14",
+    "n15",
+    "n20",
+    "n21",
+    "n22",
+    "n23",
+    "n28",
+    "n29",
+    "n30",
+    "n31",
+    "n36",
+    "n37",
+    "n38",
+    "n39",
+    "n44",
+    "n45",
+    "n46",
+    "n47"
+   ],
+   "error_kind": null,
+   "decidable_from_notes": "yes",
+   "comment": "Exact transposition matching sees semitone differences that are simply the scale.",
+   "true_pitch": {},
+   "twin": null,
+   "grid": 12,
+   "notes": 59
+  },
+  {
+   "name": "r03-ornamented-repeat",
+   "title": "Second time ornamented with chromatic neighbours",
+   "declare": [
+    [
+     0,
+     "C",
+     "major"
+    ]
+   ],
+   "errors": [],
+   "traps": [
+    "n29",
+    "n37",
+    "n49"
+   ],
+   "error_kind": null,
+   "decidable_from_notes": "yes",
+   "comment": "",
+   "true_pitch": {},
+   "twin": null,
+   "grid": 12,
+   "notes": 55
+  },
+  {
+   "name": "x01-octave-error",
+   "title": "One bass note an octave too high",
+   "declare": [
+    [
+     0,
+     "E",
+     "phrygian"
+    ]
+   ],
+   "errors": [
+    "n31"
+   ],
+   "traps": [],
+   "error_kind": "octave",
+   "decidable_from_notes": "weakly",
+   "comment": "Pitch class is right, so harmony has nothing to say.",
+   "true_pitch": {
+    "n31": 38
+   },
+   "twin": null,
+   "grid": 12,
+   "notes": 120
+  },
+  {
+   "name": "x02-missing-note",
+   "title": "The C of one A minor chord is missing",
+   "declare": [
+    [
+     0,
+     "E",
+     "phrygian"
+    ]
+   ],
+   "errors": [],
+   "traps": [],
+   "error_kind": "missing",
+   "decidable_from_notes": "no",
+   "comment": "Missing: onset 20, C4. Leaving out a chord tone is ordinary writing.",
+   "true_pitch": {},
+   "twin": null,
+   "grid": 12,
+   "notes": 119
+  },
+  {
+   "name": "x03-split-note",
+   "title": "A held C5 split into two",
+   "declare": [
+    [
+     0,
+     "E",
+     "phrygian"
+    ]
+   ],
+   "errors": [
+    "n13"
+   ],
+   "traps": [],
+   "error_kind": "fragment",
+   "decidable_from_notes": "weakly",
+   "comment": "Could be a repeated note.",
+   "true_pitch": {},
+   "twin": null,
+   "grid": 12,
+   "notes": 121
+  },
+  {
+   "name": "x04-late-onset",
+   "title": "One melody note 0.3 quarters late",
+   "declare": [
+    [
+     0,
+     "E",
+     "phrygian"
+    ]
+   ],
+   "errors": [
+    "n65"
+   ],
+   "traps": [],
+   "error_kind": "timing",
+   "decidable_from_notes": "no",
+   "comment": "Could be phrasing. Not a pitch question.",
+   "true_pitch": {},
+   "twin": null,
+   "grid": 12,
+   "notes": 120
+  },
+  {
+   "name": "x05-doublings",
+   "title": "Octave and unison doublings",
+   "declare": [
+    [
+     0,
+     "E",
+     "phrygian"
+    ]
+   ],
+   "errors": [],
+   "traps": [],
+   "error_kind": null,
+   "decidable_from_notes": "yes",
+   "comment": "Written doublings look like overtones and duplicates.",
+   "true_pitch": {},
+   "twin": null,
+   "grid": 12,
+   "notes": 143
+  },
+  {
+   "name": "p09-phrygian-dominant-one-wrong",
+   "title": "E Phrygian dominant: G natural for G sharp once",
+   "declare": [
+    [
+     0,
+     "E",
+     "phrygian-dominant"
+    ]
+   ],
+   "errors": [
+    "n19"
+   ],
+   "traps": [
+    "n1",
+    "n4",
+    "n15",
+    "n36",
+    "n39",
+    "n49"
+   ],
+   "error_kind": "semitone",
+   "decidable_from_notes": "likely",
+   "comment": "",
+   "true_pitch": {
+    "n19": 68
+   },
+   "twin": null,
+   "grid": 12,
+   "notes": 53
+  }
+ ]
+}

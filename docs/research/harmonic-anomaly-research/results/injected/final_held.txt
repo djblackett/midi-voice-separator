@@ -1,0 +1,112 @@
+                                             AP [95% CI]          AUC   R@P.5 R@P.8
+all evidence, logistic                       0.615 [0.596,0.642] 0.955 0.646 0.425
+all evidence, boosted trees                  0.632 [0.612,0.656] 0.961 0.673 0.441
+all evidence, naive sum                      0.302 [0.279,0.326] 0.902 0.210 0.000
+without key membership                       0.615 [0.596,0.642] 0.955 0.646 0.426
+only key membership                          0.106 [0.098,0.116] 0.735 0.000 0.000
+without chord context (leave-one-out)        0.593 [0.574,0.623] 0.952 0.621 0.381
+only chord context (leave-one-out)           0.266 [0.249,0.289] 0.890 0.001 0.000
+without local pitch-class use                0.591 [0.571,0.619] 0.952 0.616 0.373
+only local pitch-class use                   0.284 [0.270,0.307] 0.864 0.245 0.001
+without simultaneous notes                   0.607 [0.589,0.632] 0.953 0.636 0.411
+only simultaneous notes                      0.092 [0.086,0.101] 0.774 0.000 0.000
+without melodic motion                       0.601 [0.580,0.629] 0.953 0.636 0.398
+only melodic motion                          0.060 [0.057,0.065] 0.745 0.000 0.000
+without duration and metre                   0.614 [0.596,0.641] 0.955 0.647 0.422
+only duration and metre                      0.020 [0.020,0.020] 0.498 0.000 0.000
+without repetition, same pitch level         0.480 [0.461,0.504] 0.927 0.483 0.215
+only repetition, same pitch level            0.207 [0.191,0.233] 0.754 0.253 0.111
+without repetition, transposed               0.574 [0.556,0.603] 0.946 0.594 0.363
+only repetition, transposed                  0.082 [0.071,0.096] 0.648 0.031 0.002
+without K and L                              0.588 [0.569,0.616] 0.950 0.610 0.375
+without H and L                              0.551 [0.531,0.583] 0.942 0.556 0.301
+without S and T                              0.417 [0.396,0.444] 0.906 0.392 0.142
+without K, H and L                           0.470 [0.448,0.501] 0.929 0.448 0.252
+H + S                                        0.508 [0.486,0.539] 0.936 0.536 0.253
+H + M                                        0.335 [0.318,0.360] 0.891 0.255 0.051
+H + S + M + P                                0.542 [0.524,0.573] 0.940 0.551 0.311
+single feature K_out                         0.106 [0.098,0.116] 0.735 0.000 0.000
+single feature H_gain                        0.261 [0.244,0.283] 0.890 0.001 0.000
+single feature H_surprise                    0.259 [0.243,0.282] 0.873 0.000 0.000
+single feature L_long                        0.243 [0.229,0.265] 0.827 0.198 0.004
+single feature P_clash                       0.066 [0.062,0.072] 0.682 0.000 0.000
+single feature S_minor                       0.152 [0.141,0.169] 0.649 0.001 0.000
+
+by corpus: n, AP all, AP scale, clean out-of-collection rate
+bach_en_fr_suites              46204.0 0.468 0.141 0.035
+bartok_bagatelles              8700.0 0.294 0.03 0.146
+c_schumann_lieder              8956.0 0.767 0.093 0.068
+couperin_concerts              34618.0 0.515 0.177 0.025
+debussy_suite_bergamasque      4800.0 0.681 0.157 0.033
+dvorak_silhouettes             9896.0 0.842 0.153 0.034
+grieg_lyric_pieces             52712.0 0.865 0.106 0.048
+liszt_pelerinage               22121.0 0.635 0.076 0.066
+mahler_kindertotenlieder       4885.0 0.341 0.047 0.086
+medtner_tales                  22035.0 0.539 0.08 0.059
+monteverdi_madrigals           15767.0 0.61 0.179 0.017
+poulenc_mouvements_perpetuels  1520.0 0.816 0.253 0.02
+rachmaninoff_piano             9881.0 0.361 0.03 0.108
+ravel_piano                    3600.0 0.391 0.056 0.096
+scarlatti_sonatas              60036.0 0.682 0.18 0.024
+wagner_overtures               2400.0 0.36 0.063 0.108
+wf_bach_sonatas                8122.0 0.464 0.075 0.071
+
+threshold transfer (chosen on dev at 2% errors): realised precision / recall / flags per 100 notes
+auto2     target 0.3:  [0.2456634760215733, 0.7984838913455464, 6.507764353223528]
+auto2     target 0.5:  [0.4748095075628341, 0.6593493367024637, 2.7803688818762193]
+auto2     target 0.8:  [0.7917265153691468, 0.43524952621604546, 1.1007010210179824]
+r005      target 0.3:  [0.08109129859492155, 0.8150728309056364, 5.018450417861649]
+r005      target 0.5:  [0.1974950081684516, 0.6890436985433819, 1.7419597600655172]
+r005      target 0.8:  [0.5186980609418282, 0.4743508549715009, 0.45659645916402375]
+r05       target 0.3:  [0.4121204022316507, 0.7804137407477699, 9.46489045163208]
+r05       target 0.5:  [0.659945612522385, 0.6294679572341367, 4.767385605828245]
+r05       target 0.8:  [0.8862275449101796, 0.3838805592459037, 2.1650387506205475]
+r10       target 0.3:  [0.5176645181296653, 0.7388404147698533, 14.275595804624777]
+r10       target 0.5:  [0.7359145979835635, 0.5491906929691451, 7.464277018716029]
+r10       target 0.8:  [0.904292751583392, 0.2843639352554375, 3.1452666061665817]
+clean     target 0.3:  [0.0, 0.0, 4.53719016104195]
+clean     target 0.5:  [0.0, 0.0, 1.3786430484453902]
+clean     target 0.8:  [0.0, 0.0, 0.21881215356059866]
+octave    target 0.3:  [0.05567465731176509, 0.13534428300694884, 4.867305606587132]
+octave    target 0.5:  [0.06225764756570444, 0.04564118761844599, 1.4678121630466747]
+octave    target 0.8:  [0.08437067773167359, 0.00963360707517372, 0.22861443211605897]
+overtone  target 0.3:  [0.055530179445350734, 0.13439671509791534, 4.750685865740813]
+overtone  target 0.5:  [0.10915780866721178, 0.08433354390397979, 1.5164995272563822]
+overtone  target 0.8:  [0.26651735722284436, 0.037586860391661404, 0.2768262628454516]
+random    target 0.3:  [0.18516661094394293, 0.5247946936197094, 5.56318489700389]
+random    target 0.5:  [0.3706507497452322, 0.40208464939987365, 2.129361253623076]
+random    target 0.8:  [0.6907119283356907, 0.23136449778900822, 0.6575011237348296]
+adjacent  target 0.3:  [0.28007363984303085, 0.9129816803537587, 6.39862361858115]
+adjacent  target 0.5:  [0.5367297325864073, 0.8019583070120025, 2.9328704062495157]
+adjacent  target 0.8:  [0.8512014787430684, 0.5818066961465572, 1.3416618875645179]
+
+clean music, flagged % by category of legitimate note:  n | scale flag | P.3 | P.5 | P.8
+chord tone inside the key                        241334 1.15 2.23 0.51 0.07
+chord tone outside the local key (altered/borrowed) 18032 38.18 12.89 5.73 0.84
+diatonic non-chord tone                          50109 2.66 9.39 2.11 0.31
+chromatic passing note (step in, step on)        1603 63.82 28.76 11.67 1.93
+chromatic neighbour (returns)                    1095 64.84 39.82 25.84 4.11
+chromatic, resolves by semitone                  1250 57.36 36.88 21.04 4.32
+other chromatic non-chord tone                   2830 38.13 20.57 11.06 2.61
+suspension-like (held over a chord change, steps down) 704 5.11 6.25 1.99 0.14
+grace note                                       3625 9.66 11.72 5.21 1.35
+within 4 quarters after a key change             29945 4.81 4.99 1.43 0.27
+applied dominant or leading-tone chord tone      8807 45.29 14.82 6.55 0.81
+
+calibration: mean stated probability vs observed error rate, notes with stated p in bins
+auto2 0.04->0.03(n29025) 0.17->0.16(n7416) 0.39->0.41(n1957) 0.59->0.64(n1020) 0.81->0.79(n976) 0.97->0.94(n1321)
+r005 0.04->0.01(n26930) 0.17->0.05(n6106) 0.38->0.14(n1293) 0.59->0.30(n514) 0.81->0.54(n365) 0.97->0.80(n471)
+r10 0.05->0.15(n43158) 0.17->0.46(n16611) 0.39->0.74(n5451) 0.59->0.84(n3358) 0.80->0.91(n2945) 0.96->0.98(n3119)
+
+recurrence: note stands alone (0 occurrences agree), k occurrences have the semitone neighbour: n | share that are errors at 2% | same pattern per 1000 clean notes
+same_level 1 [3147, 0.39783921194788685, 2.5391063483982763]
+same_level 2 [345, 0.7681159420289855, 0.31620253404710785]
+same_level 3 [226, 0.8982300884955752, 0.06640253214989265]
+same_level 4 [53, 0.9056603773584906, 0.015810126702355393]
+same_level (5, 99) [155, 0.8838709677419355, 0.07588860817130588]
+transposed 1 [2931, 0.1982258614807233, 6.241838022089909]
+transposed 2 [729, 0.3936899862825789, 1.7991924187280435]
+transposed 3 [164, 0.38414634146341464, 0.36363291415417404]
+transposed 4 [113, 0.46017699115044247, 0.3509848127922897]
+transposed (5, 99) [115, 0.6956521739130435, 0.19604557110920687]
+errors with any repetition evidence at same level: 0.3090650663297536  of all notes: 0.31557961505503507

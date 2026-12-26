@@ -1,0 +1,17 @@
+[package]
+name = "note-context"
+version = "0.1.0"
+edition = "2021"
+description = "Reference implementation: contextual review of MIDI notes (research prototype, std only)"
+publish = false
+
+[lib]
+name = "note_context"
+path = "src/lib.rs"
+
+[[bin]]
+name = "notectx"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3

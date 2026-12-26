@@ -1,0 +1,19 @@
+pop909 auto {'n': 125325, 'AP': 0.902, 'AP_scale': 0.392, 'AP_harmony': 0.731, 'AUC': 0.994, 'prec@0.3': 0.469, 'rec@0.3': 0.937, 'prec@0.5': 0.752, 'rec@0.5': 0.882, 'prec@0.8': 0.922, 'rec@0.8': 0.768, 'clean_out_%': 0.916, 'clean_flags@0.3': 1.85, 'clean_flags@0.5': 0.491, 'clean_flags@0.8': 0.116}
+pop909 declared {'n': 125325, 'AP': 0.897, 'AP_scale': 0.326, 'AP_harmony': 0.717, 'AUC': 0.994, 'prec@0.3': 0.463, 'rec@0.3': 0.939, 'prec@0.5': 0.744, 'rec@0.5': 0.878, 'prec@0.8': 0.922, 'rec@0.8': 0.755, 'clean_out_%': 1.002, 'clean_flags@0.3': 1.904, 'clean_flags@0.5': 0.514, 'clean_flags@0.8': 0.115}
+
+configurations on held-out, each trained on its own dev version
+auto2          n316253 AP 0.615 AUC 0.955 R@P.5 0.646 | harmony gain alone 0.261 scale alone 0.106 clean out% 4.6
+noloo          n316253 AP 0.608 AUC 0.953 R@P.5 0.634 | harmony gain alone 0.160 scale alone 0.106 clean out% 4.6
+regions        n316253 AP 0.615 AUC 0.956 R@P.5 0.648 | harmony gain alone 0.258 scale alone 0.074 clean out% 7.8
+global         n316253 AP 0.600 AUC 0.953 R@P.5 0.627 | harmony gain alone 0.200 scale alone 0.053 clean out% 10.9
+guided         n316253 AP 0.609 AUC 0.954 R@P.5 0.638 | harmony gain alone 0.236 scale alone 0.088 clean out% 5.9
+parts          n316253 AP 0.614 AUC 0.956 R@P.5 0.643 | harmony gain alone 0.261 scale alone 0.106 clean out% 4.6
+solo_auto      n153312 AP 0.549 AUC 0.941 R@P.5 0.556 | harmony gain alone 0.188 scale alone 0.086 clean out% 6.0
+solo_regions   n153312 AP 0.565 AUC 0.943 R@P.5 0.584 | harmony gain alone 0.205 scale alone 0.075 clean out% 8.2
+solo_global    n153312 AP 0.545 AUC 0.941 R@P.5 0.557 | harmony gain alone 0.156 scale alone 0.053 clean out% 11.3
+solo_ctx       n153312 AP 0.625 AUC 0.959 R@P.5 0.655 | harmony gain alone 0.253 scale alone 0.103 clean out% 5.0
+octave         n316253 AP 0.315 AUC 0.891 R@P.5 0.241 | harmony gain alone 0.021 scale alone 0.020 clean out% 4.6
+overtone       n322585 AP 0.784 AUC 0.990 R@P.5 0.840 | harmony gain alone 0.025 scale alone 0.022 clean out% 4.6
+random         n322585 AP 0.597 AUC 0.959 R@P.5 0.641 | harmony gain alone 0.141 scale alone 0.052 clean out% 4.6
+adjacent       n322585 AP 0.855 AUC 0.994 R@P.5 0.939 | harmony gain alone 0.348 scale alone 0.109 clean out% 4.6
+r10            n316253 AP 0.725 AUC 0.930 R@P.5 0.774 | harmony gain alone 0.539 scale alone 0.324 clean out% 4.7

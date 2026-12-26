@@ -1,0 +1,13 @@
+collection            clean out% auto/decl | isolated 2%: AP auto/decl | systematic: out-of-collection recall auto/decl, precision auto/decl
+ionian               n104 5.3/11.7 | 0.631/0.612 | 0.58/1.00  0.42/0.36
+dorian               n104 3.7/7.5 | 0.600/0.621 | 0.40/1.00  0.39/0.48
+phrygian             n104 5.5/7.1 | 0.534/0.551 | 0.48/1.00  0.34/0.49
+lydian               n104 5.8/8.8 | 0.577/0.585 | 0.47/1.00  0.34/0.44
+mixolydian           n104 5.5/9.5 | 0.606/0.622 | 0.36/1.00  0.29/0.42
+aeolian              n104 4.4/6.7 | 0.538/0.580 | 0.50/1.00  0.43/0.51
+locrian              n104 4.6/7.1 | 0.562/0.568 | 0.59/1.00  0.44/0.49
+harmonic minor       n104 3.4/6.7 | 0.492/0.536 | 0.60/1.00  0.52/0.50
+melodic minor        n104 3.9/9.6 | 0.539/0.575 | 0.39/1.00  0.35/0.41
+phrygian dominant    n104 4.6/7.1 | 0.431/0.479 | 0.49/1.00  0.40/0.50
+lydian dominant      n104 6.6/6.6 | 0.552/0.640 | 0.27/1.00  0.20/0.52
+double harmonic      n104 10.6/7.1 | 0.354/0.424 | 0.21/1.00  0.12/0.49
