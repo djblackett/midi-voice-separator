@@ -1,4 +1,5 @@
 import type { MidiNote } from "../../domain/midi/midiProject";
+import { timeIndexOf } from "../../domain/midi/noteTimeIndex";
 import { notesAreConnected, type PhraseOptions } from "./smartSelect";
 
 /**
@@ -19,8 +20,8 @@ import { notesAreConnected, type PhraseOptions } from "./smartSelect";
  */
 
 /**
- * The best continuation of `from` among `candidates`: nearest in pitch,
- * then soonest. Ties break on note id so a stroke is reproducible.
+ * The best continuation of `from` among the notes that could come next: nearest in
+ * pitch, then soonest. Ties break on note id so a stroke is reproducible.
  *
  * Deliberately greedy and local. A global best path (Viterbi over the whole
  * region) would be defensible, but a brush must answer while the pointer is
@@ -49,6 +50,22 @@ function bestContinuation(from: MidiNote, candidates: readonly MidiNote[]): Midi
   return best;
 }
 
+const middle = (note: MidiNote) => (note.startTick + note.endTick) / 2;
+
+/**
+ * Leaves out notes that could only be reached by stepping over another one. In C-D-C the
+ * second C is the nearest pitch to the first, but the line goes through the D. Half a
+ * note's length decides, because transcribed notes often ring a little into the next.
+ */
+function withoutSteppingOver(candidates: readonly MidiNote[], direction: 1 | -1): MidiNote[] {
+  if (direction === 1) {
+    const limit = Math.min(...candidates.map(middle));
+    return candidates.filter((note) => note.startTick < limit);
+  }
+  const latest = Math.max(...candidates.map(({ startTick }) => startTick));
+  return candidates.filter((note) => middle(note) > latest);
+}
+
 export interface FollowWindow {
   readonly startTick: number;
   readonly endTick: number;
@@ -71,27 +88,32 @@ export function followLineWithin(
 ): MidiNote[] {
   const startTick = Math.min(window.startTick, window.endTick);
   const endTick = Math.max(window.startTick, window.endTick);
-  const inWindow = notes.filter(
-    (note) => note.id === anchor.id || (note.startTick >= startTick && note.startTick <= endTick),
-  );
-
+  const index = timeIndexOf(notes);
   const taken = new Set<string>([anchor.id]);
   const line: MidiNote[] = [anchor];
 
   for (const direction of [1, -1] as const) {
     let head = anchor;
     for (;;) {
-      const candidates = inWindow.filter(
-        (note) =>
-          !taken.has(note.id) &&
-          // Strictly forward (or strictly back): two notes sharing an onset
-          // are a chord, not a continuation, so a line must never step
-          // sideways into one. Allowing `>=` here let a stroke fork onto
-          // both notes of a dyad and then carry on down the wrong one.
-          (direction === 1 ? note.startTick > head.startTick : note.startTick < head.startTick) &&
-          notesAreConnected(head, note, options),
+      // Strictly forward (or strictly back): two notes sharing an onset are a chord, not
+      // a continuation, so a line must never step sideways into one. Allowing `>=` here
+      // let a stroke fork onto both notes of a dyad and carry on down the wrong one.
+      const near =
+        direction === 1
+          ? index.startingWithin(
+              Math.max(startTick, head.startTick + 1),
+              Math.min(endTick, head.endTick + options.maxGapTicks),
+            )
+          : index
+              .touching(head.startTick - options.maxGapTicks, Math.min(endTick, head.startTick - 1))
+              .filter((note) => note.startTick >= startTick);
+      const next = bestContinuation(
+        head,
+        withoutSteppingOver(
+          near.filter((note) => !taken.has(note.id) && notesAreConnected(head, note, options)),
+          direction,
+        ),
       );
-      const next = bestContinuation(head, candidates);
       if (!next) {
         break;
       }

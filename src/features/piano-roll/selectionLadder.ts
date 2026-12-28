@@ -145,8 +145,16 @@ export function expandSelection(
     return null;
   }
 
-  let best: SelectionStep | null = null;
-  for (const candidate of candidatesFor(anchor, context)) {
+  return smallestStrictSuperset(current, candidatesFor(anchor, context));
+}
+
+/** The rung with the fewest notes that keeps every current note and adds at least one. */
+export function smallestStrictSuperset<Step extends { readonly noteIds: readonly string[] }>(
+  current: ReadonlySet<string>,
+  candidates: Iterable<Step>,
+): Step | null {
+  let best: Step | null = null;
+  for (const candidate of candidates) {
     if (candidate.noteIds.length <= current.size || !containsAll(candidate.noteIds, current)) {
       continue;
     }

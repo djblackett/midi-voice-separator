@@ -1,4 +1,5 @@
 import type { MidiNote } from "../../domain/midi/midiProject";
+import { NoteTimeIndex } from "../../domain/midi/noteTimeIndex";
 
 /**
  * Musical (tick/pitch-space) smart-selection helpers behind the
@@ -112,41 +113,65 @@ export function selectReleaseCluster(
   return selectCluster(anchor, notes, toleranceTicks, "release");
 }
 
-function sweepLine(notes: readonly MidiNote[], keep: "highest" | "lowest"): MidiNote[] {
-  if (notes.length === 0) {
-    return [];
-  }
-
-  const boundaries = [...new Set(notes.flatMap((note) => [note.startTick, note.endTick]))].sort(
-    (a, b) => a - b,
-  );
-
-  const lineIds = new Set<string>();
-  for (let i = 0; i < boundaries.length - 1; i += 1) {
-    // Sampling the segment midpoint sidesteps boundary ambiguity (a note
-    // ending exactly where the next starts is sounding in neither's
-    // neighbor segment).
-    const t = (boundaries[i] + boundaries[i + 1]) / 2;
-    const sounding = notes.filter((note) => note.startTick <= t && t < note.endTick);
-    if (sounding.length === 0) {
-      continue;
+/**
+ * For every note that is the outermost sounding one at some moment: for how many ticks.
+ * Unison ties all count, since dropping one arbitrarily would strand a note for no
+ * audible reason. One pass over the note boundaries with a tally per pitch.
+ */
+export function outermostTicks(
+  notes: readonly MidiNote[],
+  side: "top" | "bottom",
+): ReadonlyMap<string, number> {
+  const starts = notes
+    .filter((note) => note.endTick > note.startTick)
+    .sort((a, b) => a.startTick - b.startTick);
+  const ends = [...starts].sort((a, b) => a.endTick - b.endTick);
+  const sounding = Array.from({ length: 128 }, () => new Set<MidiNote>());
+  const ticks = new Map<string, number>();
+  let started = 0;
+  let ended = 0;
+  while (ended < ends.length) {
+    const nextStart = starts[started]?.startTick ?? Number.POSITIVE_INFINITY;
+    const from = Math.min(nextStart, ends[ended].endTick);
+    while (ended < ends.length && ends[ended].endTick === from) {
+      sounding[ends[ended].pitch].delete(ends[ended]);
+      ended += 1;
     }
-    const extreme = sounding.reduce((best, note) => {
-      if (keep === "highest") {
-        return note.pitch > best.pitch ? note : best;
-      }
-      return note.pitch < best.pitch ? note : best;
-    });
-    // Unison ties all count as the line — dropping one arbitrarily would
-    // leave a same-pitch note stranded for no audible reason.
-    for (const note of sounding) {
-      if (note.pitch === extreme.pitch) {
-        lineIds.add(note.id);
-      }
+    while (started < starts.length && starts[started].startTick === from) {
+      sounding[starts[started].pitch].add(starts[started]);
+      started += 1;
+    }
+    if (ended >= ends.length) break;
+    const to = Math.min(
+      starts[started]?.startTick ?? Number.POSITIVE_INFINITY,
+      ends[ended].endTick,
+    );
+    for (let step = 0; step < 128; step += 1) {
+      const row = sounding[side === "top" ? 127 - step : step];
+      if (row.size === 0) continue;
+      for (const note of row) ticks.set(note.id, (ticks.get(note.id) ?? 0) + to - from);
+      break;
     }
   }
+  return ticks;
+}
 
-  return notes.filter((note) => lineIds.has(note.id));
+/**
+ * The highest or lowest *sounding* line: a held note stays outermost while others start
+ * under it, unlike the outer note of each onset. `minShare` is how much of its own
+ * length a note must be outermost to belong. At 0 any moment is enough, and a short gap
+ * in the bass lets an inner note through, which real transcriptions are full of.
+ */
+export function soundingLine(
+  notes: readonly MidiNote[],
+  side: "top" | "bottom",
+  minShare = 0,
+): MidiNote[] {
+  const ticks = outermostTicks(notes, side);
+  return notes.filter((note) => {
+    const outermost = ticks.get(note.id) ?? 0;
+    return outermost > 0 && outermost >= minShare * (note.endTick - note.startTick);
+  });
 }
 
 /**
@@ -155,12 +180,12 @@ function sweepLine(notes: readonly MidiNote[], keep: "highest" | "lowest"): Midi
  * this is usually the lead line.
  */
 export function selectTopLine(notes: readonly MidiNote[]): MidiNote[] {
-  return sweepLine(notes, "highest");
+  return soundingLine(notes, "top");
 }
 
 /** Mirror of `selectTopLine` for the lowest sounding pitch — the bass line. */
 export function selectBottomLine(notes: readonly MidiNote[]): MidiNote[] {
-  return sweepLine(notes, "lowest");
+  return soundingLine(notes, "bottom");
 }
 
 /**
@@ -212,18 +237,50 @@ export function selectPhrase(
   notes: readonly MidiNote[],
   options: PhraseOptions,
 ): MidiNote[] {
-  const inPhrase = new Set([anchor.id]);
-  const queue = [anchor];
+  return selectConnected([anchor], notes, options);
+}
 
+const pitchRows = new WeakMap<readonly MidiNote[], readonly (NoteTimeIndex | null)[]>();
+
+function pitchRowsOf(notes: readonly MidiNote[]): readonly (NoteTimeIndex | null)[] {
+  let rows = pitchRows.get(notes);
+  if (!rows) {
+    const byPitch = Array.from({ length: 128 }, (): MidiNote[] => []);
+    for (const note of notes) byPitch[note.pitch]?.push(note);
+    rows = byPitch.map((row) => (row.length === 0 ? null : new NoteTimeIndex(row)));
+    pitchRows.set(notes, rows);
+  }
+  return rows;
+}
+
+/**
+ * The same from several notes at once: everything any of them is connected to. Notes are
+ * looked up by pitch row and time, so a dense piece does not cost a pass per note.
+ */
+export function selectConnected(
+  seeds: readonly MidiNote[],
+  notes: readonly MidiNote[],
+  options: PhraseOptions,
+): MidiNote[] {
+  const indexes = pitchRowsOf(notes);
+  const reached = new Set(seeds.map((note) => note.id));
+  const queue = [...seeds];
   while (queue.length > 0) {
     const current = queue.pop() as MidiNote;
-    for (const candidate of notes) {
-      if (!inPhrase.has(candidate.id) && notesAreConnected(current, candidate, options)) {
-        inPhrase.add(candidate.id);
-        queue.push(candidate);
+    const low = Math.max(0, current.pitch - options.maxPitchJumpSemitones);
+    const high = Math.min(127, current.pitch + options.maxPitchJumpSemitones);
+    for (let pitch = low; pitch <= high; pitch += 1) {
+      const near = indexes[pitch]?.touching(
+        current.startTick - options.maxGapTicks,
+        current.endTick + options.maxGapTicks,
+      );
+      for (const candidate of near ?? []) {
+        if (!reached.has(candidate.id) && notesAreConnected(current, candidate, options)) {
+          reached.add(candidate.id);
+          queue.push(candidate);
+        }
       }
     }
   }
-
-  return notes.filter((note) => inPhrase.has(note.id));
+  return notes.filter((note) => reached.has(note.id));
 }

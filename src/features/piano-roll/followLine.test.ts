@@ -59,6 +59,14 @@ describe("followLineWithin", () => {
     expect(ids(line)).toEqual(["bass-0", "bass-1", "bass-2", "bass-3"]);
   });
 
+  it("does not step over a note to reach the same pitch sooner", () => {
+    // Eighths C-D-C-E-C, each ringing slightly into the next, as transcribed notes do.
+    const turn = [60, 62, 60, 64, 60].map((pitch, i) => makeNote(`t${i}`, pitch, i * 240, 250));
+    const everywhere = { startTick: 0, endTick: PPQ * 8 };
+    expect(ids(followLineWithin(turn[0], turn, everywhere, options))).toEqual(ids(turn));
+    expect(ids(followLineWithin(turn[4], turn, everywhere, options))).toEqual(ids(turn));
+  });
+
   it("stops where the line breaks by pitch", () => {
     const run = [
       makeNote("a", 60, 0),
