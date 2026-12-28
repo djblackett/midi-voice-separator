@@ -5,6 +5,7 @@ import {
   type PartitionedNotes,
 } from "../../domain/midi/partExtraction";
 import { UNASSIGNED_LANE_ID, type VisibilityMode } from "./extractionSettings";
+import type { SelectionToolId } from "./selectionTool";
 
 /** Neutral, so any track colour reads as "already extracted". */
 export const UNASSIGNED_COLOR = "#93a7c4";
@@ -324,28 +325,37 @@ export function stepNote(
   return best;
 }
 
-export type SelectionMode = "replace" | "add" | "toggle" | "remove";
+/** `common` keeps the selected notes that are also covered. */
+export type SelectionMode = "replace" | "add" | "toggle" | "remove" | "common";
 
 /** One finished gesture: a click reports zero or one note, a marquee any number. */
 export interface SelectionGesture {
   readonly noteIds: readonly string[];
   readonly mode: SelectionMode;
+  /** The tool that covered them, for a gesture that was more than a click or a box. */
+  readonly tool?: SelectionToolId;
+  /** The note a whole connected group or line was taken from. */
+  readonly seedId?: string;
 }
 
 /**
  * What a press means, read once when it starts. Shift narrows and Ctrl widens
- * when dragging a box; both toggle a single note. Alt always removes.
+ * when dragging a box; both toggle a single note. Alt always removes. Without a
+ * modifier it is `plain`, the combination chosen beside the roll.
  */
-export function selectionModes(modifiers: {
-  readonly shiftKey: boolean;
-  readonly ctrlKey: boolean;
-  readonly metaKey: boolean;
-  readonly altKey: boolean;
-}): { readonly click: SelectionMode; readonly marquee: SelectionMode } {
+export function selectionModes(
+  modifiers: {
+    readonly shiftKey: boolean;
+    readonly ctrlKey: boolean;
+    readonly metaKey: boolean;
+    readonly altKey: boolean;
+  },
+  plain: Exclude<SelectionMode, "toggle"> = "replace",
+): { readonly click: SelectionMode; readonly marquee: SelectionMode } {
   if (modifiers.altKey) return { click: "remove", marquee: "remove" };
   if (modifiers.ctrlKey || modifiers.metaKey) return { click: "toggle", marquee: "add" };
   if (modifiers.shiftKey) return { click: "toggle", marquee: "remove" };
-  return { click: "replace", marquee: "replace" };
+  return { click: plain, marquee: plain };
 }
 
 /**
@@ -358,6 +368,10 @@ export function marqueeEffect(
   covered: readonly string[],
   mode: SelectionMode,
 ): { readonly noteIds: ReadonlySet<string>; readonly removes: boolean } {
+  if (mode === "common") {
+    const kept = new Set(covered);
+    return { removes: true, noteIds: new Set([...current].filter((id) => !kept.has(id))) };
+  }
   const removes = mode === "remove";
   return {
     removes,
@@ -373,6 +387,9 @@ export function applySelectionGesture(
 ): ReadonlySet<string> {
   if (gesture.mode === "replace") {
     return new Set(gesture.noteIds);
+  }
+  if (gesture.mode === "common") {
+    return new Set(gesture.noteIds.filter((id) => current.has(id)));
   }
   const next = new Set(current);
   for (const noteId of gesture.noteIds) {

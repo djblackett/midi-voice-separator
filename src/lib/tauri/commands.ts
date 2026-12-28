@@ -30,6 +30,7 @@ const COMMANDS = {
   searchPatterns: "search_patterns",
   inspectMusicStructure: "inspect_music_structure",
   readHarmony: "read_harmony",
+  compareRepeats: "compare_repeats",
   locateReferenceAudio: "locate_reference_audio",
   readReferenceAudio: "read_reference_audio",
   cancelMusicAnalysis: "cancel_music_analysis",
@@ -488,6 +489,34 @@ export async function searchPatterns(
 export async function readHarmony(request: ReadHarmonyRequest): Promise<HarmonyReading> {
   try {
     return await invokeBackend<HarmonyReading>(COMMANDS.readHarmony, { request });
+  } catch (error) {
+    throw toCommandError(error);
+  }
+}
+
+/** One note that other statements of its passage have a semitone away. */
+export interface RepeatDifference {
+  /** Position of the note in the request. */
+  readonly note: number;
+  readonly semitones: -1 | 1;
+  readonly differ: number;
+  readonly agree: number;
+  readonly places: readonly number[];
+}
+
+export interface CompareRepeatsRequest {
+  readonly requestId: string;
+  readonly ppq: number;
+  readonly notes: readonly (readonly [startTick: number, pitch: number])[];
+  readonly cells: number;
+}
+
+/** Experimental: read-only, and it never says which statement is right. */
+export async function compareRepeats(
+  request: CompareRepeatsRequest,
+): Promise<{ readonly version: string; readonly differences: readonly RepeatDifference[] }> {
+  try {
+    return await invokeBackend(COMMANDS.compareRepeats, { request });
   } catch (error) {
     throw toCommandError(error);
   }

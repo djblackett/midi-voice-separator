@@ -139,6 +139,41 @@ Shortcuts never fire while a text field has focus.
 | Ctrl+I | Invert the selection among the shown notes |
 | Esc | Clear selection, then leave rapid extraction, note editing or the focused track |
 
+### Selection tools
+
+| Keys | Command |
+| --- | --- |
+| Z | Select… (musical objects, tools and rules) |
+| Shift+E | Grow the selection to the next musical object |
+| Shift+Z | Step back to the selection before growing |
+| { | Smaller brush, or smaller pitch steps |
+| } | Larger brush, or larger pitch steps |
+| Shift+K | Musical structure: motifs, ostinatos, keys, chords |
+| Shift+J | Suggestions for unassigned notes |
+| Z, then C | Select the chord: notes starting and ending together |
+| Z, then O | Select notes starting together |
+| Z, then R | Select notes ending together |
+| Z, then P | Select connected notes (close in pitch and time) |
+| Z, then N | Select the line through the selection |
+| Z, then A | Select the arpeggio |
+| Z, then G | Select the bar |
+| Z, then E | Select the same notes in other bars |
+| Z, then U | Keep the highest sounding line of the selection |
+| Z, then D | Keep the lowest sounding line of the selection |
+| Z, then I | Select the notes in the loop |
+| Z, then V | Select the notes in view |
+| Z, then Q | Find notes by pitch, bar, length, channel and more |
+| Z, then M | Box selection tool |
+| Z, then L | Lasso selection tool |
+| Z, then B | Brush selection tool |
+| Z, then W | Connected-notes tool (magic wand) |
+| Z, then F | Follow-line selection tool |
+| Z, then 1 | Combine selections: new selection |
+| Z, then 2 | Combine selections: add |
+| Z, then 3 | Combine selections: remove |
+| Z, then 4 | Combine selections: keep common notes |
+| (command palette) | Evaluate the tools: record what worked (local only) |
+
 ### Note editing
 
 | Keys | Command |

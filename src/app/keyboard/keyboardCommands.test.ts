@@ -1,3 +1,6 @@
+import { MUSICAL_OBJECTS } from "../../features/extraction/musicalObjects";
+import { SELECT_ACTIONS } from "../../features/extraction/SelectMenu";
+import { COMBINATIONS, SELECTION_TOOLS } from "../../features/extraction/selectionTool";
 import { describe, expect, it } from "vitest";
 import {
   KEYBOARD_COMMANDS,
@@ -160,8 +163,47 @@ describe("the command registry as a catalogue", () => {
     for (const descriptor of KEYBOARD_COMMANDS) {
       expect(descriptor.label).not.toBe("");
       expect(KEYBOARD_COMMAND_GROUPS).toContain(descriptor.group);
-      expect(descriptor.chords.length).toBeGreaterThan(0);
     }
+    // Without a key of its own a command is in the Select menu, or only in the palette.
+    const reachable = (id: string) => {
+      const descriptor = KEYBOARD_COMMANDS.find((entry) => entry.id === id)!;
+      return descriptor.chords.length > 0 || descriptor.menuKeys !== undefined;
+    };
+    expect(ids.filter((id) => !reachable(id))).toEqual(["openEvaluation"]);
+  });
+
+  it("names the letters the Select menu really uses", () => {
+    const letterOf = (id: string) =>
+      KEYBOARD_COMMANDS.find((entry) => entry.id === id)?.menuKeys?.replace("Z, then ", "");
+    const name = (prefix: string, id: string, suffix = "") =>
+      `${prefix}${id[0].toUpperCase()}${id.slice(1)}${suffix}`;
+    for (const { id, key: letter } of MUSICAL_OBJECTS) {
+      expect(letterOf(name("select", id)), id).toBe(letter);
+    }
+    for (const { id, key: letter } of SELECTION_TOOLS) {
+      expect(letterOf(name("use", id, "Tool")), id).toBe(letter);
+    }
+    COMBINATIONS.forEach(({ id }, index) =>
+      expect(letterOf(name("combine", id)), id).toBe(String(index + 1)),
+    );
+    const actions = {
+      "top-line": "keepTopLine",
+      "bottom-line": "keepBottomLine",
+      loop: "selectInLoop",
+      view: "selectInView",
+      rule: "selectByRule",
+    } as const;
+    for (const { id, key: letter } of SELECT_ACTIONS) {
+      if (id !== "grow" && id !== "back") expect(letterOf(actions[id]), id).toBe(letter);
+    }
+    // One list of keys, so no letter may mean two things.
+    const letters = [
+      ...MUSICAL_OBJECTS,
+      ...SELECTION_TOOLS,
+      ...SELECT_ACTIONS,
+      ...COMBINATIONS.map((_, index) => ({ key: String(index + 1) })),
+    ].map((entry) => entry.key);
+    expect(new Set(letters).size).toBe(letters.length);
   });
 
   it("merges the alternate chords for a command into one descriptor", () => {
@@ -265,6 +307,7 @@ describe("the command registry as a catalogue", () => {
       for (const descriptor of KEYBOARD_COMMANDS) {
         const available = describeCommandAvailability(descriptor.id, scenario).available;
         const chord = descriptor.chords[0];
+        if (!chord) continue;
         const resolved = resolveKeyboardCommand(
           key({
             key: chord.key,
@@ -299,6 +342,7 @@ describe("workspace separation", () => {
     for (const descriptor of KEYBOARD_COMMANDS) {
       const isForeign =
         descriptor.group !== "Part extraction" &&
+        descriptor.group !== "Selection tools" &&
         descriptor.group !== "Note editing" &&
         descriptor.group !== "Harmony" &&
         descriptor.group !== "Reference recording" &&

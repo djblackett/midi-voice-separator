@@ -524,3 +524,80 @@ export function noteFacts(notes: readonly ParsedNote[]): string[] {
     )
     .sort();
 }
+
+/**
+ * Sixteen original bars of 4/4 in one track and channel, holding one clear example of
+ * each thing the musical tools look for, with the faults of a transcription:
+ *
+ * - Bass: a whole note per bar under everything, doubled an octave up from bar 13.
+ * - Motif: six notes in bars 1, 5, 9 and 13; a fourth higher in bars 3 and 7; with another
+ *   rhythm in bar 11. Bar 9 lacks its third note, and bar 13 plays one note late.
+ * - Ostinato: the same eight eighths in each of bars 5 to 12.
+ * - Rolled: three notes starting one after another and ending together, bars 1 to 4.
+ * - Arpeggio: sixteenths cycling through three pitches in bars 13 to 16.
+ * - Noise: four very short notes nobody played.
+ */
+export function structureMaterial(): Material {
+  const bar = PPQ * 4;
+  const eighth = PPQ / 2;
+  const notes: MaterialNote[] = [];
+  const add = (part: string, pitch: number, startTick: number, length: number, velocity = 90) =>
+    notes.push({
+      part,
+      sourceTrack: 1,
+      channel: 0,
+      pitch,
+      velocity,
+      startTick,
+      endTick: startTick + length,
+    });
+  const motif = [72, 74, 76, 79, 76, 74];
+  const evenly = [0, 1, 2, 3, 4, 6].map((step) => step * eighth);
+  const dotted = [0, 1.5, 2, 3.5, 4, 6].map((step) => step * eighth);
+  for (let index = 0; index < 16; index += 1) {
+    const at = index * bar;
+    const root = [36, 33, 41, 43][index % 4];
+    add("Bass", root, at, bar - 20, 100);
+    if (index >= 12) add("Bass", root + 12, at, bar - 20, 70);
+    const shift = index === 2 || index === 6 ? 5 : 0;
+    if (index % 4 === 0 || shift > 0 || index === 10) {
+      motif.forEach((pitch, step) => {
+        if (index === 8 && step === 2) return;
+        const late = index === 12 && step === 3 ? 25 : 0;
+        const start = (index === 10 ? dotted : evenly)[step];
+        add("Motif", pitch + shift, at + start + late, (step < 4 ? eighth : PPQ) - 10 - late);
+      });
+    }
+    if (index >= 4 && index < 12) {
+      [55, 60, 55, 62, 55, 60, 55, 63].forEach((pitch, step) =>
+        add("Ostinato", pitch, at + step * eighth, eighth - 10, 75),
+      );
+    }
+    if (index < 4) {
+      [52, 55, 59].forEach((pitch, step) =>
+        add("Rolled", pitch, at + 3 * PPQ + step * 60, PPQ - 20 - step * 60, 65),
+      );
+    }
+    if (index >= 12) {
+      for (let step = 0; step < 16; step += 1) {
+        add("Arpeggio", [60, 64, 67][step % 3], at + (step * PPQ) / 4, PPQ / 4 - 5, 60);
+      }
+    }
+  }
+  for (const [pitch, startTick] of [
+    [90, 700],
+    [31, 8500],
+    [86, 15000],
+    [58, 24100],
+  ]) {
+    add("Noise", pitch, startTick, 24, 25);
+  }
+  notes.sort((a, b) => a.startTick - b.startTick || a.pitch - b.pitch);
+  return {
+    fileName: "structures.mid",
+    ppq: PPQ,
+    notes,
+    tempoChanges: [{ tick: 0, microsecondsPerQuarter: 500_000 }],
+    timeSignatures: [{ tick: 0, numerator: 4, denominator: 4 }],
+  };
+}

@@ -64,9 +64,7 @@ export function ShortcutCheatsheet({ context, mac, onClose }: ShortcutCheatsheet
                     className={row.available ? "cheatsheet-row" : "cheatsheet-row unavailable"}
                     title={row.unavailableReason}
                   >
-                    <dt>
-                      <kbd>{row.chordText}</kbd>
-                    </dt>
+                    <dt>{row.chordText ? <kbd>{row.chordText}</kbd> : null}</dt>
                     <dd>{row.label}</dd>
                   </div>
                 ))}

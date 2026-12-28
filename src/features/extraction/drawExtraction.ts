@@ -3,8 +3,11 @@ import { isOutside, segmentAt, type TonalSegment } from "../../domain/midi/harmo
 import type { OutsideNotes } from "../../domain/midi/chromaticReview";
 import { isInTonality } from "../../domain/midi/tonality";
 import { PIANO_VIEW_GUTTER_WIDTH } from "../piano-roll/viewGeometry";
+import { drawAnnotations, type RollAnnotations } from "./drawAnnotations";
 import type { RollContents } from "./extractionView";
 import { tickToPixel, visibleGridLines, type MusicalGrid, type TimelineWindow } from "./timeline";
+
+export type { RollAnnotations };
 
 export const ROLL_GUTTER = PIANO_VIEW_GUTTER_WIDTH;
 
@@ -60,6 +63,7 @@ export interface RollDrawing {
   readonly focused?: boolean;
   /** The declared collections, as far as they are to be shown. */
   readonly scale?: ScaleDrawing | null;
+  readonly annotations?: RollAnnotations | null;
 }
 
 export interface ScaleDrawing {
@@ -372,6 +376,10 @@ export function drawRoll(context: CanvasRenderingContext2D, drawing: RollDrawing
         drawOutsideMark(context, left, top, noteWidth, noteHeight, false);
       }
     }
+  }
+  if (drawing.annotations) {
+    const space = { left: ROLL_GUTTER, rollWidth, height, rowHeight, window };
+    drawAnnotations(context, drawing.annotations, { ...space, lowestPitch, highestPitch });
   }
   // Proposals are a separate visual layer and never participate in hit testing.
   for (const note of drawing.previewNotes) {

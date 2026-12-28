@@ -19,7 +19,13 @@ const SECTIONS: readonly {
   },
   {
     title: "Reconstruction workspace",
-    groups: ["Part extraction", "Note editing", "Harmony", "Reference recording"],
+    groups: [
+      "Part extraction",
+      "Selection tools",
+      "Note editing",
+      "Harmony",
+      "Reference recording",
+    ],
   },
 ];
 
@@ -60,7 +66,7 @@ export function renderShortcutReference(): string {
       lines.push("", `### ${group}`, "", "| Keys | Command |", "| --- | --- |");
       for (const row of rows) {
         lines.push(
-          `| ${cell(formatCommandChords(row, false, true))} | ${cell(row.cheatsheetLabel ?? row.label)} |`,
+          `| ${cell(formatCommandChords(row, false, true) || "(command palette)")} | ${cell(row.cheatsheetLabel ?? row.label)} |`,
         );
       }
     }

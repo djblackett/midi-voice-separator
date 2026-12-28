@@ -97,7 +97,7 @@ test.describe("shortcut discovery", () => {
 });
 
 test.describe("command palette", () => {
-  test("Ctrl+K opens the palette and filtering narrows it to one command", async ({ page }) => {
+  test("Ctrl+K opens the palette and filtering puts the runnable match first", async ({ page }) => {
     await installFakeTauri(page, { importedProject: project });
     await openApp(page);
     await importFixture(page);
@@ -106,8 +106,11 @@ test.describe("command palette", () => {
     await expect(palette(page)).toBeVisible();
 
     await page.getByRole("combobox", { name: "Search commands" }).fill("lasso");
-    await expect(palette(page).getByRole("option")).toHaveCount(1);
-    await expect(palette(page).getByRole("option")).toContainText("Lasso tool");
+    // The reconstruction workspace has a lasso too, listed below as not available here.
+    const options = palette(page).getByRole("option");
+    await expect(options.first()).toContainText("Lasso tool");
+    await expect(options.filter({ hasText: "Lasso" })).toHaveCount(2);
+    await expect(options.nth(1)).toHaveAttribute("aria-disabled", "true");
   });
 
   test("Enter runs the highlighted command", async ({ page }) => {

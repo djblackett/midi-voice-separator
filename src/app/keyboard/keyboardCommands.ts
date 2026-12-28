@@ -124,7 +124,41 @@ export type ExtractionCommandId =
   | "joinSelectedNotes"
   | "splitSelectedNotes"
   | "editNoteProperties"
-  | "leaveSelectionOrRapid";
+  | "leaveSelectionOrRapid"
+  | SelectionToolCommandId;
+
+/** Choosing notes with musical tools. Most are reached through the Select menu's letters. */
+export type SelectionToolCommandId =
+  | "openSelectMenu"
+  | "growSelection"
+  | "stepBackSelection"
+  | "narrowToolReach"
+  | "widenToolReach"
+  | "openStructure"
+  | "openSuggestions"
+  | "openEvaluation"
+  | "useBoxTool"
+  | "useLassoTool"
+  | "useBrushTool"
+  | "useConnectedTool"
+  | "useLineTool"
+  | "combineReplace"
+  | "combineAdd"
+  | "combineRemove"
+  | "combineCommon"
+  | "selectChord"
+  | "selectOnset"
+  | "selectRelease"
+  | "selectConnected"
+  | "selectLine"
+  | "selectArpeggio"
+  | "selectBar"
+  | "selectRepeats"
+  | "keepTopLine"
+  | "keepBottomLine"
+  | "selectInLoop"
+  | "selectInView"
+  | "selectByRule";
 
 /** A modifier of `undefined` means "don't care"; `true`/`false` must match. */
 export interface KeyChord {
@@ -175,6 +209,7 @@ export const KEYBOARD_COMMAND_GROUPS = [
   "View",
   "Comparison",
   "Part extraction",
+  "Selection tools",
   "Note editing",
   "Harmony",
   "Reference recording",
@@ -184,7 +219,10 @@ export type KeyboardCommandGroup = (typeof KEYBOARD_COMMAND_GROUPS)[number];
 
 interface CommandSpec {
   readonly id: KeyboardCommandId;
-  readonly chord: KeyChord;
+  /** `null` for a command that has no key of its own. */
+  readonly chord: KeyChord | null;
+  /** The keys that reach it through a menu, for the reference: "Z, then C". */
+  readonly menuKeys?: string;
   /** Human-readable name, shown in the cheatsheet and the command palette. */
   readonly label: string;
   readonly group: KeyboardCommandGroup;
@@ -326,7 +364,12 @@ function extractionSpec(
     readonly alt?: boolean;
     readonly mutating?: boolean;
     readonly repeatable?: boolean;
-    readonly group?: "Part extraction" | "Note editing" | "Harmony" | "Reference recording";
+    readonly group?:
+      | "Part extraction"
+      | "Note editing"
+      | "Harmony"
+      | "Reference recording"
+      | "Selection tools";
   } = {},
 ): CommandSpec {
   return {
@@ -344,6 +387,67 @@ function extractionSpec(
     mutating: options.mutating ?? false,
     repeatable: options.repeatable,
   };
+}
+
+/** Commands of the Select menu, with the letter each has there. */
+const SELECT_MENU: readonly (readonly [SelectionToolCommandId, string | null, string])[] = [
+  ["selectChord", "C", "Select the chord: notes starting and ending together"],
+  ["selectOnset", "O", "Select notes starting together"],
+  ["selectRelease", "R", "Select notes ending together"],
+  ["selectConnected", "P", "Select connected notes (close in pitch and time)"],
+  ["selectLine", "N", "Select the line through the selection"],
+  ["selectArpeggio", "A", "Select the arpeggio"],
+  ["selectBar", "G", "Select the bar"],
+  ["selectRepeats", "E", "Select the same notes in other bars"],
+  ["keepTopLine", "U", "Keep the highest sounding line of the selection"],
+  ["keepBottomLine", "D", "Keep the lowest sounding line of the selection"],
+  ["selectInLoop", "I", "Select the notes in the loop"],
+  ["selectInView", "V", "Select the notes in view"],
+  ["selectByRule", "Q", "Find notes by pitch, bar, length, channel and more"],
+  ["useBoxTool", "M", "Box selection tool"],
+  ["useLassoTool", "L", "Lasso selection tool"],
+  ["useBrushTool", "B", "Brush selection tool"],
+  ["useConnectedTool", "W", "Connected-notes tool (magic wand)"],
+  ["useLineTool", "F", "Follow-line selection tool"],
+  ["combineReplace", "1", "Combine selections: new selection"],
+  ["combineAdd", "2", "Combine selections: add"],
+  ["combineRemove", "3", "Combine selections: remove"],
+  ["combineCommon", "4", "Combine selections: keep common notes"],
+  ["openEvaluation", null, "Evaluate the tools: record what worked (local only)"],
+];
+
+function selectionToolSpecs(): CommandSpec[] {
+  const spec = (id: SelectionToolCommandId, key: string, label: string, options = {}) =>
+    extractionSpec(id, key, label, { group: "Selection tools", ...options });
+  return [
+    spec("openSelectMenu", "z", "Select… (musical objects, tools and rules)", { shift: false }),
+    spec("growSelection", "e", "Grow the selection to the next musical object", {
+      shift: true,
+      repeatable: true,
+    }),
+    spec("stepBackSelection", "z", "Step back to the selection before growing", {
+      shift: true,
+      repeatable: true,
+    }),
+    spec("narrowToolReach", "{", "Smaller brush, or smaller pitch steps", { repeatable: true }),
+    spec("widenToolReach", "}", "Larger brush, or larger pitch steps", { repeatable: true }),
+    spec("openStructure", "k", "Musical structure: motifs, ostinatos, keys, chords", {
+      shift: true,
+    }),
+    spec("openSuggestions", "j", "Suggestions for unassigned notes", { shift: true }),
+    ...SELECT_MENU.map(
+      ([id, key, label]): CommandSpec => ({
+        id,
+        chord: null,
+        menuKeys: key ? `Z, then ${key}` : undefined,
+        label,
+        group: "Selection tools",
+        requiresProject: true,
+        requiresEditable: false,
+        mutating: false,
+      }),
+    ),
+  ];
 }
 
 const extractionSpecs: readonly CommandSpec[] = [
@@ -504,6 +608,7 @@ const extractionSpecs: readonly CommandSpec[] = [
     "Escape",
     "Clear selection, then leave rapid extraction, note editing or the focused track",
   ),
+  ...selectionToolSpecs(),
   ...noteEditingSpecs(),
 ];
 
@@ -819,6 +924,7 @@ export function isExtractionCommand(id: KeyboardCommandId): id is ExtractionComm
 const SHARED_GROUPS: ReadonlySet<KeyboardCommandGroup> = new Set(["Help", "Session", "Editing"]);
 const EXTRACTION_GROUPS: ReadonlySet<KeyboardCommandGroup> = new Set([
   "Part extraction",
+  "Selection tools",
   "Note editing",
   "Harmony",
   "Reference recording",
@@ -869,6 +975,7 @@ export function resolveKeyboardCommand(
   const spec = COMMAND_SPECS.find(
     (candidate) =>
       belongsToOpenWorkspace(candidate, context.extractionOpen ?? false) &&
+      candidate.chord !== null &&
       chordMatches(event, candidate.chord),
   );
   if (!spec) {
@@ -930,6 +1037,7 @@ export interface KeyboardCommandDescriptor {
   readonly label: string;
   readonly group: KeyboardCommandGroup;
   readonly chords: readonly KeyChord[];
+  readonly menuKeys?: string;
   readonly cheatsheetLabel?: string;
   readonly cheatsheetChord?: string;
   readonly hiddenInCheatsheet: boolean;
@@ -940,14 +1048,18 @@ function buildDescriptors(): readonly KeyboardCommandDescriptor[] {
   for (const spec of COMMAND_SPECS) {
     const existing = byId.get(spec.id);
     if (existing) {
-      byId.set(spec.id, { ...existing, chords: [...existing.chords, spec.chord] });
+      byId.set(spec.id, {
+        ...existing,
+        chords: [...existing.chords, ...(spec.chord ? [spec.chord] : [])],
+      });
       continue;
     }
     byId.set(spec.id, {
       id: spec.id,
       label: spec.label,
       group: spec.group,
-      chords: [spec.chord],
+      chords: spec.chord ? [spec.chord] : [],
+      menuKeys: spec.menuKeys,
       cheatsheetLabel: spec.cheatsheetLabel,
       cheatsheetChord: spec.cheatsheetChord,
       hiddenInCheatsheet: spec.hiddenInCheatsheet ?? false,
@@ -1019,7 +1131,10 @@ export function formatCommandChords(
   if (useCheatsheetOverride && descriptor.cheatsheetChord) {
     return descriptor.cheatsheetChord;
   }
-  return descriptor.chords.map((chord) => formatKeyChord(chord, mac)).join(" or ");
+  return [
+    ...descriptor.chords.map((chord) => formatKeyChord(chord, mac)),
+    ...(descriptor.menuKeys ? [descriptor.menuKeys] : []),
+  ].join(" or ");
 }
 
 /** Which workspace a binding can fire in: one of them, or both. */
@@ -1063,7 +1178,8 @@ export function findKeyboardConflicts(
   const conflicts: KeyboardConflict[] = [];
   specs.forEach((first, index) => {
     for (const second of specs.slice(index + 1)) {
-      if (first.id === second.id || !chordsOverlap(first.chord, second.chord)) continue;
+      if (first.id === second.id || !first.chord || !second.chord) continue;
+      if (!chordsOverlap(first.chord, second.chord)) continue;
       const a = bindingScope(first.group);
       const b = bindingScope(second.group);
       if (a !== "both" && b !== "both" && a !== b) continue;

@@ -1,33 +1,30 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { formatPitchName } from "../../domain/midi/midiProject";
 import { pitchClassName, type Tonality } from "../../domain/midi/tonality";
-import type { RefineKind } from "./refineSelection";
+import { DEFAULT_LINE_SHARE, LINE_SHARES, type RefineRequest } from "./refineSelection";
 
 /** Onset tolerance choices, as fractions of a whole note. */
 const TOLERANCES = [64, 32, 16, 8] as const;
 
-export interface RefineRequest {
-  readonly kind: RefineKind;
-  readonly low?: number;
-  readonly high?: number;
-  /** For top/bottom: the onset tolerance as a whole-note fraction (32 = 1/32). */
-  readonly toleranceDenominator?: number;
-  readonly pitchClass?: number;
-}
-
 interface RefineStripProps {
-  readonly kind: "top" | "bottom" | "pitch" | "pitch-class" | "velocity";
+  readonly kind: Exclude<RefineRequest["kind"], "overlaps" | "invert">;
   /** The selection's own range, the starting values for a range refinement. */
   readonly range: { readonly low: number; readonly high: number };
   /** The pitch classes of the selection, for that refinement. */
   readonly pitchClasses: readonly { readonly pitchClass: number; readonly count: number }[];
   /** How to spell them. */
   readonly tonality: Tonality | null;
+  /** How many notes the request shown would keep. */
+  readonly keeps: number | null;
+  /** The request as it stands, so the roll can dim what it would drop. */
+  readonly onPreview: (request: RefineRequest | null) => void;
   readonly onApply: (request: RefineRequest) => void;
   readonly onClose: () => void;
 }
 
 const TITLES = {
+  "top-line": "Keep the highest sounding line",
+  "bottom-line": "Keep the lowest sounding line",
   top: "Keep the top note of each onset",
   bottom: "Keep the bottom note of each onset",
   pitch: "Keep notes in a pitch range",
@@ -41,6 +38,8 @@ export function RefineStrip(props: RefineStripProps) {
   const [low, setLow] = useState(String(range.low));
   const [high, setHigh] = useState(String(range.high));
   const [tolerance, setTolerance] = useState<number>(32);
+  const [minShare, setMinShare] = useState<number>(DEFAULT_LINE_SHARE);
+  const isLine = kind === "top-line" || kind === "bottom-line";
   const isRange = kind === "pitch" || kind === "velocity";
   const limit = 127;
   const lowValue = Number(low);
@@ -49,12 +48,28 @@ export function RefineStrip(props: RefineStripProps) {
     !isRange ||
     [lowValue, highValue].every((value) => Number.isInteger(value) && value >= 0 && value <= limit);
 
+  const { onPreview } = props;
+  useEffect(() => {
+    onPreview(
+      !valid || kind === "pitch-class"
+        ? null
+        : isRange
+          ? { kind, low: lowValue, high: highValue }
+          : isLine
+            ? { kind, minShare }
+            : { kind, toleranceDenominator: tolerance },
+    );
+    return () => onPreview(null);
+  }, [onPreview, valid, kind, isRange, isLine, lowValue, highValue, minShare, tolerance]);
+
   function apply() {
     if (!valid) return;
     props.onApply(
       isRange
         ? { kind, low: lowValue, high: highValue }
-        : { kind, toleranceDenominator: tolerance },
+        : isLine
+          ? { kind, minShare }
+          : { kind, toleranceDenominator: tolerance },
     );
   }
 
@@ -118,6 +133,25 @@ export function RefineStrip(props: RefineStripProps) {
             </span>
           ) : null}
         </>
+      ) : isLine ? (
+        <label
+          title={`Follows what sounds, not what is struck: a held note stays the ${
+            kind === "top-line" ? "highest" : "lowest"
+          } while others start and end beside it. Notes that are outermost only briefly are dropped`}
+        >
+          Outermost
+          <select
+            aria-label="Outermost for"
+            value={minShare}
+            onChange={(event) => setMinShare(Number(event.target.value))}
+          >
+            {LINE_SHARES.map(({ share, label }) => (
+              <option key={share} value={share}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
       ) : (
         <label title="Notes starting within this distance of a chord's first note count as one onset">
           Onsets within
@@ -135,7 +169,7 @@ export function RefineStrip(props: RefineStripProps) {
         </label>
       )}
       <button type="button" disabled={!valid} onClick={apply}>
-        Keep
+        Keep{props.keeps === null ? "" : ` ${props.keeps.toLocaleString()}`}
       </button>
       <button type="button" onClick={props.onClose}>
         Cancel

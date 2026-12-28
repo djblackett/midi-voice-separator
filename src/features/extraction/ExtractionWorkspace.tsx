@@ -104,7 +104,7 @@ import {
 } from "./ArrangementPane";
 import { COMPACT_RULER_HEIGHT, PassageRuler, RULER_HEIGHT } from "./PassageRuler";
 import { ROLL_GUTTER, type ScaleDrawing } from "./drawExtraction";
-import { ExtractionRoll, type RollEdit } from "./ExtractionRoll";
+import { ExtractionRoll, type RollContextRequest, type RollEdit } from "./ExtractionRoll";
 import { ChordDetails } from "./ChordDetails";
 import { MIN_WAVEFORM_HEIGHT } from "./extractionSettings";
 import { ALIGN_STRIP_HEIGHT, AlignStrip } from "../reference-audio/AlignStrip";
@@ -118,19 +118,29 @@ import { readingUnder, spellingAt, type LaneChord, type LaneTonality } from "./h
 import { TonalityPanel, type AnalysisScope, type TonalityTarget } from "./TonalityPanel";
 import { useHarmonyReading } from "./useHarmonyReading";
 import { NoteInspector } from "./NoteInspector";
-import { RefineStrip, type RefineRequest } from "./RefineStrip";
+import { RefineStrip } from "./RefineStrip";
+import { RuleStrip } from "./RuleStrip";
+import type { RuleContext } from "./noteRule";
+import { arpeggioNoteIds } from "./musicalObjects";
+import { SelectionToolbox } from "./SelectionToolbox";
+import { SelectMenu, type SelectAction } from "./SelectMenu";
+import { SELECTION_TOOLS, type SelectionToolState } from "./selectionTool";
+import { useSelectionTools } from "./useSelectionTools";
+import { StructurePanel, type StructureActions } from "./StructurePanel";
+import { useStructures, type StructureScope, type StructureScopeId } from "./useStructures";
+import { lineAnnotations, structureAnnotations, type LineSource } from "./structureAnnotations";
+import { SuggestionPanel, type SuggestionActions } from "./SuggestionPanel";
+import { useSuggestions } from "./useSuggestions";
+import type { Suggestion } from "./partSuggestions";
 import {
   countPitchClasses,
-  invertSelection,
-  keepPitchClass,
-  keepInRange,
-  keepOuterNotes,
-  keepSamePitchOverlaps,
   notesOfPitch,
   REFINE_KINDS,
+  refineNotes,
   selectSamePitch,
   selectSamePitchClass,
   type RefineKind,
+  type RefineRequest,
 } from "./refineSelection";
 import {
   DEFAULT_SNAP,
@@ -144,6 +154,12 @@ import {
   type SnapSettings,
 } from "./noteEditing";
 import { PatternPanel } from "./PatternPanel";
+import { ExperimentPanel, type ExperimentActions } from "./ExperimentPanel";
+import { RatingBar } from "./RatingBar";
+import { planScaleSteps } from "./scaleSteps";
+import { loadExperiments, saveExperiments } from "./toolLog";
+import { useRepeatCompare } from "./useRepeatCompare";
+import { useToolLog } from "./useToolLog";
 import { ReconstructionEditorControls, type ScaleSelection } from "./ReconstructionEditorControls";
 import {
   UNASSIGNED_LANE_ID,
@@ -234,10 +250,17 @@ const DURING_GESTURE: ReadonlySet<ExtractionCommandId> = new Set([
   "zoomTimeOut",
   "previousTimelinePage",
   "nextTimelinePage",
+  "narrowToolReach",
+  "widenToolReach",
 ]);
 
 const EVERYTHING: PlaybackScope = { type: "all" };
 const NO_PRESENTATION_KEYS: ReadonlyMap<string, string> = new Map();
+/** Automatic voices are not the musician's tracks, so their lines avoid track colours. */
+/** Raised when a tool may answer differently from before, so that old ratings stay apart. */
+const SELECTION_VERSION = "selection-1";
+const SUGGESTION_VERSION = "suggestions-1";
+const VOICE_LINE_COLORS = ["#94a3b8", "#cbd5e1", "#a8a29e", "#d6d3d1", "#9ca3af", "#e2e8f0"];
 const NO_IDS: ReadonlySet<string> = new Set();
 const NO_NOTES: readonly MidiNote[] = [];
 const NO_SEED: readonly string[] = [];
@@ -254,6 +277,7 @@ export interface ReconstructionViewport {
   /** Audition preferences: they last while the file is open and are not saved. */
   readonly speed: PlaybackSpeed;
   readonly loopFit: LoopFit;
+  readonly selectionTool: SelectionToolState;
 }
 
 /** The application's one passage loop, shared with the separation editor and saved sessions. */
@@ -617,18 +641,113 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       ? thresholdOverride.ticks
       : suggestedThreshold;
   const splitOpen = splitRequested && splitThreshold !== null && !rapid;
-  const dimmedNoteIds = useMemo(
+  const [refinePreview, setRefinePreview] = useState<RefineRequest | null>(null);
+  const refineKeeps = useMemo(
     () =>
-      splitOpen && splitThreshold !== null
-        ? new Set(idsOf(splitByLength(selectedNotes, splitThreshold).short))
-        : NO_IDS,
-    [splitOpen, splitThreshold, selectedNotes],
+      refinePreview === null
+        ? null
+        : refineNotes(refinePreview, selectedNotes, contents.selectable, ppq),
+    [refinePreview, selectedNotes, contents.selectable, ppq],
   );
+  /** The selected notes an open strip would drop. */
+  const dimmedNoteIds = useMemo(() => {
+    if (splitOpen && splitThreshold !== null) {
+      return new Set(idsOf(splitByLength(selectedNotes, splitThreshold).short));
+    }
+    if (refineKeeps === null) return NO_IDS;
+    const kept = new Set(idsOf(refineKeeps));
+    return new Set(idsOf(selectedNotes).filter((id) => !kept.has(id)));
+  }, [splitOpen, splitThreshold, selectedNotes, refineKeeps]);
+
+  // --- Choosing notes by music ---
+  const [ruleOpen, setRuleOpen] = useState(false);
+  const evaluation = useToolLog(project, () => ({
+    focused: focusedTrackId !== null,
+    playing: playback.isRunning(),
+    looping: activeLoop !== null,
+    selectedBefore: selectedNotes.length,
+    tracks: tracks.length,
+    unassigned: partition.unassigned.length,
+  }));
+  const toolScope = focusedTrackId === null ? `visible: ${settings.visibility}` : "focused track";
+  const tools = useSelectionTools({
+    initial: savedViewport?.selectionTool,
+    contents,
+    selectedNotes,
+    selectedNoteIds,
+    grid,
+    ppq,
+    rapid,
+    ownerOf: (noteId) => ownerOf(extraction.ownership, noteId),
+    describeNote: (note) =>
+      `${formatPitchName(note.pitch)} at ${formatMusicalPosition(grid, note.startTick)}`,
+    offscreen,
+    memento: selectionMemento,
+    select: (memento) => {
+      setPreview(null);
+      setActiveMatchIndex(null);
+      restoreSelection(memento);
+    },
+    setStatus,
+    onRun: (run) =>
+      evaluation.record({
+        ...run,
+        version: SELECTION_VERSION,
+        scope: toolScope,
+        subject: run.seedIds.join(" "),
+      }),
+  });
+  const ruleContext = useMemo<RuleContext>(
+    () => ({
+      bars: grid.bars,
+      ppq,
+      isOutsideScale: (note) => (hasTonalPitch(note) ? isOutside(segments, note) : null),
+      isInArpeggio: (note) => arpeggioNoteIds(contents.selectable, ppq).has(note.id),
+    }),
+    [grid.bars, ppq, segments, contents.selectable],
+  );
+  const channels = useMemo(
+    () => [...new Set(project.notes.map(({ channel }) => channel))].sort((a, b) => a - b),
+    [project.notes],
+  );
+
+  function runSelectAction(action: SelectAction) {
+    switch (action) {
+      case "grow":
+        return tools.ladder.grow();
+      case "back":
+        return tools.ladder.stepBack();
+      case "top-line":
+      case "bottom-line":
+        return startRefine(action);
+      case "rule":
+        if (rapid) return setStatus("Leave rapid extraction to select notes");
+        return setRuleOpen(true);
+      case "loop":
+      case "view": {
+        if (rapid) return setStatus("Leave rapid extraction to select notes");
+        if (action === "loop" && !loopRegion) {
+          return setStatus("Set a loop first: drag along the top of the ruler, or press Shift+C");
+        }
+        const end = view.startTick + view.spanTicks;
+        const notes = contents.selectable.filter((note) =>
+          action === "loop"
+            ? isInsideLoop(note.startTick, loopRegion!)
+            : note.endTick > view.startTick &&
+              note.startTick < end &&
+              note.pitch >= lowestPitch &&
+              note.pitch <= highestPitch,
+        );
+        tools.take(notes, action === "loop" ? "in the loop" : "in view");
+      }
+    }
+  }
   useEffect(() => {
     if (splitRequested && !splitOpen) setSplitRequested(false);
   }, [splitRequested, splitOpen]);
 
   // Pattern proposals are transient and independent of selection and ownership.
+  const [dock, setDock] = useState<"structure" | "suggestions" | "evaluation" | null>(null);
   const [patternOpen, setPatternOpen] = useState(false);
   const [patternSeed, setPatternSeed] = useState<readonly string[]>(NO_SEED);
   const [variation, setVariation] = useState<PatternVariation>("varied");
@@ -638,7 +757,12 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   const [activeMatchIndex, setActiveMatchIndex] = useState<number | null>(null);
   const [rejectedMatches, setRejectedMatches] = useState<ReadonlySet<number>>(new Set());
   const [preview, setPreview] = useState<number | "seed" | null>(null);
-  const [auditionNotes, setAuditionNotes] = useState<readonly MidiNote[] | null>(null);
+  /** Notes played on their own, with the notes they were taken from: an edit ends it. */
+  const [audited, setAudited] = useState<{
+    readonly notes: readonly MidiNote[];
+    readonly from: readonly MidiNote[];
+  } | null>(null);
+  const auditionNotes = audited?.notes ?? null;
   const requestNumber = useRef(0);
   const pendingPatternRequestId = useRef<string | null>(null);
   useEffect(
@@ -653,9 +777,77 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   currentProject.current = project;
   const currentProposal = proposal && proposalIsCurrent(proposal, project) ? proposal : null;
   const notesById = useMemo(
-    () => (patternOpen ? new Map(project.notes.map((note) => [note.id, note])) : NO_NOTE_MAP),
-    [project.notes, patternOpen],
+    () =>
+      patternOpen || dock !== null
+        ? new Map(project.notes.map((note) => [note.id, note]))
+        : NO_NOTE_MAP,
+    [project.notes, patternOpen, dock],
   );
+  const structures = useStructures(project, dock === "structure");
+  const suggestionContext = useMemo(
+    () => ({
+      notes: project.notes,
+      unassigned: partition.unassigned,
+      tracks,
+      notesOf: (trackId: string) => notesOfTrack(partition, trackId),
+      voices: project.voices,
+      grid,
+      ppq,
+    }),
+    [project.notes, project.voices, partition, tracks, grid, ppq],
+  );
+  const suggestions = useSuggestions(
+    project,
+    extraction,
+    suggestionContext,
+    dock === "suggestions",
+  );
+  const activeSuggestion: Suggestion | null = dock === "suggestions" ? suggestions.active : null;
+  const [experiments, setExperiments] = useState(loadExperiments);
+  const repeats = useRepeatCompare(project, (answer, timing) =>
+    evaluation.record({
+      tool: "experiment:compare-repeats",
+      version: answer.version,
+      scope: answer.scope === "the whole piece" ? "all" : "part",
+      parameters: { timing },
+      seedIds: [],
+      noteIds: answer.entries.map(({ note }) => note.id),
+      milliseconds: Math.round(answer.milliseconds),
+      subject: "",
+    }),
+  );
+  const [lines, setLines] = useState<LineSource>("off");
+  const lineLinks = useMemo(() => {
+    if (dock !== "structure" || lines === "off") return [];
+    const layers =
+      lines === "tracks"
+        ? tracks.map(({ id, color }) => ({ id, color, notes: notesOfTrack(partition, id) }))
+        : project.voices.map(({ id }, index) => ({
+            id,
+            color: VOICE_LINE_COLORS[index % VOICE_LINE_COLORS.length],
+            notes: project.notes.filter(({ voiceId }) => voiceId === id),
+          }));
+    return lineAnnotations(lines, layers, notesById, ppq * 2);
+  }, [dock, lines, tracks, partition, project.voices, project.notes, notesById, ppq]);
+  const annotations = useMemo(() => {
+    if (dock !== "structure") return null;
+    const marks = structureAnnotations(
+      structures.structures,
+      structures.overlays,
+      structures.active,
+      structures.evidence,
+      notesById,
+    );
+    return { ...marks, links: [...lineLinks, ...marks.links] };
+  }, [
+    dock,
+    structures.structures,
+    structures.overlays,
+    structures.active,
+    structures.evidence,
+    notesById,
+    lineLinks,
+  ]);
   const activeMatch =
     activeMatchIndex === null ? null : currentProposal?.report.matches[activeMatchIndex];
   const writeTargets =
@@ -663,14 +855,18 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       ? patternWriteTargets(currentProposal, activeMatch, project, extraction, activeTrackId)
       : null;
   const previewNotes = useMemo(() => {
+    if (activeSuggestion) {
+      const wanted = new Set(activeSuggestion.noteIds);
+      return project.notes.filter(({ id }) => wanted.has(id));
+    }
     if (!currentProposal || preview === null) return NO_NOTES;
     const ids =
       preview === "seed"
         ? currentProposal.report.seedIds
         : currentProposal.report.matches[preview].pairs.map((pair) => pair.targetId);
     return matchNotes(notesById, ids);
-  }, [currentProposal, preview, notesById]);
-  const excerpt = currentProposal ? auditionNotes : null;
+  }, [activeSuggestion, project.notes, currentProposal, preview, notesById]);
+  const excerpt = audited?.from === project.notes ? audited.notes : null;
   // A pattern preview plays its own notes once, wherever they are; the loop waits for it.
   const activeLoop = props.loop.enabled && !excerpt ? loopRegion : null;
   const pendingExcerpt = useRef<number | null>(null);
@@ -823,6 +1019,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       ghosts,
       speed,
       loopFit,
+      selectionTool: tools.state,
     };
   }, [
     props.viewportKey,
@@ -834,6 +1031,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     ghosts,
     speed,
     loopFit,
+    tools.state,
   ]);
   // A pattern preview borrows the transport. Afterwards the playhead and the
   // starting position are put back where the musician had them.
@@ -1325,7 +1523,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
 
   /** Everything that decides what is heard, for the status line. */
   function hearingIn(trackId: string, name: string, selectedCount: number): string {
-    if (excerpt) return "pattern preview";
+    if (excerpt) return patternOpen ? "pattern preview" : "a preview";
     if (auditionMode === "selected") {
       return selectedCount > 0 ? "selected notes only" : "nothing (Selected only, none selected)";
     }
@@ -1527,6 +1725,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
           trackName,
         ),
     );
+    if (trackId !== null) evaluation.settle(noteIds);
     // Cleared, as before: the next gesture starts a new selection. Undo brings
     // this one back, and so does Reselect Previous.
     setSelection(NO_IDS);
@@ -1540,7 +1739,237 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   function stopExcerpt() {
     if (auditionNotes) playback.stop();
     pendingExcerpt.current = null;
-    setAuditionNotes(null);
+    setAudited(null);
+  }
+
+  /** Remembers where the playhead was before an excerpt, and ends what is playing. */
+  function borrowTransport() {
+    if (!auditionNotes) {
+      const returns = playback.isRunning() && stopBehaviour === "return";
+      beforeExcerpt.current = {
+        tick: returns ? playback.originTick : currentTick,
+        originTick: playback.originTick,
+      };
+    }
+    if (auditionNotes) playback.stop();
+    else if (playback.isRunning()) endPlayback();
+  }
+
+  function playExcerpt(notes: readonly MidiNote[]) {
+    pendingExcerpt.current = notes.reduce(
+      (first, { startTick }) => Math.min(first, startTick),
+      Infinity,
+    );
+    setAudited({ notes, from: project.notes });
+  }
+
+  /** Plays some notes alone, once, where they are; again on the same ones stops. */
+  function hearAlone(noteIds: readonly string[]) {
+    const wanted = new Set(noteIds);
+    if (excerpt && excerpt.length === wanted.size && excerpt.every(({ id }) => wanted.has(id))) {
+      stopExcerpt();
+      return;
+    }
+    const notes = project.notes.filter(({ id }) => wanted.has(id));
+    if (notes.length === 0) return;
+    borrowTransport();
+    playExcerpt(notes);
+  }
+
+  /** Scrolls until notes that belong together are on screen; never zooms. */
+  function revealPassage(range: TickRange, noteIds: readonly string[]) {
+    updateTime((current) =>
+      revealInWindow(current, range.startTick, range.endTick, grid.endTick, ppq),
+    );
+    const wanted = new Set(noteIds);
+    const pitches = project.notes.filter(({ id }) => wanted.has(id)).map(({ pitch }) => pitch);
+    if (pitches.length === 0) return;
+    const low = pitches.reduce((a, b) => Math.min(a, b));
+    const high = pitches.reduce((a, b) => Math.max(a, b));
+    setPitchWindow((current) => {
+      const shown = visiblePitchRange(fullPitchSpan, current);
+      return low >= shown.lowestPitch && high <= shown.highestPitch
+        ? current
+        : panPitchToReveal(current, fullPitchSpan, { lowestPitch: low, highestPitch: high });
+    });
+  }
+
+  // --- The docks beside the roll: one at a time, as they share its width ---
+  function openDock(
+    next: "structure" | "suggestions" | "evaluation" | "review" | "patterns" | null,
+  ) {
+    if (next !== "patterns" && patternOpen) closePatternSearch();
+    if (next !== dock) stopExcerpt();
+    if (dock === "structure" && next !== "structure") structures.close();
+    if (dock === "evaluation" && next !== "evaluation") repeats.cancel();
+    setReviewOpen(next === "review");
+    setPatternOpen(next === "patterns");
+    setDock(next === "review" || next === "patterns" ? null : next);
+  }
+
+  /** Notes found by an analysis or a suggestion, as a selection the musician can correct. */
+  function takeFound(noteIds: readonly string[], what: string) {
+    if (rapid) {
+      setStatus("Leave rapid extraction to select notes");
+      return;
+    }
+    const wanted = new Set(noteIds);
+    const shown = contents.selectable.filter(({ id }) => wanted.has(id));
+    if (shown.length === 0 && noteIds.length > 0) {
+      setStatus("These notes are not selectable in this view; show All tracks to reach them");
+      return;
+    }
+    if (!tools.take(shown, what)) return;
+    const hidden = noteIds.length - shown.length;
+    if (hidden > 0) {
+      setStatus(
+        (current) => `${current}; ${plural(hidden, "more note")} not selectable in this view`,
+      );
+    }
+  }
+
+  const structureActions: StructureActions = {
+    show(structure, place) {
+      stopExcerpt();
+      structures.show(structure, place);
+      const versions = structures.model?.report;
+      evaluation.record({
+        tool: `structure:${structure.kind}`,
+        version: `harmony ${versions?.harmonyVersion}, figures ${versions?.figuresVersion}`,
+        scope: structures.scope?.id ?? "all",
+        parameters: { places: structure.places.length, place: place + 1 },
+        seedIds: [],
+        noteIds: structure.places[place].noteIds,
+        milliseconds: versions?.stats.elapsedMs ?? 0,
+        subject: structure.id,
+      });
+      const { startTick, endTick, noteIds } = structure.places[place];
+      revealPassage({ startTick, endTick }, structure.kind === "keys" ? [] : noteIds);
+      setStatus(
+        `${structure.title}, ${place + 1} of ${structure.places.length.toLocaleString()}: ${plural(noteIds.length, "note")}`,
+      );
+    },
+    hear: ({ noteIds }) => hearAlone(noteIds),
+    select: takeFound,
+    loop: ({ startTick, endTick }) => loopPassage({ startTick, endTick }, false),
+    close: () => openDock(null),
+  };
+
+  const suggestionActions: SuggestionActions = {
+    show(suggestion) {
+      stopExcerpt();
+      suggestions.setActive(suggestion);
+      evaluation.record({
+        tool: `suggestion:${suggestions.source}`,
+        version: SUGGESTION_VERSION,
+        scope: "unassigned",
+        parameters: {},
+        seedIds: [],
+        noteIds: suggestion.noteIds,
+        milliseconds:
+          suggestions.source === "continue" ? Math.round(suggestions.separator.milliseconds) : 0,
+        subject: suggestion.id,
+      });
+      const first = notesOfIds(suggestion.noteIds)[0];
+      if (first) revealNote(first);
+      setStatus(
+        `${suggestion.title}: ${plural(suggestion.noteIds.length, "note")} outlined; nothing has moved`,
+      );
+    },
+    hear: ({ noteIds }) => hearAlone(noteIds),
+    select: ({ noteIds, title }) => takeFound(noteIds, `(${title})`),
+    dismiss(suggestion) {
+      stopExcerpt();
+      suggestions.dismiss(suggestion);
+      evaluation.dismiss(suggestion.id);
+    },
+    accept(suggestion, trackId) {
+      stopExcerpt();
+      // The list is made of unassigned notes, but the reducer has the last word.
+      const free = suggestion.noteIds.filter((id) => ownerOfNote(id) === null);
+      if (free.length === 0) return;
+      if (trackId === null) {
+        const name = `Track ${extraction.nextTrackNumber}`;
+        commitChange({ kind: "createTrack", noteIds: free }, createTrackLabel(name, free.length));
+        evaluation.settle(free);
+        setStatus(`Created ${name} with ${plural(free.length, "note")} (${suggestion.title})`);
+      } else {
+        assign(
+          free,
+          trackId,
+          true,
+          `Accept suggestion: ${plural(free.length, "note")} to ${trackName(trackId)}`,
+        );
+      }
+    },
+    close: () => openDock(null),
+  };
+
+  function moveByScaleSteps(steps: number) {
+    const notes = editableSelection();
+    if (!notes) return;
+    const plan = planScaleSteps(notes, segments, steps);
+    if (!plan.ok) {
+      setStatus(plan.reason);
+      return;
+    }
+    const size = Math.abs(steps);
+    const label = `Move ${plural(notes.length, "note")} ${steps > 0 ? "up" : "down"} ${size} scale step${size === 1 ? "" : "s"}`;
+    commitNotes(
+      {
+        kind: "compound",
+        commands: [...plan.moves].map(([semitones, noteIds]) => ({
+          kind: "transposeNotes" as const,
+          noteIds,
+          semitones,
+        })),
+      },
+      selectionMemento(),
+      label,
+    );
+    setStatus(
+      label +
+        (plan.altered > 0
+          ? `; ${plan.altered.toLocaleString()} outside the scale kept their alteration`
+          : ""),
+    );
+  }
+
+  const experimentActions: ExperimentActions = {
+    show({ note }) {
+      stopExcerpt();
+      revealNote(note);
+    },
+    /** The passage around a moment: the two quarters on each side that were compared. */
+    hearAt(tick) {
+      const from = tick - ppq * 2;
+      const to = tick + ppq * 2;
+      hearAlone(
+        project.notes
+          .filter(({ startTick }) => startTick >= from && startTick <= to)
+          .map(({ id }) => id),
+      );
+    },
+    change(entry) {
+      const { note, semitones } = entry;
+      if (rapid) return setStatus("Leave rapid extraction to edit notes");
+      stopExcerpt();
+      repeats.againAfterChange();
+      const label = `Change ${formatPitchName(note.pitch)} to ${formatPitchName(note.pitch + semitones)}, as in its repeats`;
+      commitNotes(
+        { kind: "transposeNotes", noteIds: [note.id], semitones },
+        selectionMemento(),
+        label,
+      );
+      setStatus(label);
+    },
+    moveBySteps: moveByScaleSteps,
+    close: () => openDock(null),
+  };
+
+  function notesOfIds(noteIds: readonly string[]): readonly MidiNote[] {
+    const wanted = new Set(noteIds);
+    return project.notes.filter(({ id }) => wanted.has(id));
   }
 
   async function runPatternSearch(seedIds: readonly string[], mode: PatternVariation) {
@@ -1553,8 +1982,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     const snapshot = project;
     stopExcerpt();
     setRapidRequested(false);
-    setReviewOpen(false);
-    setPatternOpen(true);
+    openDock("patterns");
     setPatternSeed(seedIds);
     setProposal(null);
     setSearching(true);
@@ -1562,12 +1990,23 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     setActiveMatchIndex(null);
     setRejectedMatches(new Set());
     setPreview(null);
+    const started = performance.now();
     try {
       const report = await searchPatterns(requestId, snapshot, seedIds, mode);
       if (request !== requestNumber.current) return;
       const next = { project: snapshot, variation: mode, report };
       if (proposalIsCurrent(next, currentProject.current)) {
         setProposal(next);
+        evaluation.record({
+          tool: "search:find-similar",
+          version: "patterns",
+          scope: "all",
+          parameters: { variation: mode, matches: report.matches.length },
+          seedIds,
+          noteIds: report.matches.flatMap(({ pairs }) => pairs.map(({ targetId }) => targetId)),
+          milliseconds: Math.round(performance.now() - started),
+          subject: seedIds.join(" "),
+        });
       } else {
         setPatternError("The musical notes changed. Search again.");
       }
@@ -1604,15 +2043,9 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
         : currentProposal.report.matches[which].pairs.map((pair) => pair.targetId);
     const notes = matchNotes(notesById, ids);
     if (!notes.length) return;
-    if (audition && !auditionNotes) {
-      const returns = playback.isRunning() && stopBehaviour === "return";
-      beforeExcerpt.current = {
-        tick: returns ? playback.originTick : currentTick,
-        originTick: playback.originTick,
-      };
-    }
+    if (audition) borrowTransport();
     // Only listening to the pattern borrows the transport; looking at it ends playback.
-    if (auditionNotes) playback.stop();
+    else if (auditionNotes) playback.stop();
     else if (playback.isRunning()) endPlayback();
     setRapidRequested(false);
     setPreview(which);
@@ -1633,8 +2066,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       ),
     );
     if (audition) {
-      pendingExcerpt.current = start;
-      setAuditionNotes(notes);
+      playExcerpt(notes);
     } else {
       stopExcerpt();
     }
@@ -1688,6 +2120,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     const noteIds = fromSelection ? idsOf(selectedNotes) : [];
     const name = `Track ${extraction.nextTrackNumber}`;
     commitChange({ kind: "createTrack", noteIds }, createTrackLabel(name, noteIds.length));
+    evaluation.settle(noteIds);
     // In focus the destination waits unseen, so it must not change there: notes
     // moved out leave the view on its track, and an empty track is focused.
     if (focusedTrackId !== null && !fromSelection) {
@@ -1757,19 +2190,29 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       }
       return;
     }
-    setSelection(applySelectionGesture(selectedNoteIds, gesture));
+    const next = applySelectionGesture(selectedNoteIds, gesture);
+    if (gesture.mode === "common" && next.size === 0 && selectedNoteIds.size > 0) {
+      setStatus("None of the selected notes are there; the selection is unchanged");
+      return;
+    }
+    setSelection(next);
+    const anchor = gesture.seedId ?? gesture.noteIds[0] ?? null;
     // Removing other notes leaves the arrow keys where they were.
-    if (gesture.mode !== "remove") setAnchorId(gesture.noteIds[0] ?? null);
+    if (gesture.mode !== "remove") setAnchorId(anchor !== null && next.has(anchor) ? anchor : null);
     else if (anchorId !== null && gesture.noteIds.includes(anchorId)) setAnchorId(null);
     const dropped =
-      gesture.mode === "remove"
-        ? gesture.noteIds.filter((id) => selectedNoteIds.has(id)).length
-        : 0;
+      gesture.mode === "remove" || gesture.mode === "common" ? selectedNoteIds.size - next.size : 0;
+    const tool = SELECTION_TOOLS.find(({ id }) => id === gesture.tool);
     setStatus(
       dropped > 0
-        ? `Removed ${plural(dropped, "note")} from the selection; ${(selectedNoteIds.size - dropped).toLocaleString()} still selected`
-        : "",
+        ? `Removed ${plural(dropped, "note")} from the selection; ${next.size.toLocaleString()} still selected`
+        : tool && tool.id !== "box" && gesture.noteIds.length > 1
+          ? `${tool.label}: ${plural(gesture.noteIds.length, "note")}${offscreen(
+              contents.selectable.filter(({ id }) => next.has(id)),
+            )}`
+          : "",
     );
+    tools.noteGesture(gesture, next);
     if (gesture.noteIds.length === 1 && gesture.mode !== "remove") {
       playback.audition(contents.selectable.filter(({ id }) => id === gesture.noteIds[0]));
     }
@@ -2099,8 +2542,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   }
 
   function toggleReview() {
-    if (!reviewOpen && patternOpen) closePatternSearch();
-    setReviewOpen(!reviewOpen);
+    openDock(reviewOpen ? null : "review");
     setReviewScope("view");
     setStatus("");
   }
@@ -2308,30 +2750,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   function applyRefine(request: RefineRequest) {
     const before = selectedNotes.length;
     const label = REFINE_KINDS.find(({ id }) => id === request.kind)?.label ?? request.kind;
-    let kept: readonly MidiNote[];
-    switch (request.kind) {
-      case "invert":
-        kept = invertSelection(contents.selectable, selectedNoteIds);
-        break;
-      case "overlaps":
-        kept = keepSamePitchOverlaps(selectedNotes);
-        break;
-      case "top":
-      case "bottom":
-        kept = keepOuterNotes(
-          selectedNotes,
-          request.kind,
-          Math.max(1, Math.round((ppq * 4) / (request.toleranceDenominator ?? 32))),
-        );
-        break;
-      case "pitch-class":
-        kept = keepPitchClass(selectedNotes, request.pitchClass ?? 0);
-        break;
-      case "pitch":
-      case "velocity":
-        kept = keepInRange(selectedNotes, request.kind, request.low ?? 0, request.high ?? 127);
-        break;
-    }
+    const kept = refineNotes(request, selectedNotes, contents.selectable, ppq);
     setRefineKind(null);
     if (kept.length === 0) {
       // Never clear the selection silently: nothing matched, so nothing changes.
@@ -2920,6 +3339,67 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
         return splitSelection();
       case "editNoteProperties":
         return focusVelocity();
+      case "openSelectMenu":
+        return tools.menu.open();
+      case "growSelection":
+        return tools.ladder.grow();
+      case "stepBackSelection":
+        return tools.ladder.stepBack();
+      case "narrowToolReach":
+        return tools.widen(-1);
+      case "widenToolReach":
+        return tools.widen(1);
+      case "useBoxTool":
+        return tools.chooseTool("box");
+      case "useLassoTool":
+        return tools.chooseTool("lasso");
+      case "useBrushTool":
+        return tools.chooseTool("brush");
+      case "useConnectedTool":
+        return tools.chooseTool("connected");
+      case "useLineTool":
+        return tools.chooseTool("line");
+      case "combineReplace":
+        return tools.chooseCombination("replace");
+      case "combineAdd":
+        return tools.chooseCombination("add");
+      case "combineRemove":
+        return tools.chooseCombination("remove");
+      case "combineCommon":
+        return tools.chooseCombination("common");
+      case "selectChord":
+        return tools.takeObject("chord");
+      case "selectOnset":
+        return tools.takeObject("onset");
+      case "selectRelease":
+        return tools.takeObject("release");
+      case "selectConnected":
+        return tools.takeObject("connected");
+      case "selectLine":
+        return tools.takeObject("line");
+      case "selectArpeggio":
+        return tools.takeObject("arpeggio");
+      case "selectBar":
+        return tools.takeObject("bar");
+      case "selectRepeats":
+        return tools.takeObject("repeats");
+      case "keepTopLine":
+        return runSelectAction("top-line");
+      case "keepBottomLine":
+        return runSelectAction("bottom-line");
+      case "selectInLoop":
+        return runSelectAction("loop");
+      case "selectInView":
+        return runSelectAction("view");
+      case "selectByRule":
+        return runSelectAction("rule");
+      case "openStructure":
+        return openDock(dock === "structure" ? null : "structure");
+      case "openSuggestions":
+        if (rapid) toggleRapid();
+        return openDock(dock === "suggestions" ? null : "suggestions");
+      case "openEvaluation":
+        return openDock(dock === "evaluation" ? null : "evaluation");
       case "leaveSelectionOrRapid":
         if (recording.align.isOpen) {
           recording.align.close();
@@ -2929,6 +3409,8 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
           toggleRapid();
         } else if (editTool) {
           toggleEditTool();
+        } else if (tools.reset()) {
+          return;
         } else if (focusedTrackId !== null) {
           returnToReconstruction();
         }
@@ -2938,6 +3420,11 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
         return track ? activate(track.id) : undefined;
       }
     }
+  }
+
+  function openContextMenu({ clientX, clientY, noteId }: RollContextRequest) {
+    const note = contents.selectable.find(({ id }) => id === noteId) ?? null;
+    tools.menu.openAt({ x: clientX, y: clientY }, note);
   }
 
   function describeHover(note: MidiNote | null, ghost: boolean) {
@@ -2964,6 +3451,32 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
             ...(ghost ? ["context only"] : []),
           ].join(" · ");
   }
+
+  const dockOpen = patternOpen || reviewOpen || dock !== null;
+  const scope = (id: StructureScopeId, name: string, notes: readonly MidiNote[]) =>
+    notes.length > 0 ? { id, name, notes } : null;
+  const scopeLabels: Record<StructureScopeId, string> = {
+    all: "the whole piece",
+    loop: loopRegion ? `only ${formatLoop(grid, loopRegion)}` : "only the loop",
+    selection: `only the selection (${selectedNotes.length.toLocaleString()})`,
+    track: activeTrack ? `only ${activeTrack.name}` : "only a track",
+    unassigned: `only unassigned (${partition.unassigned.length.toLocaleString()})`,
+  };
+  const structureScopes: Record<StructureScopeId, StructureScope | null> = {
+    all: scope("all", "the whole piece", project.notes),
+    loop:
+      loopRegion &&
+      scope(
+        "loop",
+        formatLoop(grid, loopRegion),
+        dock === "structure" || dock === "evaluation"
+          ? project.notes.filter(({ startTick }) => isInsideLoop(startTick, loopRegion))
+          : NO_NOTES,
+      ),
+    selection: scope("selection", "the selection", selectedNotes),
+    track: activeTrack && scope("track", activeTrack.name, notesOfTrack(partition, activeTrack.id)),
+    unassigned: scope("unassigned", "the unassigned notes", partition.unassigned),
+  };
 
   const review: ReviewActions = {
     scope: chooseReviewScope,
@@ -3010,6 +3523,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     changeSpan,
     review,
     align: recording.align,
+    openContextMenu,
   });
   latest.current = {
     runCommand,
@@ -3041,6 +3555,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     changeSpan,
     review,
     align: recording.align,
+    openContextMenu,
   };
   const ownerCounts = useMemo(() => {
     const counts = new Map<string | null, number>();
@@ -3086,6 +3601,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       onGhostClick: (note: MidiNote) => latest.current.explainGhost(note),
       onFocusTrack: (trackId: string) => latest.current.focusTrack(trackId),
       onFocusLane: (trackId: string) => latest.current.focusLane(trackId),
+      onContextMenu: (request: RollContextRequest) => latest.current.openContextMenu(request),
       onGestureActive: (active: boolean) => {
         gestureActive.current = active;
       },
@@ -3371,7 +3887,9 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
             chooseListening(event.target.value as ListeningMode);
           }}
         >
-          {excerpt ? <option value="pattern">Pattern preview</option> : null}
+          {excerpt ? (
+            <option value="pattern">{patternOpen ? "Pattern preview" : "Preview"}</option>
+          ) : null}
           {LISTENING_MODES.map((mode) => (
             <option key={mode.id} value={mode.id} title={mode.hint}>
               {mode.id === "active" && focusedTrack
@@ -3393,7 +3911,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
               aria-pressed={audition.mode === mode.id}
               className={audition.mode === mode.id ? "active" : undefined}
               disabled={excerpt !== null}
-              title={excerpt ? "Pattern preview plays its own notes" : mode.hint}
+              title={excerpt ? "A preview plays its own notes" : mode.hint}
               aria-label={mode.label}
               onClick={() => chooseAudition(mode.id)}
             >
@@ -3476,9 +3994,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       </div>
 
       <div
-        className={
-          patternOpen || reviewOpen ? "reconstruction-main with-patterns" : "reconstruction-main"
-        }
+        className={dockOpen ? "reconstruction-main with-patterns" : "reconstruction-main"}
         ref={mainRef}
         style={{ "--pattern-width": `${dockWidth}px` } as React.CSSProperties}
       >
@@ -3627,6 +4143,36 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                       leave: () => returnToReconstruction(),
                     }
               }
+              selectMenu={{
+                buttonRef: tools.menu.buttonRef,
+                open: tools.menu.request !== null,
+                onOpen: () =>
+                  tools.menu.request ? tools.menu.close() : runCommand("openSelectMenu"),
+              }}
+              docks={{
+                structure: dock === "structure",
+                suggestions: dock === "suggestions",
+                evaluation: dock === "evaluation",
+                recording: evaluation.recording,
+                onStructure: () => runCommand("openStructure"),
+                onSuggestions: () => runCommand("openSuggestions"),
+                onEvaluation: () => runCommand("openEvaluation"),
+              }}
+              ruleStrip={
+                ruleOpen && !rapid ? (
+                  <RuleStrip
+                    notes={contents.selectable}
+                    context={ruleContext}
+                    voices={project.voices}
+                    channels={channels}
+                    scaleDeclared={isDeclared}
+                    combination={tools.combinationLabel}
+                    onPreview={tools.menu.preview}
+                    onSelect={(notes, rule) => tools.take(notes, `(${rule})`)}
+                    onClose={() => setRuleOpen(false)}
+                  />
+                ) : null
+              }
               refineStrip={
                 refineKind && selectedNotes.length > 0 ? (
                   <RefineStrip
@@ -3647,6 +4193,8 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                       refineKind === "pitch-class" ? countPitchClasses(selectedNotes) : []
                     }
                     tonality={segmentAt(segments, selectedNotes[0].startTick).tonality}
+                    keeps={refineKeeps?.length ?? null}
+                    onPreview={setRefinePreview}
                     onApply={applyRefine}
                     onClose={() => setRefineKind(null)}
                   />
@@ -3701,6 +4249,12 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                     ? "Only this track can be selected and edited; notes you draw join it"
                     : VISIBILITY_MODES.find((mode) => mode.id === settings.visibility)?.hint}
                 </p>
+                <SelectionToolbox
+                  tools={tools}
+                  editing={editTool && !rapid}
+                  rapid={rapid}
+                  selectionCount={selectedNotes.length}
+                />
                 {previewNotes.length > 0 ? (
                   <p className="pattern-preview-hint">
                     Teal {preview === "seed" ? "seed" : "match"} preview · review in Pattern search.
@@ -3734,13 +4288,6 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                     </button>
                   </div>
                 )}
-                <button
-                  type="button"
-                  onClick={() => centreTime(currentTick)}
-                  title="Center the time window on the playhead (Home)"
-                >
-                  Go to playhead
-                </button>
                 <div className="pitch-pan-controls">
                   <button
                     type="button"
@@ -3752,6 +4299,15 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                   </button>
                   <button
                     type="button"
+                    className="go-to-playhead"
+                    aria-label="Go to playhead"
+                    onClick={() => centreTime(currentTick)}
+                    title="Center the time window on the playhead (Home)"
+                  >
+                    Playhead
+                  </button>
+                  <button
+                    type="button"
                     aria-label="Next timeline page"
                     title="Next timeline page (Page Down)"
                     onClick={() => panTime(timeWidth * 0.8)}
@@ -3760,13 +4316,13 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                   </button>
                 </div>
                 <div className="pitch-range">
-                  {formatPitchName(lowestPitch)} – {formatPitchName(highestPitch)}
+                  Pitch {formatPitchName(lowestPitch)} – {formatPitchName(highestPitch)}
                 </div>
-                <div className="extraction-pitch-controls">
-                  <span>Pitch</span>
+                <div className="pitch-pan-controls" role="group" aria-label="Pitch view">
                   <button
                     type="button"
                     aria-label="Zoom out on pitch"
+                    title="Zoom out on pitch"
                     onClick={() => zoomPitch(1 / BUTTON_ZOOM)}
                   >
                     −
@@ -3774,6 +4330,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                   <button
                     type="button"
                     aria-label="Zoom in on pitch"
+                    title="Zoom in on pitch"
                     onClick={() => zoomPitch(BUTTON_ZOOM)}
                   >
                     +
@@ -3785,11 +4342,10 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                   >
                     Fit
                   </button>
-                </div>
-                <div className="pitch-pan-controls">
                   <button
                     type="button"
                     aria-label="Scroll pitch down"
+                    title="Scroll pitch down"
                     onClick={() =>
                       setPitchWindow((current) => scrollPitchBy(current, fullPitchSpan, -6))
                     }
@@ -3799,6 +4355,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                   <button
                     type="button"
                     aria-label="Scroll pitch up"
+                    title="Scroll pitch up"
                     onClick={() =>
                       setPitchWindow((current) => scrollPitchBy(current, fullPitchSpan, 6))
                     }
@@ -3952,6 +4509,11 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                   onPitchKeyHover={stable.onPitchKeyHover}
                   focused={isFocused}
                   scale={scaleDrawing}
+                  selectionTool={tools.state}
+                  objectContext={tools.context}
+                  pendingChange={tools.pending}
+                  onContextMenu={stable.onContextMenu}
+                  annotations={annotations}
                 />
               </div>
               <PitchScrollbar
@@ -4009,13 +4571,19 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
           ) : null}
         </div>
 
-        {patternOpen || reviewOpen ? (
+        {dockOpen ? (
           <>
             <div
               className="pattern-dock-splitter"
               role="separator"
               aria-orientation="vertical"
-              aria-label={patternOpen ? "Resize pattern search" : "Resize the review"}
+              aria-label={
+                patternOpen
+                  ? "Resize pattern search"
+                  : reviewOpen
+                    ? "Resize the review"
+                    : "Resize the panel"
+              }
               aria-valuemin={280}
               aria-valuemax={Math.round(maxPatternWidth)}
               aria-valuenow={Math.round(dockWidth)}
@@ -4076,6 +4644,46 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                 }}
                 onAccept={acceptPattern}
               />
+            ) : dock === "structure" ? (
+              <StructurePanel
+                structures={structures}
+                scopes={structureScopes}
+                scopeLabels={scopeLabels}
+                filterContext={{
+                  view: { startTick: view.startTick, endTick: view.startTick + view.spanTicks },
+                  loop: loopRegion,
+                  selectedIds: selectedNoteIds,
+                }}
+                formatTick={formatTick}
+                hearing={excerpt !== null}
+                lines={lines}
+                onLines={setLines}
+                actions={structureActions}
+              />
+            ) : dock === "suggestions" ? (
+              <SuggestionPanel
+                suggestions={suggestions}
+                tracks={tracks}
+                destination={activeTrack}
+                unassignedCount={partition.unassigned.length}
+                hearing={excerpt !== null}
+                actions={suggestionActions}
+              />
+            ) : dock === "evaluation" ? (
+              <ExperimentPanel
+                evaluation={evaluation}
+                enabled={experiments}
+                onEnabled={(on) => {
+                  setExperiments(on);
+                  saveExperiments(on);
+                }}
+                repeats={repeats}
+                scopes={structureScopes}
+                scopeLabels={scopeLabels}
+                selectionCount={selectedNotes.length}
+                formatTick={formatTick}
+                actions={experimentActions}
+              />
             ) : (
               <ChromaticReviewPanel
                 review={chromaticReview}
@@ -4093,6 +4701,21 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
           </>
         ) : null}
       </div>
+      <SelectMenu
+        buttonRef={tools.menu.buttonRef}
+        request={tools.menu.request}
+        context={tools.context}
+        state={tools.state}
+        selectionCount={selectedNotes.length}
+        canStepBack={tools.ladder.canStepBack}
+        hasLoop={loopRegion !== null}
+        onClose={tools.menu.close}
+        onPreview={tools.menu.preview}
+        onObject={tools.takeObject}
+        onTool={tools.chooseTool}
+        onCombination={tools.chooseCombination}
+        onAction={runSelectAction}
+      />
       {recordingPanel ? (
         <RecordingPanel
           anchor={recordingPanel.anchor}
@@ -4187,6 +4810,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
           }}
         />
       ) : null}
+      {evaluation.recording ? <RatingBar evaluation={evaluation} /> : null}
       <footer className="extraction-status">
         {/* What was just done, then why it is quiet: neither may hide the other. */}
         <span role="status">{[status, playback.blockedReason].filter(Boolean).join(" · ")}</span>

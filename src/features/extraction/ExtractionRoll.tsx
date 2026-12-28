@@ -4,7 +4,7 @@ import { ownerOf, type NoteOwnership } from "../../domain/midi/noteOwnership";
 import { hasCrossedMarqueeThreshold } from "../piano-roll/selection";
 import { repairHitKindAtPoint } from "../piano-roll/noteRepairGeometry";
 import { planDraw, planMove, planResize, snapDeltaTicks, type SnapSettings } from "./noteEditing";
-import { chordToleranceTicks, selectCluster } from "../piano-roll/smartSelect";
+import { selectCluster } from "../piano-roll/smartSelect";
 import {
   createPianoViewGeometry,
   hitTestNoteAtPoint,
@@ -15,6 +15,7 @@ import {
   ROLL_GUTTER,
   type EditPreview,
   type MarqueePreview,
+  type RollAnnotations,
   type ScaleDrawing,
 } from "./drawExtraction";
 import {
@@ -24,6 +25,17 @@ import {
   type SelectionGesture,
   type SelectionMode,
 } from "./extractionView";
+import { toleranceTicks, type ObjectContext } from "./musicalObjects";
+import {
+  musicalPoint,
+  notesFromTool,
+  notesInLasso,
+  notesUnderBrush,
+  screenPoint,
+  type MusicalPoint,
+  type RollView,
+  type SelectionToolState,
+} from "./selectionTool";
 import { pixelToTick, tickToPixel, type MusicalGrid, type TimelineWindow } from "./timeline";
 import { useCanvas, useWheel } from "./useCanvas";
 
@@ -65,6 +77,21 @@ interface ExtractionRollProps {
   /** One track fills the roll; everything else is read-only context. */
   readonly focused: boolean;
   readonly scale: ScaleDrawing | null;
+  readonly selectionTool: SelectionToolState;
+  /** What the connected and line tools search, with their settings. */
+  readonly objectContext: ObjectContext;
+  /** A change to the selection being considered elsewhere, such as a menu item. */
+  readonly pendingChange: MarqueePreview | null;
+  /** The right button, or its equivalent, on a note or on empty space. */
+  readonly onContextMenu: (request: RollContextRequest) => void;
+  /** Analysis results and other marks over the notes. */
+  readonly annotations: RollAnnotations | null;
+}
+
+export interface RollContextRequest {
+  readonly clientX: number;
+  readonly clientY: number;
+  readonly noteId: string | null;
 }
 
 /** A finished edit gesture, already snapped and limited exactly as previewed. */
@@ -112,7 +139,18 @@ interface Drag {
   isMarquee: boolean;
   lastMoveAt: number;
   readonly edit: EditDrag | null;
+  readonly covers: Coverage;
 }
+
+/** How a selection drag decides which notes it covers. Read once, when it starts. */
+type Coverage =
+  | { readonly tool: "box" }
+  | { readonly tool: "lasso"; readonly path: MusicalPoint[] }
+  | { readonly tool: "brush"; at: MusicalPoint; readonly reached: Map<string, MidiNote> }
+  | { readonly tool: "connected" | "line"; readonly anchor: MidiNote };
+
+/** Lasso corners closer than this add nothing but work. */
+const LASSO_STEP_PX = 4;
 
 export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRollProps) {
   const { width, height, grid, window: view, lowestPitch, highestPitch } = props;
@@ -122,6 +160,11 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
   const drag = useRef<Drag | null>(null);
   const lastClick = useRef({ time: -Infinity, x: 0, y: 0 });
   const marqueeRef = useRef<HTMLDivElement>(null);
+  const loopRef = useRef<SVGPolygonElement>(null);
+  const brushRef = useRef<SVGCircleElement>(null);
+  const countRef = useRef<HTMLSpanElement>(null);
+  /** The note whose connected notes or line are shown before any click. */
+  const hoverPreview = useRef<string | null>(null);
   const [editPreview, setEditPreview] = useState<EditPreview | null>(null);
   const [marqueePreview, setMarqueePreview] = useState<
     (MarqueePreview & { readonly sign: string }) | null
@@ -143,7 +186,8 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
         dimmedNoteIds,
         silentNoteIds: props.silentNoteIds,
         editPreview,
-        marquee: marqueePreview,
+        marquee: marqueePreview ?? props.pendingChange,
+        annotations: props.annotations,
         focused: props.focused,
         scale: props.scale,
       }),
@@ -163,6 +207,8 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
       props.scale,
       editPreview,
       marqueePreview,
+      props.pendingChange,
+      props.annotations,
     ],
   );
   const canvasRef = useCanvas(width, height, draw);
@@ -211,6 +257,125 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
     const note = noteAt(x, y);
     const ghost = note === null && x >= ROLL_GUTTER ? ghostAt(x, y) : null;
     props.onHover(note ?? ghost, ghost !== null);
+    return note;
+  }
+
+  function rollView(): RollView {
+    const { width, height, window, lowestPitch, highestPitch } = latest.current;
+    return { width, height, window, lowestPitch, highestPitch };
+  }
+
+  /** The notes the drag has covered so far, whatever the tool. */
+  function coveredNotes(state: Drag): readonly MidiNote[] {
+    const { covers } = state;
+    const current = latest.current;
+    switch (covers.tool) {
+      case "box":
+        return state.isMarquee ? marqueeNotes(state) : [];
+      case "lasso":
+        return notesInLasso(covers.path, current.contents.selectable, rollView());
+      case "brush":
+        return [...covers.reached.values()];
+      default:
+        return notesFromTool(
+          covers.tool,
+          covers.anchor,
+          current.objectContext,
+          state.isMarquee ? tickAt(state.x) : null,
+        );
+    }
+  }
+
+  /** Takes the pointer's place into the path of a lasso or brush. */
+  function extendPath(state: Drag) {
+    const { covers } = state;
+    const view = rollView();
+    const x = Math.max(ROLL_GUTTER, Math.min(view.width, state.x));
+    const y = Math.max(0, Math.min(view.height, state.y));
+    const point = musicalPoint(view, { x, y });
+    if (covers.tool === "lasso") {
+      const last = screenPoint(view, covers.path[covers.path.length - 1]);
+      if (Math.hypot(last.x - x, last.y - y) >= LASSO_STEP_PX) covers.path.push(point);
+    } else if (covers.tool === "brush") {
+      const { brushRadius } = latest.current.selectionTool;
+      const { selectable } = latest.current.contents;
+      for (const note of notesUnderBrush(covers.at, point, brushRadius, selectable, view)) {
+        covers.reached.set(note.id, note);
+      }
+      covers.at = point;
+    }
+  }
+
+  function showPreview(covered: readonly MidiNote[], chosen: SelectionMode) {
+    const current = latest.current;
+    // Rapid extraction has no selection: a gesture takes what it covers.
+    const mode = current.rapid && chosen !== "remove" ? "replace" : chosen;
+    const next = {
+      ...marqueeEffect(
+        current.selectedNoteIds,
+        // It also takes only unassigned notes, whatever else is shown.
+        (current.rapid
+          ? covered.filter((note) => ownerOf(current.ownership, note.id) === null)
+          : covered
+        ).map((note) => note.id),
+        mode,
+      ),
+      sign: mode === "remove" || mode === "common" ? "−" : mode === "add" ? "+" : "",
+    };
+    setMarqueePreview((previous) =>
+      previous !== null &&
+      previous.removes === next.removes &&
+      previous.noteIds.size === next.noteIds.size &&
+      [...next.noteIds].every((id) => previous.noteIds.has(id))
+        ? previous
+        : next,
+    );
+  }
+
+  /** What a click would take, shown while the pointer rests on a note. */
+  function previewUnderPointer(note: MidiNote | null, event: React.PointerEvent) {
+    const { tool, combination } = props.selectionTool;
+    const smart = (tool === "connected" || tool === "line") && !props.editTool;
+    const id = smart ? (note?.id ?? null) : null;
+    placeCount(event.nativeEvent.offsetX, event.nativeEvent.offsetY);
+    const mode = selectionModes(event, props.rapid ? "replace" : combination).marquee;
+    const key = id === null ? null : `${id}|${mode}`;
+    if (key === hoverPreview.current) return;
+    hoverPreview.current = key;
+    if (id === null || note === null) setMarqueePreview(null);
+    else {
+      showPreview(
+        notesFromTool(tool as "connected" | "line", note, props.objectContext, null),
+        mode,
+      );
+    }
+  }
+
+  function forgetHoverPreview() {
+    if (hoverPreview.current === null) return;
+    hoverPreview.current = null;
+    if (!drag.current) setMarqueePreview(null);
+  }
+
+  function placeCount(x: number, y: number) {
+    const element = countRef.current;
+    if (!element) return;
+    const { width } = latest.current;
+    element.style.left = `${Math.min(width - 56, x + 14)}px`;
+    element.style.top = `${Math.max(0, y - 26)}px`;
+  }
+
+  /** The brush's ring, wherever the pointer is; hidden for every other tool. */
+  function placeBrush(point: { x: number; y: number } | null) {
+    const ring = brushRef.current;
+    if (!ring) return;
+    const { tool, brushRadius } = latest.current.selectionTool;
+    const shown = point !== null && tool === "brush" && !(latest.current.editTool && !drag.current);
+    ring.style.display = shown && point!.x >= ROLL_GUTTER ? "" : "none";
+    if (!shown) return;
+    ring.setAttribute("cx", String(point!.x));
+    ring.setAttribute("cy", String(point!.y));
+    ring.setAttribute("r", String(brushRadius));
   }
 
   function marqueeRect(state: Drag) {
@@ -255,32 +420,14 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
     previewFrame.current = requestAnimationFrame(() => {
       previewFrame.current = null;
       const state = drag.current;
-      if (!state?.isMarquee || state.edit) return;
-      const current = latest.current;
-      // Rapid extraction has no selection: a box takes what it covers.
-      const mode = current.rapid && state.marqueeMode !== "remove" ? "replace" : state.marqueeMode;
-      const covered = marqueeNotes(state);
-      const next = {
-        ...marqueeEffect(
-          current.selectedNoteIds,
-          // It also takes only unassigned notes, whatever else is shown.
-          (current.rapid
-            ? covered.filter((note) => ownerOf(current.ownership, note.id) === null)
-            : covered
-          ).map((note) => note.id),
-          mode,
-        ),
-        sign: mode === "remove" ? "−" : mode === "add" ? "+" : "",
-      };
-      setMarqueePreview((previous) =>
-        previous !== null &&
-        previous.removes === next.removes &&
-        previous.noteIds.size === next.noteIds.size &&
-        [...next.noteIds].every((id) => previous.noteIds.has(id))
-          ? previous
-          : next,
-      );
+      if (!state || state.edit || !isCovering(state)) return;
+      showPreview(coveredNotes(state), state.marqueeMode);
     });
+  }
+
+  /** The box and the lasso need a drag; the others cover something from the press on. */
+  function isCovering(state: Drag): boolean {
+    return state.isMarquee || (state.covers.tool !== "box" && state.covers.tool !== "lasso");
   }
 
   function paintMarquee() {
@@ -289,7 +436,28 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
     if (!element) {
       return;
     }
-    if (!state?.isMarquee || state.edit) {
+    const covers = state && !state.edit ? state.covers : null;
+    const loop = covers?.tool === "lasso" && state?.isMarquee ? covers.path : null;
+    if (loopRef.current) {
+      loopRef.current.style.display = loop ? "" : "none";
+      if (loop) {
+        const view = rollView();
+        loopRef.current.setAttribute(
+          "points",
+          loop
+            .map((point) => screenPoint(view, point))
+            .map(({ x, y }) => `${x.toFixed(1)},${y.toFixed(1)}`)
+            .join(" "),
+        );
+        loopRef.current.dataset.mode = state!.marqueeMode;
+      }
+    }
+    if (state && covers && isCovering(state)) placeCount(state.x, state.y);
+    if (state && covers && covers.tool !== "box" && isCovering(state)) {
+      placeBrush(state);
+      schedulePreview();
+    }
+    if (!state?.isMarquee || covers?.tool !== "box") {
       element.hidden = true;
       return;
     }
@@ -310,6 +478,7 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
       if (state.edit) setEditPreview(null);
       if (previewFrame.current !== null) cancelAnimationFrame(previewFrame.current);
       previewFrame.current = null;
+      hoverPreview.current = null;
       setMarqueePreview(null);
       paintMarquee();
       latest.current.onGestureActive(false);
@@ -322,7 +491,18 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
   }
 
   // Scrolling or zooming during a drag moves the origin on screen.
-  useEffect(paintMarquee, [view, lowestPitch, highestPitch, width, height]);
+  useEffect(() => {
+    // The music moved under a resting pointer, which a brush or lasso follows.
+    if (drag.current?.isMarquee && !drag.current.edit) extendPath(drag.current);
+    paintMarquee();
+  }, [view, lowestPitch, highestPitch, width, height]);
+
+  // A preview made with other settings, tools or notes must not outlive them.
+  const { selectionTool, objectContext } = props;
+  useEffect(() => {
+    forgetHoverPreview();
+    placeBrush(null);
+  }, [selectionTool, objectContext, props.editTool]);
 
   // Panning beyond the canvas edge extends a single musical marquee. Keep the
   // origin in ticks, and stop immediately on release, cancel or unmount.
@@ -484,6 +664,7 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
   return (
     <div
       className={props.rapid ? "extraction-roll rapid" : "extraction-roll"}
+      data-tool={props.editTool ? "edit" : selectionTool.tool}
       style={{ width, height }}
     >
       <canvas
@@ -509,11 +690,13 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
             return;
           }
           const rowHeight = height / (highestPitch - lowestPitch + 1);
-          const modes = selectionModes(event);
+          // Rapid extraction has no selection to combine with.
+          const modes = selectionModes(event, props.rapid ? "replace" : selectionTool.combination);
+          const isPlain = selectionModes(event).marquee === "replace";
           // The edit tool edits only from a plain press: a modifier keeps the
           // ordinary selection gestures, so selecting never moves a note.
           let edit: EditDrag | null = null;
-          if (props.editTool && !props.rapid && modes.marquee === "replace") {
+          if (props.editTool && !props.rapid && isPlain) {
             const hit = editHit(x, y);
             if (hit) {
               const targets = selectedNoteIds.has(hit.note.id)
@@ -532,6 +715,19 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
               edit = { kind: "draw", notes: [], anchorTick: 0, pitch: pitchAt(y) };
             }
           }
+          const point = musicalPoint(rollView(), { x, y });
+          const tool = selectionTool.tool;
+          const anchor =
+            edit === null && (tool === "connected" || tool === "line") ? noteAt(x, y) : null;
+          // From empty space these two have nothing to start from, so a drag is a box.
+          const covers: Coverage =
+            tool === "lasso"
+              ? { tool, path: [point] }
+              : tool === "brush"
+                ? { tool, at: point, reached: new Map() }
+                : anchor && (tool === "connected" || tool === "line")
+                  ? { tool, anchor }
+                  : { tool: "box" };
           drag.current = {
             pointerId: event.pointerId,
             originX: x,
@@ -545,20 +741,26 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
             isMarquee: false,
             lastMoveAt: performance.now(),
             edit,
+            covers,
           };
           event.currentTarget.setPointerCapture(event.pointerId);
           props.onGestureActive(true);
+          if (edit === null && covers.tool === "brush") extendPath(drag.current);
+          paintMarquee();
         }}
         onPointerMove={(event) => {
           const { x, y } = position(event);
           const state = drag.current;
           if (!state) {
             if (x < ROLL_GUTTER) {
+              forgetHoverPreview();
+              placeBrush(null);
               props.onPitchKeyHover(pitchAt(y));
               event.currentTarget.style.cursor = "default";
               return;
             }
-            hover(x, y);
+            previewUnderPointer(hover(x, y), event);
+            placeBrush({ x, y });
             if (props.editTool && !props.rapid) {
               const hit = editHit(x, y);
               event.currentTarget.style.cursor =
@@ -584,12 +786,21 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
             updateEdit(state, event);
             return;
           }
+          if (state.covers.tool === "lasso") {
+            // Several places can arrive with one event; a loop needs its corners.
+            for (const step of event.nativeEvent.getCoalescedEvents?.() ?? []) {
+              const bounds = event.currentTarget.getBoundingClientRect();
+              extendPath({ ...state, x: step.clientX - bounds.left, y: step.clientY - bounds.top });
+            }
+          }
+          extendPath(state);
           paintMarquee();
         }}
         onPointerUp={(event) => {
           if (drag.current?.pointerId !== event.pointerId) {
             return;
           }
+          const covered = drag.current.edit ? [] : coveredNotes(drag.current);
           const state = endDrag();
           if (!state) {
             return;
@@ -605,9 +816,18 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
             }
             return;
           }
-          if (state.isMarquee) {
-            const notes = marqueeNotes(state);
-            props.onGesture({ noteIds: notes.map((note) => note.id), mode: state.marqueeMode });
+          const { tool } = state.covers;
+          if (
+            state.isMarquee ||
+            tool === "connected" ||
+            tool === "line" ||
+            (tool === "brush" && covered.length > 0)
+          ) {
+            // A dab of the brush is a click with a wide tip, so it toggles like one.
+            const mode = !state.isMarquee && tool === "brush" ? state.mode : state.marqueeMode;
+            const seedId =
+              !state.isMarquee && "anchor" in state.covers ? state.covers.anchor.id : undefined;
+            props.onGesture({ noteIds: covered.map((note) => note.id), mode, tool, seedId });
             return;
           }
           const { x, y } = position(event);
@@ -628,29 +848,57 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
         }}
         onPointerCancel={endDrag}
         onLostPointerCapture={endDrag}
-        onPointerLeave={() => props.onHover(null, false)}
+        onPointerLeave={() => {
+          props.onHover(null, false);
+          forgetHoverPreview();
+          if (!drag.current) placeBrush(null);
+        }}
+        onContextMenu={(event) => {
+          event.preventDefault();
+          if (drag.current) return;
+          const { x, y } = position(event);
+          if (x < ROLL_GUTTER) return;
+          forgetHoverPreview();
+          props.onContextMenu({
+            clientX: event.clientX,
+            clientY: event.clientY,
+            noteId: noteAt(x, y)?.id ?? null,
+          });
+        }}
         onDoubleClick={(event) => {
           const { x, y } = position(event);
-          const anchor = props.rapid ? null : noteAt(x, y);
+          // The two smart tools have already taken more than a chord with the first click.
+          const smart = selectionTool.tool === "connected" || selectionTool.tool === "line";
+          const anchor = props.rapid || (smart && !props.editTool) ? null : noteAt(x, y);
           if (anchor) {
             const cluster = selectCluster(
               anchor,
               contents.selectable,
-              chordToleranceTicks(props.ppq),
+              toleranceTicks(props.ppq, objectContext.settings),
               event.altKey ? "onset" : event.shiftKey ? "release" : "chord",
             );
-            props.onGesture({ noteIds: cluster.map((note) => note.id), mode: "add" });
+            props.onGesture({
+              noteIds: cluster.map((note) => note.id),
+              mode: selectionTool.combination === "remove" ? "remove" : "add",
+            });
           }
         }}
       />
-      <div ref={marqueeRef} className="extraction-marquee" hidden>
-        {marqueePreview && marqueePreview.noteIds.size > 0 ? (
-          <span className="extraction-marquee-count" data-testid="marquee-count">
-            {marqueePreview.sign}
-            {marqueePreview.noteIds.size.toLocaleString()}
-          </span>
-        ) : null}
-      </div>
+      <svg className="extraction-tool-overlay" width={width} height={height} aria-hidden="true">
+        <polygon ref={loopRef} className="extraction-lasso" style={{ display: "none" }} />
+        <circle ref={brushRef} className="extraction-brush" style={{ display: "none" }} />
+      </svg>
+      <div ref={marqueeRef} className="extraction-marquee" hidden />
+      <span
+        ref={countRef}
+        className="extraction-marquee-count"
+        data-testid="marquee-count"
+        hidden={!marqueePreview || marqueePreview.noteIds.size === 0}
+      >
+        {marqueePreview
+          ? `${marqueePreview.sign}${marqueePreview.noteIds.size.toLocaleString()}`
+          : ""}
+      </span>
     </div>
   );
 });

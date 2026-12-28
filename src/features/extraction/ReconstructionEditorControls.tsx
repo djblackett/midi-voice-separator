@@ -62,6 +62,23 @@ interface EditorControlsProps {
   readonly inspector: ReactNode;
   readonly onRefine: (kind: RefineKind) => void;
   readonly onSelectSamePitch: () => void;
+  readonly selectMenu: {
+    readonly buttonRef: RefObject<HTMLButtonElement | null>;
+    readonly open: boolean;
+    readonly onOpen: () => void;
+  };
+  /** The panels beside the roll that find things: one is open at a time. */
+  readonly docks: {
+    readonly structure: boolean;
+    readonly suggestions: boolean;
+    readonly evaluation: boolean;
+    readonly recording: boolean;
+    readonly onStructure: () => void;
+    readonly onSuggestions: () => void;
+    readonly onEvaluation: () => void;
+  };
+  /** Finding notes by their properties, shown under the selection actions. */
+  readonly ruleStrip: ReactNode;
   /** The open refinement's parameters, shown under the selection actions. */
   readonly refineStrip: ReactNode;
   /** "3 Unassigned, 2 Bass" when the selection spans more than one owner. */
@@ -128,7 +145,7 @@ export function ReconstructionEditorControls(props: EditorControlsProps) {
     toggleSplit,
     splitStrip,
   } = props;
-  const { editTool, snap, focus, ownerCounts, tonality } = props;
+  const { editTool, snap, focus, ownerCounts, tonality, docks } = props;
   // "Extract" takes notes out of the remainder; with owned notes it is a move.
   const verb =
     selectionCount > 0 && (ownerCounts.get(null) ?? 0) < selectionCount ? "Move" : "Extract";
@@ -321,6 +338,17 @@ export function ReconstructionEditorControls(props: EditorControlsProps) {
           </span>
         ) : null}
         <button
+          ref={props.selectMenu.buttonRef}
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded={props.selectMenu.open}
+          disabled={rapid}
+          title="Chords, connected notes, lines, arpeggios, bars, repeats, rules and selection tools (Z, or right-click a note)"
+          onClick={props.selectMenu.onOpen}
+        >
+          Select… <kbd>Z</kbd>
+        </button>
+        <button
           type="button"
           aria-pressed={splitOpen}
           disabled={!canSplitByLength}
@@ -419,7 +447,35 @@ export function ReconstructionEditorControls(props: EditorControlsProps) {
         >
           Unassign <kbd>U</kbd>
         </button>
+        <div className="extraction-segments discovery-docks" role="group" aria-label="Panels">
+          <button
+            type="button"
+            aria-pressed={docks.structure}
+            title="Find motifs, ostinatos, arpeggios, keys and chords, and turn them into selections (Shift+K)"
+            onClick={docks.onStructure}
+          >
+            Structure
+          </button>
+          <button
+            type="button"
+            aria-pressed={docks.suggestions}
+            title="Hints about where unassigned notes could go. Nothing moves until you accept (Shift+J)"
+            onClick={docks.onSuggestions}
+          >
+            Suggest
+          </button>
+          <button
+            type="button"
+            aria-pressed={docks.evaluation}
+            aria-label={docks.recording ? "Evaluate, recording" : "Evaluate"}
+            title="Record and rate how the tools do, on this computer only, and try experimental ones"
+            onClick={docks.onEvaluation}
+          >
+            Evaluate{docks.recording ? " ●" : ""}
+          </button>
+        </div>
         {splitStrip}
+        {props.ruleStrip}
         {props.refineStrip}
         {props.inspector}
       </div>

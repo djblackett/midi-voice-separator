@@ -71,7 +71,7 @@ selection change ends the ladder.
 
 ### Sounding lines
 
-Highest and lowest note *per onset* exist. Highest and lowest *sounding* line are different: a held
+Highest and lowest note _per onset_ exist. Highest and lowest _sounding_ line are different: a held
 top note stays the top while others start under it. The refinement gets a share setting (how much of
 its length a note must be outermost), because in a real transcription a short gap in the bass
 otherwise lets an inner note through. A refinement previews what it would drop.

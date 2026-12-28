@@ -1,6 +1,7 @@
 import { hasTonalPitch } from "../../domain/midi/harmonyState";
 import type { MidiNote } from "../../domain/midi/midiProject";
 import { pitchClassOf } from "../../domain/midi/tonality";
+import { soundingLine } from "../piano-roll/smartSelect";
 
 /**
  * Selection refinement: narrow (or invert) the current selection by a musical
@@ -8,6 +9,8 @@ import { pitchClassOf } from "../../domain/midi/tonality";
  * change a note or its owner, and they are not separator heuristics.
  */
 export type RefineKind =
+  | "top-line"
+  | "bottom-line"
   | "top"
   | "bottom"
   | "pitch"
@@ -17,6 +20,8 @@ export type RefineKind =
   | "invert";
 
 export const REFINE_KINDS: readonly { readonly id: RefineKind; readonly label: string }[] = [
+  { id: "top-line", label: "Highest sounding line" },
+  { id: "bottom-line", label: "Lowest sounding line" },
   { id: "top", label: "Top note of each onset" },
   { id: "bottom", label: "Bottom note of each onset" },
   { id: "pitch", label: "Pitch range" },
@@ -62,6 +67,60 @@ export function keepOuterNotes(
     const edge = side === "top" ? Math.max(...pitches) : Math.min(...pitches);
     return group.filter((note) => note.pitch === edge);
   });
+}
+
+/** How much of its length a note must be the outermost one to belong to a sounding line. */
+export const LINE_SHARES: readonly { readonly share: number; readonly label: string }[] = [
+  { share: 0, label: "at any moment" },
+  { share: 0.25, label: "for a quarter of its length" },
+  { share: 0.5, label: "for half of its length" },
+  { share: 0.75, label: "for most of its length" },
+];
+export const DEFAULT_LINE_SHARE = 0.5;
+
+export interface RefineRequest {
+  readonly kind: RefineKind;
+  readonly low?: number;
+  readonly high?: number;
+  /** For top/bottom: the onset tolerance as a whole-note fraction (32 = 1/32). */
+  readonly toleranceDenominator?: number;
+  readonly pitchClass?: number;
+  /** For the sounding lines. */
+  readonly minShare?: number;
+}
+
+/** What a refinement keeps. `invert` looks at every selectable note, the others at the selection. */
+export function refineNotes(
+  request: RefineRequest,
+  selected: readonly MidiNote[],
+  selectable: readonly MidiNote[],
+  ppq: number,
+): readonly MidiNote[] {
+  switch (request.kind) {
+    case "invert":
+      return invertSelection(selectable, new Set(selected.map(({ id }) => id)));
+    case "overlaps":
+      return keepSamePitchOverlaps(selected);
+    case "top-line":
+    case "bottom-line":
+      return soundingLine(
+        selected,
+        request.kind === "top-line" ? "top" : "bottom",
+        request.minShare ?? DEFAULT_LINE_SHARE,
+      );
+    case "top":
+    case "bottom":
+      return keepOuterNotes(
+        selected,
+        request.kind,
+        Math.max(1, Math.round((ppq * 4) / (request.toleranceDenominator ?? 32))),
+      );
+    case "pitch-class":
+      return keepPitchClass(selected, request.pitchClass ?? 0);
+    case "pitch":
+    case "velocity":
+      return keepInRange(selected, request.kind, request.low ?? 0, request.high ?? 127);
+  }
 }
 
 export function keepInRange(

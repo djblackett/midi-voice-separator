@@ -144,7 +144,7 @@ export function CommandPalette({ context, mac, onRun, onClose }: CommandPaletteP
                 <span className="command-palette-label">{row.label}</span>
                 <span className="command-palette-group">{row.group}</span>
                 {row.available ? (
-                  <kbd>{row.chordText}</kbd>
+                  row.chordText && <kbd>{row.chordText}</kbd>
                 ) : (
                   <span className="command-palette-reason">{row.unavailableReason}</span>
                 )}

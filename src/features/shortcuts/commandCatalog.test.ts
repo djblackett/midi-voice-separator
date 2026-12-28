@@ -34,6 +34,7 @@ describe("buildCheatsheetSections", () => {
       "Session",
       "Editing",
       "Part extraction",
+      "Selection tools",
       "Note editing",
       "Harmony",
       "Reference recording",
