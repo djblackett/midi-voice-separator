@@ -5,7 +5,16 @@ import {
   type Material,
 } from "../src/features/extraction/extractionTestMaterial";
 import { expect, test } from "./fixtures";
-import { box, lane, openMaterial, selection, status, undoButton } from "./reconstruction";
+import {
+  box,
+  geometry,
+  lane,
+  newTrack,
+  openMaterial,
+  selection,
+  status,
+  undoButton,
+} from "./reconstruction";
 
 // Rating the tools, and the experimental ones, against the real engine.
 
@@ -74,6 +83,23 @@ test("tool runs are recorded once asked for, rated, kept and saved as a file", a
     localStorage.getItem("chiptune-voice-separator.tool-log"),
   );
   expect(JSON.parse(stored!).observations).toHaveLength(1);
+});
+
+test("a stroke in rapid extraction is recorded with what it moved", async ({ page }) => {
+  await openPanel(page);
+  await panel(page)
+    .getByLabel(/^Record tool runs/)
+    .check();
+  await newTrack(page, "Lead", 1);
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("r");
+  await page.getByRole("group", { name: "Selection tool", exact: true }).getByRole("button", { name: "Follow line" }).click(); // prettier-ignore
+  const at = await geometry(page);
+  await page.mouse.click(at.x(60), at.y(72));
+  await expect(status(page)).toContainText("to Lead");
+  await expect(rating(page).getByTestId("rated-run")).toContainText(
+    /select: line \d+ notes, \d+ taken/,
+  );
 });
 
 test("a note that differs from its repeats is found, heard, corrected and brought back", async ({

@@ -2327,3 +2327,7 @@
   flex: 1 1 8rem;
   min-width: 5rem;
 }
+/* One row must hold every action beside an open panel: a second would shorten the roll. */
+.tight .reconstruction-selection-bar :is(.long-label, kbd) {
+  display: none;
+}

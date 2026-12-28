@@ -351,11 +351,12 @@ export function ReconstructionEditorControls(props: EditorControlsProps) {
         <button
           type="button"
           aria-pressed={splitOpen}
+          aria-label="Split by length"
           disabled={!canSplitByLength}
           title="Keep only the long or only the short notes of the selection (. / ,)"
           onClick={toggleSplit}
         >
-          Split by length
+          Split<span className="long-label"> by length</span>
         </button>
         <select
           className="extraction-refine"
@@ -436,7 +437,7 @@ export function ReconstructionEditorControls(props: EditorControlsProps) {
           title="Create a destination track from the selected notes (Shift+N)"
           onClick={() => createTrack(true)}
         >
-          New from selection
+          New<span className="long-label"> from selection</span>
         </button>
         <button
           type="button"

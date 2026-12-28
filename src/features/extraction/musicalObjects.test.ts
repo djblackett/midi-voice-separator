@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { buildBarGrid } from "../../domain/midi/barGrid";
 import type { MidiNote } from "../../domain/midi/midiProject";
+import { detectArpeggioFigures } from "../../domain/midi/arpeggioFigures";
 import { followLineWithin } from "../piano-roll/followLine";
 import { notesAreConnected, selectPhrase, soundingLine } from "../piano-roll/smartSelect";
 import {
   arpeggioAt,
+  mayCycle,
   DEFAULT_OBJECT_SETTINGS,
   relatedNotes,
   repeatedPlaces,
@@ -261,7 +263,66 @@ describe("arpeggios", () => {
   });
 });
 
+describe("the shortcut before looking for a figure", () => {
+  it("never turns away a note that is in one", () => {
+    let figures = 0;
+    for (let seed = 1; seed <= 12; seed += 1) {
+      const random = randomFrom(seed);
+      const step = [60, 80, 120, 160, 240][seed % 5];
+      const notes: MidiNote[] = [];
+      // Uneven, slightly overlapping cycles among notes that have nothing to do with them.
+      for (let run = 0; run < 6; run += 1) {
+        const period = 2 + Math.floor(random() * 3);
+        const pitches = Array.from({ length: period }, () => 55 + Math.floor(random() * 12));
+        let at = run * BAR * 2;
+        for (let i = 0; i < 6 + Math.floor(random() * 8); i += 1) {
+          const start = Math.round(at);
+          notes.push(note(`c${run}-${i}`, pitches[i % period], start, Math.round(start + step * (0.7 + random() * 0.4)))); // prettier-ignore
+          at += step * (0.95 + random() * 0.14);
+        }
+      }
+      for (let i = 0; i < 60; i += 1) {
+        const start = Math.floor(random() * BAR * 12);
+        notes.push(note(`n${i}`, 30 + Math.floor(random() * 60), start, start + 40 + Math.floor(random() * 500))); // prettier-ignore
+      }
+      notes.sort((a, b) => a.startTick - b.startTick);
+      const reach = PPQ * 16;
+      for (const seedNote of notes) {
+        const window = { startTick: seedNote.startTick - reach, endTick: seedNote.startTick + reach }; // prettier-ignore
+        const line = followLineWithin(seedNote, notes, window, {
+          maxGapTicks: PPQ / 4,
+          maxPitchJumpSemitones: 12,
+        });
+        const inFigure = detectArpeggioFigures(line, { ppq: PPQ }).some(({ noteIds }) =>
+          noteIds.includes(seedNote.id),
+        );
+        if (inFigure) {
+          figures += 1;
+          expect(mayCycle(seedNote, notes, PPQ), `${seed} ${seedNote.id}`).toBe(true);
+        }
+      }
+    }
+    expect(figures).toBeGreaterThan(100);
+  });
+});
+
 describe("the same notes in other bars", () => {
+  it("gives the same places when it may stop early", () => {
+    const random = randomFrom(5);
+    const notes = Array.from({ length: 400 }, (_, i) => {
+      const start = Math.floor(i / 10) * (BAR / 4) + 0;
+      return note(`r${i}`, 60 + Math.floor(random() * 5), start, start + 100);
+    });
+    const { bars } = context(notes);
+    const seeds = notes.filter(({ startTick }) => startTick < BAR);
+    const all = repeatedPlaces(seeds, { notes, bars }, 15);
+    for (const most of [0, 5, 15]) {
+      expect(repeatedPlaces(seeds, { notes, bars }, 15, most)).toEqual(
+        all.filter(({ noteIds }) => noteIds.filter((id) => id === null).length <= most),
+      );
+    }
+  });
+
   const riff = (bar: number, extra: MidiNote[] = []) => [
     note(`x${bar}`, 48, bar * BAR, bar * BAR + 400),
     note(`y${bar}`, 55, bar * BAR + 960, bar * BAR + 1300),

@@ -2181,6 +2181,8 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
             trackName,
           ),
         );
+        tools.reportGesture(gesture);
+        evaluation.settle(free);
         setStatus(
           `Moved ${plural(free.length, "note")} to ${activeTrack.name}` +
             (taken > 0 ? `; ${taken} already extracted left in place` : ""),

@@ -161,9 +161,9 @@ export function repeatSuggestions(context: SuggestionContext): Suggestion[] {
         ({ startTick }) => startTick >= bar.startTick && startTick < bar.endTick,
       );
       if (seeds.length < MIN_REPEAT) continue;
-      for (const place of repeatedPlaces(seeds, { notes, bars: grid.bars }, tolerance)) {
+      const most = seeds.length - Math.max(MIN_REPEAT, Math.ceil(seeds.length * REPEAT_SHARE));
+      for (const place of repeatedPlaces(seeds, { notes, bars: grid.bars }, tolerance, most)) {
         const found = place.noteIds.filter((id) => id !== null);
-        if (found.length < Math.max(MIN_REPEAT, seeds.length * REPEAT_SHARE)) continue;
         // Notes of another track are that track's; a bar already in this one needs nothing.
         if (!found.every((id) => free.has(id))) continue;
         for (const id of found) chosen.add(id);

@@ -302,6 +302,12 @@ export function useSelectionTools(input: Input) {
           }
         : null,
     );
+    reportGesture(gesture);
+  }
+
+  /** Tells whoever keeps a record what a stroke covered. A box leaves nothing to judge. */
+  function reportGesture(gesture: SelectionGesture) {
+    const object = gesture.tool ? toolObject(gesture.tool) : null;
     if (gesture.tool && gesture.tool !== "box") {
       input.onRun?.({
         tool: `select:${gesture.tool}`,
@@ -347,6 +353,7 @@ export function useSelectionTools(input: Input) {
       else takeObject(object, seeds);
     },
     noteGesture,
+    reportGesture,
     live: live && { label: MUSICAL_OBJECTS.find(({ id }) => id === live.object)!.label, ...live },
     ladder: {
       level: onLadder ? ladderLevelName(climbed[climbed.length - 1].step.level) : null,

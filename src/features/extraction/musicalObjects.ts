@@ -176,10 +176,64 @@ function figureIndex(notes: readonly MidiNote[], ppq: number) {
   return index;
 }
 
+/** The widest step between neighbours that still counts as one figure. */
+const MAX_FIGURE_JUMP = 12;
+
+/**
+ * Whether a detectable cycle could run through the note at all. A figure has at least six
+ * even, short notes and a period of two to four, so this pitch returns one period away,
+ * and so does the pitch of a neighbouring note. Most notes fail this, which spares them
+ * the search for a line. The slack is what the detector's tolerance can add up to.
+ */
+export function mayCycle(note: MidiNote, notes: readonly MidiNote[], ppq: number): boolean {
+  const longest = ppq / 2;
+  if (note.endTick - note.startTick > longest) return false;
+  const index = timeIndexOf(notes);
+  const overlap = Math.max(1, ppq / 16);
+  const near = (tick: number, slack: number) =>
+    index
+      .startingWithin(tick - slack, tick + slack)
+      .filter(
+        (other) =>
+          other.channel === note.channel &&
+          other.sourceTrackIndex === note.sourceTrackIndex &&
+          other.endTick - other.startTick <= longest,
+      );
+  /** Next to each other in one line: one ends before the other begins, within an octave. */
+  const adjacent = (a: MidiNote, b: MidiNote) =>
+    Math.abs(a.pitch - b.pitch) <= MAX_FIGURE_JUMP &&
+    (a.startTick < b.startTick
+      ? b.startTick >= a.endTick - overlap
+      : a.startTick >= b.endTick - overlap);
+  for (const partner of near(note.startTick, longest * 4 * 1.2)) {
+    if (partner.pitch !== note.pitch || partner.startTick === note.startTick) continue;
+    const distance = partner.startTick - note.startTick;
+    for (const period of [2, 3, 4]) {
+      const step = Math.abs(distance) / period;
+      if (step > longest * 1.2) continue;
+      const slack = step * 0.4 + 8;
+      for (const side of [step, -step]) {
+        for (const neighbour of near(note.startTick + side, slack)) {
+          if (neighbour.id === note.id || !adjacent(note, neighbour)) continue;
+          const returns = near(neighbour.startTick + distance, slack).some(
+            (other) =>
+              other.pitch === neighbour.pitch &&
+              other.id !== neighbour.id &&
+              adjacent(partner, other),
+          );
+          if (returns) return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
 /** The figure a note is in, if one is detected. */
 export function arpeggioAt(note: MidiNote, context: ObjectContext): ArpeggioFigure | null {
   const known = figureIndex(context.notes, context.ppq).get(note.id);
   if (known) return known;
+  if (!mayCycle(note, context.notes, context.ppq)) return null;
   // The detector wants one note at a time per channel. Where several parts share a
   // channel, as in most transcriptions, it is given the line through the note instead.
   const reach = context.ppq * 16;
@@ -187,7 +241,7 @@ export function arpeggioAt(note: MidiNote, context: ObjectContext): ArpeggioFigu
     note,
     context.notes,
     { startTick: note.startTick - reach, endTick: note.startTick + reach },
-    { maxGapTicks: Math.round(context.ppq / 4), maxPitchJumpSemitones: 12 },
+    { maxGapTicks: Math.round(context.ppq / 4), maxPitchJumpSemitones: MAX_FIGURE_JUMP },
   );
   return (
     buildArpeggioNoteIndex(detectArpeggioFigures(line, { ppq: context.ppq })).get(note.id) ?? null
@@ -223,6 +277,8 @@ export function repeatedPlaces(
   seeds: readonly MidiNote[],
   context: Pick<ObjectContext, "notes" | "bars">,
   tolerance: number,
+  /** Places lacking more seeds than this are left out, which is quicker than finding them. */
+  mostMissing = Number.POSITIVE_INFINITY,
 ): readonly RepeatedPlace[] {
   const { bars } = context;
   const located = seeds.flatMap((note) => {
@@ -239,7 +295,8 @@ export function repeatedPlaces(
   for (let shift = -first; shift < bars.length - last; shift += 1) {
     if (shift === 0) continue;
     const taken = new Set<string>();
-    const noteIds = located.map(({ note, bar }) => {
+    let missing = 0;
+    const counterpart = ({ note, bar }: (typeof located)[number]) => {
       const target = bars[bar.index + shift];
       // Another metre has no "same place".
       if (span(target) !== span(bar)) return null;
@@ -254,8 +311,15 @@ export function repeatedPlaces(
       }
       if (best) taken.add(best.id);
       return best?.id ?? null;
-    });
-    if (taken.size > 0) places.push({ shift, firstBar: first + shift, noteIds });
+    };
+    const noteIds: (string | null)[] = [];
+    for (const seed of located) {
+      const id = counterpart(seed);
+      if (id === null && ++missing > mostMissing) break;
+      noteIds.push(id);
+    }
+    if (taken.size > 0 && missing <= mostMissing)
+      places.push({ shift, firstBar: first + shift, noteIds });
   }
   return places;
 }
