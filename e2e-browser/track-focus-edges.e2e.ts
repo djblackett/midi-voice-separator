@@ -291,6 +291,7 @@ test("taking notes out of a selection leaves the arrow keys where they were", as
   const at = [view.x((later.startTick + later.endTick) / 2), view.y(later.pitch)] as const;
   const selectAllThenAnchorLate = async () => {
     await page.keyboard.press("Control+a");
+    await expect(facts).toBeVisible(); // the roll has moved down to where it was measured
     await page.keyboard.down("Control");
     await page.mouse.click(...at);
     await expect(selection(page)).toHaveText(`${count(melody.length - 1)} selected`);

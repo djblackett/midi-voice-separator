@@ -3199,3 +3199,15 @@ workspace. No separator or analysis algorithm changed its judgement.
   browser files run against the real engine, and one measures speed at 20,000 notes.
 - **Not verified:** use by a musician, listening, and the native window. The native shell compiles
   and passes its lints only.
+
+Validation of the finished branch on Windows: Vitest 1,554 tests, Rust 317, lint, formatting, build and
+native lints pass. Browser suite: 162 tests pass, one of them (`track-focus-edges`, arrow keys) after a
+fix to the test, which clicked in the few milliseconds before the note inspector had moved the roll.
+`reference-audio` run alone adds 24. Mocked suite: 258 of 260. Open problems with tests:
+
+- `e2e/split-screen.e2e.ts:204` fails, on the base commit too. Its cause was not looked into.
+- `e2e/split-screen.e2e.ts:423` needs about 26 of its 30 seconds, and timed out in the full run. It
+  passes alone.
+- `reference-performance` failed two of six runs on this branch and one of five on the base. The memory
+  reading after replacing a recording sometimes catches a buffer not yet freed, on both. Once, on this
+  branch only, the count of playing nodes ended at −2 instead of 0. It did not recur in four runs.
