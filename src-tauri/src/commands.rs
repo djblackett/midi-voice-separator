@@ -91,6 +91,15 @@ pub async fn read_harmony(
 }
 
 #[tauri::command]
+pub async fn compare_repeats(
+    request: operations::repeats::CompareRepeatsRequest,
+) -> Result<operations::repeats::CompareRepeatsResult, AppError> {
+    tauri::async_runtime::spawn_blocking(move || operations::repeats::compare_repeats(request))
+        .await
+        .map_err(|_| AppError::analysis_failed())?
+}
+
+#[tauri::command]
 pub async fn search_patterns(
     request: operations::patterns::PatternSearchRequest,
 ) -> Result<chiptune_voice_engine::midi::patterns::PatternReport, AppError> {

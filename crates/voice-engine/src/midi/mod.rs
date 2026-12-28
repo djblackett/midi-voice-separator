@@ -11,6 +11,7 @@ pub mod harmony;
 pub mod model;
 pub mod parser;
 pub mod patterns;
+pub mod repeat_compare;
 #[allow(dead_code)]
 pub(crate) mod round_trip_verification;
 pub mod timeline;

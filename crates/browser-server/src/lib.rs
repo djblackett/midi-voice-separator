@@ -285,6 +285,7 @@ fn dispatch(command: &str, args: &Value, workspace: &Workspace) -> Result<Option
         )),
         "evaluate_assignment" => to_json(midi::evaluate_assignment(arg(args, "request")?)),
         "read_harmony" => to_json(operations::harmony::read_harmony(arg(args, "request")?)),
+        "compare_repeats" => to_json(operations::repeats::compare_repeats(arg(args, "request")?)),
         "search_patterns" => to_json(operations::patterns::search_patterns(arg(args, "request")?)),
         "analyze_music" => to_json(analysis::analyze_music(arg(args, "request")?)),
         "inspect_music_structure" => {

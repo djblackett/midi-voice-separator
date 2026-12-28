@@ -454,6 +454,33 @@ fn musical_analysis_runs_read_only_through_http_with_compact_results() {
     assert_eq!(status, 422);
     assert_eq!(invalid["code"], "INVALID_ANALYSIS_REQUEST");
 
+    // Experimental comparison of repeats: the third bar has 70 where the others have 69.
+    let bar = |at: u64, odd: u8| {
+        [64, 65, 67, odd, 67, 65, 64, 60]
+            .iter()
+            .enumerate()
+            .map(|(i, pitch)| json!([at + i as u64 * 240, pitch]))
+            .collect::<Vec<_>>()
+    };
+    let notes: Vec<_> = [69, 69, 70, 69]
+        .iter()
+        .enumerate()
+        .flat_map(|(i, &odd)| bar(i as u64 * 1920, odd))
+        .collect();
+    let mut request = json!({
+        "requestId": "http-repeats", "ppq": 480, "notes": notes, "cells": 12,
+    });
+    let (status, compared) = invoke(&server, "compare_repeats", json!({ "request": request }));
+    assert_eq!(status, 200, "{compared}");
+    assert_eq!(
+        compared["differences"],
+        json!([{ "note": 19, "semitones": -1, "differ": 3, "agree": 0, "places": [720, 2640, 6480] }])
+    );
+    request["cells"] = json!(0);
+    let (status, invalid) = invoke(&server, "compare_repeats", json!({ "request": request }));
+    assert_eq!(status, 422);
+    assert_eq!(invalid["code"], "INVALID_ANALYSIS_REQUEST");
+
     // Analysis neither wrote files nor changed what a re-import returns.
     assert_eq!(list_files(&server.root), workspace_files_before);
     let (_, reimported) = invoke(&server, "import_midi", json!({ "path": uploaded }));
