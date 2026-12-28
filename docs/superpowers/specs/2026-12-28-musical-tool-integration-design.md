@@ -100,9 +100,10 @@ existing `reassign_voices` command with owned notes locked.
 
 Off by default, stored as an application preference, labelled wherever it appears. Two capabilities:
 
-- **Notes that stand out**: the research reference implementation of contextual note evidence,
-  ported to the engine. Repetition evidence is shown by default; the weaker rules are optional,
-  because on real transcription errors the full ranking did worse than chance in the research.
+- **Compare repeats**: notes that most other statements of their passage have a semitone away. This
+  replaces the planned port of the whole research ranking ("notes that stand out"). On real
+  transcription errors that ranking did worse than chance, and the research asks for an error profile
+  before any list is built on it. The repetition evidence can be stated as a fact, without a score.
 - **Move by scale steps**: diatonic transposition inside the declared collection.
 
 ### Evaluation log

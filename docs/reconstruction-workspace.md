@@ -90,6 +90,9 @@ A refinement that matches nothing leaves the selection unchanged and says so. Th
 
 Notes the current listening choice will not play (muted or unsoloed tracks, Selected only, Exclude selected) are drawn faded, so what is heard is visible. **Fit tracks** has a companion **▴/▾** button (or double-click the divider) that shrinks the track lanes to their minimum and restores the earlier height.
 
+Lasso, brush, chords, lines, arpeggios, repeats, rules, structure analysis and suggestions are described
+in [Musical tools](musical-tools.md).
+
 ## Refining a part (W2.5)
 
 W2.5 connects extraction, correction and close editing, so that fixing a mistake does not cost the

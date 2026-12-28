@@ -3175,3 +3175,27 @@ compiled beside them and passed when run again. The Windows app was driven by a 
 answered for it: five formats load, play, slow down, save and reopen. `format:check` reports only research
 reports that this work does not touch. Nobody has listened to the result yet. Next: a musician's acceptance
 of W4 and H1 (`docs/MANUAL_TEST_CASES.md`), then W5.
+
+## 2026-12-28 Musical tool integration
+
+Branch `feat/musical-tool-integration`, from `feat/w4-reference-audio` at `5f725c1`. Goal: close the gap
+between what the software knows about music and what a musician can do with it in the reconstruction
+workspace. No separator or analysis algorithm changed its judgement.
+
+- **Selection.** Lasso, brush, connected notes and follow line on the reconstruction roll; new, add,
+  remove and keep common for all of them; eight musical objects by right-click, `Z` and palette; grow
+  and step back; highest and lowest sounding line; notes by rule.
+- **Structure panel** over the existing analysis engine: scoped runs, marks per kind, places,
+  evidence, selections. Figures of one shape are joined into one entry.
+- **Suggestions** for unassigned notes: repeats of a track, continuation by a separator run with the
+  tracks fixed, automatic voices, arpeggios.
+- **Evaluate panel**: an opt-in local record with ratings, saved as an analysis report, and two
+  experiments, Compare repeats (`compare_repeats` on both hosts) and Move by scale steps.
+- **Changed behaviour elsewhere.** The follow walk no longer skips a note to reach the same pitch again
+  (C, D, C). The separation editor's follow brush shares it.
+- **Found on the way.** The M3 recogniser misses motifs in a mixture on one channel. Recorded as the
+  first algorithmic follow-up, not changed here.
+- **Tests.** New unit tests compare the selection objects with slow reference versions; three new
+  browser files run against the real engine, and one measures speed at 20,000 notes.
+- **Not verified:** use by a musician, listening, and the native window. The native shell compiles
+  and passes its lints only.

@@ -742,3 +742,32 @@ Pending a musician and the native window. Automation covers which notes are mark
 - **Lane.** Name chords, drag their edges, double-click to loop. Note each time a click did something else than you expected, near the ruler above all.
 - **Keys.** Work for ten minutes with `Y`, `P`, `Q`, `D`, `W` and `H`. Note any you pressed by accident; `D` and `Q` lie close to other keys in use.
 - **Native window.** Repeat the main steps in the desktop app, also on a scaled display and at 1280×720 with the review open.
+
+## Musical tools in reconstruction — manual acceptance
+
+Pending a musician with real, imperfect transcriptions, and the native window. Automation covers which
+notes each tool selects, that nothing but an explicit command moves notes, stale results, undo, and
+speed. It can't show whether a result makes musical sense or saves work. Tick **Record tool runs** in
+**Evaluate** first; the [protocol](musical-tools.md#evaluating-the-tools-on-real-music) says what to compare.
+
+- **The main question.** Extract the bass and the lead of 16 bars with the new tools, then two similar
+  parts without them. Record time, wrong notes and missed notes. Is it faster, and less tiring?
+- **Finding the tools.** Before reading the guide, try to select a chord, a melody and "the same bass
+  notes in the other bars". Which did you not find, and where did you look?
+- **Tools on the roll.** Lasso, brush, connected notes, follow line, at your usual zoom, with mouse,
+  touchpad and pen. Does the preview show enough before the click? Is any result a surprise?
+- **Sounding line or onset.** Reduce a held-chord passage both ways. Is the difference clear from the names?
+- **Grow.** Press `Shift+E` until everything is selected, from three different notes. Is each step the
+  one you wanted next?
+- **Structure.** Analyse a finished track, then the whole piece. Count motifs you agree with, ones you
+  don't, and ones missing. Do the marks stay readable, two kinds at once?
+- **Suggestions.** With two tracks begun, go through every suggestion. Listen before accepting. How many
+  did you correct first? Did any acceptance surprise you?
+- **Experimental.** Compare repeats on a returning chorus: errors, variations, and false finds. Move a
+  harmony part by a third.
+- **While it plays.** Select, analyse, open panels and accept suggestions with a loop running, with and
+  without a recording. Listen for gaps or a jump of the playhead.
+- **Record.** Save it as a file, close and reopen the application. Is everything still there? Is
+  anything in the file that you would not want to pass on?
+- **Keys.** Work for ten minutes with `Z`, `Shift+E`, `Shift+Z`, `{` and `}`. Note any pressed by accident.
+- **Native window.** Repeat the main steps in the desktop application, also at 1280×720 with a panel open.

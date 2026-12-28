@@ -66,6 +66,22 @@ struck out is what is removed. The preview is local to the roll until release. T
 The separation editor's `PianoRoll` keeps its earlier convention, where a Shift-drag adds. Aligning
 the two is a separate decision for musicians who use both.
 
+## Tools, analysis and suggestions
+
+- A selection tool answers one question: which notes does this gesture cover? It returns notes from
+  `RollContents.selectable` and goes through `applySelectionGesture`, so focus, ghosts, rapid extraction
+  and the combination (new, add, remove, keep common) apply to it without further code.
+- The tool, its settings and the open panel are view state. Changing them alters neither the
+  selection, the view nor playback. Exception: changing a reach right after selecting an object takes
+  that object again, until the selection changes some other way.
+- An analysis belongs to the content of the notes it was given (`contentKey`). Editing one of them
+  withdraws the result; moving notes between tracks does not. Limiting an analysis to some notes and
+  listing fewer of its results are separate controls with separate wording.
+- Suggestions are worked out from unassigned notes as they are now. Only the separator run is kept,
+  bound to its notes. Acceptance uses `assignNotes` with `protectExisting`.
+- Experimental tools appear only behind the switch in the **Evaluate** panel, an application
+  preference. The tool record is separate, also off by default, and never leaves the computer.
+
 ## Playback semantics
 
 - **Normal** plays the listening source with mute and solo applied.

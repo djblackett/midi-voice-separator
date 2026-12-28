@@ -324,6 +324,17 @@ Keep the project working under those constraints:
   failed) and `usePlaybackEngine.ts` (the React
   hook showing a `Transport`; the playhead is polled every 50ms rather than via
   `requestAnimationFrame` — simpler and sufficient at this update rate).
+- Musical tools in the reconstruction workspace, all in `src/features/extraction/`. Usage: `docs/musical-tools.md`;
+  what is exposed where: `docs/capability-inventory.md` (update it when a tool is added or moved).
+  Selecting: `selectionTool.ts` (roll tools, combinations), `musicalObjects.ts` (chord to repeats, one or many
+  seeds), `partLadder.ts`, `noteRule.ts` are pure; `useSelectionTools.ts` holds their state, shown by
+  `SelectionToolbox.tsx`, `SelectMenu.tsx`, `RuleStrip.tsx`. Finding: `useStructures.ts` runs the Lab's
+  `AnalysisController`, `musicalStructures.ts` arranges results, `structureAnnotations.ts` and
+  `drawAnnotations.ts` mark the roll, `StructurePanel.tsx`. Suggesting: `partSuggestions.ts` (unassigned notes
+  only), `useSuggestions.ts`, `SuggestionPanel.tsx`. Rating and experiments: `toolLog.ts`, `useToolLog.ts`,
+  `RatingBar.tsx`, `ExperimentPanel.tsx`, `useRepeatCompare.ts`, `scaleSteps.ts`.
+- `crates/voice-engine/src/midi/repeat_compare.rs`, `operations/repeats.rs`: experimental comparison of
+  repeated passages (`compare_repeats` on both hosts). It reports differences and never a verdict.
 - `src/domain/midi/partExtraction.ts`, `noteOwnership.ts`: musician-confirmed destination tracks, a
   layer beside voices that holds track metadata and note ids only. Never store note content or
   unconfirmed suggestions in it. Read `docs/part-extraction.md` before changing it.
@@ -421,14 +432,15 @@ W2.5 workflow refinement (ownership moves, subtractive selection, track focus, g
 passage listening (loops, live changes while playing, slow auditioning) with its W3.1 refinements
 (same-pitch selection, plain arrow editing, return-to-start, roll ruler) are implemented, as is H1
 assisted harmonic reconstruction (declared keys, chromatic review, harmony lane) and W4 synchronized
-reference audio (`docs/reference-audio.md`). The current priority is the W1–W6 manual-workflow programme in
-`docs/research/DEVELOPMENT-ROADMAP.md`; a musician's acceptance of W4 and H1, then W5, is next. E3–E5 remain
+reference audio (`docs/reference-audio.md`). The musical tool integration (`docs/musical-tools.md`) made the
+selection tools, analysis and suggestions usable there. The current priority is the W1–W6 manual-workflow programme in
+`docs/research/DEVELOPMENT-ROADMAP.md`; a musician's rated use of the musical tools, W4 and H1, then W5, is next. E3–E5 remain
 proposed and are paused while manual workflow maturity is prioritized.
 
 Outstanding acceptance for implemented milestones is manual, recorded in `docs/MANUAL_TEST_CASES.md`: the
 Feature 6 audio/ergonomics pass, Feature 8/9 native "D2" evidence, the note-repair manual
 pass, the part extraction pass, E2 pattern discovery, W1 reconstruction workspace, W2 with
-native-window crash recovery, W2.5, W3, W3.1, H1 and W4. These need a person (listening to audio, a real native window) and cannot be claimed from
+native-window crash recovery, W2.5, W3, W3.1, H1, W4 and the musical tools. These need a person (listening to audio, a real native window) and cannot be claimed from
 automation.
 
 Browser mode was added during the offline-portability preparation: the engine was split into

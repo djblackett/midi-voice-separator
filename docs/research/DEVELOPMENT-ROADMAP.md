@@ -45,7 +45,7 @@ Each milestone builds on the same editable MIDI document, stable note identities
 | Selection refinement (pitch/velocity range, top/bottom per onset, overlaps, invert); silent-note dimming; shrink tracks | Implemented     | Selection aids only, never separator heuristics.                                                                                                                                                                 |
 | Playback start cost at 20k notes                                                                                        | Implemented     | Lookahead scheduling: 323–421 ms to 10–64 ms on the development machine.                                                                                                                                         |
 | Solo persisted in the session; collapsing the arrangement below its minimum                                             | Deferred        | Solo stays transient; shrink stops at the 128 px minimum.                                                                                                                                                        |
-| Opt-in local interaction log                                                                                            | Deferred        | Useful for W6 effort measurement; no telemetry. Not built until W6 defines what it must record.                                                                                                                  |
+| Opt-in local interaction log (tool runs and ratings built; timing of whole tasks open)                                  | Deferred        | Useful for W6 effort measurement; no telemetry. Not built until W6 defines what it must record.                                                                                                                  |
 | Automatic overlap resolution, auto-quantize on edit, new notes always unassigned                                        | Rejected        | Silent changes contradict musician control; a drawn note goes to the active track because that is where the part is being built.                                                                                 |
 
 **W2.5 — Reconstruction workflow refinement (December 2026).** Delivered on
@@ -89,7 +89,19 @@ spectrogram would be the first candidate if musicians still cannot tell which pi
 native use by a person and representative recordings are pending in the
 [manual protocol](../MANUAL_TEST_CASES.md).
 
-Next: a musician's use of W4 together with H1, then **W5** (productivity work chosen from observed friction, including any interaction log), and **W6** (musician validation). E3–E5 stay paused until W6 findings say which automation would remove real effort.
+**Musical tool integration (December 2026).** Between W4 and W5, on `feat/musical-tool-integration`:
+the existing musical knowledge made usable in the reconstruction workspace, with a local record of how
+well each tool does. [Guide](../musical-tools.md), [inventory](../capability-inventory.md),
+[research tools](INTEGRATION-ASSESSMENT.md). It delivers the parts of W5 on multi-note selection and
+the local record planned for W6. In order, what follows from it:
+
+1. Rated use on real transcriptions. It decides the order of the rest.
+2. Longer and interrupted figures in the M3 recogniser.
+3. A comparison of a separator run with the tracks, advisory only.
+4. Attack evidence from the attached recording for a selected note.
+5. A ranking of suspicious notes (H3), only if the record shows that differing repeats are usually errors.
+
+Next: a musician's use of these tools with W4 and H1, then **W5** (productivity work chosen from observed friction, including any interaction log), and **W6** (musician validation). E3–E5 stay paused until W6 findings say which automation would remove real effort.
 
 W1 establishes pane geometry, navigation and the shared command path for W2–W5. W2 integrates note correction before advanced productivity. W3 supplies passage-level transport controls for W4 synchronization. The manual programme is successful on its own practical reconstruction criteria. E-series automation can resume based on the musician's findings.
 
