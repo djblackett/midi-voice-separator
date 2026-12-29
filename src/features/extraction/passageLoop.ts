@@ -45,7 +45,7 @@ interface Cell {
 }
 
 /** The beat or bar that holds `tick`. A bar cut short by a new meter ends its last beat early. */
-function cellAt(grid: MusicalGrid, tick: number, unit: SnapUnit): Cell {
+export function cellAt(grid: MusicalGrid, tick: number, unit: SnapUnit): Cell {
   const bar: GridBar = grid.bars[barIndexAt(grid, tick)];
   if (unit === "bar") {
     return bar;

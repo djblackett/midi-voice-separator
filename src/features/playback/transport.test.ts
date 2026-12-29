@@ -431,6 +431,15 @@ describe("where playback rests", () => {
     }
   });
 
+  it("keeps the running clock when paste extends the piece and undo restores its length", () => {
+    const { transport, change, phase, tick, origin } = setUp();
+    transport.playFrom(3 * BAR);
+    for (const durationTicks of [12 * BAR, 8 * BAR]) {
+      change({ source: { ...source(), durationTicks } });
+      expect([phase(), tick(), origin()]).toEqual(["playing", 3 * BAR, 3 * BAR]);
+    }
+  });
+
   it("another piece starts from the beginning, stopped", () => {
     const { transport, change, tick, origin, phase } = setUp();
     transport.playFrom(3 * BAR);

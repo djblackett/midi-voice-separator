@@ -501,7 +501,8 @@ export class Transport {
   applyInputs(): void {
     const { source: full, audition, speed, instrument } = this.inputs;
     if ((full?.loop ?? null) !== this.leftLoop) this.leftLoop = null;
-    const piece = full ? `${full.durationTicks}:${full.lineageId}` : null;
+    // Extending the timeline by pasting or drawing is a live score update.
+    const piece = full?.lineageId ?? null;
     if (piece !== this.piece) {
       this.piece = piece;
       this.comeToRest(0);

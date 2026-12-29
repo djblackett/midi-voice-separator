@@ -111,6 +111,8 @@ function labelOf(command: EditorCommand): string {
       return `Delete ${notes(command.noteIds.length)}`;
     case "setNoteVelocity":
       return `Set velocity of ${notes(command.noteIds.length)} to ${command.velocity}`;
+    case "pasteNotes":
+      return "Paste " + notes(command.notes.length);
     case "createNote":
       return "Draw a note";
     case "replaceProject":

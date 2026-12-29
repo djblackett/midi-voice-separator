@@ -81,6 +81,10 @@ export type ExtractionCommandId =
   | "loopSelection"
   | "playSlower"
   | "playFaster"
+  | "copyFragment"
+  | "pasteFragment"
+  | "previewPaste"
+  | "auditionMix"
   | "auditionSelectedOnly"
   | "auditionExcludeSelected"
   | "switchMonitor"
@@ -488,7 +492,7 @@ const extractionSpecs: readonly CommandSpec[] = [
       hiddenInCheatsheet: index > 0,
     }),
   ),
-  extractionSpec("muteDestination", "m", "Mute the destination track"),
+  extractionSpec("muteDestination", "m", "Mute the destination track", { shift: false }),
   extractionSpec("soloDestination", "s", "Solo the destination track"),
   extractionSpec("toggleExtractionPlayback", " ", "Play, or end playback", { shift: false }),
   extractionSpec("restartPassage", " ", "Play again from the start of the loop or passage", {
@@ -500,6 +504,18 @@ const extractionSpecs: readonly CommandSpec[] = [
   extractionSpec("loopSelection", "c", "Loop the selected passage", { shift: true }),
   extractionSpec("playSlower", "<", "Play slower"),
   extractionSpec("playFaster", ">", "Play faster"),
+  extractionSpec("copyFragment", "c", "Copy selected notes", { ctrlOrMeta: true, shift: false }),
+  extractionSpec("pasteFragment", "v", "Paste at playhead", {
+    ctrlOrMeta: true,
+    shift: false,
+    mutating: true,
+  }),
+  extractionSpec("previewPaste", "v", "Paste options (beat, bar or onset)", {
+    mutating: true,
+    ctrlOrMeta: true,
+    shift: true,
+  }),
+  extractionSpec("auditionMix", "m", "Mix + Selection (again to return)", { shift: true }),
   extractionSpec("auditionSelectedOnly", "i", "Hear only the selected notes (again to return)"),
   extractionSpec(
     "auditionExcludeSelected",

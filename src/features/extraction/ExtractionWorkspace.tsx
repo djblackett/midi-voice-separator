@@ -10,6 +10,8 @@ import {
   type RefObject,
 } from "react";
 import type { ExtractionCommandId } from "../../app/keyboard/keyboardCommands";
+import { copyFragment, planPaste, type Alignment, type Fragment } from "./fragment";
+import { PasteDialog } from "./PasteDialog";
 import type { HistoryEntryMeta, SelectionMemento } from "../../app/editorHistory";
 import type { EditorCommand } from "../../app/editor/editorCommand";
 import { describeEditorCommand } from "../../app/editor/describeEditorCommand";
@@ -891,7 +893,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     if (excerpt) {
       return {
         sourceId: `pattern:${keyOf(excerpt)}`,
-        lineageId: project.fileName,
+        lineageId: "preview:" + keyOf(excerpt),
         notes: excerpt.map((note) => ({ ...note, voiceId: "voice-2" })),
         ppq,
         tempoChanges: project.tempoChanges,
@@ -911,7 +913,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
         keyOf(project.notes),
         keyOf(referenceNotes),
       ].join(":"),
-      lineageId: project.fileName,
+      lineageId: props.documentId + ":" + project.fileName,
       notes: scheduledSource,
       ppq,
       tempoChanges: project.tempoChanges,
@@ -921,7 +923,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       presentationKeyByVoiceId: NO_PRESENTATION_KEYS,
       loop: activeLoop,
     };
-  }, [scheduledSource, project, ppq, excerpt, activeLoop]);
+  }, [scheduledSource, project, ppq, excerpt, activeLoop, props.documentId]);
   // N: what the current source, mute and solo play. Only used as a filter.
   // Changing the active track must not re-decide a mix that does not depend on it.
   const heardTrackId = listening === "active" ? activeTrackId : null;
@@ -3198,10 +3200,39 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     );
   }
 
+  const [fragment, setFragment] = useState<Fragment | null>(null);
+  const [pasteTick, setPasteTick] = useState<number | null>(null);
+  function placeFragment(mode: Alignment, tick: number, transpose = 0, single = false) {
+    if (!fragment) return setStatus("Select notes and copy them first");
+    if (rapid) return setStatus("Leave rapid extraction to paste");
+    const plan = planPaste(fragment, grid, tick, mode, transpose, single);
+    if (!plan.notes) return setStatus(plan.error);
+    const notes = plan.notes.map((n) => ({ ...n, id: allocateCreatedNoteId(props.documentId) }));
+    const visible = selectableOwner(activeTrackId);
+    const after = visible
+      ? { noteIds: notes.map((n) => n.id), anchorId: notes[0].id }
+      : EMPTY_SELECTION;
+    const label = commitNotes({ kind: "pasteNotes", notes, ownerTrackId: activeTrackId }, after);
+    restoreSelection(after);
+    setPasteTick(null);
+    setStatus(label + " at tick " + plan.start + (visible ? "" : " (destination hidden, press V)"));
+  }
+
   function runCommand(command: ExtractionCommandId, fromKey = false): void {
     // A drag acts on the selection and view it started with.
     if (gestureActive.current && !DURING_GESTURE.has(command)) return;
     switch (command) {
+      case "auditionMix":
+        return chooseAudition(auditionMode === "mix" ? "normal" : "mix");
+      case "copyFragment":
+        if (!selectedNotes.length) return setStatus("Select notes to copy");
+        setFragment(copyFragment(selectedNotes, grid));
+        return setStatus("Copied " + selectedNotes.length + " notes");
+      case "previewPaste":
+        if (!fragment) return setStatus("Copy notes first");
+        return setPasteTick(Math.round(currentTick));
+      case "pasteFragment":
+        return placeFragment("onset", Math.round(currentTick));
       case "extractSelection":
         return extractSelection();
       case "returnToUnassigned":
@@ -4265,6 +4296,32 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                     ? "Only this track can be selected and edited; notes you draw join it"
                     : VISIBILITY_MODES.find((mode) => mode.id === settings.visibility)?.hint}
                 </p>
+                <div>
+                  <button
+                    type="button"
+                    title="Copy selection (Ctrl+C)"
+                    onClick={() => runCommand("copyFragment")}
+                  >
+                    Copy
+                  </button>
+                  <button
+                    type="button"
+                    title="Normal, beat or bar (Ctrl+Shift+V)"
+                    onClick={() => runCommand("previewPaste")}
+                  >
+                    Paste…
+                  </button>
+                </div>
+                {pasteTick !== null && fragment && (
+                  <PasteDialog
+                    fragment={fragment}
+                    grid={grid}
+                    tick={pasteTick}
+                    destination={activeTrack?.name ?? "Unassigned"}
+                    close={() => setPasteTick(null)}
+                    apply={placeFragment}
+                  />
+                )}
                 <SelectionToolbox
                   tools={tools}
                   editing={editTool && !rapid}

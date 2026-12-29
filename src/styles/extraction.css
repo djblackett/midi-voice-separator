@@ -772,6 +772,30 @@
 .extraction-tools {
   padding: 8px 7px;
 }
+.fragment {
+  background: #162333;
+  color: #edf5ff;
+  border: 1px solid #647991;
+  border-radius: 8px;
+}
+.fragment::backdrop {
+  background: #0008;
+}
+.fragment form {
+  display: grid;
+  gap: 12px;
+}
+.fragment label {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.fragment input[type="number"] {
+  width: 10em;
+}
+.fragment output {
+  color: #8de3ce;
+}
 .extraction-tools h2 {
   font-size: 13px;
   font-weight: 700;

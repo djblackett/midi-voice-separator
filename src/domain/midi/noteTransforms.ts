@@ -184,18 +184,25 @@ export function createNote(
   edits: NoteEdits,
   note: EditorCreatedNote,
 ): NoteEdits {
-  if (!project) return edits;
+  return createNotes(project, edits, [note]);
+}
+
+/** Validate the whole paste once and reject collisions atomically. */
+export function createNotes(
+  project: MidiProject | null,
+  edits: NoteEdits,
+  notes: readonly EditorCreatedNote[],
+): NoteEdits {
+  if (!project || !notes.length) return edits;
   const normalized = normalizeNoteEdits(project, edits);
-  if (normalized.createdById[note.id] || project.notes.some((base) => base.id === note.id)) {
-    return edits;
+  const createdById = { ...normalized.createdById };
+  const imported = new Set(project.notes.map((n) => n.id));
+  for (const note of notes) {
+    if (createdById[note.id] || imported.has(note.id)) return edits;
+    createdById[note.id] = note;
   }
-  const next = normalizeNoteEdits(project, {
-    ...normalized,
-    createdById: { ...normalized.createdById, [note.id]: note },
-  });
-  // An invalid note is dropped by normalization; report that as "no change"
-  // so the command cannot add an empty history step.
-  return next.createdById[note.id] ? next : edits;
+  const next = normalizeNoteEdits(project, { ...normalized, createdById });
+  return notes.every((n) => next.createdById[n.id]) ? next : edits;
 }
 
 export function deleteNotes(

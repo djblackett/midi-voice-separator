@@ -3,7 +3,7 @@ import { nextVoiceId } from "../../domain/midi/voiceManagement";
 import type { MidiProject } from "../../domain/midi/midiProject";
 import { emptyNoteEdits, type EditorCreatedNote } from "../../domain/midi/noteEdits";
 import {
-  createNote,
+  createNotes,
   deleteNotes,
   moveNotes,
   nudgeNotes,
@@ -65,6 +65,7 @@ export type EditorCommand =
       readonly noteIds: readonly string[];
       readonly velocity: number;
     }
+  | { kind: "pasteNotes"; notes: readonly EditorCreatedNote[]; ownerTrackId: string | null }
   | {
       readonly kind: "createNote";
       readonly note: EditorCreatedNote;
@@ -331,27 +332,33 @@ export function applyEditorCommand(doc: EditorDocument, command: EditorCommand):
       });
     }
 
+    case "pasteNotes":
     case "createNote": {
+      const notes = command.kind === "createNote" ? [command.note] : command.notes;
+      const ids = notes.map((n) => n.id);
       // A created note is content *and* an assignment: it is immediately locked
       // to its voice so a re-run cannot reassign a note the user just drew.
-      const noteEdits = createNote(doc.project, doc.noteEdits, command.note);
+      const noteEdits = createNotes(doc.project, doc.noteEdits, notes);
       if (sameNoteEdits(doc.noteEdits, noteEdits)) {
         return doc;
       }
       return commitDocument(doc, {
         noteEdits,
-        voiceOverrides: { ...doc.voiceOverrides, [command.note.id]: command.note.voiceId },
+        voiceOverrides: {
+          ...doc.voiceOverrides,
+          ...Object.fromEntries(notes.map((n) => [n.id, n.voiceId])),
+        },
         // Created ids can be reused after a delete, so ownership is always set:
         // to the named track when it exists, otherwise Unassigned.
         extraction: {
           ...doc.extraction,
           ownership: withOwner(
             doc.extraction.ownership,
-            [command.note.id],
+            ids,
             findTrack(doc.extraction, command.ownerTrackId ?? null)?.id ?? null,
           ),
         },
-        harmony: withoutNotes(doc.harmony, [command.note.id]),
+        harmony: withoutNotes(doc.harmony, ids),
       });
     }
 

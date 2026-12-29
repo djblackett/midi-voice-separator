@@ -117,6 +117,10 @@ Shortcuts never fire while a text field has focus.
 | Shift+C | Loop the selected passage |
 | < | Play slower |
 | > | Play faster |
+| Ctrl+C | Copy selected notes |
+| Ctrl+V | Paste at playhead |
+| Ctrl+Shift+V | Paste options (beat, bar or onset) |
+| Shift+M | Mix + Selection (again to return) |
 | I | Hear only the selected notes (again to return) |
 | O | Hear all but the selected notes (again to return) |
 | Ctrl+A | Select every selectable note shown |
