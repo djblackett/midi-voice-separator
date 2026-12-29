@@ -223,6 +223,9 @@ test("keeping common notes intersects, and never empties a selection", async ({ 
   const both = inBar(1, "Motif").length;
   await selected(page, both);
   await combine(page, "Keep common notes").click();
+  await box(page, [85, 71], { ticks: [2 * BAR, 3 * BAR], key: "Shift" });
+  await selected(page, both + inBar(3, "Motif").length);
+  await expect(combine(page, "Keep common notes")).toHaveAttribute("aria-pressed", "true");
   await box(page, [75, 71], { ticks: [0, BAR] });
   await selected(page, inBar(1, "Motif").filter(({ pitch }) => pitch < 76).length);
   await box(page, [62, 50], { ticks: [0, BAR] });

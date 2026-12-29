@@ -35,7 +35,7 @@ function longRecording(seed: number): Buffer {
 /** When the page got an input, and when it next told a sound to start, stop or change level. */
 async function installProbe(page: Page) {
   await page.addInitScript(() => {
-    const probe = { input: 0, response: 0, live: 0, buffers: 0 };
+    const probe = { input: 0, response: 0, live: 0, buffers: 0, duplicateEnds: 0 };
     for (const type of ["keydown", "pointerup", "change"]) {
       window.addEventListener(
         type,
@@ -54,7 +54,14 @@ async function installProbe(page: Page) {
       touch();
       probe.live += 1;
       probe.buffers += 1;
-      this.addEventListener("ended", () => (probe.live -= 1));
+      // A source can finish only once. Keep the raw duplicate count too so
+      // a repeated ended notification cannot cancel a genuinely live node.
+      let ended = false;
+      this.addEventListener("ended", () => {
+        if (ended) probe.duplicateEnds += 1;
+        else probe.live -= 1;
+        ended = true;
+      });
       return start.apply(this, args);
     };
     const { stop } = AudioBufferSourceNode.prototype;
@@ -195,8 +202,10 @@ test("a long recording keeps everything prompt with 20,000 notes", async ({ page
     await page.waitForTimeout(800);
     after.push(await heap());
   }
-  const { live, buffers } = await page.evaluate(
-    () => (window as unknown as { probe: { live: number; buffers: number } }).probe,
+  const { live, buffers, duplicateEnds } = await page.evaluate(
+    () =>
+      (window as unknown as { probe: { live: number; buffers: number; duplicateEnds: number } })
+        .probe,
   );
   console.log(
     [
@@ -206,7 +215,7 @@ test("a long recording keeps everything prompt with 20,000 notes", async ({ page
       `main thread per zoom step: ${withWave.toFixed(1)} ms with the waveform, ${without.toFixed(1)} without`,
       `main thread while playing: MIDI ${midiLoad.toFixed(1)}%, both ${bothLoad.toFixed(1)}%, both at 75% ${slowLoad.toFixed(1)}%`,
       `JS heap and buffers: ${empty.toFixed(0)} MB before, ${loaded.toFixed(0)} with the recording, after replacements ${after.map((mb) => mb.toFixed(0)).join(", ")}`,
-      `recording nodes: ${buffers} made, ${live} left`,
+      `recording nodes: ${buffers} made, ${live} left, ${duplicateEnds} duplicate ended events`,
     ].join("\n"),
   );
   expect(live).toBe(0);

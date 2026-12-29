@@ -110,7 +110,7 @@ test("a focused bass is narrowed, corrected and drawn into, and the edits stay",
   await page.keyboard.press("Control+a");
   await expect(selection(page)).toHaveText(`${count(bass.length)} selected`);
   const dropped = bass.filter((note) => note.pitch <= 42);
-  await box(page, [42, 34], { key: "Shift" });
+  await box(page, [42, 34], { key: "Alt" });
   const corrected = bass.length - dropped.length;
   await expect(selection(page)).toHaveText(`${count(corrected)} selected`);
   await page.keyboard.press("Alt+ArrowDown");
@@ -316,6 +316,8 @@ test("ghost notes in exact unison are seen but never touched", async ({ page }, 
   const view = await geometry(page);
   await page.mouse.click(view.x(5 * 240 + 100), view.y(65));
   await expect(selection(page)).toHaveText("1 note selected");
+  await box(page, [72, 58], { key: "Shift" });
+  await expect(selection(page)).toHaveText("64 notes selected");
   await page.keyboard.press("Control+a");
   await expect(selection(page)).toHaveText("64 notes selected");
   await box(page, [72, 58]);
@@ -472,11 +474,11 @@ for (const size of [
     const shot = (name: string) =>
       page.screenshot({ path: `target/w2-5-${name}-${size.width}.png` });
     await box(page, [78, 55]);
-    await box(page, [66, 60], { key: "Shift", release: false });
+    await box(page, [66, 60], { key: "Alt", release: false });
     await expect(page.getByTestId("marquee-count")).toBeVisible();
     await shot("subtract");
     await page.mouse.up();
-    await page.keyboard.up("Shift");
+    await page.keyboard.up("Alt");
     await page.keyboard.press("t");
     await shot("move-menu");
     await page.keyboard.press("Escape");

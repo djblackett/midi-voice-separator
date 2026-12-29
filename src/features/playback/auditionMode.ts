@@ -6,6 +6,7 @@
  * With N the notes the current mix normally plays (playback source, mute and
  * solo already applied) and S the current selection:
  *
+ * - mix: assigned mix plus selected unassigned notes
  * - normal:   N
  * - selected: S        a temporary note-level solo: it overrides mute, solo and
  *                      the playback source, so a selected note sounds even when
@@ -37,7 +38,7 @@ export const AUDITION_MODES: readonly {
   {
     id: "mix",
     label: "Mix + Selection",
-    hint: "Assigned mix plus selected unassigned notes, even when muted",
+    hint: "Assigned mix plus selected unassigned notes, even when muted (Shift+M)",
   },
   { id: "normal", label: "Normal", hint: "Hear what Listen to, mute and solo play" },
   {

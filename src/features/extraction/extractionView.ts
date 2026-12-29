@@ -353,8 +353,9 @@ export function selectionModes(
   plain: Exclude<SelectionMode, "toggle"> = "replace",
 ): { readonly click: SelectionMode; readonly marquee: SelectionMode } {
   if (modifiers.altKey) return { click: "remove", marquee: "remove" };
-  if (modifiers.ctrlKey || modifiers.metaKey) return { click: "toggle", marquee: "add" };
-  if (modifiers.shiftKey) return { click: "toggle", marquee: "add" };
+  if (modifiers.ctrlKey || modifiers.metaKey || modifiers.shiftKey) {
+    return { click: "toggle", marquee: "add" };
+  }
   return { click: plain, marquee: plain };
 }
 

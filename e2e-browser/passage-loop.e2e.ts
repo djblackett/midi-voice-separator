@@ -459,8 +459,14 @@ test("scenario A: comparing a muddy harmony in its loop without stopping", async
   await expectNextPass(chord);
   await page.keyboard.press("o");
   await expectNextPass(others);
+  // Every note is still unassigned. The new mode changes the upcoming pass
+  // on the same clock and the old exclude filter can be restored in place.
+  await page.keyboard.press("Shift+m");
+  await expectNextPass(chord);
+  await page.keyboard.press("o");
+  await expectNextPass(others);
   // Refine it while it plays: without the problem note, first apart and then alone.
-  await box(page, [61.4, 60.6], { key: "Shift" });
+  await box(page, [61.4, 60.6], { key: "Alt" });
   await expectNextPass([...others, ...part("Problem")]);
   await page.keyboard.press("i");
   await expectNextPass(part("Harmony"));
@@ -485,7 +491,7 @@ test("scenario B: slowing a decorative run, extracting it and hearing both sides
   // Selected by length, then trimmed with a subtractive box: only the ornament is left.
   await page.getByRole("button", { name: "Split by length" }).click();
   await page.getByRole("button", { name: /^Keep short/ }).click();
-  await box(page, [70, 36], { key: "Shift" });
+  await box(page, [70, 36], { key: "Alt" });
   const ornament = inLoop(part("Ornament"), loop);
   expect(await region(page)).toEqual(loop);
   await expect(selection(page)).toHaveText(`${ornament.length} notes selected`);

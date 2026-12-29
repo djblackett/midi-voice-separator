@@ -441,7 +441,16 @@ test("editing never interrupts the recording", async ({ page }, testInfo) => {
   await press("Delete", "e", "Escape");
   await press("h", "h", "v", "v");
   await box(page, [62, 62]);
-  await press("Shift+N", "u", "Control+z");
+  await press(
+    "Shift+m",
+    "Shift+N",
+    "u",
+    "Control+z",
+    "Control+c",
+    "Control+v",
+    "Control+z",
+    "Shift+m",
+  );
   await page.getByLabel("Playback sound").selectOption("piano");
   await page.getByLabel("Playback sound").selectOption("chiptune");
   await page.getByLabel("Listen to").selectOption({ index: 2 });

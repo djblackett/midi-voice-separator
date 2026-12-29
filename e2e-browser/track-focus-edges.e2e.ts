@@ -307,7 +307,7 @@ test("taking notes out of a selection leaves the arrow keys where they were", as
   await page.keyboard.press("Escape");
   await selectAllThenAnchorLate();
   // Below the melody, where this view shows nothing to remove.
-  await box(page, [60, 55], { key: "Shift" });
+  await box(page, [60, 55], { key: "Alt" });
   await page.keyboard.press("Control+ArrowRight");
   await expect(selection(page)).toHaveText("1 note selected");
   expect(await facts.textContent()).toBe(next);
@@ -370,7 +370,7 @@ test("changing what is shown or selected while playing restarts no note", async 
   await page.keyboard.press("PageUp");
   await box(page, [88, 79]);
   await expect(selection(page)).not.toHaveText("0 notes selected");
-  await box(page, [88, 84], { key: "Shift" });
+  await box(page, [88, 84], { key: "Alt" });
   await page.keyboard.press("t");
   await page.keyboard.press("1");
   await expect(status(page)).toHaveText(/^Moved .* to Low$/);

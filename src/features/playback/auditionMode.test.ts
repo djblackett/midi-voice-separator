@@ -54,6 +54,21 @@ describe("audition filtering", () => {
     expect(applyAudition(NOTES, NORMAL_AUDITION)).toBe(NOTES);
   });
 
+  it("mix respects assigned silence and rechecks ownership without doubling a selected track", () => {
+    const audition = withMix(
+      state("mix", "bass-low", "bass-fifth", "odd"),
+      "bass-low",
+      "mid-third",
+      "late",
+    );
+    expect(
+      ids(applyAudition(NOTES, { ...audition, unassignedIds: new Set(["odd", "late"]) })),
+    ).toEqual(["bass-low", "mid-third", "odd"]);
+    expect(ids(applyAudition(NOTES, { ...audition, unassignedIds: new Set(["late"]) }))).toEqual([
+      "bass-low",
+      "mid-third",
+    ]);
+  });
   it("selected only plays S and keeps the original order", () => {
     expect(ids(applyAudition(NOTES, state("selected", "odd", "bass-low")))).toEqual([
       "bass-low",

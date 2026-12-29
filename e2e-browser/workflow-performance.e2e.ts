@@ -32,7 +32,7 @@ test("focus, subtraction and reassignment stay responsive with 20,000 notes", as
   await showing(page, "All tracks").click();
   await page.keyboard.press("Control+a");
   await expect(selection(page)).toHaveText("20,000 notes selected");
-  await measure("subtract half", () => box(page, [63, 20], { key: "Shift" }), /^Removed/);
+  await measure("subtract half", () => box(page, [63, 20], { key: "Alt" }), /^Removed/);
   await measure(
     "reassign half",
     async () => {
