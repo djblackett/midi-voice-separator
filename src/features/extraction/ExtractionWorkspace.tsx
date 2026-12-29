@@ -882,9 +882,10 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   const keyOf = useIdentityKeys();
   const referenceNotes = props.importedNotes ?? project.notes;
   // Apart from the loop, so that changing the loop leaves the notes as they are.
+  const sourceMode = auditionMode === "mix" ? "assigned" : listening;
   const scheduledSource = useMemo(
-    () => scheduleNotes(listening, project.notes, partition, tracks, referenceNotes),
-    [listening, project.notes, partition, tracks, referenceNotes],
+    () => scheduleNotes(sourceMode, project.notes, partition, tracks, referenceNotes),
+    [sourceMode, project.notes, partition, tracks, referenceNotes],
   );
   const playbackSource = useMemo<PlaybackSource>(() => {
     if (excerpt) {
@@ -906,7 +907,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     // live by the audition filter and never reschedules.
     return {
       sourceId: [
-        listening === "reference" ? "reference" : "document",
+        sourceMode === "reference" ? "reference" : "document",
         keyOf(project.notes),
         keyOf(referenceNotes),
       ].join(":"),
@@ -928,7 +929,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     () =>
       new Set(
         resolvePlaybackNotes(
-          listening,
+          sourceMode,
           project.notes,
           partition,
           tracks,
@@ -937,9 +938,13 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
           referenceNotes,
         ).map((note) => note.id),
       ),
-    [listening, project.notes, partition, tracks, heardTrackId, silenced, referenceNotes],
+    [sourceMode, project.notes, partition, tracks, heardTrackId, silenced, referenceNotes],
   );
   // The pattern preview plays its own excerpt, so selection auditioning does not apply to it.
+  const unassignedIds = useMemo(
+    () => new Set(partition.unassigned.map((n) => n.id)),
+    [partition.unassigned],
+  );
   const audition = useMemo<AuditionState>(
     () =>
       excerpt
@@ -949,8 +954,9 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
             // Normal ignores the selection, so editing it must not re-decide audibility.
             noteIds: auditionMode === "normal" ? NO_IDS : selectedNoteIds,
             eligibleIds: mixNoteIds,
+            unassignedIds,
           },
-    [excerpt, auditionMode, selectedNoteIds, mixNoteIds],
+    [excerpt, auditionMode, selectedNoteIds, mixNoteIds, unassignedIds],
   );
   // The one filtering path: the same predicate the engine applies to the running schedule.
   const audibleNotes = useMemo(
@@ -1102,7 +1108,11 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     }
     // Selected only plays the selection whatever the mix, so an empty mix is no reason for silence.
     // Nor is any silence of the notes while the recording is there to be heard.
-    if (!recording.isHeard && audition.mode !== "selected" && mixNoteIds.size === 0) {
+    if (
+      !recording.isHeard &&
+      (audition.mode === "normal" || audition.mode === "exclude") &&
+      mixNoteIds.size === 0
+    ) {
       setStatus(
         silentSourceReason(
           listening,
@@ -1524,6 +1534,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   /** Everything that decides what is heard, for the status line. */
   function hearingIn(trackId: string, name: string, selectedCount: number): string {
     if (excerpt) return patternOpen ? "pattern preview" : "a preview";
+    if (auditionMode === "mix") return "assigned mix plus selected unassigned notes";
     if (auditionMode === "selected") {
       return selectedCount > 0 ? "selected notes only" : "nothing (Selected only, none selected)";
     }
@@ -3883,7 +3894,8 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
         <select
           className="listening-choice"
           aria-label="Listen to"
-          value={excerpt ? "pattern" : listening}
+          value={excerpt ? "pattern" : sourceMode}
+          disabled={auditionMode === "mix" && !excerpt}
           onChange={(event) => {
             stopExcerpt();
             chooseListening(event.target.value as ListeningMode);
@@ -3918,7 +3930,9 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
               onClick={() => chooseAudition(mode.id)}
             >
               <span className="long">{mode.label}</span>
-              <span className="short">{mode.label.split(" ")[0]}</span>
+              <span className="short">
+                {mode.id === "mix" ? "Mix + S" : mode.label.split(" ")[0]}
+              </span>
             </button>
           ))}
           {audition.mode === "selected" ? (

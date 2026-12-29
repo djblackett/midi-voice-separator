@@ -382,6 +382,17 @@ test("selected only auditions notes from a muted Unassigned lane, then the mix r
   const origin = await playUntil(page, 0.8);
   let heard = await settled(page);
   expect(heard.keys).toEqual(expectedKeys(bass, origin, heard));
+  await auditionMode(page, "Mix + Selection").click();
+  heard = await settled(page);
+  expect(heard.keys).toEqual(expectedKeys([...bass, ...ornament], origin, heard));
+  await page.keyboard.press("Escape");
+  heard = await settled(page);
+  expect(heard.keys).toEqual(expectedKeys(bass, origin, heard));
+  await selectOrnament(page);
+  heard = await settled(page);
+  expect(heard.keys).toEqual(expectedKeys([...bass, ...ornament], origin, heard));
+  await auditionMode(page, "Normal").click();
+  heard = await settled(page);
   const attacks = heard.created;
 
   // Selected only: the muted, unassigned ornaments sound, and nothing else, with no restart.

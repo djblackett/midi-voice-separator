@@ -41,7 +41,7 @@ pitch. Both show what they would take while you point. `{` and `}` change how fa
 size of the brush. After a click, changing the reach changes the selection you just made.
 
 **New**, **+**, **−** and **∩** decide what a tool does with the selection you have. Holding `Ctrl`
-adds and `Shift` or `Alt` removes for one gesture, whatever the button says. If the notes to keep in
+or `Shift` adds and `Alt` removes for one gesture, whatever the button says. If the notes to keep in
 common are none, the selection stays as it was.
 
 **Together** sets how far apart two starts or ends may be to count as one moment. Raise it for loosely

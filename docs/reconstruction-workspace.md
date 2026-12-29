@@ -115,22 +115,22 @@ several owners and unassigned notes.
 
 ### Take notes out of a selection
 
-| Held when the press starts          | Click a note       | Drag a box                             |
-| ----------------------------------- | ------------------ | -------------------------------------- |
-| Nothing                             | Selects only it    | Selects only the box                   |
-| Shift                               | Adds or removes it | **Removes the box** from the selection |
-| Ctrl or Cmd (with or without Shift) | Adds or removes it | Adds the box to the selection          |
-| Alt                                 | Removes it         | Removes the box from the selection     |
+| Held when the press starts          | Click a note       | Drag a box                         |
+| ----------------------------------- | ------------------ | ---------------------------------- |
+| Nothing                             | Selects only it    | Selects only the box               |
+| Shift                               | Adds or removes it | Adds the box to the selection      |
+| Ctrl or Cmd (with or without Shift) | Adds or removes it | Adds the box to the selection      |
+| Alt                                 | Removes it         | Removes the box from the selection |
 
 Notes about to be removed are struck out while you drag, and the box shows the count. Escape
 abandons the drag with the selection intact. A box that touches no selected note changes nothing.
 Selecting never adds an undo step or interrupts playback. In rapid extraction, which has no
-selection, a Shift or Alt drag moves nothing and says so.
+selection, an Alt drag moves nothing and says so.
 
 With the edit tool on, a plain drag moves, resizes or draws, and the held-key gestures above still
 select. Alt pressed after an edit drag has started ignores snap instead.
 
-The separation editor is unchanged: a Shift-drag there still adds.
+Shift-drag also adds in the separation editor.
 
 ### Focus on one track
 

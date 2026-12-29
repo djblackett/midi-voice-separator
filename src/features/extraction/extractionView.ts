@@ -339,7 +339,7 @@ export interface SelectionGesture {
 }
 
 /**
- * What a press means, read once when it starts. Shift narrows and Ctrl widens
+ * What a press means, read once when it starts. Shift and Ctrl both widen
  * when dragging a box; both toggle a single note. Alt always removes. Without a
  * modifier it is `plain`, the combination chosen beside the roll.
  */
@@ -354,7 +354,7 @@ export function selectionModes(
 ): { readonly click: SelectionMode; readonly marquee: SelectionMode } {
   if (modifiers.altKey) return { click: "remove", marquee: "remove" };
   if (modifiers.ctrlKey || modifiers.metaKey) return { click: "toggle", marquee: "add" };
-  if (modifiers.shiftKey) return { click: "toggle", marquee: "remove" };
+  if (modifiers.shiftKey) return { click: "toggle", marquee: "add" };
   return { click: plain, marquee: plain };
 }
 

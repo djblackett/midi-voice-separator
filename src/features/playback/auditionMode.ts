@@ -12,14 +12,15 @@
  *                      its track is muted or outside the source
  * - exclude:  N − S
  *
- * One predicate decides all three, so they cannot disagree about which notes
+ * One predicate decides all modes, so they cannot disagree about which notes
  * belong to the selection. The schedule contains every note of the document;
  * `eligibleIds` is N, and selecting a mode only changes which are audible.
  */
-export type AuditionMode = "normal" | "selected" | "exclude";
+export type AuditionMode = "normal" | "mix" | "selected" | "exclude";
 
 export interface AuditionState {
   readonly mode: AuditionMode;
+  readonly unassignedIds?: ReadonlySet<string>;
   /** The selection S. Ignored in `normal`. */
   readonly noteIds: ReadonlySet<string>;
   /** N, the notes the current mix plays. `null` means every scheduled note. */
@@ -33,6 +34,11 @@ export const AUDITION_MODES: readonly {
   readonly label: string;
   readonly hint: string;
 }[] = [
+  {
+    id: "mix",
+    label: "Mix + Selection",
+    hint: "Assigned mix plus selected unassigned notes, even when muted",
+  },
   { id: "normal", label: "Normal", hint: "Hear what Listen to, mute and solo play" },
   {
     id: "selected",
@@ -50,6 +56,8 @@ export const AUDITION_MODES: readonly {
 export function isNoteAudible(state: AuditionState, noteId: string): boolean {
   const eligible = state.eligibleIds == null || state.eligibleIds.has(noteId);
   switch (state.mode) {
+    case "mix":
+      return state.unassignedIds?.has(noteId) ? state.noteIds.has(noteId) : eligible;
     case "normal":
       return eligible;
     case "selected":
@@ -99,6 +107,7 @@ export function silentAuditionReason(
   if (state.mode === "normal" || audibleAhead > 0) {
     return null;
   }
+  if (state.mode === "mix") return "No audible assigned tracks or selected unassigned notes ahead";
   if (state.mode === "selected") {
     if (state.noteIds.size === 0) {
       return "Select some notes to hear them";
@@ -126,6 +135,7 @@ export function silentLoopReason(
     return null;
   }
   switch (state.mode) {
+    case "mix":
     case "normal":
       return "Nothing in the loop is audible with this listening choice, mute and solo";
     case "selected":

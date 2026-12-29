@@ -31,27 +31,35 @@ const between = (low: number, high: number) =>
 const bass = between(0, 50);
 const melody = between(79, 127);
 
-test("Shift-drag subtracts a region, Ctrl-drag adds one, and the rest is extracted", async ({
+test("Alt-drag subtracts a region, Shift-drag adds one, and the rest is extracted", async ({
   page,
 }, testInfo) => {
   await openMaterial(page, testInfo, material);
   await newTrack(page, "Low", 1);
   const low = between(0, 62);
+  await page.keyboard.press("Space");
+  await box(page, [50, 34]);
+  await box(page, [55, 45], { key: "Shift" });
+  await box(page, [62, 52], { key: "Shift" });
+  await expect(selection(page)).toHaveText(`${count(low.length)} selected`);
+  await page.keyboard.press("Space");
+  await box(page, [50, 34]);
+  await expect(selection(page)).toHaveText(`${count(bass.length)} selected`);
   await box(page, [62, 34]);
   await expect(selection(page)).toHaveText(`${count(low.length)} selected`);
 
   // The box covers selected notes (55 to 62) and unselected ones (63 to 70).
   const removed = between(55, 62);
-  await box(page, [70, 55], { key: "Shift", release: false });
+  await box(page, [70, 55], { key: "Alt", release: false });
   // Nothing has changed yet, but the box says what releasing it will remove.
   await expect(page.getByTestId("marquee-count")).toHaveText(`−${removed.length}`);
   await expect(selection(page)).toHaveText(`${count(low.length)} selected`);
   await page.keyboard.press("Escape");
   await page.mouse.up();
-  await page.keyboard.up("Shift");
+  await page.keyboard.up("Alt");
   await expect(selection(page)).toHaveText(`${count(low.length)} selected`);
 
-  await box(page, [70, 55], { key: "Shift" });
+  await box(page, [70, 55], { key: "Alt" });
   const kept = low.length - removed.length;
   await expect(selection(page)).toHaveText(`${count(kept)} selected`);
   await expect(status(page)).toHaveText(
@@ -59,16 +67,16 @@ test("Shift-drag subtracts a region, Ctrl-drag adds one, and the rest is extract
   );
 
   // Overlapping and repeated boxes: subtracting again changes nothing, and
-  // Ctrl adds the region back without duplicating what is still selected.
-  await box(page, [70, 55], { key: "Shift" });
+  // Shift adds the region back without duplicating what is still selected.
+  await box(page, [70, 55], { key: "Alt" });
   await expect(selection(page)).toHaveText(`${count(kept)} selected`);
-  await box(page, [62, 45], { key: "Control" });
+  await box(page, [62, 45], { key: "Shift" });
   await expect(selection(page)).toHaveText(`${count(low.length)} selected`);
   // Alt keeps its older meaning, and an empty box removes nothing.
   await box(page, [70, 55], { key: "Alt" });
   await expect(selection(page)).toHaveText(`${count(kept)} selected`);
   const { highest } = await geometry(page);
-  await box(page, [highest, highest], { key: "Shift" });
+  await box(page, [highest, highest], { key: "Alt" });
   await expect(selection(page)).toHaveText(`${count(kept)} selected`);
 
   // Selecting is never a musical change.
@@ -84,7 +92,7 @@ test("a subtractive box works with the edit tool on, and never edits a note", as
   await openMaterial(page, testInfo, material);
   await page.keyboard.press("Control+a");
   await page.keyboard.press("e");
-  await box(page, [50, 34], { key: "Shift" });
+  await box(page, [50, 34], { key: "Alt" });
   await expect(selection(page)).toHaveText(`${count(total - bass.length)} selected`);
   await expect(undoButton(page)).toBeDisabled();
 });
@@ -95,7 +103,7 @@ test("in rapid extraction a subtractive box moves nothing and says why", async (
   await openMaterial(page, testInfo, material);
   await newTrack(page, "Bass", 1);
   await page.keyboard.press("r");
-  await box(page, [50, 34], { key: "Shift" });
+  await box(page, [50, 34], { key: "Alt" });
   await expect(lane(page, "Bass")).toHaveAccessibleName("Bass, 0 notes");
   await expect(status(page)).toHaveText(/no selection to remove notes from; nothing was moved/);
   await box(page, [50, 34]);
@@ -109,13 +117,13 @@ test("a subtractive box keeps its far end while the roll scrolls under it", asyn
   await page.keyboard.press("Control+a");
   for (let step = 0; step < 4; step += 1) await page.keyboard.press("=");
   const before = await geometry(page);
-  await page.keyboard.down("Shift");
+  await page.keyboard.down("Alt");
   await page.mouse.move(before.left + 200, before.y(50));
   await page.mouse.down();
   await page.mouse.move(before.right - 2, before.y(34), { steps: 4 });
   await expect.poll(async () => (await geometry(page)).start).toBeGreaterThan(before.start + 3000);
   await page.mouse.up();
-  await page.keyboard.up("Shift");
+  await page.keyboard.up("Alt");
   const after = await geometry(page);
   // Everything from the press to the right edge went, including what scrolled off.
   const pressed = before.start + (200 / (before.right - before.left)) * (before.end - before.start);

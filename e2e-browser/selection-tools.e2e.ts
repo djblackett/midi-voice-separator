@@ -73,9 +73,9 @@ test("the lasso takes what it encloses, and adds or removes with a modifier", as
   await loop(50, 60.4, 2.8 * 480, BAR - 5);
   await page.keyboard.up("Control");
   await selected(page, 9);
-  await page.keyboard.down("Shift");
+  await page.keyboard.down("Alt");
   await loop(71, 77, 3, 500);
-  await page.keyboard.up("Shift");
+  await page.keyboard.up("Alt");
   await selected(page, 6);
   await expect(undoButton(page)).toBeDisabled();
 });
