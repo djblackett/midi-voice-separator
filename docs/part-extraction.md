@@ -31,7 +31,7 @@ each surviving note's ID, so its track ownership follows it.
    picker identify where extracted notes go. Choose another destination by clicking its lane,
    selecting it in the picker or using the destination shortcuts.
 3. Select notes in the roll by clicking, dragging a box, or adding to a
-   selection with Ctrl. Shift-drag takes notes out of it.
+   selection with Ctrl. Alt-drag takes notes out of it.
    Press **X** to extract them.
 4. Repeat for the next part. **Ctrl+Z** undoes one whole gesture at a time.
 5. Listen to the result, then **Save session** to continue later or **Export parts** to write
@@ -115,7 +115,7 @@ Two keys are not registry commands:
 | Mouse on the roll             | Action                                              |
 | ----------------------------- | --------------------------------------------------- |
 | Click, or drag a box          | Select                                              |
-| Shift with either             | Click toggles a note, box **removes**               |
+| Shift with either             | Click toggles a note, box **adds**                  |
 | Ctrl (Cmd) with either        | Click toggles a note, box adds                      |
 | Alt with either               | Remove from the selection                           |
 | Double-click                  | Select the chord (Alt: same start, Shift: same end) |

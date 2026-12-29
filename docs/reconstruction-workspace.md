@@ -31,13 +31,18 @@ The current import retains its time window, pitch window and stopped playhead wh
 
 ## Auditioning a selection (W1.2)
 
-The transport carries a compact **Normal / Selected only / Exclude selected** control (keys `I` and
-`O`; pressing the active mode's key returns to Normal). With N the notes the _Listen to_ choice, mute
-and solo make audible and S the selection, the modes play N, N ∩ S and N − S. Onset times, lengths,
-velocities and the tempo map are unchanged and the silences are kept. Switching mode or changing
-the selection while playing adjusts the running notes in place: notes audible before and after are
-untouched, the rest fade out (about 15 ms), and notes that become audible join at the playhead with
-only their remaining length and a fresh attack. The playhead is never moved.
+Use **Mix + Selection** (`Shift+M`) to try a part over the arrangement. The assigned tracks
+follow mute and solo. Selected Unassigned notes join them even under solo or when Unassigned
+is muted. Selecting an assigned note leaves its track's mix in effect. Focus limits which notes
+you can select, and ghosts stay out of reach. The transport shows Assigned tracks only while this mode is on.
+Press `Shift+M` again or choose **Normal** to restore your listening source.
+
+**Selected only** (`I`) plays the selection regardless of mute, solo or the listening source.
+**Exclude selected** (`O`) subtracts the selection from the normal listening source. Each key
+toggles back to Normal. The filter applies to MIDI, including the MIDI side of Both. Recording
+alone plays the recording. Selection changes leave the running clock and loop in place. Notes
+already audible keep sounding once. Newly audible sustained notes attack now for the remaining
+duration, removed notes fade quickly and future attacks follow the schedule.
 
 It is a transient listening state in `ExtractionWorkspace` alone: no tracks, ownership, undo entries,
 session data, export or pattern proposals are involved, and it resets to Normal on a new import, a
@@ -46,6 +51,59 @@ playing everything. Pattern preview has its own excerpt, so the control is disab
 chip beside the control shows audible/eligible notes. See the
 [design](superpowers/specs/2026-12-20-selection-audition-design.md) for limits and rationale.
 It works the same inside a [passage loop](#listening-to-a-passage-w3).
+
+## Copying a fragment
+
+1. Select notes and press **Ctrl+C** or **Copy** beside the roll. This clipboard lasts for the
+   workspace visit. It stores the selected notes as they sounded on the score when copied.
+2. Click the ruler to position the playhead. **Ctrl+V** puts the earliest onset there immediately.
+   **Paste…** or **Ctrl+Shift+V** freezes the destination for a numerical preview.
+3. Choose **Normal** for that exact tick, **Beat-relative** for the copied delay from the beat,
+   or **Bar-relative** for the delay from the bar. Relative modes use the cell containing the
+   destination. Use Previous and Next or enter a tick. Check the first onset in the preview.
+4. Enter a semitone shift or use the +/-1 and +/-12 buttons. **Rhythm on one pitch** puts
+   every attack on the displayed MIDI pitch. Simultaneous or overlapping attacks remain separate.
+5. Press **Paste notes** to create one undo step, or **Cancel** to leave the project alone.
+   New notes go to the focused track, otherwise the destination, otherwise Unassigned. To
+   select the copies immediately use All tracks or a view that allows editing the destination.
+   Leave rapid extraction before pasting. Undo and redo restore the selection in editable views.
+
+The ruler counts the denominator unit, so 6/8 has six eighth-note beats. At 480 ticks per
+quarter, an onset at tick 720 in 4/4 has a beat offset of 240 and a bar offset of 720.
+At tick 1920 normal paste starts at 1920, beat paste at 2160 and bar paste at 2640.
+Meter changes start a new bar. Across meters the same tick offset must fit the new beat
+or bar, including cells shortened by a meter change. Choose another cell or Normal if
+it does not fit. The destination must be inside the grid. Tails can extend the project.
+All notes move by the same number of ticks, with no snap, tempo conversion or stretching.
+
+### Quick musical check
+
+- Start a loop, mute Unassigned, press Shift+M and add a candidate with Shift-drag.
+  Remove it with Alt-drag, solo one part and compare with Normal, I and O.
+- Play with a recording at reduced speed. Check the next loop after assigning and undoing.
+- Copy an offbeat chord. Compare the three onset readouts, try +12 and cancel.
+  Paste into a new track, undo, redo, then export and reimport to check timing.
+
+### Timing checks for these changes
+
+Playwright in Chromium against the optimized local server, one worker and generated MIDI.
+Numbers are single observations on Windows, including input delivery, rendering and test overhead.
+The preview is a numeric readout. The tests changed selection with Mix + Selection running,
+then placed the copied notes on a named destination with playback stopped.
+
+| Action (ms)             | 1,292 notes, 125 copied | 20,000 notes, 4,814 copied |
+| ----------------------- | ----------------------: | -------------------------: |
+| Box                     |                     153 |                        212 |
+| Shift-add while playing |                     184 |                        374 |
+| Open preview            |                      33 |                         39 |
+| Commit                  |                      75 |                        472 |
+| Undo                    |                      50 |                        673 |
+| Redo                    |                      32 |                       1418 |
+
+Under heavier load the large selection update took 2507 ms and paste took 1110 ms.
+Bulk edits can still stall the display. The editor validates all the new notes together
+and writes ownership in one pass. Adding a history step for each note would have
+copied the growing document repeatedly. See the [recording checks](reference-audio.md#replacement-and-playback-checks).
 
 ## Editing notes (W2)
 
@@ -122,8 +180,10 @@ several owners and unassigned notes.
 | Ctrl or Cmd (with or without Shift) | Adds or removes it | Adds the box to the selection      |
 | Alt                                 | Removes it         | Removes the box from the selection |
 
-Notes about to be removed are struck out while you drag, and the box shows the count. Escape
-abandons the drag with the selection intact. A box that touches no selected note changes nothing.
+Hold Shift before pressing, then release after the gesture. The toolbar choice stays in force
+for the next plain press. The same drag override works with Lasso, Brush, Connected notes
+and Follow line. Notes about to be removed are struck out while you drag, and the box shows the count. Escape
+abandons the drag with the selection intact. An Alt box that touches no selected note changes nothing.
 Selecting never adds an undo step or interrupts playback. In rapid extraction, which has no
 selection, an Alt drag moves nothing and says so.
 
@@ -199,7 +259,7 @@ _when_ playback happens and nothing else: not what is selected, shown, owned or 
 | Refine one track as it plays      | **F**, edit, **F**. The loop, playhead and sound carry on, going in, switching track and coming back.                                                                                         |
 
 A typical pass over a muddy chord: drag over the bar, **Space**, box the chord, **I** to hear it
-alone, Shift-drag the doubtful note out, **O** to hear what is left without it, **X** to extract.
+alone, Alt-drag the doubtful note out, **O** to hear what is left without it, **X** to extract.
 Playback never has to stop.
 
 ### What the transport does
@@ -318,7 +378,7 @@ For example, a lead that has C sharp throughout where E Phrygian has C:
 2. Focus the part (`F`). Small pale diamonds mark its notes outside the scale.
 3. Click one C sharp and press **`P`**: every C sharp in the part is selected, in all octaves.
 4. Press **`I`** to hear only those notes. Loop a passage (`C`) if you like; nothing here stops playback.
-5. Shift-drag over notes that are meant to be there to take them out of the selection, or select them and
+5. Alt-drag over notes that are meant to be there to take them out of the selection, or select them and
    press **`D`** to mark them as intentional.
 6. Press **`↓`**. The notes move a semitone, and playback carries on with the new pitch.
 7. Press **`I`** again to hear them among the other parts.
@@ -479,15 +539,15 @@ Windows headless Chromium, no GPU, 1440×900, actual synthetic MIDI import. The 
 active, from the input to the first painted frame after its result shows. Range of four runs.
 Playwright's pointer steps and polling are included.
 
-| Operation                                      | Time       |
-| ---------------------------------------------- | ---------- |
-| Focus a track                                  | 48–53 ms   |
-| Switch track, with or without ghosts           | 33–45 ms   |
-| Show both ghost sources                        | 62–64 ms   |
-| Return to reconstruction                       | 74–98 ms   |
-| Shift-drag half of a 20,000-note selection out | 282–355 ms |
-| Move the remaining half to another track       | 78–100 ms  |
-| Undo / redo that move                          | 63–99 ms   |
+| Operation                                    | Time       |
+| -------------------------------------------- | ---------- |
+| Focus a track                                | 48–53 ms   |
+| Switch track, with or without ghosts         | 33–45 ms   |
+| Show both ghost sources                      | 62–64 ms   |
+| Return to reconstruction                     | 74–98 ms   |
+| Alt-drag half of a 20,000-note selection out | 282–355 ms |
+| Move the remaining half to another track     | 78–100 ms  |
+| Undo / redo that move                        | 63–99 ms   |
 
 W2 timings stayed close: page steps 30–51 ms (31–48 before), a rapid gesture 131–158 ms (182),
 playback start 51–77 ms the first time (21) and 10–15 ms after it (11), and pause 1–5 ms apart from

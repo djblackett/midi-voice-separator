@@ -58,13 +58,12 @@ setting. Undo, autosave and export are only as trustworthy as these boundaries.
 ## Selection gestures
 
 In the reconstruction roll, `selectionModes` (`extractionView.ts`) maps the modifiers held when the
-press starts to one mode for a click and one for a drag: Shift toggles or subtracts, Ctrl/Cmd toggles
+press starts to one mode for a click and one for a drag: Shift toggles or adds, Ctrl/Cmd toggles
 or adds, Alt removes. `marqueeEffect` gives the result for both the preview and the commit, so what is
 struck out is what is removed. The preview is local to the roll until release. The
 [full table](reconstruction-workspace.md#take-notes-out-of-a-selection) is in the guide.
 
-The separation editor's `PianoRoll` keeps its earlier convention, where a Shift-drag adds. Aligning
-the two is a separate decision for musicians who use both.
+Shift-drag adds in both editors. The reconstruction roll also keeps Alt-drag for subtraction.
 
 ## Tools, analysis and suggestions
 

@@ -179,3 +179,36 @@ W2.5 and W3 benchmarks (start 3–4 and 3–5 ms, loop 9–10 and 11–13 ms, cl
 - No editing, effects or export of audio, and no volume curve.
 - How stretched sound, crossfades and loop edges _sound_ has not been judged by a listener, and no
   musician has used this yet. See the [manual protocol](MANUAL_TEST_CASES.md).
+
+## Replacement and playback checks
+
+The reconstruction workflow run compared a production frontend built from `cb43c35`
+with the revised workspace. The 20,000-note Chromium test uses a four-minute stereo
+fixture, forced garbage collection and five replacements. These timings describe the
+automated fixture on Windows. Human listening and hardware latency are separate checks.
+
+- On the base, one isolated run passed. Three subsequent runs failed. The original counter
+  reached -7 once. The other two runs failed the memory check, finishing at 404 and 304 MB.
+  The counter subtracted every ended notification from a count of started sources. The
+  instrumented test now records repeated notifications separately, so a second callback
+  cannot cancel another source. The final live count must still be zero.
+- Three isolated runs of the revised probe found zero live sources and zero repeated ends
+  across 50, 50 and 47 starts. Two failed the unchanged 25 MB growth limit (119 to 305 MB).
+  One stayed at 119 MB. Timing of file replacement matters. When an old recording is still
+  usable, the waveform remains up and the loading message checked by the benchmark can be
+  absent throughout. Additional probes that observed replacement completing also saw high
+  memory. The retained buffers need further investigation. No evidence pins the problem
+  specifically on this milestone or on the previous integration.
+- An earlier run failed waiting for the initial attachment to appear within five seconds.
+  Under load, two loop comparisons and a recording alignment check failed. Running those
+  cases again with the same thresholds passed. One isolated alignment run measured 0.38 ms
+  through two points. In the continuous recording check, switching to Mix + Selection,
+  editing ownership, pasting and undoing produced no measurable beat shift.
+- For the three isolated runs, the median response to starting was 5 to 10 ms, switching
+  was 7 to 10 ms and changing speed was 2 to 5 ms. These measure the first Web Audio
+  command, not speaker output. A playback check of the loop compares the upcoming notes
+  against the first pass clock while the selection filter changes.
+
+Reproduce with `npm run test:browser -- reference-performance --repeat-each=3` on an idle
+machine. Use `npm run test:browser -- fragment selection-audition passage-loop reference-audio`
+for the editing and scheduling scenarios.
