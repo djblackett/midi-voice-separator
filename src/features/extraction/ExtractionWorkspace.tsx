@@ -2883,6 +2883,12 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       { kind: "transposeNotes", noteIds: idsOf(notes), semitones: plan.deltaPitch },
       selectionMemento(),
     );
+    const onset = notes.reduce((first, note) => Math.min(first, note.startTick), Infinity);
+    playback.audition(
+      notes
+        .filter((note) => note.startTick === onset)
+        .map((note) => ({ ...note, pitch: note.pitch + plan.deltaPitch })),
+    );
     setStatus(label + (plan.limited ? " (limited by the MIDI pitch range)" : ""));
   }
 

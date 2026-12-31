@@ -735,7 +735,7 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
             tick: pixelToTick(x - ROLL_GUTTER, view, width - ROLL_GUTTER),
             pitchFromTop: highestPitch - y / rowHeight,
             mode: modes.click,
-            marqueeMode: modes.marquee,
+            marqueeMode: modes.marquee === "toggle" && tool !== "box" ? "add" : modes.marquee,
             x,
             y,
             isMarquee: false,

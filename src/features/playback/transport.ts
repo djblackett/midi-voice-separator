@@ -476,6 +476,8 @@ export class Transport {
     if (this.isRunning() || notes.length === 0) return;
     const { source, instrument } = this.inputs;
     try {
+      // Retire the previous preview before repeated edits schedule new voices.
+      this.engine.stop();
       // What was clicked is heard, even while listening to the recording alone.
       this.engine.setLevels(sourceLevels("midi", this.recording().volumes));
       this.engine.play(

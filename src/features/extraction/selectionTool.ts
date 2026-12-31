@@ -60,7 +60,7 @@ export const COMBINATIONS: readonly {
   readonly hint: string;
 }[] = [
   { id: "replace", symbol: "New", label: "New selection", hint: "Replaces the selection" },
-  { id: "add", symbol: "+", label: "Add to selection", hint: "Adds to it (or hold Shift or Ctrl)" },
+  { id: "add", symbol: "+", label: "Add to selection", hint: "Adds to it (or hold Ctrl)" },
   {
     id: "remove",
     symbol: "−",

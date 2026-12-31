@@ -176,7 +176,7 @@ several owners and unassigned notes.
 | Held when the press starts          | Click a note       | Drag a box                         |
 | ----------------------------------- | ------------------ | ---------------------------------- |
 | Nothing                             | Selects only it    | Selects only the box               |
-| Shift                               | Adds or removes it | Adds the box to the selection      |
+| Shift                               | Adds or removes it | Toggles each note in the box       |
 | Ctrl or Cmd (with or without Shift) | Adds or removes it | Adds the box to the selection      |
 | Alt                                 | Removes it         | Removes the box from the selection |
 

@@ -339,8 +339,8 @@ export interface SelectionGesture {
 }
 
 /**
- * What a press means, read once when it starts. Shift and Ctrl both widen
- * when dragging a box; both toggle a single note. Alt always removes. Without a
+ * What a press means, read once when it starts. Shift toggles a box; Ctrl widens it.
+ * Both toggle a single note. Alt always removes. Without a
  * modifier it is `plain`, the combination chosen beside the roll.
  */
 export function selectionModes(
@@ -353,9 +353,10 @@ export function selectionModes(
   plain: Exclude<SelectionMode, "toggle"> = "replace",
 ): { readonly click: SelectionMode; readonly marquee: SelectionMode } {
   if (modifiers.altKey) return { click: "remove", marquee: "remove" };
-  if (modifiers.ctrlKey || modifiers.metaKey || modifiers.shiftKey) {
+  if (modifiers.ctrlKey || modifiers.metaKey) {
     return { click: "toggle", marquee: "add" };
   }
+  if (modifiers.shiftKey) return { click: "toggle", marquee: "toggle" };
   return { click: plain, marquee: plain };
 }
 
@@ -377,7 +378,9 @@ export function marqueeEffect(
   return {
     removes,
     noteIds: new Set(
-      mode === "replace" ? covered : covered.filter((id) => current.has(id) === removes),
+      mode === "replace" || mode === "toggle"
+        ? covered
+        : covered.filter((id) => current.has(id) === removes),
     ),
   };
 }

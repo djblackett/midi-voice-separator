@@ -1,7 +1,9 @@
 import {
   noteFacts,
+  auditionMaterial,
   transcriptionMaterial,
 } from "../src/features/extraction/extractionTestMaterial";
+import { audio, installAudioLog } from "./audioLog";
 import { expect, test } from "./fixtures";
 import {
   box,
@@ -24,6 +26,29 @@ import {
 // selection in one gesture. Expected note sets are worked out here from the
 // generated music, and results are read back from the exported MIDI.
 
+test("keyboard transposition previews only the first selected chord", async ({ page }, info) => {
+  await installAudioLog(page);
+  await openMaterial(page, info, auditionMaterial());
+  await box(page, [63, 54]);
+  for (const [key, delta] of [
+    ["ArrowUp", 1],
+    ["ArrowUp", 2],
+    ["Shift+ArrowDown", -10],
+  ] as const) {
+    const before = (await audio(page)).created;
+    await page.keyboard.press(key);
+    const log = await audio(page);
+    expect(log.created - before).toBe(3);
+    expect(
+      log.sounded
+        .slice(-3)
+        .map(({ pitch }) => pitch)
+        .sort((a, b) => a - b),
+    ).toEqual([55, 59, 62].map((pitch) => pitch + delta));
+  }
+  await expect.poll(async () => (await audio(page)).live).toBe(0);
+});
+
 const material = transcriptionMaterial();
 const total = material.notes.length;
 const between = (low: number, high: number) =>
@@ -31,7 +56,7 @@ const between = (low: number, high: number) =>
 const bass = between(0, 50);
 const melody = between(79, 127);
 
-test("Alt-drag subtracts a region, Shift-drag adds one, and the rest is extracted", async ({
+test("Alt-drag subtracts a region, Shift-drag toggles a region, and the rest is extracted", async ({
   page,
 }, testInfo) => {
   await openMaterial(page, testInfo, material);
@@ -39,8 +64,8 @@ test("Alt-drag subtracts a region, Shift-drag adds one, and the rest is extracte
   const low = between(0, 62);
   await page.keyboard.press("Space");
   await box(page, [50, 34]);
-  await box(page, [55, 45], { key: "Shift" });
-  await box(page, [62, 52], { key: "Shift" });
+  await box(page, [55, 45], { key: "Control" });
+  await box(page, [62, 52], { key: "Control" });
   await expect(selection(page)).toHaveText(`${count(low.length)} selected`);
   await page.keyboard.press("Space");
   await box(page, [50, 34]);
@@ -67,10 +92,15 @@ test("Alt-drag subtracts a region, Shift-drag adds one, and the rest is extracte
   );
 
   // Overlapping and repeated boxes: subtracting again changes nothing, and
-  // Shift adds the region back without duplicating what is still selected.
+  // Shift toggles the overlap once despite multiple pointer moves.
   await box(page, [70, 55], { key: "Alt" });
   await expect(selection(page)).toHaveText(`${count(kept)} selected`);
   await box(page, [62, 45], { key: "Shift" });
+  const toggled = kept - between(45, 54).length + removed.length;
+  await expect(selection(page)).toHaveText(`${count(toggled)} selected`);
+  await box(page, [62, 45], { key: "Shift" });
+  await expect(selection(page)).toHaveText(`${count(kept)} selected`);
+  await box(page, [62, 45], { key: "Control" });
   await expect(selection(page)).toHaveText(`${count(low.length)} selected`);
   // Alt keeps its older meaning, and an empty box removes nothing.
   await box(page, [70, 55], { key: "Alt" });

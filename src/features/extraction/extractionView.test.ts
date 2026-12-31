@@ -241,11 +241,11 @@ describe("resolveFocusContents", () => {
 describe("selection modifiers", () => {
   const keys = { shiftKey: false, ctrlKey: false, metaKey: false, altKey: false };
 
-  it("adds with Shift-drag, adds with Ctrl- or Cmd-drag, and toggles on a click", () => {
+  it("toggles with Shift-drag, adds with Ctrl- or Cmd-drag, and toggles on a click", () => {
     expect(selectionModes(keys)).toEqual({ click: "replace", marquee: "replace" });
     expect(selectionModes({ ...keys, shiftKey: true })).toEqual({
       click: "toggle",
-      marquee: "add",
+      marquee: "toggle",
     });
     expect(selectionModes({ ...keys, ctrlKey: true })).toEqual({ click: "toggle", marquee: "add" });
     expect(selectionModes({ ...keys, metaKey: true })).toEqual({ click: "toggle", marquee: "add" });

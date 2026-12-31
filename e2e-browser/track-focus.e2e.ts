@@ -316,7 +316,7 @@ test("ghost notes in exact unison are seen but never touched", async ({ page }, 
   const view = await geometry(page);
   await page.mouse.click(view.x(5 * 240 + 100), view.y(65));
   await expect(selection(page)).toHaveText("1 note selected");
-  await box(page, [72, 58], { key: "Shift" });
+  await box(page, [72, 58], { key: "Control" });
   await expect(selection(page)).toHaveText("64 notes selected");
   await page.keyboard.press("Control+a");
   await expect(selection(page)).toHaveText("64 notes selected");
