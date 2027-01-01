@@ -23,6 +23,7 @@ const SECTIONS: readonly {
       "Part extraction",
       "Selection tools",
       "Note editing",
+      "Sculpting (experimental)",
       "Harmony",
       "Reference recording",
     ],

@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { MidiNote } from "../../domain/midi/midiProject";
 import { ownerOf, type NoteOwnership } from "../../domain/midi/noteOwnership";
 import { hasCrossedMarqueeThreshold } from "../piano-roll/selection";
@@ -86,6 +86,8 @@ interface ExtractionRollProps {
   readonly onContextMenu: (request: RollContextRequest) => void;
   /** Analysis results and other marks over the notes. */
   readonly annotations: RollAnnotations | null;
+  /** Notes a tool over the roll is reshaping: drawn faint, as where they came from. */
+  readonly reshaping: ReadonlySet<string> | null;
 }
 
 export interface RollContextRequest {
@@ -170,6 +172,11 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
     (MarqueePreview & { readonly sign: string }) | null
   >(null);
   const previewFrame = useRef<number | null>(null);
+  const { reshaping } = props;
+  const edited = useMemo<EditPreview | null>(
+    () => editPreview ?? (reshaping ? { notes: [], hiddenIds: reshaping } : null),
+    [editPreview, reshaping],
+  );
 
   const draw = useCallback(
     (context: CanvasRenderingContext2D) =>
@@ -185,7 +192,7 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
         previewNotes,
         dimmedNoteIds,
         silentNoteIds: props.silentNoteIds,
-        editPreview,
+        editPreview: edited,
         marquee: marqueePreview ?? props.pendingChange,
         annotations: props.annotations,
         focused: props.focused,
@@ -205,7 +212,7 @@ export const ExtractionRoll = memo(function ExtractionRoll(props: ExtractionRoll
       props.silentNoteIds,
       props.focused,
       props.scale,
-      editPreview,
+      edited,
       marqueePreview,
       props.pendingChange,
       props.annotations,

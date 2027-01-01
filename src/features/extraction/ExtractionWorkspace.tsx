@@ -112,6 +112,10 @@ import { ExtractionRoll, type RollContextRequest, type RollEdit } from "./Extrac
 import { ChordDetails } from "./ChordDetails";
 import { MIN_WAVEFORM_HEIGHT } from "./extractionSettings";
 import { ALIGN_STRIP_HEIGHT, AlignStrip } from "../reference-audio/AlignStrip";
+import { applyTimes } from "../sculpting/pinnedStretch";
+import { STRETCH_RAIL_HEIGHT, StretchOverlay } from "../sculpting/StretchOverlay";
+import { STRETCH_STRIP_HEIGHT, StretchStrip } from "../sculpting/StretchStrip";
+import { useStretchTool, type StretchUse } from "../sculpting/useStretchTool";
 import { MonitorControl, RecordingPanel } from "../reference-audio/RecordingControls";
 import { WaveformLane, WaveformResizer } from "../reference-audio/WaveformLane";
 import { useRecordingWorkspace } from "../reference-audio/useRecordingWorkspace";
@@ -256,6 +260,7 @@ const DURING_GESTURE: ReadonlySet<ExtractionCommandId> = new Set([
   "nextTimelinePage",
   "narrowToolReach",
   "widenToolReach",
+  "hearOriginal",
 ]);
 
 const EVERYTHING: PlaybackScope = { type: "all" };
@@ -264,6 +269,7 @@ const NO_PRESENTATION_KEYS: ReadonlyMap<string, string> = new Map();
 /** Raised when a tool may answer differently from before, so that old ratings stay apart. */
 const SELECTION_VERSION = "selection-1";
 const SUGGESTION_VERSION = "suggestions-1";
+const STRETCH_VERSION = "stretch-1";
 const VOICE_LINE_COLORS = ["#94a3b8", "#cbd5e1", "#a8a29e", "#d6d3d1", "#9ca3af", "#e2e8f0"];
 const NO_IDS: ReadonlySet<string> = new Set();
 const NO_NOTES: readonly MidiNote[] = [];
@@ -336,6 +342,13 @@ export interface ExtractionSelectionHandle {
    * possibly the focused track, that the drag is about to act on.
    */
   readonly gestureActive: () => boolean;
+  /**
+   * Undo and redo while a proposal is being shaped go through its own steps. True when
+   * they did, and the document's history must then be left alone.
+   */
+  readonly stepProposal: (direction: -1 | 1) => boolean;
+  /** Whether a tool is open whose proposal Enter would apply. */
+  readonly sculpting: () => boolean;
 }
 
 const EMPTY_SELECTION: SelectionMemento = { noteIds: [], anchorId: null };
@@ -876,7 +889,22 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   }, [activeSuggestion, project.notes, currentProposal, preview, notesById]);
   const excerpt = audited?.from === project.notes ? audited.notes : null;
   // A pattern preview plays its own notes once, wherever they are; the loop waits for it.
-  const bench = dock === "bench" && !rapid && !excerpt;
+  const formatTick = useCallback((tick: number) => formatMusicalPosition(grid, tick), [grid]);
+  const stretch = useStretchTool({
+    project,
+    selectable: contents.selectable,
+    grid,
+    snap,
+    ownerOf: (noteId) => ownerOf(extraction.ownership, noteId),
+    formatTick,
+    setStatus,
+    onApply: ({ times, label }) => {
+      commitNotes({ kind: "setNoteTimes", times }, selectionMemento(), label);
+      setStatus(label);
+    },
+    onClosed: recordStretch,
+  });
+  const bench = dock === "bench" && !rapid && !excerpt && !stretch.session;
   const temporary =
     bench &&
     benchListening?.snapshot === project.notes &&
@@ -886,7 +914,9 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   useEffect(() => {
     if (benchListening && !temporary) setBenchListening(null);
   }, [benchListening, temporary]);
-  const activeLoop = temporary?.loop ?? (props.loop.enabled && !excerpt ? loopRegion : null);
+  /** Set by a tool for as long as it is open. It overrides the musician's loop and never writes it. */
+  const toolLoop = stretch.loop ?? temporary?.loop ?? null;
+  const activeLoop = toolLoop ?? (props.loop.enabled && !excerpt ? loopRegion : null);
   const pendingExcerpt = useRef<number | null>(null);
   /** Start playing once the selection or loop just chosen has been rendered; the status to leave. */
   const pendingStart = useRef<string | null>(null);
@@ -901,9 +931,15 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   const referenceNotes = props.importedNotes ?? project.notes;
   // Apart from the loop, so that changing the loop leaves the notes as they are.
   const sourceMode = temporary || auditionMode === "mix" ? "assigned" : listening;
-  const scheduledSource = useMemo(
+  const writtenSource = useMemo(
     () => scheduleNotes(sourceMode, project.notes, partition, tracks, referenceNotes),
     [sourceMode, project.notes, partition, tracks, referenceNotes],
+  );
+  // A proposal sounds in place of the notes it would change, by id, so the transport
+  // carries on. The imported reference is always heard as it was imported.
+  const scheduledSource = useMemo(
+    () => (sourceMode === "reference" ? writtenSource : applyTimes(writtenSource, stretch.times)),
+    [sourceMode, writtenSource, stretch.times],
   );
   const playbackSource = useMemo<PlaybackSource>(() => {
     if (excerpt) {
@@ -995,7 +1031,6 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     return silent;
   }, [excerpt, audibleNotes.length, playbackSource.notes.length, project.notes, audition]);
   const [stopBehaviour, setStopBehaviour] = useState<StopBehaviour>(loadStopBehaviour);
-  const formatTick = useCallback((tick: number) => formatMusicalPosition(grid, tick), [grid]);
   const firstNoteTick = useMemo(
     () =>
       project.notes.length === 0
@@ -1029,6 +1064,13 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     recording.transport,
   );
   const { currentTick, isPlaying } = playback;
+  const stretchPlays = useRef(false);
+  useEffect(() => {
+    const starts = stretchPlays.current && stretch.loop !== null;
+    stretchPlays.current = false;
+    // Looping the stretch is asking to hear it; what already plays just carries on.
+    if (starts && !playback.isRunning()) playback.playFrom(stretch.loop!.startTick);
+  }, [stretch.loop, playback]);
   const beforeBench = useRef<{ time: TimelineWindow; pitch: typeof pitchWindow } | null>(null);
   const pendingBench = useRef<number | null>(null);
   useEffect(() => {
@@ -1208,6 +1250,10 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
 
   // --- Passage loop and speed (W3): listening state, never document history ---
   function commitLoop(region: LoopRegion, isNew: boolean) {
+    if (stretch.loop) {
+      setStatus("This loop follows the stretch. Press C to end it, then set your own");
+      return;
+    }
     // Adjusting a loop that is off leaves it off; making one is asking to hear it.
     const enabled = isNew || props.loop.enabled;
     props.onLoopChange({ region, enabled });
@@ -1268,9 +1314,14 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   }
 
   function seekFromRuler(tick: number) {
+    if (stretch.loop && !isInsideLoop(tick, stretch.loop)) stretch.leaveLoop();
     // Pointing outside the loop is asking to hear something else. The loop steps
     // aside, with its region kept, instead of pulling the playhead back.
-    const leaveLoop = props.loop.enabled && loopRegion !== null && !isInsideLoop(tick, loopRegion);
+    const leaveLoop =
+      !stretch.session &&
+      props.loop.enabled &&
+      loopRegion !== null &&
+      !isInsideLoop(tick, loopRegion);
     if (leaveLoop) {
       props.onLoopChange({ region: loopRegion, enabled: false });
       setStatus(
@@ -1343,10 +1394,12 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     settings.harmonyLane && rollPane.height >= MIN_ROLL_WITH_RULER + HARMONY_LANE_HEIGHT;
   const { audio } = props.reference.state;
   const alignHeight = recording.align.isOpen ? ALIGN_STRIP_HEIGHT : 0;
+  const stretchHeight = stretch.session ? STRETCH_STRIP_HEIGHT + STRETCH_RAIL_HEIGHT : 0;
   const waveformRoom =
     rollPane.height -
     rollRulerHeight -
     alignHeight -
+    stretchHeight -
     (showLane ? HARMONY_LANE_HEIGHT : 0) -
     MIN_NOTES_HEIGHT;
   const waveformHeight =
@@ -1356,7 +1409,11 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
         ? Math.max(MIN_WAVEFORM_HEIGHT, Math.min(settings.recording.waveformHeight, waveformRoom))
         : 0;
   const rollTop =
-    rollRulerHeight + alignHeight + waveformHeight + (showLane ? HARMONY_LANE_HEIGHT : 0);
+    rollRulerHeight +
+    alignHeight +
+    waveformHeight +
+    (showLane ? HARMONY_LANE_HEIGHT : 0) +
+    stretchHeight;
   const rollHeight = Math.max(0, rollPane.height - rollTop);
   // Collapsing keeps the lane headers in reach; the height before is remembered.
   const arrangementCollapsed = arrangementHeight <= MIN_ARRANGEMENT + 1;
@@ -2021,6 +2078,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
       setStatus(label);
     },
     moveBySteps: moveByScaleSteps,
+    stretch: startStretch,
     close: () => openDock(null),
   };
 
@@ -3268,9 +3326,56 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     setStatus(label + " at tick " + plan.start + (visible ? "" : " (destination hidden, press V)"));
   }
 
+  // --- Stretch time (experimental) ---
+  function startStretch() {
+    if (!experiments) {
+      openDock("evaluation");
+      setStatus(
+        "Stretch time is experimental: turn on “Offer tools that are not proven yet” first",
+      );
+      return;
+    }
+    const notes = editableSelection();
+    if (!notes) return;
+    stopExcerpt();
+    setBenchListening(null);
+    if (!stretch.start(notes)) return;
+    const range = summarizeNotes(notes)!;
+    revealPassage(range, idsOf(notes));
+  }
+
+  function toggleStretchLoop() {
+    stretchPlays.current = !stretch.looping;
+    stretch.toggleLoop();
+  }
+
+  function recordStretch(use: StretchUse) {
+    evaluation.record({
+      tool: "experiment:pinned-stretch",
+      version: STRETCH_VERSION,
+      scope: focusedTrackId === null ? "selection" : "focused track",
+      parameters: {
+        applied: use.applied,
+        moved: use.moved,
+        held: use.held,
+        heldEnds: use.heldEnds,
+        lengths: use.lengths,
+        steps: use.steps,
+      },
+      seedIds: use.seedIds,
+      noteIds: use.changedIds,
+      milliseconds: use.milliseconds,
+      subject: use.seedIds.join(" "),
+    });
+  }
+
   function runCommand(command: ExtractionCommandId, fromKey = false): void {
     // A drag acts on the selection and view it started with.
     if (gestureActive.current && !DURING_GESTURE.has(command)) return;
+    if (stretch.session && (command === "toggleLoop" || command === "loopSelection")) {
+      return toggleStretchLoop();
+    }
+    if (stretch.run(command, fromKey)) return;
     switch (command) {
       case "auditionMix":
         return chooseAudition(auditionMode === "mix" ? "normal" : "mix");
@@ -3494,6 +3599,12 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
         return openDock(dock === "suggestions" ? null : "suggestions");
       case "openEvaluation":
         return openDock(dock === "evaluation" ? null : "evaluation");
+      case "stretchTime":
+        return startStretch();
+      case "applySculpting":
+      case "hearOriginal":
+        // Only while a tool is open, which has then dealt with them.
+        return;
       case "leaveSelectionOrRapid":
         if (recording.align.isOpen) {
           recording.align.close();
@@ -3546,6 +3657,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
           ].join(" · ");
   }
 
+  const shadedLoop = loopDraft ?? toolLoop ?? loopRegion;
   const dockOpen = patternOpen || reviewOpen || dock !== null;
   const scope = (id: StructureScopeId, name: string, notes: readonly MidiNote[]) =>
     notes.length > 0 ? { id, name, notes } : null;
@@ -3618,6 +3730,8 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     review,
     align: recording.align,
     openContextMenu,
+    stepProposal: stretch.step,
+    sculpting: stretch.session !== null,
   });
   latest.current = {
     runCommand,
@@ -3650,6 +3764,8 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     review,
     align: recording.align,
     openContextMenu,
+    stepProposal: stretch.step,
+    sculpting: stretch.session !== null,
   };
   const ownerCounts = useMemo(() => {
     const counts = new Map<string | null, number>();
@@ -3757,6 +3873,8 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     selectionRef.current = {
       restore: (memento, message) => latest.current.restoreAfterHistory(memento, message),
       gestureActive: () => gestureActive.current,
+      stepProposal: (direction) => latest.current.stepProposal(direction),
+      sculpting: () => latest.current.sculpting,
     };
     return () => {
       selectionRef.current = null;
@@ -4122,7 +4240,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
             scrub={!isPlaying}
             onSeek={stable.onSeek}
             ppq={ppq}
-            loop={temporary?.loop ?? shownLoop}
+            loop={toolLoop ?? shownLoop}
             loopEnabled={activeLoop !== null || loopDraft !== null}
             onLoopDraft={setLoopDraft}
             onLoopCommit={stable.onLoopCommit}
@@ -4252,6 +4370,9 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                 suggestions: dock === "suggestions",
                 evaluation: dock === "evaluation",
                 recording: evaluation.recording,
+                stretch: experiments
+                  ? { open: stretch.session !== null, onOpen: () => runCommand("stretchTime") }
+                  : null,
                 onStructure: () => runCommand("openStructure"),
                 onSuggestions: () => runCommand("openSuggestions"),
                 onEvaluation: () => runCommand("openEvaluation"),
@@ -4504,7 +4625,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                       ppq={ppq}
                       grid={grid}
                       window={view}
-                      loop={temporary?.loop ?? shownLoop}
+                      loop={toolLoop ?? shownLoop}
                       loopEnabled={activeLoop !== null || loopDraft !== null}
                       scrub={!isPlaying}
                       onSeek={stable.onSeek}
@@ -4605,40 +4726,68 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                     />
                   </div>
                 ) : null}
-                <ExtractionRoll
-                  width={timeWidth + ROLL_GUTTER}
-                  height={rollHeight}
-                  ppq={ppq}
-                  grid={grid}
-                  window={view}
-                  lowestPitch={lowestPitch}
-                  highestPitch={highestPitch}
-                  contents={contents}
-                  selectedNoteIds={selectedNoteIds}
-                  previewNotes={previewNotes}
-                  dimmedNoteIds={dimmedNoteIds}
-                  silentNoteIds={silentNoteIds}
-                  ownership={extraction.ownership}
-                  rapid={rapid}
-                  onGesture={stable.onGesture}
-                  onWheel={stable.onRollWheel}
-                  onHover={stable.onHover}
-                  onPanTime={stable.onPanTime}
-                  onGestureActive={stable.onGestureActive}
-                  editTool={editTool && !rapid}
-                  snap={snap}
-                  onEdit={stable.onEdit}
-                  onGhostClick={stable.onGhostClick}
-                  onPitchKey={stable.onPitchKey}
-                  onPitchKeyHover={stable.onPitchKeyHover}
-                  focused={isFocused}
-                  scale={scaleDrawing}
-                  selectionTool={tools.state}
-                  objectContext={tools.context}
-                  pendingChange={tools.pending}
-                  onContextMenu={stable.onContextMenu}
-                  annotations={annotations}
-                />
+                {stretch.session ? (
+                  <StretchStrip
+                    tool={{ ...stretch, toggleLoop: toggleStretchLoop }}
+                    session={stretch.session}
+                    formatTick={formatTick}
+                  />
+                ) : null}
+                <div className="stretch-stage">
+                  {stretch.session ? (
+                    <StretchOverlay
+                      tool={stretch}
+                      session={stretch.session}
+                      left={ROLL_GUTTER}
+                      width={timeWidth}
+                      height={rollHeight}
+                      window={view}
+                      lowestPitch={lowestPitch}
+                      highestPitch={highestPitch}
+                      ppq={ppq}
+                      grid={grid}
+                      snap={snap}
+                      formatTick={formatTick}
+                      onWheel={stable.onRollWheel}
+                      onGestureActive={stable.onGestureActive}
+                    />
+                  ) : null}
+                  <ExtractionRoll
+                    width={timeWidth + ROLL_GUTTER}
+                    height={rollHeight}
+                    ppq={ppq}
+                    grid={grid}
+                    window={view}
+                    lowestPitch={lowestPitch}
+                    highestPitch={highestPitch}
+                    contents={contents}
+                    selectedNoteIds={selectedNoteIds}
+                    previewNotes={previewNotes}
+                    dimmedNoteIds={dimmedNoteIds}
+                    silentNoteIds={silentNoteIds}
+                    ownership={extraction.ownership}
+                    rapid={rapid}
+                    onGesture={stable.onGesture}
+                    onWheel={stable.onRollWheel}
+                    onHover={stable.onHover}
+                    onPanTime={stable.onPanTime}
+                    onGestureActive={stable.onGestureActive}
+                    editTool={editTool && !rapid}
+                    snap={snap}
+                    onEdit={stable.onEdit}
+                    onGhostClick={stable.onGhostClick}
+                    onPitchKey={stable.onPitchKey}
+                    onPitchKeyHover={stable.onPitchKeyHover}
+                    focused={isFocused}
+                    scale={scaleDrawing}
+                    selectionTool={tools.state}
+                    objectContext={tools.context}
+                    pendingChange={tools.pending}
+                    onContextMenu={stable.onContextMenu}
+                    annotations={annotations}
+                    reshaping={stretch.original ? null : (stretch.session?.noteIds ?? null)}
+                  />
+                </div>
               </div>
               <PitchScrollbar
                 top={rollTop}
@@ -4663,7 +4812,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
               ) : null}
             </div>
           </div>
-          {shownLoop && (activeLoop || loopDraft) ? (
+          {shadedLoop && (activeLoop || loopDraft) ? (
             <div
               className="extraction-loop-shade"
               aria-hidden="true"
@@ -4677,10 +4826,10 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                 data-testid="loop-shade"
                 style={{
                   // Whole pixels, or a one-pixel edge fades into the bar line beside it.
-                  left: Math.round(tickToPixel(shownLoop.startTick, view, timeWidth)),
+                  left: Math.round(tickToPixel(shadedLoop.startTick, view, timeWidth)),
                   width:
-                    Math.round(tickToPixel(shownLoop.endTick, view, timeWidth)) -
-                    Math.round(tickToPixel(shownLoop.startTick, view, timeWidth)) +
+                    Math.round(tickToPixel(shadedLoop.endTick, view, timeWidth)) -
+                    Math.round(tickToPixel(shadedLoop.startTick, view, timeWidth)) +
                     1,
                 }}
               />

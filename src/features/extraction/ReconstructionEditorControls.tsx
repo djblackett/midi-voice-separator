@@ -73,6 +73,8 @@ interface EditorControlsProps {
     readonly suggestions: boolean;
     readonly evaluation: boolean;
     readonly recording: boolean;
+    /** Null unless experimental tools are offered. */
+    readonly stretch: { readonly open: boolean; readonly onOpen: () => void } | null;
     readonly onStructure: () => void;
     readonly onSuggestions: () => void;
     readonly onEvaluation: () => void;
@@ -448,6 +450,18 @@ export function ReconstructionEditorControls(props: EditorControlsProps) {
         >
           Unassign <kbd>U</kbd>
         </button>
+        {docks.stretch ? (
+          <button
+            type="button"
+            className="stretch-button"
+            aria-pressed={docks.stretch.open}
+            disabled={rapid || (selectionCount === 0 && !docks.stretch.open)}
+            title="Experimental: drag one moment of the selected passage and the notes around it give way. Nothing changes until you apply it (Shift+T)"
+            onClick={docks.stretch.onOpen}
+          >
+            Stretch…
+          </button>
+        ) : null}
         <div className="extraction-segments discovery-docks" role="group" aria-label="Panels">
           <button
             type="button"

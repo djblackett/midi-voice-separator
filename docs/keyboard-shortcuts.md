@@ -196,6 +196,14 @@ Shortcuts never fire while a text field has focus.
 | K | Split the selected notes at the playhead |
 | Alt+Enter | Edit the selected notes' velocity |
 
+### Sculpting (experimental)
+
+| Keys | Command |
+| --- | --- |
+| Shift+T | Stretch the selected passage in time, or leave the tool |
+| Enter | Apply the stretch |
+| Shift+O | Hear the original (hold, or tap to stay on it) |
+
 ### Harmony
 
 | Keys | Command |

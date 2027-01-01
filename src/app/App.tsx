@@ -206,7 +206,12 @@ import {
   type ExtractionCommandId,
   type KeyboardCommandId,
 } from "./keyboard/keyboardCommands";
-import { claimSpace, installFocusPolicy, keyOwnership } from "./keyboard/focusPolicy";
+import {
+  claimSpace,
+  enterPressesControl,
+  installFocusPolicy,
+  keyOwnership,
+} from "./keyboard/focusPolicy";
 import { CommandPalette } from "../features/shortcuts/CommandPalette";
 import { ShortcutCheatsheet } from "../features/shortcuts/ShortcutCheatsheet";
 import { IS_MAC_PLATFORM } from "../features/shortcuts/platform";
@@ -1475,6 +1480,8 @@ export default function App() {
       const command = resolveKeyboardCommand(event, {
         focusInEditableField: ownership.controlOwnsKey,
         ...commandAvailabilityContext,
+        sculptingOpen:
+          !enterPressesControl(event) && (extractionSelectionRef.current?.sculpting() ?? false),
       });
       if (command) {
         runKeyboardCommand(command, event);
@@ -2385,7 +2392,10 @@ export default function App() {
   function handleUndo() {
     // Undo/redo are authorized against the active side; a read-only view (the
     // diff) cannot mutate any branch (M14 -- closes the read-only undo leak).
-    if (extractionSelectionRef.current?.gestureActive()) {
+    if (
+      extractionSelectionRef.current?.gestureActive() ||
+      extractionSelectionRef.current?.stepProposal(-1)
+    ) {
       return;
     }
     const undone = isCompareReadOnly ? null : undoEditorBranch();
@@ -2402,7 +2412,10 @@ export default function App() {
   }
 
   function handleRedo() {
-    if (extractionSelectionRef.current?.gestureActive()) {
+    if (
+      extractionSelectionRef.current?.gestureActive() ||
+      extractionSelectionRef.current?.stepProposal(1)
+    ) {
       return;
     }
     const redone = isCompareReadOnly ? null : redoEditorBranch();
@@ -3642,18 +3655,22 @@ export default function App() {
     setSelectedNoteIds(new Set(noteIdsForVoice(displayedProject.notes, voiceId)));
   }
 
+  const overlayContext: CommandAvailabilityContext = {
+    ...commandAvailabilityContext,
+    sculptingOpen: extractionSelectionRef.current?.sculpting() ?? false,
+  };
   const keyboardOverlays = (
     <>
       {isShortcutHelpOpen ? (
         <ShortcutCheatsheet
-          context={commandAvailabilityContext}
+          context={overlayContext}
           mac={IS_MAC_PLATFORM}
           onClose={() => setIsShortcutHelpOpen(false)}
         />
       ) : null}
       {isCommandPaletteOpen ? (
         <CommandPalette
-          context={commandAvailabilityContext}
+          context={overlayContext}
           mac={IS_MAC_PLATFORM}
           onRun={(command) => runKeyboardCommandRef.current(command)}
           onClose={() => setIsCommandPaletteOpen(false)}

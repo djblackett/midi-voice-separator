@@ -2362,3 +2362,137 @@
 .tight .reconstruction-selection-bar :is(.long-label, kbd) {
   display: none;
 }
+
+/* Stretch time: a strip and a rail above the notes, and the proposal over them. */
+.stretch-strip {
+  /* As wide as the roll, never as wide as its contents. */
+  container-type: inline-size;
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  gap: 8px;
+  padding: 0 0 0 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: #0f2e2c;
+  color: #ccfbf1;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.extraction-shell .stretch-strip button,
+.extraction-shell .stretch-strip select {
+  flex: none;
+  padding: 2px 7px;
+}
+.extraction-shell .stretch-button[aria-pressed="true"],
+.extraction-shell .stretch-strip button[aria-pressed="true"] {
+  border-color: #f8fafc;
+  background: #f8fafc;
+  color: #0b1120;
+}
+.stretch-strip label,
+.stretch-active,
+.stretch-group,
+.stretch-end {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+.stretch-active {
+  gap: 8px;
+  padding: 0 8px;
+  border-inline: 1px solid #2c5a56;
+}
+.stretch-strip input {
+  width: 6ch;
+  padding: 2px 5px;
+  border: 1px solid #475569;
+  border-radius: 4px;
+  background: #0b1120;
+  color: #f1f5f9;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.stretch-strip input:disabled {
+  opacity: 0.5;
+}
+.stretch-notice {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: #fecaca;
+  text-overflow: ellipsis;
+}
+.stretch-end {
+  position: sticky;
+  right: 0;
+  padding: 0 6px;
+  margin-left: auto;
+  background: #0f2e2c;
+}
+/* At the native window's first size: the keys are in the tooltips, and a message comes first. */
+@container (max-width: 1100px) {
+  .stretch-strip kbd,
+  .stretch-strip:has(.stretch-notice:not(:empty)) > label,
+  .stretch-group > span {
+    display: none;
+  }
+}
+.extraction-shell .stretch-strip .stretch-apply:not(:disabled) {
+  border-color: #2dd4bf;
+  background: #115e59;
+}
+.stretch-stage {
+  position: relative;
+}
+.stretch-rail {
+  position: relative;
+  z-index: 2;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: #0b1f1e;
+  cursor: copy;
+}
+.stretch-rail canvas,
+.stretch-layer canvas {
+  display: block;
+}
+.stretch-layer {
+  position: absolute;
+  z-index: 1;
+  overflow: hidden;
+  touch-action: none;
+}
+/* A moved or free moment is a round handle, an edge a bar, a held one a square pin. */
+.stretch-grip {
+  position: absolute;
+  top: 3px;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border: 2px solid #042f2e;
+  border-radius: 50%;
+  background: #5eead4;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.stretch-grip.edge {
+  width: 8px;
+  margin-left: -4px;
+  border-radius: 2px;
+}
+.stretch-grip.held {
+  border-radius: 2px;
+  background: #f8fafc;
+  cursor: pointer;
+}
+.stretch-grip.active {
+  outline: 2px solid #f8fafc;
+}
+.stretch-grip.blocking {
+  background: #f87171;
+}

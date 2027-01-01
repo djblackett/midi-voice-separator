@@ -301,6 +301,7 @@ describe("the command registry as a catalogue", () => {
       context(),
       context({ comparisonOpen: true, repairMode: true, hasRepairSelection: true }),
       context({ extractionOpen: true }),
+      context({ extractionOpen: true, sculptingOpen: true }),
       context({ extractionOpen: true, hasProject: false }),
     ];
     for (const scenario of contexts) {
@@ -335,6 +336,7 @@ describe("workspace separation", () => {
   it("never runs a separation-editor command while part extraction is open", () => {
     const open = context({
       extractionOpen: true,
+      sculptingOpen: true,
       comparisonOpen: true,
       repairMode: true,
       hasRepairSelection: true,
@@ -346,6 +348,7 @@ describe("workspace separation", () => {
         descriptor.group !== "Note editing" &&
         descriptor.group !== "Harmony" &&
         descriptor.group !== "Reference recording" &&
+        descriptor.group !== "Sculpting (experimental)" &&
         !sharedGroups.includes(descriptor.group);
       expect(describeCommandAvailability(descriptor.id, open).available).toBe(!isForeign);
     }
@@ -358,6 +361,16 @@ describe("workspace separation", () => {
     expect(resolveKeyboardCommand(key({ key: "Escape" }), open)).toBe("leaveSelectionOrRapid");
     expect(resolveKeyboardCommand(key({ key: "z", ctrlKey: true }), open)).toBe("undo");
     expect(resolveKeyboardCommand(key({ key: "x" }), context())).toBeNull();
+  });
+
+  it("takes Enter only while a sculpting tool is open, so that it still presses buttons", () => {
+    const open = context({ extractionOpen: true });
+    expect(resolveKeyboardCommand(key({ key: "Enter" }), open)).toBeNull();
+    const sculpting = context({ extractionOpen: true, sculptingOpen: true });
+    expect(resolveKeyboardCommand(key({ key: "Enter" }), sculpting)).toBe("applySculpting");
+    expect(resolveKeyboardCommand(key({ key: "Enter", altKey: true }), sculpting)).toBe(
+      "editNoteProperties",
+    );
   });
 
   it("gives the harmony commands plain letters that nothing else in the workspace uses", () => {

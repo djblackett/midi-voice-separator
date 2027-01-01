@@ -129,7 +129,11 @@ export type ExtractionCommandId =
   | "splitSelectedNotes"
   | "editNoteProperties"
   | "leaveSelectionOrRapid"
+  | SculptingCommandId
   | SelectionToolCommandId;
+
+/** Experimental tools that reshape a passage before anything is changed. */
+export type SculptingCommandId = "stretchTime" | "applySculpting" | "hearOriginal";
 
 /** Choosing notes with musical tools. Most are reached through the Select menu's letters. */
 export type SelectionToolCommandId =
@@ -196,6 +200,8 @@ export interface KeyboardContext {
   readonly hasRepairSelection?: boolean;
   /** The part-extraction workspace is open in place of the separation editor. */
   readonly extractionOpen?: boolean;
+  /** A sculpting tool is open, with a proposal that can be applied or compared. */
+  readonly sculptingOpen?: boolean;
 }
 
 /**
@@ -215,6 +221,7 @@ export const KEYBOARD_COMMAND_GROUPS = [
   "Part extraction",
   "Selection tools",
   "Note editing",
+  "Sculpting (experimental)",
   "Harmony",
   "Reference recording",
 ] as const;
@@ -242,6 +249,8 @@ interface CommandSpec {
   readonly repeatable?: boolean;
   readonly requiresRepairMode?: boolean;
   readonly requiresRepairSelection?: boolean;
+  /** Leaves its key alone until a sculpting tool is open: Enter belongs to buttons too. */
+  readonly requiresSculpting?: boolean;
   /**
    * Cheatsheet-only overrides. A family of near-identical bindings (the nine
    * voice-assign keys) collapses to one row there, while every member stays
@@ -373,7 +382,8 @@ function extractionSpec(
       | "Note editing"
       | "Harmony"
       | "Reference recording"
-      | "Selection tools";
+      | "Selection tools"
+      | "Sculpting (experimental)";
   } = {},
 ): CommandSpec {
   return {
@@ -460,6 +470,7 @@ const extractionSpecs: readonly CommandSpec[] = [
   }),
   extractionSpec("returnToUnassigned", "u", "Return selection to unassigned", { mutating: true }),
   extractionSpec("moveSelectionTo", "t", "Move selection to… (choose any track)", {
+    shift: false,
     mutating: true,
   }),
   extractionSpec("toggleTrackFocus", "f", "Focus the active track in the main editor, or return"),
@@ -521,6 +532,7 @@ const extractionSpecs: readonly CommandSpec[] = [
     "auditionExcludeSelected",
     "o",
     "Hear all but the selected notes (again to return)",
+    { shift: false },
   ),
   extractionSpec("switchMonitor", "a", "Switch between recording and MIDI (A/B)", {
     group: "Reference recording",
@@ -626,6 +638,26 @@ const extractionSpecs: readonly CommandSpec[] = [
   ),
   ...selectionToolSpecs(),
   ...noteEditingSpecs(),
+  extractionSpec("stretchTime", "t", "Stretch the selected passage in time, or leave the tool", {
+    group: "Sculpting (experimental)",
+    shift: true,
+    mutating: true,
+  }),
+  {
+    ...extractionSpec("applySculpting", "Enter", "Apply the stretch", {
+      group: "Sculpting (experimental)",
+      shift: false,
+      mutating: true,
+    }),
+    requiresSculpting: true,
+  },
+  {
+    ...extractionSpec("hearOriginal", "o", "Hear the original (hold, or tap to stay on it)", {
+      group: "Sculpting (experimental)",
+      shift: true,
+    }),
+    requiresSculpting: true,
+  },
 ];
 
 /** W2: note-content edits in the reconstruction roll. All act on the selection. */
@@ -942,6 +974,7 @@ const EXTRACTION_GROUPS: ReadonlySet<KeyboardCommandGroup> = new Set([
   "Part extraction",
   "Selection tools",
   "Note editing",
+  "Sculpting (experimental)",
   "Harmony",
   "Reference recording",
 ]);
@@ -1029,6 +1062,9 @@ function permissionFailure(spec: CommandSpec, context: CommandAvailabilityContex
   }
   if (spec.requiresRepairSelection && !context.hasRepairSelection) {
     return "Select a note first";
+  }
+  if (spec.requiresSculpting && !context.sculptingOpen) {
+    return "Only while a sculpting tool is open";
   }
   if (spec.requiresProject && !context.hasProject) {
     return "Load a project first";

@@ -11,6 +11,7 @@ export interface ExperimentActions {
   /** Changes one note to what the other statements have. */
   readonly change: (entry: RepeatEntry) => void;
   readonly moveBySteps: (steps: number) => void;
+  readonly stretch: () => void;
   readonly close: () => void;
 }
 
@@ -120,6 +121,17 @@ export function ExperimentPanel(props: {
       </label>
       {props.enabled ? (
         <>
+          <h4>Stretch time</h4>
+          <p className="structure-status">
+            Drag one moment of a passage and the notes around it give way. Nothing changes until you
+            apply it
+          </p>
+          <div className="structure-actions">
+            <button type="button" disabled={props.selectionCount === 0} onClick={actions.stretch}>
+              Stretch the selection (Shift+T)
+            </button>
+          </div>
+
           <h4>Move by scale steps</h4>
           <p className="structure-status">
             Follows the declared key. Notes outside it keep their alteration

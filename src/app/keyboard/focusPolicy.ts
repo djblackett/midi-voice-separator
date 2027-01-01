@@ -114,6 +114,19 @@ const VALUE_ROLES: ReadonlySet<string> = new Set([
 
 const POPUP_SELECTOR = '[role="menu"], [role="listbox"], [role="dialog"], [role="alertdialog"]';
 
+/**
+ * Whether Enter presses the focused control, because the user went to it with the
+ * keyboard. An application command on plain Enter must then wait.
+ */
+export function enterPressesControl(event: Pick<KeyboardEvent, "key" | "target">): boolean {
+  const element = event.target instanceof Element ? event.target : null;
+  return (
+    event.key === "Enter" &&
+    classifyControl(element) === "activator" &&
+    focusOriginOf(element) === "keyboard"
+  );
+}
+
 /** Reads how a focused element behaves with the keyboard. */
 export function classifyControl(element: Element | null): ControlKind {
   if (!(element instanceof HTMLElement)) {
