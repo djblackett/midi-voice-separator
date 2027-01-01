@@ -126,6 +126,45 @@ export function moveNotes(
     ),
   );
 }
+
+/** A start and end for one note, in ticks. */
+export interface NoteTiming {
+  readonly id: string;
+  readonly startTick: number;
+  readonly endTick: number;
+}
+
+/**
+ * Gives each listed note its own start and end, all of them or none: one time that is
+ * not a whole tick, lies before the piece or leaves a note without length refuses the
+ * whole change. A note imported with no length may keep having none.
+ */
+export function setNoteTimes(
+  project: MidiProject | null,
+  edits: NoteEdits,
+  times: readonly NoteTiming[],
+): NoteEdits {
+  if (!project || times.length === 0) return edits;
+  const wanted = new Map(times.map((time) => [time.id, time]));
+  const notes = selectedNotes(project, edits, [...wanted.keys()]);
+  if (wanted.size !== times.length || notes.length !== wanted.size) return edits;
+  const replacements = new Map<string, MidiNote>();
+  for (const note of notes) {
+    const { startTick, endTick } = wanted.get(note.id)!;
+    const shortest = note.endTick === note.startTick ? 0 : 1;
+    if (
+      !Number.isSafeInteger(startTick) ||
+      !Number.isSafeInteger(endTick) ||
+      startTick < 0 ||
+      endTick - startTick < shortest
+    ) {
+      return edits;
+    }
+    replacements.set(note.id, { ...note, startTick, endTick });
+  }
+  return replaceContent(project, edits, replacements);
+}
+
 export function resizeNoteEnds(
   project: MidiProject | null,
   edits: NoteEdits,

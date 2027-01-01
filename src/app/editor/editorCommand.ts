@@ -8,6 +8,8 @@ import {
   moveNotes,
   nudgeNotes,
   resizeNoteEnds,
+  setNoteTimes,
+  type NoteTiming,
   setNoteVelocity,
   transposeNotes,
 } from "../../domain/midi/noteTransforms";
@@ -59,6 +61,8 @@ export type EditorCommand =
       readonly noteIds: readonly string[];
       readonly deltaTicks: number;
     }
+  /** Each note to its own time, all or none. */
+  | { readonly kind: "setNoteTimes"; readonly times: readonly NoteTiming[] }
   | { readonly kind: "deleteNotes"; readonly noteIds: readonly string[] }
   | {
       readonly kind: "setNoteVelocity";
@@ -292,6 +296,8 @@ export function applyEditorCommand(doc: EditorDocument, command: EditorCommand):
           command.deltaPitch,
         ),
       );
+    case "setNoteTimes":
+      return applyNoteRepair(doc, setNoteTimes(doc.project, doc.noteEdits, command.times));
     case "resizeNoteEnds":
       return applyNoteRepair(
         doc,

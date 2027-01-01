@@ -7,6 +7,7 @@ import {
   moveNotes,
   nudgeNotes,
   resizeNoteEnds,
+  setNoteTimes,
   setNoteVelocity,
   transposeNotes,
 } from "./noteTransforms";
@@ -167,5 +168,43 @@ describe("note transforms", () => {
       deletedNoteIds: new Set(["first"]),
       createdById: {},
     });
+  });
+
+  it("gives each note its own time, imported or created", () => {
+    const edits = createNote(project, emptyNoteEdits(), created);
+    const next = setNoteTimes(project, edits, [
+      { id: "second", startTick: 200, endTick: 290 },
+      { id: created.id, startTick: 290, endTick: 300 },
+    ]);
+    expect(next.updatedById).toEqual({ second: { startTick: 200, endTick: 290 } });
+    expect(next.createdById[created.id]).toEqual({ ...created, startTick: 290, endTick: 300 });
+  });
+
+  it("forgets a timing that returns a note to where it was imported", () => {
+    const moved = setNoteTimes(project, emptyNoteEdits(), [
+      { id: "first", startTick: 10, endTick: 130 },
+    ]);
+    const back = setNoteTimes(project, moved, [{ id: "first", startTick: 0, endTick: 120 }]);
+    expect(back.updatedById).toEqual({});
+  });
+
+  it.each([
+    ["no length", { id: "second", startTick: 300, endTick: 300 }],
+    ["a reversed note", { id: "second", startTick: 300, endTick: 200 }],
+    ["a part of a tick", { id: "second", startTick: 300.5, endTick: 400 }],
+    ["a time before the piece", { id: "second", startTick: -1, endTick: 400 }],
+    ["an unknown note", { id: "missing", startTick: 0, endTick: 400 }],
+    ["the same note twice", { id: "first", startTick: 0, endTick: 400 }],
+  ])("refuses every timing when one has %s", (_, bad) => {
+    const edits = emptyNoteEdits();
+    expect(setNoteTimes(project, edits, [{ id: "first", startTick: 5, endTick: 90 }, bad])).toBe(
+      edits,
+    );
+  });
+
+  it("lets a note imported without length move and stay without", () => {
+    const empty = { ...project, notes: [{ ...first, endTick: 0, durationTicks: 0 }, second] };
+    const next = setNoteTimes(empty, emptyNoteEdits(), [{ id: "first", startTick: 7, endTick: 7 }]);
+    expect(next.updatedById).toEqual({ first: { startTick: 7, endTick: 7 } });
   });
 });

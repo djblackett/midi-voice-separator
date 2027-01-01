@@ -107,6 +107,8 @@ function labelOf(command: EditorCommand): string {
       return `Move ${notes(command.noteIds.length)}`;
     case "resizeNoteEnds":
       return `${command.deltaTicks < 0 ? "Shorten" : "Lengthen"} ${notes(command.noteIds.length)}`;
+    case "setNoteTimes":
+      return `Change the timing of ${notes(command.times.length)}`;
     case "deleteNotes":
       return `Delete ${notes(command.noteIds.length)}`;
     case "setNoteVelocity":
