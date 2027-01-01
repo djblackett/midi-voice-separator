@@ -808,7 +808,14 @@
   font-size: 11px;
   line-height: 1.45;
 }
+/* With the search dock open the selection bar can wrap. Leave room for
+   the match hint without pushing the last pitch buttons below the roll. */
+.extraction-tools:has(.pattern-preview-hint) {
+  gap: 2px;
+  padding-block: 4px;
+}
 .extraction-tools .pattern-preview-hint {
+  margin-bottom: 0;
   color: #5eead4;
 }
 .extraction-tools:has(.pattern-preview-hint) > p:not(.pattern-preview-hint) {

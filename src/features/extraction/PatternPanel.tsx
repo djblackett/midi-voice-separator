@@ -21,6 +21,7 @@ interface PatternPanelProps {
   readonly writes: { noteIds: string[]; blockedReason: string | null } | null;
   readonly onVariation: (variation: PatternVariation) => void;
   readonly onSearch: () => void;
+  readonly onBench: () => void;
   readonly onClose: () => void;
   readonly onSeed: (audition: boolean) => void;
   readonly onMatch: (index: number, audition: boolean) => void;
@@ -54,6 +55,15 @@ export function PatternPanel(props: PatternPanelProps) {
     <section className="pattern-panel" aria-label="Pattern search">
       <div className="pattern-panel-header">
         <strong>Pattern search · {props.seedCount} seed notes</strong>
+        {props.proposal && (
+          <button
+            type="button"
+            title="Align occurrences and review pitch changes"
+            onClick={props.onBench}
+          >
+            Workbench
+          </button>
+        )}
         <button type="button" onClick={props.onClose}>
           Close search
         </button>

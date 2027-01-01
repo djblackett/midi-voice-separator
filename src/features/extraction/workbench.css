@@ -1,0 +1,137 @@
+.workbench {
+  color: #e2e8f0;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  scrollbar-gutter: stable;
+}
+.workbench header,
+.workbench nav,
+.workbench .bench-group,
+.workbench .bench-monitor {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-block: 5px;
+}
+.workbench header,
+.workbench .bench-group {
+  justify-content: space-between;
+}
+.workbench header {
+  font-size: 14px;
+}
+.workbench nav {
+  border-bottom: 1px solid #334155;
+}
+.workbench button {
+  padding: 4px 6px;
+  min-height: 26px;
+  margin: 2px;
+  font-size: 12px;
+}
+.workbench button[aria-pressed="true"] {
+  background: #155e75;
+  color: #ecfeff;
+  border-color: #67e8f9;
+}
+.workbench .bench-monitor {
+  position: sticky;
+  top: -12px;
+  background: #17253e;
+  color: #a5f3fc;
+  z-index: 3;
+  margin-bottom: 8px;
+}
+.workbench .bench-group strong {
+  flex: 1;
+  min-width: 65px;
+}
+.workbench label {
+  display: block;
+  margin: 6px 0;
+}
+.workbench input[type="number"] {
+  width: 86px;
+  margin-inline: 6px;
+}
+.workbench select {
+  max-width: 100%;
+}
+.workbench details {
+  padding: 6px 0;
+}
+.workbench summary {
+  cursor: pointer;
+  color: #7dd3fc;
+}
+.alignment {
+  overflow: auto;
+  max-height: 50vh;
+}
+.alignment table {
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.alignment td,
+.alignment th {
+  vertical-align: top;
+  text-align: left;
+  min-width: 115px;
+  padding: 5px;
+  border: 1px solid #334155;
+  background: #0f172a;
+}
+.alignment th {
+  position: sticky;
+  left: 0;
+  min-width: 135px;
+  max-width: 145px;
+  background: #17253e;
+  font-weight: 500;
+  z-index: 1;
+}
+.alignment thead th {
+  top: 0;
+  left: auto;
+  z-index: 2;
+}
+.alignment td.target {
+  background: #23405b;
+}
+.alignment td.anchor {
+  background: #163832;
+}
+
+.alignment thead th:first-child {
+  left: 0;
+  z-index: 3;
+}
+.alignment tbody th strong {
+  display: block;
+  color: #a5f3fc;
+}
+.workbench input[type="number"],
+.workbench select {
+  padding: 4px;
+  background: #0f172a;
+  color: #e2e8f0;
+  border: 1px solid #475569;
+  border-radius: 4px;
+}
+.workbench tr:hover td {
+  border-block-color: #67e8f9;
+}
+.workbench .alignment button {
+  white-space: normal;
+}
+.workbench header strong {
+  max-width: 70%;
+}
+.workbench .bench-monitor {
+  box-shadow: 0 1px #334155;
+}
+.workbench button:focus-visible {
+  outline: 2px solid #fcd34d;
+  outline-offset: 1px;
+}

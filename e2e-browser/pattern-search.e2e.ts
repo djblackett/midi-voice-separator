@@ -1,3 +1,4 @@
+import { audio, installAudioLog } from "./audioLog";
 import { readFile, writeFile } from "node:fs/promises";
 import type { Page } from "@playwright/test";
 import {
@@ -203,4 +204,159 @@ test("retrieves a transposed phrase across a dense 10,000-note browser import", 
   await first.click();
   await expect(roll(page)).toHaveAttribute("data-preview-count", "6");
   await expect(lane(page, "Unassigned")).toHaveAccessibleName("Unassigned, 10012 notes");
+});
+
+test("workbench compares without selecting and carries only reviewed pitches", async ({
+  page,
+}, testInfo) => {
+  await installAudioLog(page);
+  const source = testInfo.outputPath("pattern-study.mid");
+  await writeFile(
+    source,
+    encodeMaterial({
+      fileName: "pattern-study.mid",
+      ppq: 480,
+      notes,
+      tempoChanges: [{ tick: 0, microsecondsPerQuarter: 500000 }],
+      timeSignatures: [{ tick: 0, numerator: 4, denominator: 4 }],
+    }),
+  );
+  await page.goto("/");
+  await chooseFile(page, () => page.getByRole("button", { name: "Import MIDI" }).click(), source);
+  await page.getByRole("button", { name: "Part extraction" }).click();
+  await selectSeed(page);
+
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const panel = page.getByRole("region", { name: "Musical workbench" });
+  await page
+    .getByRole("group", { name: "Panels" })
+    .getByRole("button", { name: /^Evaluate/ })
+    .click();
+  const started = performance.now();
+  await button("Workbench").click();
+  await button("Capture A").click();
+  console.log("Ordinary open and capture, ms", Math.round(performance.now() - started));
+  await roll(page).hover();
+  await page.keyboard.press("Control+a");
+  await expect(page.getByTestId("selection")).toContainText("50 notes");
+  await button("Capture B").click();
+  await expect(panel).toContainText(/B only . 44/);
+  await button("Hear A").click();
+  await button("Loop difference").click();
+  await expect.poll(async () => (await audio(page)).sounded.length).toBeGreaterThan(0);
+  expect((await audio(page)).sounded.every((n) => n.pitch > 50)).toBe(true);
+  await button("Hear B").click();
+  await expect.poll(async () => (await audio(page)).sounded.some((n) => n.pitch < 40)).toBe(true);
+  await button("Stop").click();
+  await expect(page.getByTestId("selection")).toContainText("50 notes");
+  await expect(panel).toContainText("repeating ticks");
+  await button("Next").focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(panel).toContainText(/2 \/ 31/);
+  await button("Restore listening").click();
+  await button("Try edit").click();
+  await expect(panel).toContainText("Different writes");
+  await button("Compare").click();
+  await button("Select A").click();
+  await expect(page.getByTestId("selection")).toHaveText("6 notes selected");
+  await button("Find similar").click();
+  await expect(
+    page.getByRole("region", { name: "Pattern search" }).getByRole("status"),
+  ).toContainText("2 ranked matches");
+
+  await button("Workbench").click();
+  await expect(panel.getByRole("row")).toHaveCount(4);
+  await panel.getByRole("button", { name: "Accept", exact: true }).first().click();
+  await panel.getByRole("button", { name: "Protect", exact: true }).last().click();
+  const apply = panel.getByRole("button", { name: /Apply reviewed pitches/ });
+  await expect(apply).toBeEnabled();
+  await button("Trial").click();
+  await button("Align").click();
+  await expect(apply).toBeEnabled();
+  await panel.getByLabel("Include seed correction").check();
+  await expect(apply).toContainText("(2)");
+  await button("Clear review").click();
+  await expect(apply).toBeDisabled();
+  await panel.getByRole("button", { name: "Accept", exact: true }).first().click();
+  await apply.click();
+  await expect(apply).toHaveCount(0);
+  await page.keyboard.press("Control+z");
+  await page.getByLabel("Include unassigned").check();
+  async function exported() {
+    const download = page.waitForEvent("download");
+    await button("Export parts").click();
+    return noteFacts(
+      parseMidiFile(await readFile(await (await download).path())).tracks.flatMap((t) => t.notes),
+    );
+  }
+  expect(await exported()).toEqual(noteFacts(notes));
+  await button("Redo").click();
+  const changed = await exported();
+  expect(
+    [firstMatch, secondMatch].some(
+      (row) =>
+        JSON.stringify(
+          noteFacts(notes.map((n) => (n === row[1] ? { ...n, pitch: n.pitch + 1 } : n))),
+        ) === JSON.stringify(changed),
+    ),
+  ).toBe(true);
+  await button("Compare").click();
+  await button("Close").click();
+  await page
+    .getByRole("group", { name: "Panels" })
+    .getByRole("button", { name: /^Evaluate/ })
+    .click();
+  await button("Workbench").click();
+  await expect(button("Replace A")).toBeVisible();
+  page.on("dialog", (dialog) => void dialog.accept());
+  await chooseFile(page, () => button("Import MIDI").click(), source);
+  await expect(panel).toHaveCount(0);
+  const workspace = button("Part extraction");
+  if (await workspace.isVisible()) await workspace.click();
+  await page
+    .getByRole("group", { name: "Panels" })
+    .getByRole("button", { name: /^Evaluate/ })
+    .click();
+  await button("Workbench").click();
+  await expect(button("Capture A")).toBeDisabled();
+  await button("Close").click();
+  await expect(panel).toHaveCount(0);
+});
+
+test("workbench dense comparison and escape on 10000 events", async ({ page }, testInfo) => {
+  const path = testInfo.outputPath("dense-compare.mid");
+  await writeFile(path, encodeMaterial(stressMaterial(10000)));
+  await page.goto("/");
+  await chooseFile(page, () => page.getByRole("button", { name: "Import MIDI" }).click(), path);
+  await page.getByRole("button", { name: "Part extraction" }).click();
+  await roll(page).hover();
+  await page.keyboard.press("Control+a");
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await page
+    .getByRole("group", { name: "Panels" })
+    .getByRole("button", { name: /^Evaluate/ })
+    .click();
+  const start = performance.now();
+  await button("Workbench").click();
+  await button("Capture A").click();
+  await button("Capture B").click();
+  const panel = page.getByRole("region", { name: "Musical workbench" });
+  await expect(panel).toContainText("No membership differences");
+  const compare = performance.now();
+  await button("Hear A").click();
+  await button("Hear B").click();
+  await expect(button("Hear B")).toHaveAttribute("aria-pressed", "true");
+  console.log(
+    "Dense open and two captures / two filters, ms",
+    Math.round(compare - start),
+    Math.round(performance.now() - compare),
+  );
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+  await page
+    .getByRole("group", { name: "Panels" })
+    .getByRole("button", { name: /^Evaluate/ })
+    .click();
+  await button("Workbench").click();
+  await expect(button("Replace A")).toBeEnabled();
 });

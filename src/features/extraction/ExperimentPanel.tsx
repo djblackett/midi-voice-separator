@@ -23,6 +23,7 @@ const STEPS = [
 
 /** Judging the tools, and the tools that have yet to earn a place among the others. */
 export function ExperimentPanel(props: {
+  readonly onBench: () => void;
   readonly evaluation: ToolLogState;
   readonly enabled: boolean;
   readonly onEnabled: (on: boolean) => void;
@@ -49,6 +50,10 @@ export function ExperimentPanel(props: {
         </button>
       </div>
 
+      <button type="button" onClick={props.onBench}>
+        Workbench
+      </button>
+      <p>Compare two selections, hear differences and inspect possible edits.</p>
       <h3>How the tools do</h3>
       <label className="structure-switch">
         <input

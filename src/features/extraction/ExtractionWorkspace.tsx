@@ -1,3 +1,5 @@
+import { Workbench, type Pins } from "./Workbench";
+import type { BenchListening } from "./benchPlans";
 import { classifyControl } from "../../app/keyboard/focusPolicy";
 import {
   useCallback,
@@ -749,7 +751,11 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   }, [splitRequested, splitOpen]);
 
   // Pattern proposals are transient and independent of selection and ownership.
-  const [dock, setDock] = useState<"structure" | "suggestions" | "evaluation" | null>(null);
+  const [pins, setPins] = useState<Pins>({});
+  const [benchListening, setBenchListening] = useState<BenchListening | null>(null);
+  const [dock, setDock] = useState<"bench" | "structure" | "suggestions" | "evaluation" | null>(
+    null,
+  );
   const [patternOpen, setPatternOpen] = useState(false);
   const [patternSeed, setPatternSeed] = useState<readonly string[]>(NO_SEED);
   const [variation, setVariation] = useState<PatternVariation>("varied");
@@ -870,7 +876,17 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   }, [activeSuggestion, project.notes, currentProposal, preview, notesById]);
   const excerpt = audited?.from === project.notes ? audited.notes : null;
   // A pattern preview plays its own notes once, wherever they are; the loop waits for it.
-  const activeLoop = props.loop.enabled && !excerpt ? loopRegion : null;
+  const bench = dock === "bench" && !rapid && !excerpt;
+  const temporary =
+    bench &&
+    benchListening?.snapshot === project.notes &&
+    benchListening.scope === contents.selectable
+      ? benchListening
+      : null;
+  useEffect(() => {
+    if (benchListening && !temporary) setBenchListening(null);
+  }, [benchListening, temporary]);
+  const activeLoop = temporary?.loop ?? (props.loop.enabled && !excerpt ? loopRegion : null);
   const pendingExcerpt = useRef<number | null>(null);
   /** Start playing once the selection or loop just chosen has been rendered; the status to leave. */
   const pendingStart = useRef<string | null>(null);
@@ -884,7 +900,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   const keyOf = useIdentityKeys();
   const referenceNotes = props.importedNotes ?? project.notes;
   // Apart from the loop, so that changing the loop leaves the notes as they are.
-  const sourceMode = auditionMode === "mix" ? "assigned" : listening;
+  const sourceMode = temporary || auditionMode === "mix" ? "assigned" : listening;
   const scheduledSource = useMemo(
     () => scheduleNotes(sourceMode, project.notes, partition, tracks, referenceNotes),
     [sourceMode, project.notes, partition, tracks, referenceNotes],
@@ -949,16 +965,18 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
   );
   const audition = useMemo<AuditionState>(
     () =>
-      excerpt
-        ? NORMAL_AUDITION
-        : {
-            mode: auditionMode,
-            // Normal ignores the selection, so editing it must not re-decide audibility.
-            noteIds: auditionMode === "normal" ? NO_IDS : selectedNoteIds,
-            eligibleIds: mixNoteIds,
-            unassignedIds,
-          },
-    [excerpt, auditionMode, selectedNoteIds, mixNoteIds, unassignedIds],
+      temporary
+        ? { mode: "selected", noteIds: temporary.ids }
+        : excerpt
+          ? NORMAL_AUDITION
+          : {
+              mode: auditionMode,
+              // Normal ignores the selection, so editing it must not re-decide audibility.
+              noteIds: auditionMode === "normal" ? NO_IDS : selectedNoteIds,
+              eligibleIds: mixNoteIds,
+              unassignedIds,
+            },
+    [temporary, excerpt, auditionMode, selectedNoteIds, mixNoteIds, unassignedIds],
   );
   // The one filtering path: the same predicate the engine applies to the running schedule.
   const audibleNotes = useMemo(
@@ -1011,6 +1029,25 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     recording.transport,
   );
   const { currentTick, isPlaying } = playback;
+  const beforeBench = useRef<{ time: TimelineWindow; pitch: typeof pitchWindow } | null>(null);
+  const pendingBench = useRef<number | null>(null);
+  useEffect(() => {
+    if (temporary && pendingBench.current !== null) {
+      playback.playFrom(pendingBench.current);
+    }
+    pendingBench.current = null;
+  }, [temporary, playback]);
+  const assignedForBench = useMemo(
+    () =>
+      bench
+        ? new Set(
+            resolvePlaybackNotes("assigned", project.notes, partition, tracks, null, silenced).map(
+              (n) => n.id,
+            ),
+          )
+        : NO_IDS,
+    [bench, project.notes, partition, tracks, silenced],
+  );
   useEffect(() => {
     if (resumeTick.current !== null) {
       playback.seek(resumeTick.current);
@@ -1809,9 +1846,16 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
 
   // --- The docks beside the roll: one at a time, as they share its width ---
   function openDock(
-    next: "structure" | "suggestions" | "evaluation" | "review" | "patterns" | null,
+    next: "bench" | "structure" | "suggestions" | "evaluation" | "review" | "patterns" | null,
   ) {
-    if (next !== "patterns" && patternOpen) closePatternSearch();
+    if (next !== "bench") {
+      setBenchListening(null);
+      beforeBench.current = null;
+    } else {
+      beforeBench.current = { time: timeWindow, pitch: pitchWindow };
+      setRapidRequested(false);
+    }
+    if (next !== "patterns" && patternOpen) closePatternSearch(next === "bench");
     if (next !== dock) stopExcerpt();
     if (dock === "structure" && next !== "structure") structures.close();
     if (dock === "evaluation" && next !== "evaluation") repeats.cancel();
@@ -2035,7 +2079,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     }
   }
 
-  function closePatternSearch() {
+  function closePatternSearch(retain = false) {
     requestNumber.current += 1;
     if (pendingPatternRequestId.current) {
       void cancelMusicAnalysis(pendingPatternRequestId.current);
@@ -2044,7 +2088,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
     stopExcerpt();
     setPatternOpen(false);
     setSearching(false);
-    setProposal(null);
+    if (!retain) setProposal(null);
     setPreview(null);
   }
 
@@ -3931,8 +3975,8 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
         <select
           className="listening-choice"
           aria-label="Listen to"
-          value={excerpt ? "pattern" : sourceMode}
-          disabled={auditionMode === "mix" && !excerpt}
+          value={temporary ? "bench" : excerpt ? "pattern" : sourceMode}
+          disabled={!!temporary || (auditionMode === "mix" && !excerpt)}
           onChange={(event) => {
             stopExcerpt();
             chooseListening(event.target.value as ListeningMode);
@@ -3941,6 +3985,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
           {excerpt ? (
             <option value="pattern">{patternOpen ? "Pattern preview" : "Preview"}</option>
           ) : null}
+          {temporary && <option value="bench">Workbench</option>}
           {LISTENING_MODES.map((mode) => (
             <option key={mode.id} value={mode.id} title={mode.hint}>
               {mode.id === "active" && focusedTrack
@@ -3961,7 +4006,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
               type="button"
               aria-pressed={audition.mode === mode.id}
               className={audition.mode === mode.id ? "active" : undefined}
-              disabled={excerpt !== null}
+              disabled={excerpt !== null || !!temporary}
               title={excerpt ? "A preview plays its own notes" : mode.hint}
               aria-label={mode.label}
               onClick={() => chooseAudition(mode.id)}
@@ -4077,7 +4122,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
             scrub={!isPlaying}
             onSeek={stable.onSeek}
             ppq={ppq}
-            loop={shownLoop}
+            loop={temporary?.loop ?? shownLoop}
             loopEnabled={activeLoop !== null || loopDraft !== null}
             onLoopDraft={setLoopDraft}
             onLoopCommit={stable.onLoopCommit}
@@ -4459,7 +4504,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                       ppq={ppq}
                       grid={grid}
                       window={view}
-                      loop={shownLoop}
+                      loop={temporary?.loop ?? shownLoop}
                       loopEnabled={activeLoop !== null || loopDraft !== null}
                       scrub={!isPlaying}
                       onSeek={stable.onSeek}
@@ -4689,8 +4734,89 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                 }
               }}
             />
-            {patternOpen ? (
+            {dock === "bench" ? (
+              rapid ? (
+                <section className="pattern-panel">
+                  <button onClick={() => openDock(null)}>
+                    Leave rapid extraction to use Workbench · Close
+                  </button>
+                </section>
+              ) : (
+                <Workbench
+                  key={props.documentId}
+                  live={{
+                    documentId: props.documentId,
+                    notes: project.notes,
+                    ownership: extraction.ownership,
+                    scope: contents.selectable,
+                  }}
+                  index={notesById}
+                  selected={selectedNotes}
+                  ppq={ppq}
+                  end={project.durationTicks}
+                  pins={pins}
+                  change={setPins}
+                  assigned={assignedForBench}
+                  report={currentProposal?.report}
+                  rejected={rejectedMatches}
+                  close={() => openDock(null)}
+                  returnView={() => {
+                    if (beforeBench.current) {
+                      setTimeWindow(beforeBench.current.time);
+                      setPitchWindow(beforeBench.current.pitch);
+                    }
+                  }}
+                  select={(notes) => {
+                    if (!notes.length) return setStatus("No selectable correspondence");
+                    selectNotes(notes, "Workbench selection");
+                    revealPassage(
+                      {
+                        startTick: notes.reduce((tick, n) => Math.min(tick, n.startTick), Infinity),
+                        endTick: notes.reduce((tick, n) => Math.max(tick, n.endTick), 0),
+                      },
+                      idsOf(notes),
+                    );
+                  }}
+                  hear={(ids, loop) => {
+                    if (loop && loop !== temporary?.loop) revealPassage(loop, ids ? [...ids] : []);
+                    if (!ids && !loop) {
+                      setBenchListening(null);
+                      return;
+                    }
+                    if (loop && loop !== temporary?.loop && !playback.isRunning())
+                      pendingBench.current = loop.startTick;
+                    setBenchListening({
+                      ids: ids ?? temporary?.ids ?? new Set(project.notes.map((n) => n.id)),
+                      loop,
+                      snapshot: project.notes,
+                      scope: contents.selectable,
+                    });
+                  }}
+                  preview={(note) => playback.audition([note])}
+                  commit={(moves) => {
+                    setBenchListening(null);
+                    setStatus(
+                      commitNotes(
+                        {
+                          kind: "compound",
+                          commands: [...moves].map(([semitones, noteIds]) => ({
+                            kind: "transposeNotes" as const,
+                            semitones,
+                            noteIds,
+                          })),
+                        },
+                        selectionMemento(),
+                        "Carry reviewed pitch corrections",
+                      ),
+                    );
+                  }}
+                  recording={evaluation.recording}
+                  record={evaluation.record}
+                />
+              )
+            ) : patternOpen ? (
               <PatternPanel
+                onBench={() => openDock("bench")}
                 seedCount={patternSeed.length}
                 variation={variation}
                 proposal={currentProposal}
@@ -4712,7 +4838,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
                   void runPatternSearch(patternSeed, mode);
                 }}
                 onSearch={() => void runPatternSearch(patternSeed, variation)}
-                onClose={closePatternSearch}
+                onClose={() => closePatternSearch()}
                 onSeed={(audition) => showPattern("seed", audition)}
                 onMatch={showPattern}
                 onReject={(index) => {
@@ -4750,6 +4876,7 @@ export function ExtractionWorkspace(props: ExtractionWorkspaceProps) {
               />
             ) : dock === "evaluation" ? (
               <ExperimentPanel
+                onBench={() => openDock("bench")}
                 evaluation={evaluation}
                 enabled={experiments}
                 onEnabled={(on) => {
