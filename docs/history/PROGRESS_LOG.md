@@ -3241,3 +3241,10 @@ way, between moments that stay put. [Guide](../musical-sculpting.md),
   and track focus. At the native window's first size, **Apply** was pushed out of view and low rows hid
   their own notes. A listening test checked the clock only once a second, and failed under load.
 - **Not verified:** how it sounds, whether it helps, and use of the native window by hand.
+
+Validation on Windows: Vitest 1,605 tests, Rust 317, lint, formatting, build and native lints pass. Browser
+suite: 206 of 207 in the full run; the other, `session-recovery` "an explicit save retires the autosave",
+ran out of its minute while one browser was killed and the next one opened, and passed three times alone.
+Mocked suite: 259 of 260. `e2e/split-screen.e2e.ts:423` needs 26 to 55 of its 30 seconds on this branch and
+30 to 52 on the base commit, so its limit is too short on both. The release build was launched and driven
+by a script with a synthetic piece: import, stretch, loop, apply, undo. `native-e2e` was not run.
