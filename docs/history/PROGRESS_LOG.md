@@ -3211,3 +3211,7 @@ fix to the test, which clicked in the few milliseconds before the note inspector
 - `reference-performance` failed two of six runs on this branch and one of five on the base. The memory
   reading after replacing a recording sometimes catches a buffer not yet freed, on both. Once, on this
   branch only, the count of playing nodes ended at −2 instead of 0. It did not recur in four runs.
+
+## 2027-01-01 · Beyond the piano roll
+
+[Research package](../research/novel-musical-interaction/README.md) based on `7025d25`. Six proposed interactions, annotated diagrams, a repository audit and evaluation protocols. The standalone HTML figure uses two authored readings of a synthetic crossing. An isolated Chromium check compared scheduled pitches, proposed edits, cancellation and the silent fallback. No application code changed. Listening and musician trials remain open.

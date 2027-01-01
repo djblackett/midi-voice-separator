@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Compare two readings of the same eight attacks and inspect their proposed changes."
+    />
+    <title>Two readings · Beyond the piano roll</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: auto;
+        max-width: 1000px;
+        padding: clamp(14px, 4vw, 44px);
+        background: #f7f5ef;
+        color: #182f37;
+        font:
+          16px/1.45 system-ui,
+          sans-serif;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0 0 0.7rem;
+      }
+      h1 {
+        font:
+          normal clamp(32px, 6vw, 56px)/1.1 Georgia,
+          serif;
+        letter-spacing: -0.035em;
+      }
+      h2 {
+        font-size: 1.13rem;
+        margin-top: 1.1rem;
+      }
+      small,
+      .eyebrow {
+        font-size: 0.8rem;
+        letter-spacing: 0.04em;
+      }
+      .eyebrow {
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #056358;
+      }
+      section {
+        border-top: 1px solid #b6c1bf;
+        margin-top: 20px;
+      }
+      .controls {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+        margin: 0.7rem 0;
+      }
+      button,
+      select {
+        font: inherit;
+        color: inherit;
+        background: white;
+        border: 1px solid #728187;
+        border-radius: 6px;
+        padding: 0.48rem 0.78rem;
+        max-width: 100%;
+        cursor: pointer;
+      }
+      button[aria-pressed="true"],
+      button:hover {
+        color: #fff;
+        background: #183f49;
+      }
+      :focus-visible {
+        outline: 3px solid #b0430b;
+        outline-offset: 3px;
+      }
+      svg {
+        display: block;
+        width: 100%;
+        min-width: 560px;
+        background: #132e38;
+        border-radius: 10px;
+      }
+      figure {
+        margin: 1rem 0 0.4rem;
+        overflow: auto;
+      }
+      figcaption {
+        font-size: 0.9rem;
+        margin-top: 0.4rem;
+      }
+      output {
+        display: block;
+        border-left: 5px solid #047469;
+        background: #e2eee9;
+        padding: 0.8rem 1rem;
+      }
+      output[data-blocked="true"] {
+        background: #fae7d6;
+        border-color: #a04316;
+      }
+      #events {
+        font-variant-numeric: tabular-nums;
+        word-spacing: 0.2em;
+      }
+      #status {
+        font-size: 0.91rem;
+        min-height: 1.6em;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      footer {
+        margin-top: 1.4rem;
+        font-size: 0.85rem;
+      }
+    </style>
+  </head>
+  <body>
+    <p class="eyebrow">Beyond the piano roll &nbsp; / &nbsp; Study A + C</p>
+    <h1>Who takes the middle?</h1>
+    <p>
+      Two possible leads share the first three and last three attacks. Compare the mix, then listen
+      to each lead. Which decisions can wait?
+    </p>
+    <div class="controls" role="group" aria-label="Active reading">
+      <button id="a" aria-pressed="true">A · Cross</button>
+      <button id="b" aria-pressed="false">B · Turn</button>
+      <label><input type="checkbox" id="short" /> Focus on attacks 3–6</label>
+    </div>
+    <figure>
+      <svg id="plot" role="img" viewBox="0 0 840 270" aria-labelledby="plotTitle plotDesc"></svg>
+      <figcaption>
+        Solid line = chosen lead. Dashed line = alternative. White frames mark the break in
+        agreement. Vertical position is MIDI pitch. Numbers above the plot count attacks.
+      </figcaption>
+    </figure>
+    <p id="events"></p>
+    <section>
+      <h2>1 &nbsp; What would sound different?</h2>
+      <div class="controls">
+        <label
+          >Listen to
+          <select id="role">
+            <option value="mix">Full mix</option>
+            <option value="lead">Lead</option>
+            <option value="other">Other part</option>
+          </select></label
+        >
+        <button id="play">Play chosen</button><button id="compare">Play A then B</button
+        ><button id="stop">Stop</button>
+      </div>
+      <p id="difference"></p>
+      <p id="status" role="status">
+        Optional sound. Playback uses the original pitches and levels.
+      </p>
+    </section>
+    <section>
+      <h2>2 &nbsp; Does the edit depend on the answer?</h2>
+      <div class="controls">
+        <label
+          >Try
+          <select id="intent">
+            <option value="end">Emphasize the ending</option>
+            <option value="whole">Emphasize the whole lead</option>
+            <option value="floor">Move the lead minimum to 70</option>
+          </select></label
+        >
+      </div>
+      <output id="verdict" aria-live="polite"></output>
+      <details open>
+        <summary>Inspect the proposed writes</summary>
+        <p id="planA"></p>
+        <p id="planB"></p>
+      </details>
+    </section>
+    <footer>
+      Original synthetic example · Two fixed readings · No edits are applied or saved. The listening
+      window never changes the scope of the requested edit. Each ID combines a stream letter with
+      its attack number.
+    </footer>
+    <script>
+      "use strict";
+      const el = (id) => document.getElementById(id);
+      const streams = [
+        [76, 74, 72, 71, 69, 71, 74, 76],
+        [64, 65, 69, 72, 74, 68, 65, 64],
+      ];
+      const notes = streams.flatMap((pitches, s) =>
+        pitches.map((p, i) => ({ p, i, id: "xy"[s] + (i + 1), s })),
+      );
+      const lead = (n, b) => n.s === Number(b && (n.i === 3 || n.i === 4));
+      const path = (b) => notes.filter((n) => lead(n, b)).sort((n, m) => n.i - m.i);
+      let chosen = false;
+      const windowed = (n) => !el("short").checked || (n.i >= 2 && n.i <= 5);
+      const inRole = (n, b) =>
+        el("role").value === "mix" || lead(n, b) === (el("role").value === "lead");
+      function plan(b) {
+        const row = path(b),
+          op = el("intent").value,
+          shift = 70 - Math.min(...row.map((n) => n.p));
+        return row
+          .filter((n) => op !== "end" || n.i >= 6)
+          .map(
+            (n) =>
+              n.id +
+              " " +
+              (op === "floor" ? "pitch " + n.p + " → " + (n.p + shift) : "velocity 72 → 92"),
+          );
+      }
+      function inspect() {
+        const a = plan(false),
+          b = plan(true),
+          equal = JSON.stringify(a) === JSON.stringify(b);
+        el("verdict").dataset.blocked = String(!equal);
+        el("verdict").textContent = equal
+          ? "Same two changes in both readings. You can leave ownership open."
+          : el("intent").value === "floor"
+            ? "Different changes even at x1. The minimum is 69 in A and 71 in B."
+            : "Different targets at 4 and 5. Editing only the six shared attacks would change the request.";
+        el("planA").textContent = "A · " + a.join(" / ");
+        el("planB").textContent = "B · " + b.join(" / ");
+      }
+      function draw(active = chosen) {
+        const x = (i) => 90 + i * 96,
+          y = (p) => 224 - (p - 64) * 14;
+        el("a").setAttribute("aria-pressed", String(!active));
+        el("b").setAttribute("aria-pressed", String(active));
+        const line = (b) =>
+          path(b)
+            .map((n) => x(n.i) + "," + y(n.p))
+            .join(" ");
+        let g =
+          '<title id="plotTitle">Lead ' +
+          (active ? "B" : "A") +
+          '</title><desc id="plotDesc">A takes pitches 71 and 69 at attacks four and five. B takes 72 and 74. The other events are shared.</desc>';
+        g += '<rect x="330" y="32" width="192" height="210" fill="#30505c"/>';
+        for (let p = 64; p <= 76; p += 2)
+          g +=
+            '<text x="13" y="' +
+            (y(p) + 5) +
+            '" fill="#ccdae1">' +
+            p +
+            '</text><path stroke="#ffffff22" d="M42 ' +
+            y(p) +
+            'h770"/>';
+        for (let i = 0; i < 8; i++)
+          g += '<text x="' + (x(i) - 4) + '" y="22" fill="#e5e9ec">' + (i + 1) + "</text>";
+        g +=
+          '<polyline fill="none" stroke="#ffca83" stroke-width="3" stroke-dasharray="6 5" points="' +
+          line(!active) +
+          '"/><polyline fill="none" stroke="#59dfc3" stroke-width="3" points="' +
+          line(active) +
+          '"/>';
+        for (const n of notes) {
+          const different = lead(n, false) !== lead(n, true);
+          g +=
+            '<rect x="' +
+            (x(n.i) - 28) +
+            '" y="' +
+            (y(n.p) - 5) +
+            '" width="56" height="10" rx="3" fill="' +
+            (lead(n, active) ? "#59dfc3" : different ? "#ffca83" : "#90a6ad") +
+            '" stroke="' +
+            (different ? "white" : "none") +
+            '"><title>' +
+            n.id +
+            " · " +
+            n.p +
+            "</title></rect>";
+        }
+        if (el("short").checked)
+          g += '<path fill="#132e38" opacity=".72" d="M40 30h194v215H40z M618 30h200v215H618z"/>';
+        g +=
+          '<text x="426" y="260" fill="white" text-anchor="middle">4–5 · different owners</text>';
+        el("plot").innerHTML = g;
+        el("events").textContent =
+          "Lead " +
+          (active ? "B" : "A") +
+          " · " +
+          path(active)
+            .map((n) => n.id + " (" + n.p + ")")
+            .join("  ");
+        el("difference").textContent =
+          el("role").value === "mix"
+            ? "Identical mix. Both streams use the same sound. Each event plays once in either reading."
+            : "Attacks 4 and 5 change. The solo reveals what each assignment implies, without identifying the original player.";
+      }
+      let ctx,
+        generation = 0,
+        nodes = [],
+        timers = [];
+      function stop() {
+        generation++;
+        for (const o of nodes) {
+          o.disconnect();
+          o.stop();
+        }
+        nodes = [];
+        timers.forEach(clearTimeout);
+        timers = [];
+        draw();
+        el("status").textContent = "Stopped.";
+      }
+      async function play(both) {
+        stop();
+        const token = generation;
+        try {
+          ctx ??= new AudioContext();
+          await ctx.resume();
+          if (token !== generation) return;
+          if (ctx.state !== "running") throw Error();
+          const step = 0.29,
+            start = ctx.currentTime + 0.06;
+          const count = el("short").checked ? 4 : 8;
+          const duration = count * step;
+          const passes = both ? [false, true] : [chosen];
+          passes.forEach((b, j) => {
+            const delay = j * (duration + 0.35);
+            timers.push(
+              setTimeout(
+                () => {
+                  draw(b);
+                  el("status").textContent =
+                    "Playing " +
+                    (b ? "B" : "A") +
+                    " · " +
+                    el("role").selectedOptions[0].textContent;
+                },
+                60 + delay * 1000,
+              ),
+            );
+            for (const n of notes.filter((n) => windowed(n) && inRole(n, b))) {
+              const o = ctx.createOscillator(),
+                v = ctx.createGain(),
+                t = start + delay + (n.i - (el("short").checked ? 2 : 0)) * step;
+              o.frequency.value = 440 * 2 ** ((n.p - 69) / 12);
+              v.gain.setValueAtTime(0, t);
+              v.gain.linearRampToValueAtTime(0.065, t + 0.012);
+              v.gain.linearRampToValueAtTime(0.046, t + 0.15);
+              v.gain.linearRampToValueAtTime(0, t + step * 0.75);
+              o.connect(v).connect(ctx.destination);
+              o.start(t);
+              o.stop(t + step * 0.75);
+              nodes.push(o);
+            }
+          });
+          timers.push(
+            setTimeout(
+              () => {
+                el("status").textContent = "Finished. No changes applied.";
+                draw();
+                nodes = [];
+              },
+              100 + (duration + (both ? duration + 0.35 : 0)) * 1000,
+            ),
+          );
+        } catch {
+          if (token !== generation) return;
+          stop();
+          el("status").textContent = "Audio unavailable. Compare the IDs and pitch values above.";
+        }
+      }
+      el("a").onclick = () => {
+        stop();
+        chosen = false;
+        draw();
+      };
+      el("b").onclick = () => {
+        stop();
+        chosen = true;
+        draw();
+      };
+      el("role").onchange = el("short").onchange = () => {
+        stop();
+        draw();
+      };
+      el("intent").onchange = inspect;
+      el("play").onclick = () => play(false);
+      el("compare").onclick = () => play(true);
+      el("stop").onclick = stop;
+      window.addEventListener("pagehide", stop);
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") stop();
+      });
+      draw();
+      inspect();
+    </script>
+  </body>
+</html>

@@ -29,4 +29,6 @@ W4 (a reference recording under the transport of the notes, alignment, waveform,
 
 The musical tool integration (December 2026) brought the selection tools, structure analysis (M2 to M4.5) and assisted reassignment into the reconstruction workspace; see the [capability inventory](../capability-inventory.md) and the [guide](../musical-tools.md). Two results of research run there as opt-in experiments: the repetition evidence of the harmonic anomaly work, reduced to statements of fact, and scale-step transposition from the symbolic engine. The other prototypes were assessed and not integrated; reasons and conditions are in [research tools](INTEGRATION-ASSESSMENT.md). New finding: the M3 recogniser misses motifs in a mixture on one channel that it finds when their part is analysed alone. Musical usefulness of every tool is unmeasured; a local, opt-in record now collects ratings.
 
+[Beyond the piano roll](novel-musical-interaction/README.md) (January 2027) explores six interactions on the December 31 checkout. Its standalone crossing example demonstrates different part assignments with identical full-mix events and different consequences for editing. No production integration or musician trial took place.
+
 Manual acceptance remains in [checklist](../MANUAL_TEST_CASES.md). Update this register after each milestone with verified code, evidence and limitations.

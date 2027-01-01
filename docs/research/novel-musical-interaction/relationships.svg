@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="1100" viewBox="0 0 980 1100" role="img" aria-labelledby="title desc">
+<title id="title">Three ways to edit a relationship</title>
+<desc id="desc">Review the second note of six arpeggios. Transfer two anticipations without losing the recipient's timing. Resolve a conflict between a pitch exclusion band and the register of a chord tone.</desc>
+<style>
+text{font:17px 'Segoe UI',sans-serif;fill:#153743}
+.heading{font:bold 24px 'Segoe UI',sans-serif}
+.label{font:bold 15px 'Segoe UI',sans-serif;letter-spacing:1px;fill:#056557}
+.nums{font:18px monospace;text-anchor:middle}
+.grid{stroke:#cbd6d4;fill:none}
+.note{fill:#10695e}
+.fine{font:15px 'Segoe UI',sans-serif}
+.warn{fill:#943c10;font-weight:bold}
+</style>
+<defs>
+<path id="pin" d="M0,-11V11" stroke="#1b3943" stroke-width="3"/>
+<circle id="actual" r="5" fill="#ae4916"/>
+<path id="arrow" d="M0 0l9 -6v12z" fill="#10695e"/>
+<pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 10L10 0" stroke="#deae86" stroke-width="2"/></pattern>
+</defs>
+<rect width="980" height="1100" fill="#f6f5ef"/>
+<g transform="translate(32 36)">
+<text class="label">D   /   CARRY A CORRECTION</text>
+<text y="37" class="heading">Which returns share the same wrong third?</text>
+<rect x="200" y="55" width="90" height="244" rx="7" fill="#d3eae2"/>
+<text y="80" class="label">BAR</text><text x="150" y="80" text-anchor="middle">Anchor</text>
+<text x="245" y="80" text-anchor="middle">Old</text><text x="350" y="80" text-anchor="middle">New</text>
+<text x="454" y="80" class="label">PITCH ONLY</text>
+<path class="grid" d="M0 94H915M0 128H915M0 162H915M0 196H915M0 230H915M0 264H915"/>
+<g class="nums">
+<text x="22" y="118">02</text><text x="150" y="118">60</text><text x="245" y="118">63</text><text x="350" y="118">64</text>
+<text x="22" y="152">06</text><text x="150" y="152">62</text><text x="245" y="152">65</text><text x="350" y="152">66</text>
+<text x="22" y="186">10</text><text x="150" y="186">65</text><text x="245" y="186">69</text><text x="350" y="186">69</text>
+<text x="22" y="220">14</text><text x="150" y="220">62</text><text x="245" y="220">65</text><text x="350" y="220">—</text>
+<text x="22" y="254">18</text><text x="150" y="254">67</text><text x="245" y="254">?</text><text x="350" y="254">—</text>
+<text x="22" y="288">22</text><text x="150" y="288">60</text><text x="245" y="288">65</text><text x="350" y="288">—</text>
+</g>
+<text x="454" y="118">Source · change +3 to +4 above anchor</text>
+<text x="454" y="152">Review · preserve its 17-tick delay</text>
+<text x="454" y="186">Already correct · skip</text>
+<text x="454" y="220" class="warn">Protected · intentional minor return</text>
+<text x="454" y="254">Missing mate · no insertion</text>
+<text x="454" y="288">Unexpected +5 · hear in context</text>
+<text y="327" class="fine">Brush the highlighted slot to compare. Only explicitly checked rows can change.</text>
+</g>
+<path class="grid" d="M32 384H948M32 732H948"/>
+<g transform="translate(32 419)">
+<text class="label">E   /   BORROW THE SYNCOPATION</text>
+<text y="37" class="heading">Move the attacks. Keep the player's displacement.</text>
+<text y="75" class="fine">One bar · 480 ticks per beat</text>
+<use href="#pin" x="420" y="70"/><text x="437" y="75">Written</text>
+<use href="#actual" x="553" y="70"/><text x="570" y="75">Performed</text>
+<g transform="translate(150 0)">
+<path class="grid" d="M0 100V245M180 100V245M360 100V245M540 100V245M720 100V245M0 132H720M0 218H720"/>
+<text x="-150" y="138">Recipient</text><text x="-150" y="224">Preview</text>
+<path stroke="#10695e" stroke-width="2" fill="none" d="M0 146V204M180 146L90 204M360 146V204M540 146L450 204"/>
+<use href="#arrow" transform="translate(90 204) rotate(-33)"/><use href="#arrow" transform="translate(450 204) rotate(-33)"/>
+<use href="#pin" x="0" y="132"/><use href="#pin" x="180" y="132"/><use href="#pin" x="360" y="132"/><use href="#pin" x="540" y="132"/>
+<use href="#actual" x="4.5" y="132"/><use href="#actual" x="187.5" y="132"/><use href="#actual" x="357" y="132"/><use href="#actual" x="549" y="132"/>
+<use href="#pin" x="0" y="218"/><use href="#pin" x="90" y="218"/><use href="#pin" x="360" y="218"/><use href="#pin" x="450" y="218"/>
+<use href="#actual" x="4.5" y="218"/><use href="#actual" x="97.5" y="218"/><use href="#actual" x="357" y="218"/><use href="#actual" x="459" y="218"/>
+<g class="nums"><text y="258">12</text><text x="90" y="258">260</text><text x="360" y="258">952</text><text x="450" y="258">1224</text></g>
+</g>
+<text y="287" class="fine">Attacks 2 and 4 arrive 240 ticks earlier. Their respective delays of 20 and 24 ticks survive.</text>
+</g>
+<g transform="translate(32 768)">
+<text class="label">F   /   EDIT THE EMPTY SPACE</text>
+<text y="37" class="heading">Why can't the chord leave this strip empty?</text>
+<rect x="64" y="87" width="382" height="65" fill="url(#hatch)"/>
+<path class="grid" d="M64 77H446M64 152H446M64 257H446"/>
+<text y="80">72</text><text y="151">67</text><text y="196">64</text><text y="261">60</text>
+<rect x="84" y="65" width="338" height="14" rx="4" class="note"/>
+<rect x="84" y="140" width="180" height="14" rx="4" fill="#ae4916"/>
+<rect x="84" y="185" width="214" height="14" rx="4" class="note"/>
+<rect x="84" y="94" width="161" height="24" fill="#f6f5ef"/><text x="88" y="113" class="warn">Keep 67–71 clear</text><text x="276" y="173" class="warn">G conflicts</text>
+<text x="309" y="199">E stays</text>
+<path stroke="#ae4916" stroke-dasharray="4 4" fill="none" d="M265 148H460V106H490"/>
+<text x="500" y="84" class="label">ONE G WITHIN 60–71</text>
+<text x="500" y="115">No valid octave inside the range.</text>
+<text x="500" y="157">1   Narrow the strip to 68–71.</text>
+<text x="500" y="192">2   Extend the range to 55.</text>
+<text x="500" y="227">3   Permit omission of the fifth.</text>
+<text y="299" class="fine">Each option changes a different promise. The lead and bass stay pinned. The bass at 48 is below this view.</text>
+</g>
+</svg>

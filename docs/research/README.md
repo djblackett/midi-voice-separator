@@ -15,6 +15,10 @@ Research supports musician-controlled reconstruction. The roadmap distinguishes 
 | [Audio graph research](audio-graph-research/README.md)                                                                         | Independent transactional real-time audio execution study; reference/compiled equivalence and bounded publication were tested in a prototype, with hardware deadlines unverified. Relevant to a future dedicated audio engine, outside MIDI extraction scope.                                                                                                |
 | [Commercial reconstruction research](midi-reconstruction-commercial/README.md)                                                 | Is there demand for cleanup-only MIDI software? Reported workflows establish pain but willingness to pay and actual benefit are unmeasured. Commercial advice to postpone E2–E5 differs from the current technical direction; retain as a validation hypothesis.                                                                                             |
 
+## Musical interaction
+
+[Beyond the piano roll](novel-musical-interaction/README.md) connects the [interaction](music-interaction-research/README.md), [visualization](music-visualization-research/README.md) and symbolic studies to six proposed editing experiments. The [offline crossing demonstration](novel-musical-interaction/crossing.html) compares two readings of one synthetic passage. Musician benefit remains untested.
+
 ## Archive layout and stewardship
 
 Version-specific narrative chapters live in the earliest archive for their version. Later cumulative archives link to those chapters. Keep the original archive directories, experiment trees, relative imports, results, requirements and manifests together for reproduction. V2 voice separation and V2 acoustic refinement are independent versions. [Inventory and deletion manifest](INVENTORY.tsv) records original paths, sizes, SHA-256 and canonical identical copies; [validation](VALIDATION.md) explains retained duplicates and reference repairs.
