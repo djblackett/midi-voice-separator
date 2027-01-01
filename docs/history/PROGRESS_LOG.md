@@ -3215,3 +3215,9 @@ fix to the test, which clicked in the few milliseconds before the note inspector
 ## 2027-01-01 · Beyond the piano roll
 
 [Research package](../research/novel-musical-interaction/README.md) based on `7025d25`. Six proposed interactions, annotated diagrams, a repository audit and evaluation protocols. The standalone HTML figure uses two authored readings of a synthetic crossing. An isolated Chromium check compared scheduled pitches, proposed edits, cancellation and the silent fallback. No application code changed. Listening and musician trials remain open.
+
+## 2027-01-01 - Experimental musical workbench, phase 1
+
+Added an opt-in dock in Evaluate and Find similar. Workbench.tsx compares transient readings through the existing audition filter, provides a scoped velocity preview and records timed local trials. Family.tsx aligns search correspondences. benchPlans.ts groups differences and guards individually reviewed pitch changes before one compound command. See the [musician guide](../musical-workbench.md) for the comparison procedure, timings and remaining listening questions.
+
+Validated with Vitest, Rust workspace tests, production build and real browser pattern, listening and loop checks. The reviewed pitch browser test compares MIDI after undo and redo and checks replacement isolation. Transport wrapping and clipped pitch controls surfaced during small-window checks. The entry now uses existing docks and the pattern hint uses tighter rail spacing. Automated timings provide no measure of listening quality.

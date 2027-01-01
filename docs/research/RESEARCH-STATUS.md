@@ -32,3 +32,5 @@ The musical tool integration (December 2026) brought the selection tools, struct
 [Beyond the piano roll](novel-musical-interaction/README.md) (January 2027) explores six interactions on the December 31 checkout. Its standalone crossing example demonstrates different part assignments with identical full-mix events and different consequences for editing. No production integration or musician trial took place.
 
 Manual acceptance remains in [checklist](../MANUAL_TEST_CASES.md). Update this register after each milestone with verified code, evidence and limitations.
+
+The [musical workbench](../musical-workbench.md) opens the comparison, velocity planning and aligned pitch experiments inside part extraction. It uses existing roll selections, live audition, Find similar event pairs and one guarded pitch batch. No new retrieval model or listening study was involved. The browser trials check mechanics. Benefit on musicians' projects is open.
