@@ -34,3 +34,5 @@ The musical tool integration (December 2026) brought the selection tools, struct
 Manual acceptance remains in [checklist](../MANUAL_TEST_CASES.md). Update this register after each milestone with verified code, evidence and limitations.
 
 The [musical workbench](../musical-workbench.md) opens the comparison, velocity planning and aligned pitch experiments inside part extraction. It uses existing roll selections, live audition, Find similar event pairs and one guarded pitch batch. No new retrieval model or listening study was involved. The browser trials check mechanics. Benefit on musicians' projects is open.
+
+[Stretch time](../musical-sculpting.md) (January 2027) is the first tool from the musical sculpting research: one moment of a passage is moved and the notes between held moments follow, as a preview that can be heard and refused. It is opt-in and experimental. Mechanics, speed and export are tested in a real browser. Straight and eased interpolation were compared by calculation only. Whether it improves anyone's editing is open; the [evaluation](../sculpting-evaluation.md) is for a musician to run.

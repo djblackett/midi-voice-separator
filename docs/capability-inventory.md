@@ -42,6 +42,10 @@ automatic hypothesis; **tracks** the musician's decisions. Integration cost is f
 
 Choose **Evaluate > Workbench** in Panels to capture roll selections, hear membership differences and compare velocity plans. Open it directly from Find similar results to align events and review pitch transfers. Listening, candidate IDs and decisions are temporary. Applying approved pitches uses the ordinary note command. [Controls, safeguards and trial](musical-workbench.md).
 
+## Experimental sculpting
+
+With **Offer tools that are not proven yet** ticked in **Evaluate**, `Shift+T` or **Stretch…** opens pinned time stretching on the selected notes (`src/features/sculpting/`). It is a preview until applied, and applying is one note command. [Guide, limits and measurements](musical-sculpting.md).
+
 ## Finding
 
 | Capability                           | Code                                 | Input → result                              | Works on | Limits                                                                                                                                               | Class before → now | Remaining cost, priority |
@@ -102,6 +106,7 @@ been judged by a musician on real transcriptions yet: that is what the
 | Highest and lowest sounding line            | Separation editor                 | Implemented and exposed: `Z` then `U` or `D`       | Automated                                          | Awaiting          | Outermost is not always the tune                              |
 | Notes by rule                               | Separation editor, assigning only | Implemented and exposed: `Z` then `Q`              | Automated                                          | Awaiting          | One rule at a time                                            |
 | Structure analysis                          | Analysis Lab                      | Implemented and exposed: **Structure**, `Shift+K`  | Automated; engine evidence as documented for M2–M4 | Awaiting          | Misses motifs in a dense mixture; figures of 12 notes at most |
+| Pinned time stretching                      | Research idea                     | Experimental, selection actions and `Shift+T`      | Unit and real browser                              | Pending           | Straight timing between held moments; notes only, never tempo |
 | Workbench comparison and velocity preview   | Research demonstration            | Experimental, Evaluate                             | Unit and real browser                              | Pending           | Two readings, preview only for velocity                       |
 | Aligned pitches                             | Find similar                      | Experimental, Find similar results                 | Unit and browser, MIDI export                      | Pending           | E2 retrieval, explicit review                                 |
 | Find similar                                | Reconstruction workspace          | Unchanged                                          | Existing tests pass                                | Awaiting (E2)     | As before                                                     |

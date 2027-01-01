@@ -54,6 +54,11 @@ setting. Undo, autosave and export are only as trustworthy as these boundaries.
 13. **Ghosts are drawn, never offered.** They reach the canvas as `RollContents.ghosts` only. Hit
     testing, marquee, refinement and pattern seeds read the selectable notes, so a ghost cannot be
     acted on by omission.
+14. **A sculpted passage is a proposal until applied.** An open stretch holds new times by note id
+    (`src/features/sculpting/`), tied to the `project.notes` it began from. Drawing and playback read
+    it; the document, autosave and export never do. Its steps are its own, so undo and redo go to the
+    open tool first. Applying is one `setNoteTimes` command, all notes or none. Its loop overrides the
+    musician's and never writes it. See [how it is built](musical-sculpting.md#how-it-is-built).
 
 ## Selection gestures
 
@@ -123,6 +128,8 @@ Shift-drag adds in both editors. The reconstruction roll also keeps Alt-drag for
   and regained focus. Sliders, scrollbars and dividers keep the arrow keys, and an open menu or dialog
   keeps every key without Ctrl or Cmd, because plain arrows edit notes. Shortcuts never fire while
   a text field has focus.
+- A command marked `requiresSculpting` exists only while a sculpting tool is open. **Enter** is one, and
+  a button or link reached with the keyboard keeps its own Enter (`enterPressesControl`).
 - Keys are matched on `event.key`, the character typed, so letter shortcuts follow the printed
   letter on non-QWERTY layouts. Punctuation shortcuts may need a modifier there. This is a known
   limitation.

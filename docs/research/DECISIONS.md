@@ -51,3 +51,7 @@ An [exploratory design study](novel-musical-interaction/03-readings.md) proposes
 ## Experimental interaction boundary
 
 Keep alternative readings as two transient sets of note IDs. Compare a specific operation's actual writes on each set. Keep velocity comparison read-only. A reviewed pitch transfer uses the existing seed mapping, selectable scope and document revision inputs. Recheck the entire approved set immediately before one compound edit. Never insert an absent event or infer consent from retrieval rank. [Procedure and remaining questions](../musical-workbench.md).
+
+## Sculpting boundary
+
+Stretching moves notes and never the tempo map or meter. Time is straight between held moments: easing differs by 6 to 24 ms for moves up to a 16th, distorts single notes more and limits large moves sooner. Reconsider after listening. A held start and a held end are separate; only starts and fixed times are walls. Something in the way stops the drag and is named, and is never moved. The tool-independent part stays small until a second tool shows what it needs. [Reasons and measurements](../musical-sculpting.md).

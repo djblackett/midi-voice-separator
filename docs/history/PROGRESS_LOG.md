@@ -3221,3 +3221,23 @@ fix to the test, which clicked in the few milliseconds before the note inspector
 Added an opt-in dock in Evaluate and Find similar. Workbench.tsx compares transient readings through the existing audition filter, provides a scoped velocity preview and records timed local trials. Family.tsx aligns search correspondences. benchPlans.ts groups differences and guards individually reviewed pitch changes before one compound command. See the [musician guide](../musical-workbench.md) for the comparison procedure, timings and remaining listening questions.
 
 Validated with Vitest, Rust workspace tests, production build and real browser pattern, listening and loop checks. The reviewed pitch browser test compares MIDI after undo and redo and checks replacement isolation. Transport wrapping and clipped pitch controls surfaced during small-window checks. The entry now uses existing docks and the pattern hint uses tighter rail spacing. Automated timings provide no measure of listening quality.
+
+## 2027-01-01 · Musical sculpting, phase 1: pinned time stretching
+
+Branch `feat/musical-sculpting-stretch`, from `3b9fe5a`. The first tool of the musical sculpting research,
+opt-in under **Evaluate**. Take hold of one moment of the selected passage and the notes around it give
+way, between moments that stay put. [Guide](../musical-sculpting.md),
+[evaluation](../sculpting-evaluation.md),
+[design](../superpowers/specs/2027-01-01-musical-sculpting-pinned-stretch-design.md).
+
+- **Shared part, kept small:** a proposal with its own steps and validity, a layer and a strip over the
+  roll, live preview through the existing playback engine, the original on `Shift+O`, a loop that leaves
+  the musician's alone, and one command (`setNoteTimes`) that changes all notes or none.
+- **Holds:** a note's start, its end, the whole note, or a time. They are different things and look it.
+- **Straight, not eased.** Compared by calculation; numbers in the guide. Not judged by ear.
+- **Existing behaviour touched:** `T` and `O` no longer also answer to Shift. Undo and redo go to an open
+  tool first.
+- **Found by tests and fixed:** Enter was taken from buttons reached with the keyboard, in the harmony lane
+  and track focus. At the native window's first size, **Apply** was pushed out of view and low rows hid
+  their own notes. A listening test checked the clock only once a second, and failed under load.
+- **Not verified:** how it sounds, whether it helps, and use of the native window by hand.

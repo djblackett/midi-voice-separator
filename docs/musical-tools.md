@@ -95,6 +95,9 @@ Off until you tick **Offer tools that are not proven yet** in the **Evaluate** p
 - **Compare repeats** lists notes that are a semitone off in most other places of the same passage.
   It can't know whether that is an error or a variation. **Hear here** and **Hear** the other place
   before you choose **Keep** or **Change**. Use loose timing for a freely played recording.
+- **Stretch time** (`Shift+T`) moves one moment of the selected passage while the notes around it give
+  way, with a preview you can hear. See [its guide](musical-sculpting.md) and
+  [how to judge it](sculpting-evaluation.md).
 
 ## Evaluating the tools on real music
 

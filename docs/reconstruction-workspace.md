@@ -117,6 +117,8 @@ Note content is corrected in the same roll used for extraction, on the same sele
 - **Nothing is silent.** Overlaps are never resolved automatically: **Trim overlaps** is explicit: within one track and channel it shortens the earlier of two overlapping same-pitch notes to end where the later one starts, and reports notes with identical starts as duplicates instead of trimming them. Drawing, moving and resizing never quantize, truncate or remove other notes.
 - **One gesture, one undo entry**, labelled in the Undo tooltip (for example "Undo: Draw C4 in Bass", "Transpose 125 notes up 1 octave"). Undo restores the notes and the selection as it was before the edit.
 
+To move one moment and let the notes around it follow, try the experimental [Stretch time](musical-sculpting.md).
+
 ## Select every note of one pitch (W3.1)
 
 - **`Ctrl+Shift+A`** extends the selection to every note of the same pitch in the same part, on or

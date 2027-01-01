@@ -333,6 +333,11 @@ Keep the project working under those constraints:
   `drawAnnotations.ts` mark the roll, `StructurePanel.tsx`. Suggesting: `partSuggestions.ts` (unassigned notes
   only), `useSuggestions.ts`, `SuggestionPanel.tsx`. Rating and experiments: `toolLog.ts`, `useToolLog.ts`,
   `RatingBar.tsx`, `ExperimentPanel.tsx`, `useRepeatCompare.ts`, `scaleSteps.ts`.
+- `src/features/sculpting/` (experimental, behind the Evaluate panel's switch): previews that change notes only
+  when applied. `pinnedStretch.ts` (pure: anchors, holds, limits, resulting times), `sculptSession.ts`
+  (steps and validity, for any such tool), `useStretchTool.ts` (preview, original, loop, keys),
+  `StretchOverlay.tsx`, `StretchStrip.tsx`. Applied by the `setNoteTimes` command, all notes or none. A
+  proposal must never reach the document, autosave or export. Usage and reuse: `docs/musical-sculpting.md`.
 - `crates/voice-engine/src/midi/repeat_compare.rs`, `operations/repeats.rs`: experimental comparison of
   repeated passages (`compare_repeats` on both hosts). It reports differences and never a verdict.
 - `src/domain/midi/partExtraction.ts`, `noteOwnership.ts`: musician-confirmed destination tracks, a
@@ -433,14 +438,15 @@ passage listening (loops, live changes while playing, slow auditioning) with its
 (same-pitch selection, plain arrow editing, return-to-start, roll ruler) are implemented, as is H1
 assisted harmonic reconstruction (declared keys, chromatic review, harmony lane) and W4 synchronized
 reference audio (`docs/reference-audio.md`). The musical tool integration (`docs/musical-tools.md`) made the
-selection tools, analysis and suggestions usable there. The current priority is the W1–W6 manual-workflow programme in
+selection tools, analysis and suggestions usable there. Pinned time stretching (`docs/musical-sculpting.md`)
+is an opt-in experiment awaiting a musician's evaluation. The current priority is the W1–W6 manual-workflow programme in
 `docs/research/DEVELOPMENT-ROADMAP.md`; a musician's rated use of the musical tools, W4 and H1, then W5, is next. E3–E5 remain
 proposed and are paused while manual workflow maturity is prioritized.
 
 Outstanding acceptance for implemented milestones is manual, recorded in `docs/MANUAL_TEST_CASES.md`: the
 Feature 6 audio/ergonomics pass, Feature 8/9 native "D2" evidence, the note-repair manual
 pass, the part extraction pass, E2 pattern discovery, W1 reconstruction workspace, W2 with
-native-window crash recovery, W2.5, W3, W3.1, H1, W4 and the musical tools. These need a person (listening to audio, a real native window) and cannot be claimed from
+native-window crash recovery, W2.5, W3, W3.1, H1, W4, the musical tools and stretch time. These need a person (listening to audio, a real native window) and cannot be claimed from
 automation.
 
 Browser mode was added during the offline-portability preparation: the engine was split into

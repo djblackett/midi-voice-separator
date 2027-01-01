@@ -771,3 +771,21 @@ speed. It can't show whether a result makes musical sense or saves work. Tick **
   anything in the file that you would not want to pass on?
 - **Keys.** Work for ten minutes with `Z`, `Shift+E`, `Shift+Z`, `{` and `}`. Note any pressed by accident.
 - **Native window.** Repeat the main steps in the desktop application, also at 1280×720 with a panel open.
+
+## Stretch time (experimental) — manual acceptance
+
+Pending a musician, and the native window by hand. Automation covers which notes move and by how much,
+holds, limits, undo, cancelling, the loop, the recording's schedule and drag speed. It can't show whether
+the result sounds right or saves work: that is the [evaluation](sculpting-evaluation.md).
+
+- **Find it.** Tick **Offer tools that are not proven yet**, select two bars, and use it without the guide.
+  Where did you get stuck?
+- **Listen while dragging.** With the loop on, drag slowly and fast, in both instruments, at full and half
+  speed. Listen for clicks, doubled or missing notes, and for the moment the change arrives.
+- **Original.** Hold `Shift+O` and let go several times while it plays. Does the beat carry on? Repeat with
+  a tap.
+- **Against a recording.** With an aligned recording, line a late note up with what you hear. Does the
+  recording keep steady throughout?
+- **Holds.** Hold a start, an end and a whole note. Can you tell them apart at your usual zoom?
+- **Large moves.** Move the middle of two bars by a quarter note. Is the change of speed disturbing?
+- **Native window.** Repeat with mouse, touchpad and pen, on a scaled display, and at 1100×720.
